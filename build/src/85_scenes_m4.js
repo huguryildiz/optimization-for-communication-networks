@@ -182,16 +182,12 @@ const SC = [
   {t:'eyebrow', text:'Module 4 · Solving General Linear Programs'},
   {t:'title', level:1, text:'Solving General Linear Programs'},
   {t:'lede', text:'Minimization, equality and greater-than constraints take away the starting corner at the origin. Phase I or the Big-M method finds a feasible corner, or shows that none exists.'},
-  /* the section cards on the left; on the right a figure of the module,
-     which playOpener() in 90_app.js draws in on arrival */
+  /* two results of the module on the left; on the right a figure of the
+     module, which playOpener() in 90_app.js draws in on arrival */
   {t:'cols', ratio:'c-6-6', vcenter:true, left:[
-    {t:'grid', cols:2, gap:'22px 26px', items:[
-      [{t:'note', kind:'def', head:'4.1 · Conversions', html:'Minimization, equality rows, $\\ge$ rows and negative right-hand sides.'}],
-      [{t:'note', kind:'def', head:'4.2 · Phase I', html:'Artificial variables and the problem of driving them to zero.'}],
-      [{t:'note', kind:'def', head:'4.3 · Phase II', html:'From the first feasible corner to the optimum, and how infeasibility shows.'}],
-      [{t:'note', kind:'def', head:'4.4 · Big-M', html:'One run with a penalty $M$ kept as a symbol.'}],
-      [{t:'note', kind:'def', head:'4.5 · In practice', html:'Sensitivity ranges and the algorithms solvers use.'}],
-      [{t:'note', kind:'def', head:'Running example', html:'$\\max z=15x_1+10x_2$ with $x_1\\le2$, $x_2\\le3$ and the link used to its capacity, $x_1+x_2=4$.'}]
+    {t:'stack', style:'--ts:1.6;gap:34px', items:[
+    {t:'note', kind:'warn', head:'Result 1', html:'<span style="color:var(--graphite)">Phase I minimizes the sum of the artificial variables. $W=0$ gives a feasible corner, and $W>0$ proves the program infeasible.</span>'},
+    {t:'note', kind:'warn', head:'Result 2', html:'<span style="color:var(--graphite)">Big-M reaches the same answer in one run. $M$ stays a symbol, and every entry $aM+b$ is compared by $a$ first.</span>'}
     ]}
   ], right:[
     {t:'fig', svg:()=>figRun(3, 'z')}

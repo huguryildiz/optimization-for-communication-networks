@@ -100,16 +100,12 @@ const SC = [
   {t:'eyebrow', text:'Module 7 · Network Flow Programming'},
   {t:'title', level:1, text:'Network Flow Programming'},
   {t:'lede', text:'A network problem becomes a linear program with one flow variable on each arc. With integral data, its optimal corner is integral.'},
-  /* the section cards on the left; on the right a figure of the module,
-     which playOpener() in 90_app.js draws in on arrival */
+  /* two results of the module on the left; on the right a figure of the
+     module, which playOpener() in 90_app.js draws in on arrival */
   {t:'cols', ratio:'c-6-6', vcenter:true, left:[
-    {t:'grid', cols:2, gap:'22px 26px', items:[
-      [{t:'note', kind:'def', head:'7.1 · Flow programs', html:'Arc flows, unit costs, bounds and a balance equation at every node.'}],
-      [{t:'note', kind:'def', head:'7.2 · Unimodularity', html:'Why a network LP returns whole numbers, and when it does not.'}],
-      [{t:'note', kind:'def', head:'7.3 · Three classics', html:'Transportation, assignment and transshipment problems.'}],
-      [{t:'note', kind:'def', head:'7.4 · Module 6 as LPs', html:'Shortest route, maximum flow, minimum cut and spanning tree as programs.'}],
-      [{t:'note', kind:'def', head:'Laboratory', html:'Edit supplies, demands and costs and watch the optimum stay integral.'}],
-      [{t:'note', kind:'def', head:'Running network', html:'Two gateways feed two cells through a hub, with costs and capacities on the links.'}]
+    {t:'stack', style:'--ts:1.6;gap:34px', items:[
+    {t:'note', kind:'warn', head:'Result 1', html:'<span style="color:var(--graphite)">A network flow program has one variable per arc and one balance row per node. Its constraint matrix is totally unimodular.</span>'},
+    {t:'note', kind:'warn', head:'Result 2', html:'<span style="color:var(--graphite)">With integral supplies, demands and bounds, every corner is integral, so the LP optimum needs no integer variables.</span>'}
     ]}
   ], right:[
     {t:'fig', svg:()=>figFlowF(N6, FN6, {cut:cutN6, aria:'The minimum cut of a network of six nodes'})}

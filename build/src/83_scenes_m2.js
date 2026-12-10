@@ -313,16 +313,12 @@ const SC = [
   {t:'eyebrow', text:'Module 2 · Linear Programming and the Graphical Method'},
   {t:'title', level:1, text:'Linear Programming and the Graphical Method'},
   {t:'lede', text:'A linear program has a linear objective and linear constraints. With two variables its feasible region can be drawn, and an optimum sits at a corner.'},
-  /* the section cards on the left; on the right a figure of the module,
-     which playOpener() in 90_app.js draws in on arrival */
+  /* two results of the module on the left; on the right a figure of the
+     module, which playOpener() in 90_app.js draws in on arrival */
   {t:'cols', ratio:'c-6-6', vcenter:true, left:[
-    {t:'grid', cols:2, gap:'22px 26px', items:[
-      [{t:'note', kind:'def', head:'2.1 · Elements', html:'Decision variables, objective and constraints of a linear program.'}],
-      [{t:'note', kind:'def', head:'2.2 · Graphical method', html:'The feasible region and the iso-profit lines.'}],
-      [{t:'note', kind:'def', head:'2.3 · Corner points', html:'The corner-point principle, multiple optima, unbounded and infeasible programs.'}],
-      [{t:'note', kind:'def', head:'2.4 · Assumptions', html:'Proportionality, additivity, divisibility and certainty.'}],
-      [{t:'note', kind:'def', head:'2.5 · Standard form', html:'One form for every linear program, and why the origin is a starting corner.'}],
-      [{t:'note', kind:'def', head:'Running example', html:'An access link that carries video and data traffic for the best revenue.'}]
+    {t:'stack', style:'--ts:1.6;gap:34px', items:[
+    {t:'note', kind:'warn', head:'Result 1', html:'<span style="color:var(--graphite)">If a linear program has an optimum, at least one corner point of its feasible region is optimal.</span>'},
+    {t:'note', kind:'warn', head:'Result 2', html:'<span style="color:var(--graphite)">A linear program can have one optimum, many optima along an edge, no optimum because $z$ grows without limit, or no feasible point at all.</span>'}
     ]}
   ], right:[
     {t:'fig', svg:()=>figCorners()}

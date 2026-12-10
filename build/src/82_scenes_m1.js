@@ -324,16 +324,12 @@ const SC = [
   {t:'eyebrow', text:'Module 1 · Introduction to Optimization'},
   {t:'title', level:1, text:'Introduction to Optimization'},
   {t:'lede', text:'An optimization model states a choice, a goal and the limits on the choice. This module builds such a model, checks it and names the families of models the course solves.'},
-  /* the section cards on the left; on the right a figure of the module,
-     which playOpener() in 90_app.js draws in on arrival */
+  /* two results of the module on the left; on the right a figure of the
+     module, which playOpener() in 90_app.js draws in on arrival */
   {t:'cols', ratio:'c-6-6', vcenter:true, left:[
-    {t:'grid', cols:2, gap:'22px 26px', items:[
-      [{t:'note', kind:'def', head:'1.1 · Optimization and its models', html:'What optimization is, where it came from, and a first model.'}],
-      [{t:'note', kind:'def', head:'1.2 · The optimization cycle', html:'Analysis, data, numerical methods, and why the process loops.'}],
-      [{t:'note', kind:'def', head:'1.3 · Checking a model', html:'Verification, validation and sensitivity analysis.'}],
-      [{t:'note', kind:'def', head:'1.4 · Model families', html:'Linear, network, integer and dynamic programs.'}],
-      [{t:'note', kind:'def', head:'1.5 · Summary', html:'A quick check and the results the module carries forward.'}],
-      [{t:'note', kind:'def', head:'Running example', html:'A ground station that downloads images and telemetry during one satellite pass.'}]
+    {t:'stack', style:'--ts:1.6;gap:34px', items:[
+    {t:'note', kind:'warn', head:'Result 1', html:'<span style="color:var(--graphite)">An optimization model states three things: the decisions, an objective to maximize or minimize, and the constraints every plan must meet.</span>'},
+    {t:'note', kind:'warn', head:'Result 2', html:'<span style="color:var(--graphite)">A model is checked twice. Verification asks whether the code solves the model as written. Validation asks whether the model describes the real problem.</span>'}
     ]}
   ], right:[
     {t:'fig', svg:()=>figCycle(4)}

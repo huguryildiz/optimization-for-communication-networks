@@ -263,16 +263,12 @@ const SC = [
   {t:'eyebrow', text:'Module 5 · Integer, Binary and Mixed-Integer Programming'},
   {t:'title', level:1, text:'Integer, Binary and Mixed-Integer Programming'},
   {t:'lede', text:'Some decisions are whole numbers or yes-or-no choices. Rounding an LP answer can fail, so branch and bound searches a tree of smaller problems.'},
-  /* the section cards on the left; on the right a figure of the module,
-     which playOpener() in 90_app.js draws in on arrival */
+  /* two results of the module on the left; on the right a figure of the
+     module, which playOpener() in 90_app.js draws in on arrival */
   {t:'cols', ratio:'c-6-6', vcenter:true, left:[
-    {t:'grid', cols:2, gap:'22px 26px', items:[
-      [{t:'note', kind:'def', head:'5.1 · Rounding', html:'Integer variables, the LP relaxation and why rounding its optimum fails.'}],
-      [{t:'note', kind:'def', head:'5.2 · Branch and bound', html:'Branching, bounding, node selection, pruning and fathoming.'}],
-      [{t:'note', kind:'def', head:'5.3 · Balas', html:'Implicit enumeration of a binary program.'}],
-      [{t:'note', kind:'def', head:'5.4 · Dakin', html:'Branch and bound with an LP relaxation at every node.'}],
-      [{t:'note', kind:'def', head:'5.5 · MIP modeling', html:'Either-or, $k$ out of $N$, discrete values, fixed charge, AND and OR.'}],
-      [{t:'note', kind:'def', head:'Running examples', html:'A radio-to-channel assignment and a base-station link plan.'}]
+    {t:'stack', style:'--ts:1.6;gap:34px', items:[
+    {t:'note', kind:'warn', head:'Result 1', html:'<span style="color:var(--graphite)">Rounding the LP optimum can break a constraint, or miss the best integer plan by far.</span>'},
+    {t:'note', kind:'warn', head:'Result 2', html:'<span style="color:var(--graphite)">The LP relaxation bounds every node of the branch-and-bound tree. A node whose bound is no better than the incumbent is pruned.</span>'}
     ]}
   ], right:[
     {t:'fig', svg:()=>figAsg()}

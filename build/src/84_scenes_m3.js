@@ -259,16 +259,12 @@ const SC = [
   {t:'eyebrow', text:'Module 3 · The Simplex Method'},
   {t:'title', level:1, text:'The Simplex Method'},
   {t:'lede', text:'The simplex method starts at a corner of the feasible region and moves to a better neighbouring corner until no neighbour is better.'},
-  /* the section cards on the left; on the right a figure of the module,
-     which playOpener() in 90_app.js draws in on arrival */
+  /* two results of the module on the left; on the right a figure of the
+     module, which playOpener() in 90_app.js draws in on arrival */
   {t:'cols', ratio:'c-6-6', vcenter:true, left:[
-    {t:'grid', cols:2, gap:'22px 26px', items:[
-      [{t:'note', kind:'def', head:'3.1 · Basic solutions', html:'Slack variables, basic and nonbasic variables, and basic feasible solutions.'}],
-      [{t:'note', kind:'def', head:'3.2 · One move', html:'The entering variable and the minimum-ratio test.'}],
-      [{t:'note', kind:'def', head:'3.3 · The tableau', html:'The simplex tableau, the pivot and the optimal tableau.'}],
-      [{t:'note', kind:'def', head:'3.4 · Special cases', html:'Ties, degeneracy, unboundedness and multiple optima.'}],
-      [{t:'note', kind:'def', head:'Running example', html:'The traffic-mix model: $\\max z=15x_1+10x_2$ with optimum $(2,2)$.'}],
-      [{t:'note', kind:'def', head:'Convention', html:'A maximization. Row $0$ holds the reduced costs. The tableau is optimal when no entry of row $0$ is negative.'}]
+    {t:'stack', style:'--ts:1.6;gap:34px', items:[
+    {t:'note', kind:'warn', head:'Result 1', html:'<span style="color:var(--graphite)">The simplex method moves from a feasible corner to an adjacent corner with a larger $z$. It stops when no adjacent corner is better.</span>'},
+    {t:'note', kind:'warn', head:'Result 2', html:'<span style="color:var(--graphite)">The minimum-ratio test picks the leaving variable, so every pivot keeps the solution feasible.</span>'}
     ]}
   ], right:[
     {t:'fig', svg:()=>figIter(2, true)}
