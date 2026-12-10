@@ -4,8 +4,10 @@
    (minimization, equality, >= rows, negative right-hand sides), Phase I with
    artificial variables, Phase II and the test for infeasibility, the Big-M
    method with M kept as a symbol, and sensitivity with the solvers used in
-   practice. The running model is max z = 5x1 + 4x2 with x1 <= 3, x2 <= 4 and
-   the power budget x1 + 2x2 = 9. Every number here is also stated on a slide
+   practice. The running model is max z = 15x1 + 10x2 with x1 <= 2, x2 <= 3 and
+   the link used to exactly its capacity, x1 + x2 = 4. Its first Phase I pivot
+   is a tie in row -W, and the run takes x2; Big-M breaks the same tie by the
+   constant parts and takes x1. Every number here is also stated on a slide
    and recomputed in verify/verify_m4.py.
 
    Each tableau is a table: the entering column is marked "in", the leaving
@@ -106,107 +108,113 @@ function tab(cols, t, cap, short){
 
 /* the running model: Phase I, then Phase II */
 const RUN = [
-  {B:['s_1','s_2','a_1'], w:'-1 -2 0 0 0 | -9', z:'-5 -4 0 0 0 | 0', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','1 2 0 0 1 | 9'], e:'x_2', l:'s_2',
-   ratio:['no limit','$4/1=4$','$9/2$']},
-  {B:['s_1','x_2','a_1'], w:'-1 0 0 2 0 | -1', z:'-5 0 0 4 0 | 16', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','1 0 0 -2 1 | 1'], e:'x_1', l:'a_1',
-   ratio:['$3/1=3$','no limit','$1/1=1$']},
-  {B:['s_1','x_2','x_1'], w:'0 0 0 0 1 | 0', z:'0 0 0 -6 5 | 21', R:['0 0 1 2 -1 | 2','0 1 0 1 0 | 4','1 0 0 -2 1 | 1']}];
+  {B:['s_1','s_2','a_1'], w:'-1 -1 0 0 0 | -4', z:'-15 -10 0 0 0 | 0', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','1 1 0 0 1 | 4'], e:'x_2', l:'s_2',
+   ratio:['no limit','$3/1=3$','$4/1=4$']},
+  {B:['s_1','x_2','a_1'], w:'-1 0 0 1 0 | -1', z:'-15 0 0 10 0 | 30', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','1 0 0 -1 1 | 1'], e:'x_1', l:'a_1',
+   ratio:['$2/1=2$','no limit','$1/1=1$']},
+  {B:['s_1','x_2','x_1'], w:'0 0 0 0 1 | 0', z:'0 0 0 -5 15 | 45', R:['0 0 1 1 -1 | 1','0 1 0 1 0 | 3','1 0 0 -1 1 | 1']}];
 const RUN2 = [
-  {B:['s_1','x_2','x_1'], z:'0 0 0 -6 | 21', R:['0 0 1 2 | 2','0 1 0 1 | 4','1 0 0 -2 | 1'], e:'s_2', l:'s_1',
-   ratio:['$2/2=1$','$4/1=4$','no limit']},
-  {B:['s_2','x_2','x_1'], z:'0 0 3 0 | 27', R:['0 0 1/2 1 | 1','0 1 -1/2 0 | 3','1 0 1 0 | 3']}];
-/* the same model by Big-M: first and last tableau, row 0 as aM + b */
+  {B:['s_1','x_2','x_1'], z:'0 0 0 -5 | 45', R:['0 0 1 1 | 1','0 1 0 1 | 3','1 0 0 -1 | 1'], e:'s_2', l:'s_1',
+   ratio:['$1/1=1$','$3/1=3$','no limit']},
+  {B:['s_2','x_2','x_1'], z:'0 0 5 0 | 50', R:['0 0 1 1 | 1','0 1 -1 0 | 2','1 0 1 0 | 2']}];
+/* the same model by Big-M: all three tableaux, row 0 as aM + b */
 const BIGM = [
-  {B:['s_1','s_2','a_1'], z:'-M-5 -2M-4 0 0 0 | -9M', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','1 2 0 0 1 | 9'], e:'x_2', l:'s_2',
-   ratio:['no limit','$4/1=4$','$9/2$']},
-  {B:['s_2','x_2','x_1'], z:'0 0 3 0 M+2 | 27', R:['0 0 1/2 1 -1/2 | 1','0 1 -1/2 0 1/2 | 3','1 0 1 0 0 | 3']}];
+  {B:['s_1','s_2','a_1'], z:'-M-15 -M-10 0 0 0 | -4M', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','1 1 0 0 1 | 4'], e:'x_1', l:'s_1',
+   ratio:['$2/1=2$','no limit','$4/1=4$']},
+  {B:['x_1','s_2','a_1'], z:'0 -M-10 M+15 0 0 | 30-2M', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','0 1 -1 0 1 | 2'], e:'x_2', l:'a_1',
+   ratio:['no limit','$3/1=3$','$2/1=2$']},
+  {B:['x_1','s_2','x_2'], z:'0 0 5 0 M+10 | 50', R:['1 0 1 0 0 | 2','0 0 1 1 -1 | 1','0 1 -1 0 1 | 2']}];
 /* the minimization of Chapter 2, solved as max(-z): its last tableau */
 const MINEND = {B:['s_2','x_2'], zl:'-z', z:'1 0 2 0 | -8', R:['2 0 -3 1 | 6','1 1 -1 0 | 4']};
 /* the infeasible variant: the last Phase I tableau */
-const INFEND = {B:['x_1','x_2','a_1'], w:'0 0 1 1 1 0 | -1', z:'0 0 5 4 0 0 | 31', R:['1 0 1 0 0 0 | 3','0 1 0 1 0 0 | 4','0 0 -1 -1 -1 1 | 1']};
+const INFEND = {B:['x_1','x_2','a_1'], w:'0 0 1 1 1 0 | -1', z:'0 0 15 10 0 0 | 60', R:['1 0 1 0 0 0 | 2','0 1 0 1 0 0 | 3','0 0 -1 -1 -1 1 | 1']};
 
 /* ---- figures ---------------------------------------------------------------- */
 const RLINES = [
-  {a:[1,0], b:3, label:'x1 = 3', lx:3.08, ly:5.3},
-  {a:[0,1], b:4, label:'x2 = 4', lx:4.3, ly:4.12},
-  {a:[1,2], b:9, label:'x1 + 2 x2 = 9', lx:3.3, ly:2.15, eq:true}];
-const figRun = () => lpFig({xr:[0,5.6], yr:[0,5.6], seg:[[1,4],[3,3]], lines:RLINES,
-  path:[[0,0],[0,4],[1,4],[3,3]], hollow:[[0,0,'W = 9'],[0,4,'W = 1',9,22]], dots:[[1,4,'W = 0']],
-  star:[3,3], slabel:'(3, 3), z = 27',
-  aria:'The running model: the feasible set is a segment of the power line, and the path reaches it at (1, 4)'});
+  {a:[1,0], b:2, label:'x1 = 2', lx:2.08, ly:4.5},
+  {a:[0,1], b:3, label:'x2 = 3', lx:3.7, ly:3.12},
+  {a:[1,1], b:4, label:'x1 + x2 = 4', lx:3.1, ly:1.2, eq:true}];
+const figRun = () => lpFig({xr:[0,4.8], yr:[0,4.8], seg:[[1,3],[2,2]], lines:RLINES,
+  path:[[0,0],[0,3],[1,3],[2,2]], hollow:[[0,0,'W = 4'],[0,3,'W = 1',9,22]], dots:[[1,3,'W = 0']],
+  star:[2,2], slabel:'(2, 2), z = 50',
+  aria:'The running model: the feasible set is a segment of the capacity line, and the path reaches it at (1, 3)'});
 const figMin = () => lpFig({xr:[0,6.6], yr:[0,5.4], region:[[0,5.4],[0,4],[3,1],[6,0],[6.6,0],[6.6,5.4]],
   lines:[{a:[1,1], b:4, label:'x1 + x2 = 4', lx:1.3, ly:3.3, ge:true}, {a:[1,3], b:6, label:'x1 + 3 x2 = 6', lx:4.6, ly:1.7, ge:true}],
   path:[[0,0],[0,2],[3,1],[0,4]], hollow:[[0,0,'W = 10'],[0,2,'W = 2']], dots:[[3,1,'z = 11']],
   star:[0,4], slabel:'(0, 4), z = 8',
   aria:'The minimization: Phase I reaches (3, 1), and Phase II moves along x1 + x2 = 4 to (0, 4)'});
-const figInf = () => lpFig({xr:[0,8.6], yr:[0,8.6], region:[[0,0],[3,0],[3,4],[0,4]],
-  lines:[{a:[1,0], b:3, label:'x1 = 3', lx:3.12, ly:8.1}, {a:[0,1], b:4, label:'x2 = 4', lx:6.6, ly:4.2},
-         {a:[1,1], b:8, label:'x1 + x2 = 8', lx:5.4, ly:3.0, ge:true}],
-  path:[[0,0],[3,0],[3,4]], hollow:[[0,0,'W = 8'],[3,0,'W = 5'],[3,4,'W = 1',-9]],
-  aria:'The infeasible variant: the box of the first two rows never reaches the line x1 + x2 = 8'});
+const figInf = () => lpFig({xr:[0,6.6], yr:[0,6.6], region:[[0,0],[2,0],[2,3],[0,3]],
+  lines:[{a:[1,0], b:2, label:'x1 = 2', lx:2.12, ly:6.1}, {a:[0,1], b:3, label:'x2 = 3', lx:5.0, ly:3.2},
+         {a:[1,1], b:6, label:'x1 + x2 = 6', lx:4.2, ly:2.4, ge:true}],
+  path:[[0,0],[2,0],[2,3]], hollow:[[0,0,'W = 6'],[2,0,'W = 4'],[2,3,'W = 1',-9]],
+  aria:'The infeasible variant: the box of the first two rows never reaches the line x1 + x2 = 6'});
 
 window.C4 = [
 
 {t:'h1', num:'CHAPTER 4', text:'Solving general linear programs'},
 {t:'p', lead:true, text:'The simplex method of Chapter 3 starts at the origin. A minimization, an equality, a $\\ge$ row or a negative right-hand side can remove that start. This chapter finds a first corner, or proves that none exists.'},
 {t:'p', text:'Two methods do this. Phase I solves a helper problem whose optimum is a feasible corner. The Big-M method folds the same helper into the objective with a large penalty. Both then continue with ordinary simplex pivots.'},
-{t:'p', text:'The running model keeps the traffic mix of the earlier chapters, but its link limit becomes a power budget that must be used exactly.'},
-{t:'eqbox', cap:'The running model', tex:'\\begin{aligned}\\max\\ z&=5x_1+4x_2\\\\\\text{s.t.}\\quad x_1&\\le 3\\\\x_2&\\le 4\\\\x_1+2x_2&=9\\\\x_1,\\,x_2&\\ge 0\\end{aligned}'},
+{t:'p', text:'The running model keeps the access link of Chapter 2: video $x_1$ and data $x_2$, with revenue $15$ and $10$ per unit. Now the link must be used to exactly its capacity $4$.'},
+{t:'eqbox', cap:'The running model', tex:'\\begin{aligned}\\max\\ z&=15x_1+10x_2\\\\\\text{s.t.}\\quad x_1&\\le 2\\\\x_2&\\le 3\\\\x_1+x_2&=4\\\\x_1,\\,x_2&\\ge 0\\end{aligned}'},
 
 /* ---------------------------------------------------------------- 4.1 */
 {t:'h2', num:'4.1', text:'Converting a general linear program'},
 {t:'p', text:'Standard form is a maximization with $\\le$ rows, non-negative right-hand sides and $x\\ge0$. Its origin is a feasible corner, and the slacks are its first basis. Each other form is converted, one feature at a time.'},
 {t:'h3', text:'Minimization'},
 {t:'p', text:'Lowering $z$ is the same move as raising $-z$. So $\\min z$ is solved as $\\max(-z)$, with every objective coefficient multiplied by $-1$.'},
-{t:'eq', tex:'\\min\\ z=6x_1+2x_2-5x_3\\quad\\Longleftrightarrow\\quad\\max\\ (-z)=-6x_1-2x_2+5x_3'},
+{t:'eq', tex:'\\min\\ z=12x_1+5x_2-7x_3\\quad\\Longleftrightarrow\\quad\\max\\ (-z)=-12x_1-5x_2+7x_3'},
 {t:'p', text:'The constraints and the optimal plan do not change. In the tableau the objective row is labelled $-z$, and its right-hand side (RHS) is the value of $-z$. So $z^{*}$ is minus the final RHS of that row.'},
 {t:'h3', text:'Equality constraints'},
-{t:'p', text:'An equality leaves no unused part to measure, so it gets no slack. Its row then has no basic variable at the start. In the running model the origin gives $0+2(0)=0$, which is $9$ short of the budget.'},
+{t:'p', text:'An equality leaves no unused part to measure, so it gets no slack. Its row then has no basic variable at the start. In the running model the origin gives $0+0=0$, which is $4$ short of the capacity.'},
 {t:'h3', text:'Greater-than constraints'},
 {t:'p', text:'A $\\ge$ row gets a <b>surplus variable</b>: the amount by which the left side exceeds the limit. It is subtracted.'},
-{t:'eq', tex:'2x_1+3x_2\\ge 12\\quad\\Longleftrightarrow\\quad 2x_1+3x_2-s_1=12,\\ \\ s_1\\ge0'},
-{t:'p', text:'At $(3,4)$ the surplus is $6+12-12=6$. At the origin it would be $-12$, which breaks $s_1\\ge0$. So a surplus cannot start the basis either.'},
+{t:'eq', tex:'3x_1+5x_2\\ge 20\\quad\\Longleftrightarrow\\quad 3x_1+5x_2-s_1=20,\\ \\ s_1\\ge0'},
+{t:'p', text:'At $(4,3)$ the surplus is $12+15-20=7$. At the origin it would be $-20$, which breaks $s_1\\ge0$. So a surplus cannot start the basis either.'},
+{t:'eq', tex:'3x_1+5x_2-s_1+a_1=20'},
+{t:'p', text:'The artificial variable $a_1$ of Section 4.2 gives the row its first basic variable. It starts at $20$.'},
 {t:'h3', text:'Negative right-hand sides'},
 {t:'p', text:'A row with a negative right-hand side is multiplied by $-1$ first. The inequality reverses.'},
-{t:'eq', tex:'x_1-x_2\\le -2\\quad\\Longleftrightarrow\\quad -x_1+x_2\\ge 2'},
-{t:'p', text:'A slack added to the row as written would start at $-2$. After the flip the row is a $\\ge$ row and is treated as one.'},
+{t:'eq', tex:'-3x_1+2x_2\\le -12\\quad\\Longleftrightarrow\\quad 3x_1-2x_2\\ge 12'},
+{t:'p', text:'A slack added to the row as written would start at $-12$. After the flip the row is a $\\ge$ row and is treated as one.'},
 {t:'ex', hd:'Example 4.1 &middot; Converting a model', rows:[
- ['Given','$\\min z=4x_1+5x_2$ with $x_1+x_2\\ge5$, $x_2=2$, $x_1\\le6$, $x\\ge0$.'],
+ ['Given','$\\min z=15x_1+10x_2$ with $x_1\\le2$, $x_2=3$, $x_1+x_2\\ge4$, $x\\ge0$.'],
  ['Find','The equation form and the number of artificial variables.'],
  ['Method','Convert the objective, then each row by its type.'],
- ['Solution','Maximize $-z=-4x_1-5x_2$. The rows become $x_1+x_2-s_1+a_1=5$, $x_2+a_2=2$ and $x_1+s_2=6$. Two artificials are needed: one for the $\\ge$ row and one for the equality.'],
- ['Check','At the origin the first basis $\\{a_1,a_2,s_2\\}$ has the values $5$, $2$ and $6$, all non-negative.']
+ ['Solution','Maximize $-z=-15x_1-10x_2$. The rows become $x_1+s_1=2$, $x_2+a_1=3$ and $x_1+x_2-s_2+a_2=4$. Two artificials are needed: one for the equality and one for the $\\ge$ row. Phase I minimizes $W=a_1+a_2$.'],
+ ['Check','At the origin the first basis $\\{s_1,a_1,a_2\\}$ has the values $2$, $3$ and $4$, all non-negative. So $W=3+4=7$.']
 ]},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: give a $\\ge$ row a slack with $+1$. At the origin it would be negative, so it cannot start the basis.'},
 
 /* ---------------------------------------------------------------- 4.2 */
 {t:'h2', num:'4.2', text:'Phase I'},
 {t:'p', text:'An <b>artificial variable</b> is added to each row that has no starting basic variable. It has no meaning in the model. A point is feasible only when every artificial is $0$.'},
-{t:'eq', tex:'\\begin{aligned}x_1+s_1&=3\\\\x_2+s_2&=4\\\\x_1+2x_2+a_1&=9\\end{aligned}'},
+{t:'eq', tex:'\\begin{aligned}x_1+s_1&=2\\\\x_2+s_2&=3\\\\x_1+x_2+a_1&=4\\end{aligned}'},
 {t:'p', text:'Phase I minimizes the total violation $W$, the sum of the artificials. It is solved as $\\max(-W)$, so the usual rules apply.'},
 {t:'eqbox', cap:'The Phase I problem', tex:'\\min\\ W=a_1+a_2+\\dots\\quad\\Longleftrightarrow\\quad\\max\\ (-W)', after:'At its optimum, $W=0$ gives a feasible corner, and $W>0$ proves that none exists.'},
 {t:'p', text:'Row $-W$ starts as $-W+a_1=0$. The basic $a_1$ must have $0$ in every objective row, so its row is subtracted. This makes the tableau proper.'},
 {t:'eq', tex:'R_W\\leftarrow R_W-R_3'},
-{t:'p', text:'Row $z$ is carried along below row $-W$. Phase II can then start from it without a new computation. Table 4.1 is the first tableau, at the origin with $W=9$.'},
-tab(CR, RUN[0], 'First Phase I tableau. $x_2$ enters with $-2$, the most negative entry of row $-W$. $s_2$ leaves with the smallest ratio $4$.', 'Running model, first Phase I tableau.'),
+{t:'p', text:'Row $z$ is carried along below row $-W$. Phase II can then start from it without a new computation. Table 4.1 is the first tableau, at the origin with $W=4$.'},
+{t:'p', text:'Row $-W$ has $-1$ under both $x_1$ and $x_2$. On a tie any of the tied columns may enter. This run takes $x_2$.'},
+tab(CR, RUN[0], 'First Phase I tableau. $x_2$ enters on the tie at $-1$ in row $-W$. $s_2$ leaves with the smallest ratio $3$.', 'Running model, first Phase I tableau.'),
 {t:'p', text:'The pivot element is $1$. The row operations clear the rest of the $x_2$ column, in both rows on top.'},
-{t:'eq', tex:'\\begin{aligned}R_W&\\leftarrow R_W+2R_2\\\\R_0&\\leftarrow R_0+4R_2\\\\R_3&\\leftarrow R_3-2R_2\\end{aligned}'},
-tab(CR, RUN[1], 'Second Phase I tableau, at $(0,4)$ with $W=1$. $x_1$ enters, and $a_1$ leaves with the ratio $1$.', 'Running model, second Phase I tableau.'),
-{t:'p', text:'The point $(0,4)$ still breaks the power line: $0+2(4)=8$. The second pivot removes the last unit of violation.'},
-{t:'eq', tex:'\\begin{aligned}R_W&\\leftarrow R_W+R_3\\\\R_0&\\leftarrow R_0+5R_3\\\\R_1&\\leftarrow R_1-R_3\\end{aligned}'},
-tab(CR, RUN[2], 'End of Phase I. Row $-W$ has no negative entry and RHS $0$, so $W=0$ at the corner $(1,4)$, with $z=21$.', 'Running model, end of Phase I.'),
+{t:'eq', tex:'\\begin{aligned}R_W&\\leftarrow R_W+R_2\\\\R_0&\\leftarrow R_0+10R_2\\\\R_3&\\leftarrow R_3-R_2\\end{aligned}'},
+tab(CR, RUN[1], 'Second Phase I tableau, at $(0,3)$ with $W=1$. $x_1$ enters, and $a_1$ leaves with the ratio $1$.', 'Running model, second Phase I tableau.'),
+{t:'p', text:'The point $(0,3)$ still breaks the capacity line: $0+3=3$. The second pivot removes the last unit of violation.'},
+{t:'eq', tex:'\\begin{aligned}R_W&\\leftarrow R_W+R_3\\\\R_0&\\leftarrow R_0+15R_3\\\\R_1&\\leftarrow R_1-R_3\\end{aligned}'},
+tab(CR, RUN[2], 'End of Phase I. Row $-W$ has no negative entry and RHS $0$, so $W=0$ at the corner $(1,3)$, with $z=45$.', 'Running model, end of Phase I.'),
+{t:'p', text:'Taking $x_1$ on the tie gives another path. Then $s_1$ leaves first, and Phase I ends at $(2,2)$ after two pivots.'},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: leave row $-W$ as $-W+a_1=0$. The first pivot is then chosen from a row that is not proper, and the run goes wrong.'},
 
 /* ---------------------------------------------------------------- 4.3 */
 {t:'h2', num:'4.3', text:'Phase II and infeasibility'},
 {t:'p', text:'Phase II drops row $-W$ and every artificial column. The basis found by Phase I is feasible, and row $z$ is already priced for it.'},
 {t:'p', text:'An artificial can still be basic at level $0$ when Phase I ends. Pivot it out on any nonzero entry of its row first. If the row has no such entry, the row is redundant and is dropped.'},
-tab(C2, RUN2[0], 'First Phase II tableau, at $(1,4)$. $s_2$ enters with $-6$, and $s_1$ leaves with the ratio $1$.', 'Running model, first Phase II tableau.'),
-{t:'p', text:'The pivot element is $2$, so the pivot row is divided by $2$ first.'},
-{t:'eq', tex:'\\begin{aligned}R_1&\\leftarrow R_1\\div 2\\\\R_0&\\leftarrow R_0+6R_1\\\\R_2&\\leftarrow R_2-R_1\\\\R_3&\\leftarrow R_3+2R_1\\end{aligned}'},
-tab(C2, RUN2[1], 'Optimal tableau. Row $z$ has no negative entry: $\\mathbf x^{*}=(3,3)$, $s_2=1$ and $z^{*}=27$.', 'Running model, optimal tableau.'),
-{t:'p', text:'Raising $s_2$ frees the limit $x_2\\le4$. The plan slides down the power line until $x_1\\le3$ stops it.'},
-{t:'fig', svg:()=>narrow(figRun(),62), cap:'The running model. The feasible set is the thick segment of the power line. Hollow points still have a positive artificial. Phase I reaches the segment at $(1,4)$, and Phase II moves along it to $(3,3)$.', short:'Both phases on the running model.'},
+tab(C2, RUN2[0], 'First Phase II tableau, at $(1,3)$. $s_2$ enters with $-5$, and $s_1$ leaves with the ratio $1$.', 'Running model, first Phase II tableau.'),
+{t:'p', text:'The pivot element is $1$. The row operations clear the rest of the $s_2$ column.'},
+{t:'eq', tex:'\\begin{aligned}R_0&\\leftarrow R_0+5R_1\\\\R_2&\\leftarrow R_2-R_1\\\\R_3&\\leftarrow R_3+R_1\\end{aligned}'},
+tab(C2, RUN2[1], 'Optimal tableau. Row $z$ has no negative entry: $\\mathbf x^{*}=(2,2)$, $s_2=1$ and $z^{*}=50$.', 'Running model, optimal tableau.'),
+{t:'p', text:'Raising $s_2$ frees the limit $x_2\\le3$. The plan slides down the capacity line until $x_1\\le2$ stops it.'},
+{t:'fig', svg:()=>narrow(figRun(),62), cap:'The running model. The feasible set is the thick segment of the capacity line. Hollow points still have a positive artificial. Phase I reaches the segment at $(1,3)$, and Phase II moves along it to $(2,2)$.', short:'Both phases on the running model.'},
 {t:'ex', hd:'Example 4.2 &middot; A minimization in two phases', rows:[
  ['Given','$\\min z=3x_1+2x_2$ with $x_1+x_2\\ge4$, $x_1+3x_2\\ge6$, $x\\ge0$.'],
  ['Find','The first feasible corner and the optimum.'],
@@ -218,22 +226,27 @@ tab(C2, MINEND, 'Final tableau of Example 4.2. Row $-z$ has RHS $-8$, so $z^{*}=
 {t:'fig', svg:()=>narrow(figMin(),62), cap:'The minimization of Example 4.2. Phase I goes $(0,0)\\to(0,2)\\to(3,1)$, and Phase II moves along $x_1+x_2=4$ to $(0,4)$.', short:'Both phases on the minimization.'},
 {t:'h3', text:'Detecting infeasibility'},
 {t:'p', text:'If Phase I reaches its optimum with $W>0$, no point meets every constraint, and Phase II never starts. Only the optimal value decides: a positive $W$ in the middle of Phase I says nothing yet.'},
-{t:'p', text:'Replace the budget by $x_1+x_2\\ge8$. With $x_1\\le3$ and $x_2\\le4$ the sum is at most $7$. Phase I enters $x_1$, then $x_2$, and stops at $(3,4)$.'},
+{t:'p', text:'Replace the capacity row by $x_1+x_2\\ge6$. With $x_1\\le2$ and $x_2\\le3$ the sum is at most $5$. At the origin $W=6$.'},
+{t:'p', text:'Row $-W$ ties at $-1$ under $x_1$ and $x_2$, and this run takes the smaller index. $x_1$ enters with ratios $2$ and $6$, and $s_1$ leaves: $W=4$. Then $x_2$ enters with ratios $3$ and $4$, and $s_2$ leaves: $W=1$ at $(2,3)$.'},
 tab(CI, INFEND, 'The last Phase I tableau of the infeasible variant. Row $-W$ has no negative entry, but its RHS is $-1$: $W^{*}=1>0$.', 'Infeasible variant, end of Phase I.'),
-{t:'fig', svg:()=>narrow(figInf(),58), cap:'The infeasible variant. The shaded box meets the first two rows, but it never reaches $x_1+x_2=8$. Phase I stops at $(3,4)$ with $W=1$.', short:'An infeasible program.'},
+{t:'fig', svg:()=>narrow(figInf(),58), cap:'The infeasible variant. The shaded box meets the first two rows, but it never reaches $x_1+x_2=6$. Phase I stops at $(2,3)$ with $W=1$.', short:'An infeasible program.'},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: call a program infeasible when $W$ is still positive before the Phase I optimum. Pivot until row $-W$ has no negative entry, then read $W$.'},
 
 /* ---------------------------------------------------------------- 4.4 */
 {t:'h2', num:'4.4', text:'The Big-M method'},
 {t:'p', text:'The Big-M method keeps one objective. Each artificial is charged a penalty $M$, larger than any other number in the problem.'},
-{t:'eq', tex:'\\max\\ z=5x_1+4x_2-Ma_1'},
+{t:'eq', tex:'\\max\\ z=15x_1+10x_2-Ma_1'},
 {t:'p', text:'$M$ stays a symbol. Each entry of row $0$ is written $aM+b$. Two entries are compared by $a$ first, and by $b$ only when the $a$ parts are equal. So $-2M-4$ is more negative than $-M-5$.'},
-{t:'p', text:'Row $0$ starts as $z-5x_1-4x_2+Ma_1=0$. Clearing the basic $a_1$ subtracts $M$ times its row.'},
+{t:'p', text:'Row $0$ starts as $z-15x_1-10x_2+Ma_1=0$. Clearing the basic $a_1$ subtracts $M$ times its row.'},
 {t:'eq', tex:'R_0\\leftarrow R_0-M\\,R_3'},
-tab(CR, BIGM[0], 'First Big-M tableau. $x_2$ enters with $-2M-4$, whose $M$ part is the most negative. $s_2$ leaves with the ratio $4$.', 'Running model, first Big-M tableau.'),
-{t:'p', text:'The $M$ parts of row $0$ are row $-W$ of Phase I. While they are nonzero, they choose the column. So Big-M takes the same pivots here: $x_2$ for $s_2$, $x_1$ for $a_1$, then $s_2$ for $s_1$. The values are $-9M$, $16-M$, $21$ and $27$.'},
-tab(CR, BIGM[1], 'Final Big-M tableau. No entry is negative. The column $a_1$ holds $M+2$, so $a_1$ never returns.', 'Running model, final Big-M tableau.'),
-{t:'p', text:'Infeasibility shows in the same way. If the tableau is optimal and an artificial is still positive, no feasible point exists. On the infeasible variant the run stops at $(3,4)$ with $a_1=1$ and $z=31-M$.'},
+{t:'p', text:'The $M$ parts of row $0$ are row $-W$ of Phase I, and here they tie at $-1$. The constant parts then decide: $-15$ is more negative than $-10$. So Big-M takes $x_1$, where the two-phase run took $x_2$.'},
+tab(CR, BIGM[0], 'First Big-M tableau. $x_1$ enters with $-M-15$. $s_1$ leaves with the smallest ratio $2$.', 'Running model, first Big-M tableau.'),
+{t:'eq', tex:'R_0\\leftarrow R_0+(M+15)\\,R_1'},
+tab(CR, BIGM[1], 'Second Big-M tableau, at $(2,0)$ with $a_1=2$. $x_2$ enters with $-M-10$, and $a_1$ leaves with the smallest ratio $2$.', 'Running model, second Big-M tableau.'),
+{t:'eq', tex:'R_0\\leftarrow R_0+(M+10)\\,R_3'},
+tab(CR, BIGM[2], 'Final Big-M tableau. No entry is negative. The column $a_1$ holds $M+10$, so $a_1$ never returns.', 'Running model, final Big-M tableau.'),
+{t:'p', text:'The values are $-4M$, $30-2M$ and $50$. Big-M reaches $(2,2)$ by way of $(2,0)$, in one pivot fewer than the two-phase run.'},
+{t:'p', text:'Infeasibility shows in the same way. If the tableau is optimal and an artificial is still positive, no feasible point exists. On the infeasible variant the run stops at $(2,3)$ with $a_1=1$ and $z=60-M$.'},
 {t:'box', kind:'warn', hd:'A numeric $M$', html:'A solver that puts a number in place of $M$ meets two risks. A value too small leaves an artificial positive and gives a wrong optimum. A very large value loses digits to round-off.'},
 
 /* ---------------------------------------------------------------- 4.5 */
@@ -242,20 +255,20 @@ tab(CR, BIGM[1], 'Final Big-M tableau. No entry is negative. The column $a_1$ ho
 {t:'p', text:'The <b>shadow price</b> of a row is the gain in $z^{*}$ from one more unit of its right-hand side, while the optimal basis stays feasible. A row with unused room has price $0$.'},
 {t:'table', cap:'Shadow prices of the running model, read from its optimal tableaux.', short:'Shadow prices of the running model.',
  head:['Row','Price','Read from'],
- rows:[['$x_1\\le3$','$3$','row $z$, column $s_1$'],['$x_2\\le4$','$0$','$s_2=1$ is basic'],['$x_1+2x_2=9$','$2$','Big-M column $a_1$: $M+2$']]},
-{t:'p', text:'A budget of $10$ gives the plan $(3,\\tfrac{7}{2})$ and $z^{*}=27+2=29$, as the price of $2$ predicts.'},
+ rows:[['$x_1\\le2$','$5$','row $z$, column $s_1$'],['$x_2\\le3$','$0$','$s_2=1$ is basic'],['$x_1+x_2=4$','$10$','Big-M column $a_1$: $M+10$']]},
+{t:'p', text:'A capacity of $5$ gives the plan $(2,3)$ and $z^{*}=50+10=60$, as the price of $10$ predicts.'},
 {t:'h3', text:'Range of a right-hand side'},
-{t:'p', text:'Write $b_1=3+\\Delta$. The new RHS is the old one plus $\\Delta$ times the column $s_1$ of the optimal tableau. The basis stays optimal while every basic value stays non-negative.'},
-{t:'eq', tex:'\\begin{aligned}s_2&=1+\\tfrac{1}{2}\\Delta\\ge0&&\\Rightarrow\\Delta\\ge-2\\\\x_2&=3-\\tfrac{1}{2}\\Delta\\ge0&&\\Rightarrow\\Delta\\le6\\\\x_1&=3+\\Delta\\ge0&&\\Rightarrow\\Delta\\ge-3\\end{aligned}'},
-{t:'p', text:'So $-2\\le\\Delta\\le6$, that is $1\\le b_1\\le9$. Inside the range $z^{*}=27+3\\Delta$: $b_1=1$ gives $21$, and $b_1=9$ gives $45$.'},
+{t:'p', text:'Write $b_1=2+\\Delta$. The new RHS is the old one plus $\\Delta$ times the column $s_1$ of the optimal tableau. The basis stays optimal while every basic value stays non-negative.'},
+{t:'eq', tex:'\\begin{aligned}s_2&=1+\\Delta\\ge0&&\\Rightarrow\\Delta\\ge-1\\\\x_2&=2-\\Delta\\ge0&&\\Rightarrow\\Delta\\le2\\\\x_1&=2+\\Delta\\ge0&&\\Rightarrow\\Delta\\ge-2\\end{aligned}'},
+{t:'p', text:'So $-1\\le\\Delta\\le2$, that is $1\\le b_1\\le4$. Inside the range $z^{*}=50+5\\Delta$: $b_1=1$ gives $45$, and $b_1=4$ gives $60$.'},
 {t:'h3', text:'Range of an objective coefficient'},
-{t:'p', text:'A change in a cost changes row $z$, never the RHS. With $c_1=5+\\delta$ only the nonbasic columns move. The entry under $s_1$ becomes $3+\\delta$, so the plan stays optimal for $\\delta\\ge-3$, that is $c_1\\ge2$.'},
-{t:'p', text:'At $c_1=2$ the objective lines run parallel to the power line, and both ends of the segment tie. Below $2$ the optimum moves to $(1,4)$.'},
+{t:'p', text:'A change in a cost changes row $z$, never the RHS. With $c_1=15+\\delta$ only the nonbasic columns move. The entry under $s_1$ becomes $5+\\delta$, so the plan stays optimal for $\\delta\\ge-5$, that is $c_1\\ge10$.'},
+{t:'p', text:'At $c_1=10$ the objective lines run parallel to the capacity line, and both ends of the segment tie. Below $10$ the optimum moves to $(1,3)$.'},
 {t:'h3', text:'Algorithms and solvers'},
 {t:'ul', items:['<b>Revised simplex</b> keeps $B^{-1}$, not the whole tableau.','<b>Dual simplex</b> keeps row $0$ optimal and repairs feasibility. It restarts well after a right-hand side changes.','<b>Interior-point methods</b> take a few expensive steps through the inside of the region. They suit very large models.']},
 {t:'p', text:'Around the iterations a solver runs presolve, which removes redundant rows and fixed variables, and scaling, which evens out coefficient sizes. A warm start reuses an earlier basis.'},
 {t:'p', text:'An infeasible model can come with an <b>irreducible infeasible subset</b> (IIS). It is a set of constraints that cannot hold together, while removing any one of them makes the rest feasible. It is minimal in that sense, but it need not have the fewest constraints of all such sets. In the infeasible variant every pair of rows can hold, so the IIS is all three rows.'},
-{t:'box', kind:'err', hd:'Common error', html:'Common error: use a shadow price outside its range. Beyond $b_1=9$ the basis changes, and one more unit of $b_1$ adds nothing.'}
+{t:'box', kind:'err', hd:'Common error', html:'Common error: use a shadow price outside its range. Beyond $b_1=4$ the basis changes, and one more unit of $b_1$ adds nothing.'}
 
 ];
 })();

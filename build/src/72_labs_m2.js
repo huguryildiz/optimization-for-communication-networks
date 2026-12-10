@@ -33,10 +33,10 @@ Object.assign(LABS, (function(){
      the answer at the starting state; verify/ re-solves each case from c and
      rows and compares it with `ans` (exposed as LABS.G2.cases). */
   const CASES = {
-    mix:  { name:'Traffic mix', c:[5,4], view:[[0,5.6],[0,5.6]], ans:{x:[3,2], z:23}, rows:[
-            {a:[1,0], rel:'<=', b:3, lo:0, hi:5}, {a:[0,1], rel:'<=', b:4, lo:0, hi:5}, {a:[1,1], rel:'<=', b:5, lo:1, hi:8}] },
-    tie:  { name:'Tie', c:[4,4], view:[[0,5.6],[0,5.6]], ans:{xs:[[1,4],[3,2]], z:20}, rows:[
-            {a:[1,0], rel:'<=', b:3, lo:0, hi:5}, {a:[0,1], rel:'<=', b:4, lo:0, hi:5}, {a:[1,1], rel:'<=', b:5, lo:1, hi:8}] },
+    mix:  { name:'Traffic mix', c:[15,10], view:[[0,5.6],[0,5.6]], ans:{x:[2,2], z:50}, rows:[
+            {a:[1,0], rel:'<=', b:2, lo:0, hi:5}, {a:[0,1], rel:'<=', b:3, lo:0, hi:5}, {a:[1,1], rel:'<=', b:4, lo:1, hi:8}] },
+    tie:  { name:'Tie', c:[10,10], view:[[0,5.6],[0,5.6]], ans:{xs:[[1,3],[2,2]], z:40}, rows:[
+            {a:[1,0], rel:'<=', b:2, lo:0, hi:5}, {a:[0,1], rel:'<=', b:3, lo:0, hi:5}, {a:[1,1], rel:'<=', b:4, lo:1, hi:8}] },
     unb:  { name:'Unbounded', c:[1,1], view:[[0,5],[0,4]], ans:{status:'unbounded'}, rows:[
             {a:[-1,1], rel:'<=', b:1, lo:0, hi:3}, {a:[1,-2], rel:'<=', b:2, lo:0, hi:4}, {a:[1,1], rel:'>=', b:1, lo:0, hi:4}] },
     inf:  { name:'Infeasible', c:[1,1], view:[[0,6.4],[0,4]], ans:{status:'infeasible'}, rows:[
@@ -45,7 +45,7 @@ Object.assign(LABS, (function(){
   const STEP = 0.5;                       /* the step of every right-hand side */
   const SIGN = [{a:[-1,0], rel:'<=', b:0}, {a:[0,-1], rel:'<=', b:0}];
 
-  let st = { k:'mix', b:[3,4,5], c:[5,4] };
+  let st = { k:'mix', b:[2,3,4], c:[15,10] };
   const load = k => { st = { k, b:CASES[k].rows.map(r=>r.b), c:CASES[k].c.slice() }; };
 
   /* the model as the solver and the geometry read it */
@@ -197,7 +197,7 @@ Object.assign(LABS, (function(){
     const cs = CASES[st.k];
     if(key[0] === 'b'){ const i = +key[1]-1, r = cs.rows[i];
       st.b[i] = Math.min(r.hi, Math.max(r.lo, Math.round(v/STEP)*STEP)); }
-    else st.c[key === 'c1' ? 0 : 1] = Math.min(10, Math.max(0, Math.round(v)));
+    else st.c[key === 'c1' ? 0 : 1] = Math.min(20, Math.max(0, Math.round(v)));
   }
 
   const ctrl = (k, label, lo, hi, step, v) => `<div class="ctrl"><label for="lp-${k}">${label}
@@ -216,9 +216,9 @@ Object.assign(LABS, (function(){
           <div class="seg lp-case" role="group" aria-label="Starting case">${Object.entries(CASES).map(([k,c])=>
             `<button type="button" data-seg="case" data-val="${k}" aria-pressed="${k==='mix'}">${c.name}</button>`).join('')}</div>
           <div class="ctrls lp-ctrls">
-            ${ctrl('b1','Line (1) $b_1$',0,5,STEP,3)}${ctrl('c1','Objective $c_1$',0,10,1,5)}
-            ${ctrl('b2','Line (2) $b_2$',0,5,STEP,4)}${ctrl('c2','Objective $c_2$',0,10,1,4)}
-            ${ctrl('b3','Line (3) $b_3$',1,8,STEP,5)}
+            ${ctrl('b1','Line (1) $b_1$',0,5,STEP,2)}${ctrl('c1','Objective $c_1$',0,20,1,15)}
+            ${ctrl('b2','Line (2) $b_2$',0,5,STEP,3)}${ctrl('c2','Objective $c_2$',0,20,1,10)}
+            ${ctrl('b3','Line (3) $b_3$',1,8,STEP,4)}
           </div>
           <div class="lp-twin"></div>
           <div class="derive stack"></div>

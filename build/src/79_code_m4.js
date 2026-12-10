@@ -30,7 +30,7 @@ const CODE_M4 = {
   py:`import pulp
 
 def solve(sense, sign):
-    prob = pulp.LpProblem("power", sense)
+    prob = pulp.LpProblem("min_cost", sense)
     x1 = pulp.LpVariable("x1", lowBound=0)
     x2 = pulp.LpVariable("x2", lowBound=0)
     prob += sign*(3*x1 + 2*x2)          # objective z, or -z
@@ -47,31 +47,31 @@ print(f"recovered:  z* = -({zneg:g}) = {-zneg:g}")`},
 
 'conv-eq': {
   title:'An equality row',
-  what:'Solves the running model with the power budget $x_1+2x_2=9$ and shows that the origin breaks it.',
-  try:'Change the budget from $9$ to $10$. Predict which limit still binds.',
-  out:"status: Optimal\nx* = (3, 3), z* = 27\npower row at the origin: 0 + 2*0 = 0 but it must equal 9\nso a_1 starts at 9",
+  what:'Solves the running model with the link used to exactly its capacity, $x_1+x_2=4$, and shows that the origin breaks that row.',
+  try:'Change the capacity from $4$ to $5$. Predict which limits bind.',
+  out:"status: Optimal\nx* = (2, 2), z* = 50\ncapacity row at the origin: 0 + 0 = 0 but it must equal 4\nso a_1 starts at 4",
   py:`import pulp
 
-prob = pulp.LpProblem("power_budget", pulp.LpMaximize)
+prob = pulp.LpProblem("full_link", pulp.LpMaximize)
 x1 = pulp.LpVariable("x1", lowBound=0)
 x2 = pulp.LpVariable("x2", lowBound=0)
-prob += 5*x1 + 4*x2
-prob += x1 <= 3, "video"
-prob += x2 <= 4, "data"
-prob += x1 + 2*x2 == 9, "power"            # an equality: no slack
+prob += 15*x1 + 10*x2
+prob += x1 <= 2, "video"
+prob += x2 <= 3, "data"
+prob += x1 + x2 == 4, "capacity"           # an equality: no slack
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 
 print("status:", pulp.LpStatus[prob.status])
 print(f"x* = ({x1.value():g}, {x2.value():g}), z* = {pulp.value(prob.objective):g}")
-# the violation of the power row at the origin is what a_1 must absorb
-print("power row at the origin: 0 + 2*0 =", 0 + 2*0, "but it must equal 9")
-print("so a_1 starts at", 9 - 0 - 2*0)`},
+# the violation of the capacity row at the origin is what a_1 must absorb
+print("capacity row at the origin: 0 + 0 =", 0 + 0, "but it must equal 4")
+print("so a_1 starts at", 4 - 0 - 0)`},
 
 'conv-neg': {
   title:'A negative right-hand side',
-  what:'Solves a model with $x_1-x_2\\le-2$, then with the row multiplied by $-1$, $-x_1+x_2\\ge2$. The answers agree.',
-  try:'Change $-2$ to $-4$. Predict whether the optimal plan moves.',
-  out:" x1 - x2 <= -2:  x* = (1, 5), z* = 17\n-x1 + x2 >= 2:  x* = (1, 5), z* = 17",
+  what:'Solves $\\max z=2x_1+3x_2$ with $x_1+x_2\\le9$ and $-3x_1+2x_2\\le-12$, then with that row multiplied by $-1$, $3x_1-2x_2\\ge12$. The answers agree.',
+  try:'Change $-12$ to $-17$. Predict whether the optimal plan moves.',
+  out:"-3x1 + 2x2 <= -12:  x* = (6, 3), z* = 21\n 3x1 - 2x2 >= 12:   x* = (6, 3), z* = 21",
   py:`import pulp
 
 def solve(flipped):
@@ -79,57 +79,57 @@ def solve(flipped):
     x1 = pulp.LpVariable("x1", lowBound=0)
     x2 = pulp.LpVariable("x2", lowBound=0)
     prob += 2*x1 + 3*x2
-    prob += x1 + x2 <= 6
+    prob += x1 + x2 <= 9
     if flipped:
-        prob += -x1 + x2 >= 2           # multiplied by -1: the sign flips
+        prob += 3*x1 - 2*x2 >= 12       # multiplied by -1: the sign flips
     else:
-        prob += x1 - x2 <= -2           # as written
-    prob += x2 <= 5
+        prob += -3*x1 + 2*x2 <= -12     # as written
     prob.solve(pulp.HiGHS(msg=False, threads=1))
     return x1.value(), x2.value(), pulp.value(prob.objective)
 
 for flipped in (False, True):
     a, b, z = solve(flipped)
-    form = "-x1 + x2 >= 2" if flipped else " x1 - x2 <= -2"
-    print(f"{form}:  x* = ({a:g}, {b:g}), z* = {z:g}")`},
+    form = " 3x1 - 2x2 >= 12: " if flipped else "-3x1 + 2x2 <= -12:"
+    print(f"{form}  x* = ({a:g}, {b:g}), z* = {z:g}")`},
 
 'p1-model': {
   title:'The Phase I problem itself',
   what:'Writes the running model in equation form with the artificial $a_1$, and solves $\\min W=a_1$ with PuLP.',
-  try:'Change the budget to $13$, above what $x_1\\le3$ and $x_2\\le4$ allow. Predict $W^{*}$.',
+  try:'Change the capacity to $6$, above what $x_1\\le2$ and $x_2\\le3$ allow. Predict $W^{*}$.',
   out:"W* = 0\npoint found satisfies every row: True\nverdict: feasible corner found",
   py:`import pulp
 
-# equation form: slacks s1, s2 and the artificial a1 of the power row
+# equation form: slacks s1, s2 and the artificial a1 of the capacity row
 prob = pulp.LpProblem("phase_one", pulp.LpMinimize)
 v = {n: pulp.LpVariable(n, lowBound=0) for n in ["x1", "x2", "s1", "s2", "a1"]}
 prob += v["a1"]                                   # W = a1
-prob += v["x1"] + v["s1"] == 3
-prob += v["x2"] + v["s2"] == 4
-prob += v["x1"] + 2*v["x2"] + v["a1"] == 9
+prob += v["x1"] + v["s1"] == 2
+prob += v["x2"] + v["s2"] == 3
+prob += v["x1"] + v["x2"] + v["a1"] == 4
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 
 W = pulp.value(prob.objective)
 x = (v["x1"].value(), v["x2"].value())
 print(f"W* = {W:g}")
-ok = x[0] <= 3 and x[1] <= 4 and abs(x[0] + 2*x[1] - 9) < 1e-9
+ok = x[0] <= 2 and x[1] <= 3 and abs(x[0] + x[1] - 4) < 1e-9
 print("point found satisfies every row:", ok)
 print("verdict:", "feasible corner found" if W < 1e-9 else "infeasible")`},
 
 'p1-tableau': {
   title:'Phase I by tableau',
-  what:'Pivots row $-W$ of the running model with exact fractions and prints $W$ and the basis after each pivot. PuLP then gives $z^{*}$.',
-  try:'Start with $x_1$ entering instead of $x_2$. Predict how many pivots Phase I needs.',
-  out:"x2 enters: basis ['s1', 'x2', 'a1'], W = 1\nx1 enters: basis ['s1', 'x2', 'x1'], W = 0\nPhase II will reach z* = 27.0",
+  what:'Pivots row $-W$ of the running model with exact fractions and prints $W$ and the basis after each pivot. On the tie at $-1$ it takes $x_2$, as the run does. PuLP then gives $z^{*}$.',
+  try:'Break the tie the other way, with $x_1$ entering first. Predict the corner where Phase I ends.',
+  out:"x2 enters: basis ['s1', 'x2', 'a1'], W = 1\nx1 enters: basis ['s1', 'x2', 'x1'], W = 0\nPhase II will reach z* = 50.0",
   py:`from fractions import Fraction as F
 import pulp
 
 cols = ["x1", "x2", "s1", "s2", "a1"]
-R = [[F(v) for v in r] for r in ([1,0,1,0,0,3], [0,1,0,1,0,4], [1,2,0,0,1,9])]
-w = [F(v) for v in (-1, -2, 0, 0, 0, -9)]       # row -W after R_W - R_3
+R = [[F(v) for v in r] for r in ([1,0,1,0,0,2], [0,1,0,1,0,3], [1,1,0,0,1,4])]
+w = [F(v) for v in (-1, -1, 0, 0, 0, -4)]       # row -W after R_W - R_3
 B = ["s1", "s2", "a1"]
 while min(w[:-1]) < 0:
-    j = w.index(min(w[:-1]))                      # most negative enters
+    low = min(w[:-1])                              # most negative enters
+    j = max(k for k in range(5) if w[k] == low)   # on a tie, the last such column
     r = min((R[i][-1] / R[i][j], i) for i in range(3) if R[i][j] > 0)[1]
     R[r] = [v / R[r][j] for v in R[r]]
     for i in range(3):
@@ -140,41 +140,41 @@ while min(w[:-1]) < 0:
 
 prob = pulp.LpProblem("mix", pulp.LpMaximize)
 x1, x2 = pulp.LpVariable("x1", 0), pulp.LpVariable("x2", 0)
-prob += 5*x1 + 4*x2; prob += x1 <= 3; prob += x2 <= 4; prob += x1 + 2*x2 == 9
+prob += 15*x1 + 10*x2; prob += x1 <= 2; prob += x2 <= 3; prob += x1 + x2 == 4
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print("Phase II will reach z* =", pulp.value(prob.objective))`},
 
 'p1-infeas': {
   title:'Phase I on an infeasible program',
-  what:'Solves the Phase I problem of $x_1\\le3$, $x_2\\le4$, $x_1+x_2\\ge8$. Its optimum $W^{*}=1$ is the shortfall.',
-  try:'Change $8$ to $7$. Predict $W^{*}$.',
-  out:"W* = 1\nx1 + x2 reaches 7 of the 8 required\nverdict: infeasible: Phase II never starts",
+  what:'Solves the Phase I problem of $x_1\\le2$, $x_2\\le3$, $x_1+x_2\\ge6$. Its optimum $W^{*}=1$ is the shortfall.',
+  try:'Change $6$ to $5$. Predict $W^{*}$.',
+  out:"W* = 1\nx1 + x2 reaches 5 of the 6 required\nverdict: infeasible: Phase II never starts",
   py:`import pulp
 
 prob = pulp.LpProblem("phase_one", pulp.LpMinimize)
 v = {n: pulp.LpVariable(n, lowBound=0) for n in ["x1", "x2", "s1", "s2", "s3", "a1"]}
 prob += v["a1"]                                   # W = a1
-prob += v["x1"] + v["s1"] == 3
-prob += v["x2"] + v["s2"] == 4
-prob += v["x1"] + v["x2"] - v["s3"] + v["a1"] == 8   # surplus s3, artificial a1
+prob += v["x1"] + v["s1"] == 2
+prob += v["x2"] + v["s2"] == 3
+prob += v["x1"] + v["x2"] - v["s3"] + v["a1"] == 6   # surplus s3, artificial a1
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 
 W = pulp.value(prob.objective)
 print(f"W* = {W:g}")
-print(f"x1 + x2 reaches {v['x1'].value() + v['x2'].value():g} of the 8 required")
+print(f"x1 + x2 reaches {v['x1'].value() + v['x2'].value():g} of the 6 required")
 print("verdict:", "feasible" if W < 1e-9 else "infeasible: Phase II never starts")`},
 
 'p2-run': {
   title:'The Phase II pivot',
-  what:'Starts from the Phase II tableau at $(1,4)$, pivots with exact fractions until row $z$ has no negative entry, and checks with PuLP.',
-  try:'Change the objective to $2x_1+4x_2$ and rebuild row $z$. Predict whether Phase II pivots at all.',
-  out:"s2 enters, s1 leaves: z = 27\nfinal basis ['s2', 'x2', 'x1'] values ['1', '3', '3']\nPuLP: x* = (3, 3), z* = 27",
+  what:'Starts from the Phase II tableau at $(1,3)$, pivots with exact fractions until row $z$ has no negative entry, and checks with PuLP.',
+  try:'Change the objective to $5x_1+10x_2$ and rebuild row $z$. Predict whether Phase II pivots at all.',
+  out:"s2 enters, s1 leaves: z = 50\nfinal basis ['s2', 'x2', 'x1'] values ['1', '2', '2']\nPuLP: x* = (2, 2), z* = 50",
   py:`from fractions import Fraction as F
 import pulp
 
 cols = ["x1", "x2", "s1", "s2"]
-R = [[F(v) for v in r] for r in ([0,0,1,2,2], [0,1,0,1,4], [1,0,0,-2,1])]
-z = [F(v) for v in (0, 0, 0, -6, 21)]           # row z after Phase I
+R = [[F(v) for v in r] for r in ([0,0,1,1,1], [0,1,0,1,3], [1,0,0,-1,1])]
+z = [F(v) for v in (0, 0, 0, -5, 45)]           # row z after Phase I
 B = ["s1", "x2", "x1"]
 while min(z[:-1]) < 0:
     j = z.index(min(z[:-1]))
@@ -188,7 +188,7 @@ print("final basis", B, "values", [str(row[-1]) for row in R])
 
 prob = pulp.LpProblem("mix", pulp.LpMaximize)
 x1, x2 = pulp.LpVariable("x1", 0), pulp.LpVariable("x2", 0)
-prob += 5*x1 + 4*x2; prob += x1 <= 3; prob += x2 <= 4; prob += x1 + 2*x2 == 9
+prob += 15*x1 + 10*x2; prob += x1 <= 2; prob += x2 <= 3; prob += x1 + x2 == 4
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print(f"PuLP: x* = ({x1.value():g}, {x2.value():g}), z* = {pulp.value(prob.objective):g}")`},
 
@@ -199,7 +199,7 @@ print(f"PuLP: x* = ({x1.value():g}, {x2.value():g}), z* = {pulp.value(prob.objec
   out:"x* = (0, 4), z* = 8\nsurplus of first row: 0\nsurplus of second row: 6\nmax (-z) would end with RHS -8.0",
   py:`import pulp
 
-prob = pulp.LpProblem("power", pulp.LpMinimize)
+prob = pulp.LpProblem("min_cost", pulp.LpMinimize)
 x1 = pulp.LpVariable("x1", lowBound=0)
 x2 = pulp.LpVariable("x2", lowBound=0)
 prob += 3*x1 + 2*x2
@@ -216,35 +216,35 @@ print("max (-z) would end with RHS", -pulp.value(prob.objective))`},
 'p2-status': {
   title:'An infeasible status',
   what:'Gives PuLP the infeasible variant and prints the status HiGHS reports.',
-  try:'Raise the limit $x_2\\le4$ to $x_2\\le5$. Predict the status and $z^{*}$.',
-  out:"status: Infeasible\nlargest x1 + x2 allowed by the limits: 7\nshortfall W* = 1",
+  try:'Raise the limit $x_2\\le3$ to $x_2\\le4$. Predict the status and $z^{*}$.',
+  out:"status: Infeasible\nlargest x1 + x2 allowed by the limits: 5\nshortfall W* = 1",
   py:`import pulp
 
 prob = pulp.LpProblem("infeasible_mix", pulp.LpMaximize)
 x1 = pulp.LpVariable("x1", lowBound=0)
 x2 = pulp.LpVariable("x2", lowBound=0)
-prob += 5*x1 + 4*x2
-prob += x1 <= 3
-prob += x2 <= 4
-prob += x1 + x2 >= 8                 # at most 3 + 4 = 7 is possible
+prob += 15*x1 + 10*x2
+prob += x1 <= 2
+prob += x2 <= 3
+prob += x1 + x2 >= 6                 # at most 2 + 3 = 5 is possible
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 
 print("status:", pulp.LpStatus[prob.status])
-print("largest x1 + x2 allowed by the limits:", 3 + 4)
-print("shortfall W* =", 8 - (3 + 4))`},
+print("largest x1 + x2 allowed by the limits:", 2 + 3)
+print("shortfall W* =", 6 - (2 + 3))`},
 
 'bigm-sym': {
   title:'Big-M with $M$ as a symbol',
-  what:'Runs Big-M on the running model. Each entry of row $0$ is a pair $(a,b)$ for $aM+b$, and Python compares pairs as tuples.',
-  try:'Swap the costs to $4x_1+5x_2$ and rebuild row $0$. Predict the first entering variable.',
-  out:"x2 enters: z = -1M + 16\nx1 enters: z = 0M + 21\ns2 enters: z = 0M + 27\nentry under a1: 1M + 2\nPuLP z* = 27.0",
+  what:'Runs Big-M on the running model. Each entry of row $0$ is a pair $(a,b)$ for $aM+b$, and Python compares pairs as tuples. The $M$ parts tie, so the constants pick $x_1$ first.',
+  try:'Swap the costs to $10x_1+15x_2$ and rebuild row $0$. Predict the first entering variable.',
+  out:"x1 enters: z = -2M + 30\nx2 enters: z = 0M + 50\nentry under a1: 1M + 10\nPuLP z* = 50.0",
   py:`from fractions import Fraction as F
 import pulp
 
 cols = ["x1", "x2", "s1", "s2", "a1"]
-R = [[F(v) for v in r] for r in ([1,0,1,0,0,3], [0,1,0,1,0,4], [1,2,0,0,1,9])]
-m = [F(v) for v in (-1, -2, 0, 0, 0, -9)]       # M parts of row 0
-c = [F(v) for v in (-5, -4, 0, 0, 0, 0)]        # constant parts
+R = [[F(v) for v in r] for r in ([1,0,1,0,0,2], [0,1,0,1,0,3], [1,1,0,0,1,4])]
+m = [F(v) for v in (-1, -1, 0, 0, 0, -4)]       # M parts of row 0
+c = [F(v) for v in (-15, -10, 0, 0, 0, 0)]      # constant parts
 B = ["s1", "s2", "a1"]
 while min((m[j], c[j]) for j in range(5)) < (0, 0):
     j = min(range(5), key=lambda k: (m[k], c[k]))
@@ -258,7 +258,7 @@ while min((m[j], c[j]) for j in range(5)) < (0, 0):
 print("entry under a1:", f"{m[4]}M + {c[4]}")
 prob = pulp.LpProblem("mix", pulp.LpMaximize)
 x1, x2 = pulp.LpVariable("x1", 0), pulp.LpVariable("x2", 0)
-prob += 5*x1 + 4*x2; prob += x1 <= 3; prob += x2 <= 4; prob += x1 + 2*x2 == 9
+prob += 15*x1 + 10*x2; prob += x1 <= 2; prob += x2 <= 3; prob += x1 + x2 == 4
 prob.solve(pulp.HiGHS(msg=False, threads=1)); print("PuLP z* =", pulp.value(prob.objective))`},
 
 'bigm-numeric': {
@@ -284,72 +284,72 @@ print("the true optimum is x = (0, 4) with z* = 8")`},
 
 'bigm-shadow': {
   title:'The $a_1$ column as a price',
-  what:'The final Big-M row holds $M+2$ under $a_1$. Its constant part $2$ is the gain from one more unit of the power budget, checked here by solving again.',
-  try:'Predict $z^{*}$ for a budget of $11$, then run <code>zstar(11)</code>.',
-  out:"budget 9: z* = 27\nbudget 10: z* = 29\ngain per unit = 2  (constant part of M + 2)",
+  what:'The final Big-M row holds $M+10$ under $a_1$. Its constant part $10$ is the gain from one more unit of link capacity, checked here by solving again.',
+  try:'Predict $z^{*}$ for a capacity of $3$, then run <code>zstar(3)</code>.',
+  out:"capacity 4: z* = 50\ncapacity 5: z* = 60\ngain per unit = 10  (constant part of M + 10)",
   py:`import pulp
 
-def zstar(budget):
+def zstar(capacity):
     prob = pulp.LpProblem("mix", pulp.LpMaximize)
     x1 = pulp.LpVariable("x1", lowBound=0)
     x2 = pulp.LpVariable("x2", lowBound=0)
-    prob += 5*x1 + 4*x2
-    prob += x1 <= 3
-    prob += x2 <= 4
-    prob += x1 + 2*x2 == budget
+    prob += 15*x1 + 10*x2
+    prob += x1 <= 2
+    prob += x2 <= 3
+    prob += x1 + x2 == capacity
     prob.solve(pulp.HiGHS(msg=False, threads=1))
     return pulp.value(prob.objective)
 
-z9, z10 = zstar(9), zstar(10)
-print(f"budget 9: z* = {z9:g}")
-print(f"budget 10: z* = {z10:g}")
-print(f"gain per unit = {z10 - z9:g}  (constant part of M + 2)")`},
+z4, z5 = zstar(4), zstar(5)
+print(f"capacity 4: z* = {z4:g}")
+print(f"capacity 5: z* = {z5:g}")
+print(f"gain per unit = {z5 - z4:g}  (constant part of M + 10)")`},
 
 'sens-prices': {
   title:'Shadow prices by re-solving',
   what:'Adds one unit to each right-hand side of the running model in turn and prints the gain in $z^{*}$.',
-  try:'Predict the gain from one unit less of $x_1\\le3$, then change <code>+ 1</code> to <code>- 1</code>.',
-  out:"z* = 27\nx1 <= 3: shadow price 3\nx2 <= 4: shadow price 0\nx1 + 2x2 = 9: shadow price 2",
+  try:'Predict the gain from one unit less of $x_1\\le2$, then change <code>+=</code> to <code>-=</code>.',
+  out:"z* = 50\nx1 <= 2: shadow price 5\nx2 <= 3: shadow price 0\nx1 + x2 = 4: shadow price 10",
   py:`import pulp
 
 def zstar(b):
     prob = pulp.LpProblem("mix", pulp.LpMaximize)
     x1 = pulp.LpVariable("x1", lowBound=0)
     x2 = pulp.LpVariable("x2", lowBound=0)
-    prob += 5*x1 + 4*x2
+    prob += 15*x1 + 10*x2
     prob += x1 <= b[0]
     prob += x2 <= b[1]
-    prob += x1 + 2*x2 == b[2]
+    prob += x1 + x2 == b[2]
     prob.solve(pulp.HiGHS(msg=False, threads=1))
     return pulp.value(prob.objective)
 
-b = [3, 4, 9]
+b = [2, 3, 4]
 base = zstar(b)
 print(f"z* = {base:g}")
-for i, name in enumerate(["x1 <= 3", "x2 <= 4", "x1 + 2x2 = 9"]):
+for i, name in enumerate(["x1 <= 2", "x2 <= 3", "x1 + x2 = 4"]):
     bb = list(b); bb[i] += 1
     print(f"{name}: shadow price {zstar(bb) - base:g}")`},
 
 'sens-rhs': {
   title:'The range of $b_1$',
-  what:'Moves the limit $x_1\\le b_1$ from $1$ to $10$ and prints $z^{*}$ with its gain per unit. The gain stays $3$ between $1$ and $9$.',
+  what:'Moves the limit $x_1\\le b_1$ from $1$ to $6$ and prints $z^{*}$ with its gain per unit. The gain stays $5$ between $1$ and $4$.',
   try:'Predict $z^{*}$ at $b_1=0.5$ before you add it to the list.',
-  out:"b1 =  1: z* = 21\nb1 =  2: z* = 24  gain 3\nb1 =  3: z* = 27  gain 3\nb1 =  4: z* = 30  gain 3\nb1 =  5: z* = 33  gain 3\nb1 =  6: z* = 36  gain 3\nb1 =  7: z* = 39  gain 3\nb1 =  8: z* = 42  gain 3\nb1 =  9: z* = 45  gain 3\nb1 = 10: z* = 45  gain 0",
+  out:"b1 =  1: z* = 45\nb1 =  2: z* = 50  gain 5\nb1 =  3: z* = 55  gain 5\nb1 =  4: z* = 60  gain 5\nb1 =  5: z* = 60  gain 0\nb1 =  6: z* = 60  gain 0",
   py:`import pulp
 
 def zstar(b1):
     prob = pulp.LpProblem("mix", pulp.LpMaximize)
     x1 = pulp.LpVariable("x1", lowBound=0)
     x2 = pulp.LpVariable("x2", lowBound=0)
-    prob += 5*x1 + 4*x2
+    prob += 15*x1 + 10*x2
     prob += x1 <= b1
-    prob += x2 <= 4
-    prob += x1 + 2*x2 == 9
+    prob += x2 <= 3
+    prob += x1 + x2 == 4
     prob.solve(pulp.HiGHS(msg=False, threads=1))
     return pulp.value(prob.objective)
 
 prev = None
-for b1 in range(1, 11):
+for b1 in range(1, 7):
     z = zstar(b1)
     gain = "" if prev is None else f"  gain {z - prev:g}"
     print(f"b1 = {b1:>2}: z* = {z:g}{gain}")
@@ -357,24 +357,24 @@ for b1 in range(1, 11):
 
 'sens-cost': {
   title:'The range of $c_1$',
-  what:'Changes the coefficient $c_1$ of $x_1$ and prints the optimal plan. The plan $(3,3)$ holds for every $c_1$ above $2$.',
+  what:'Changes the coefficient $c_1$ of $x_1$ and prints the optimal plan. The plan $(2,2)$ holds for every $c_1$ above $10$.',
   try:'Predict the plan at $c_1=-1$, then add it to the list.',
-  out:"c1 =   0: x* = (1, 4), z* = 16\nc1 =   1: x* = (1, 4), z* = 17\nc1 = 1.5: x* = (1, 4), z* = 17.5\nc1 = 2.5: x* = (3, 3), z* = 19.5\nc1 =   3: x* = (3, 3), z* = 21\nc1 =   5: x* = (3, 3), z* = 27\nc1 =   8: x* = (3, 3), z* = 36",
+  out:"c1 =    0: x* = (1, 3), z* = 30\nc1 =    5: x* = (1, 3), z* = 35\nc1 =  9.5: x* = (1, 3), z* = 39.5\nc1 = 10.5: x* = (2, 2), z* = 41\nc1 =   12: x* = (2, 2), z* = 44\nc1 =   15: x* = (2, 2), z* = 50\nc1 =   20: x* = (2, 2), z* = 60",
   py:`import pulp
 
 def plan(c1):
     prob = pulp.LpProblem("mix", pulp.LpMaximize)
     x1 = pulp.LpVariable("x1", lowBound=0)
     x2 = pulp.LpVariable("x2", lowBound=0)
-    prob += c1*x1 + 4*x2
-    prob += x1 <= 3
-    prob += x2 <= 4
-    prob += x1 + 2*x2 == 9
+    prob += c1*x1 + 10*x2
+    prob += x1 <= 2
+    prob += x2 <= 3
+    prob += x1 + x2 == 4
     prob.solve(pulp.HiGHS(msg=False, threads=1))
     return x1.value(), x2.value(), pulp.value(prob.objective)
 
-for c1 in [0, 1, 1.5, 2.5, 3, 5, 8]:
+for c1 in [0, 5, 9.5, 10.5, 12, 15, 20]:
     a, b, z = plan(c1)
-    print(f"c1 = {c1:>3}: x* = ({a:g}, {b:g}), z* = {z:g}")`}
+    print(f"c1 = {c1:>4}: x* = ({a:g}, {b:g}), z* = {z:g}")`}
 
 };

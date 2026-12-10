@@ -1,13 +1,13 @@
 /* ==========================================================================
    Module 3 — The Simplex Method.
 
-   The running model of Module 2 carries on: max z = 5x1 + 4x2 with x1 <= 3,
-   x2 <= 4, x1 + x2 <= 5. Module 2 found its optimum (3,2), z* = 23, by
-   drawing. Here slack variables turn it into equations, a corner becomes a
-   basic feasible solution, and the simplex method walks (0,0) -> (3,0) ->
-   (3,2) by pivoting a tableau. The special cases use small models of their
-   own: a tie for entering (4x1 + 4x2), a degenerate corner (2x1 + x2 <= 6),
-   an unbounded region and multiple optima.
+   The running model of Module 2 carries on: max z = 15x1 + 10x2 with
+   x1 <= 2, x2 <= 3, x1 + x2 <= 4. Module 2 found its optimum (2,2), z* = 50,
+   by drawing. Here slack variables turn it into equations, a corner becomes a
+   basic feasible solution, and the simplex method walks (0,0) -> (2,0) ->
+   (2,2) by pivoting a tableau. The special cases use small models of their
+   own: a tie for entering (10x1 + 10x2), a degenerate corner
+   (3x1 + x2 <= 6), an unbounded region and multiple optima.
 
    Every teaching scene is a slide (DESIGN.md): one figure on the left, two to
    four cards on the right, a prediction card headed Given on each slide. A
@@ -26,14 +26,14 @@ const P = PLOT;
 
 /* ---- the models of this module ---------------------------------------- */
 const SIGN = [{a:[-1,0], rel:'<=', b:0}, {a:[0,-1], rel:'<=', b:0}];
-const MIXR = [{a:[1,0], rel:'<=', b:3}, {a:[0,1], rel:'<=', b:4}, {a:[1,1], rel:'<=', b:5}];
+const MIXR = [{a:[1,0], rel:'<=', b:2}, {a:[0,1], rel:'<=', b:3}, {a:[1,1], rel:'<=', b:4}];
 /* the drawn lines of the traffic mix, with their labels */
 const MIXD = [
-  {a:[1,0], rel:'<=', b:3, d:{label:'x_1\\le 3', at:[3,5.25], dx:8}},
-  {a:[0,1], rel:'<=', b:4, d:{label:'x_2\\le 4', at:[4.05,4], dy:-9}},
-  {a:[1,1], rel:'<=', b:5, d:{label:'x_1+x_2\\le 5', at:[4,1], dx:14}}
+  {a:[1,0], rel:'<=', b:2, d:{label:'x_1\\le 2', at:[2,4.45], dx:8}},
+  {a:[0,1], rel:'<=', b:3, d:{label:'x_2\\le 3', at:[3.6,3], dy:-9}},
+  {a:[1,1], rel:'<=', b:4, d:{label:'x_1+x_2\\le 4', at:[3.2,0.8], dx:14}}
 ];
-const DEGR = [{a:[1,0], rel:'<=', b:3}, {a:[0,1], rel:'<=', b:4}, {a:[2,1], rel:'<=', b:6}];
+const DEGR = [{a:[1,0], rel:'<=', b:2}, {a:[0,1], rel:'<=', b:3}, {a:[3,1], rel:'<=', b:6}];
 const UNBR = [{a:[-1,1], rel:'<=', b:1}, {a:[1,-2], rel:'<=', b:2}];
 const MODEL = (c, cons) => ({sense:'max', c, cons:cons.map(({a, rel, b}) => ({a, rel, b}))});
 const COLS3 = ['x_1','x_2','s_1','s_2','s_3'], COLS2 = ['x_1','x_2','s_1','s_2'];
@@ -42,27 +42,27 @@ const COLS3 = ['x_1','x_2','s_1','s_2','s_3'], COLS2 = ['x_1','x_2','s_1','s_2']
    One entry per tableau, row 0 first. `e` is the entering column and `l`
    the leaving basic variable of the pivot that follows it. */
 const TMIX = [
-  {B:['s_1','s_2','s_3'], z:'-5 -4 0 0 0 | 0', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','1 1 0 0 1 | 5'], e:'x_1', l:'s_1'},
-  {B:['x_1','s_2','s_3'], z:'0 -4 5 0 0 | 15', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','0 1 -1 0 1 | 2'], e:'x_2', l:'s_3'},
-  {B:['x_1','s_2','x_2'], z:'0 0 1 0 4 | 23', R:['1 0 1 0 0 | 3','0 0 1 1 -1 | 2','0 1 -1 0 1 | 2']}];
+  {B:['s_1','s_2','s_3'], z:'-15 -10 0 0 0 | 0', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','1 1 0 0 1 | 4'], e:'x_1', l:'s_1'},
+  {B:['x_1','s_2','s_3'], z:'0 -10 15 0 0 | 30', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','0 1 -1 0 1 | 2'], e:'x_2', l:'s_3'},
+  {B:['x_1','s_2','x_2'], z:'0 0 5 0 10 | 50', R:['1 0 1 0 0 | 2','0 0 1 1 -1 | 1','0 1 -1 0 1 | 2']}];
 /* the same model with x2 entering first */
 const TMIX2 = [
-  {B:['s_1','s_2','s_3'], z:'-5 -4 0 0 0 | 0', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','1 1 0 0 1 | 5'], e:'x_2', l:'s_2'},
-  {B:['s_1','x_2','s_3'], z:'-5 0 0 4 0 | 16', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','1 0 0 -1 1 | 1'], e:'x_1', l:'s_3'},
-  {B:['s_1','x_2','x_1'], z:'0 0 0 -1 5 | 21', R:['0 0 1 1 -1 | 2','0 1 0 1 0 | 4','1 0 0 -1 1 | 1'], e:'s_2', l:'s_1'},
-  {B:['s_2','x_2','x_1'], z:'0 0 1 0 4 | 23', R:['0 0 1 1 -1 | 2','0 1 -1 0 1 | 2','1 0 1 0 0 | 3']}];
-/* max 4x1 + 4x2 on the traffic-mix region, then the alternative optimum */
+  {B:['s_1','s_2','s_3'], z:'-15 -10 0 0 0 | 0', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','1 1 0 0 1 | 4'], e:'x_2', l:'s_2'},
+  {B:['s_1','x_2','s_3'], z:'-15 0 0 10 0 | 30', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','1 0 0 -1 1 | 1'], e:'x_1', l:'s_3'},
+  {B:['s_1','x_2','x_1'], z:'0 0 0 -5 15 | 45', R:['0 0 1 1 -1 | 1','0 1 0 1 0 | 3','1 0 0 -1 1 | 1'], e:'s_2', l:'s_1'},
+  {B:['s_2','x_2','x_1'], z:'0 0 5 0 10 | 50', R:['0 0 1 1 -1 | 1','0 1 -1 0 1 | 2','1 0 1 0 0 | 2']}];
+/* max 10x1 + 10x2 on the traffic-mix region, then the alternative optimum */
 const TTIE = [
-  {B:['s_1','s_2','s_3'], z:'-4 -4 0 0 0 | 0', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','1 1 0 0 1 | 5'], e:'x_1', l:'s_1'},
-  {B:['x_1','s_2','s_3'], z:'0 -4 4 0 0 | 12', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','0 1 -1 0 1 | 2'], e:'x_2', l:'s_3'},
-  {B:['x_1','s_2','x_2'], z:'0 0 0 0 4 | 20', R:['1 0 1 0 0 | 3','0 0 1 1 -1 | 2','0 1 -1 0 1 | 2'], e:'s_1', l:'s_2'},
-  {B:['x_1','s_1','x_2'], z:'0 0 0 0 4 | 20', R:['1 0 0 -1 1 | 1','0 0 1 1 -1 | 2','0 1 0 1 0 | 4']}];
-/* the degenerate corner: 2x1 + x2 <= 6 replaces the capacity row */
+  {B:['s_1','s_2','s_3'], z:'-10 -10 0 0 0 | 0', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','1 1 0 0 1 | 4'], e:'x_1', l:'s_1'},
+  {B:['x_1','s_2','s_3'], z:'0 -10 10 0 0 | 20', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','0 1 -1 0 1 | 2'], e:'x_2', l:'s_3'},
+  {B:['x_1','s_2','x_2'], z:'0 0 0 0 10 | 40', R:['1 0 1 0 0 | 2','0 0 1 1 -1 | 1','0 1 -1 0 1 | 2'], e:'s_1', l:'s_2'},
+  {B:['x_1','s_1','x_2'], z:'0 0 0 0 10 | 40', R:['1 0 0 -1 1 | 1','0 0 1 1 -1 | 1','0 1 0 1 0 | 3']}];
+/* the degenerate corner: 3x1 + x2 <= 6 replaces the capacity row */
 const TDEG = [
-  {B:['s_1','s_2','s_3'], z:'-5 -4 0 0 0 | 0', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','2 1 0 0 1 | 6'], e:'x_1', l:'s_1'},
-  {B:['x_1','s_2','s_3'], z:'0 -4 5 0 0 | 15', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','0 1 -2 0 1 | 0'], e:'x_2', l:'s_3'},
-  {B:['x_1','s_2','x_2'], z:'0 0 -3 0 4 | 15', R:['1 0 1 0 0 | 3','0 0 2 1 -1 | 4','0 1 -2 0 1 | 0'], e:'s_1', l:'s_2'},
-  {B:['x_1','s_1','x_2'], z:'0 0 0 3/2 5/2 | 21', R:['1 0 0 -1/2 1/2 | 1','0 0 1 1/2 -1/2 | 2','0 1 0 1 0 | 4']}];
+  {B:['s_1','s_2','s_3'], z:'-15 -10 0 0 0 | 0', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','3 1 0 0 1 | 6'], e:'x_1', l:'s_1'},
+  {B:['x_1','s_2','s_3'], z:'0 -10 15 0 0 | 30', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','0 1 -3 0 1 | 0'], e:'x_2', l:'s_3'},
+  {B:['x_1','s_2','x_2'], z:'0 0 -15 0 10 | 30', R:['1 0 1 0 0 | 2','0 0 3 1 -1 | 3','0 1 -3 0 1 | 0'], e:'s_1', l:'s_2'},
+  {B:['x_1','s_1','x_2'], z:'0 0 0 5 5 | 45', R:['1 0 0 -1/3 1/3 | 1','0 0 1 1/3 -1/3 | 1','0 1 0 1 0 | 3']}];
 /* the unbounded model: max x1 + x2, -x1 + x2 <= 1, x1 - 2x2 <= 2 */
 const TUNB = [
   {B:['s_1','s_2'], z:'-1 -1 0 0 | 0', R:['-1 1 1 0 | 1','1 -2 0 1 | 2'], e:'x_1', l:'s_2'},
@@ -84,7 +84,7 @@ const SZ = o => Object.assign({w:560, h:440, pad:{l:52, r:30, t:24, b:44},
 /* One region figure. o: {xr, yr, rows (feasibility), draw (lines drawn),
    verts:[{p, kind, label,…}], path:[[x,y],…], path2 (dashed), raw(a)} */
 function lp(o){
-  const a = P.Axes(SZ(Object.assign({xr:o.xr||[0,5.6], yr:o.yr||[0,5.6]}, o.axes||{})));
+  const a = P.Axes(SZ(Object.assign({xr:o.xr||[0,4.8], yr:o.yr||[0,4.8]}, o.axes||{})));
   const rows = o.rows || MIXR;
   a.region(rows.concat(SIGN));
   (o.draw || MIXD).forEach(c => a.constraint(c, c.d || {}));
@@ -107,104 +107,104 @@ const V = (p, label, kind, x) => Object.assign({p, label, kind}, x || {});
 
 /* 3.1 — the five corners and the edges that join them */
 function figCorners(){
-  return lp({verts:[V([0,0],'(0,0)'), V([3,0],'(3,0)'), V([3,2],'(3,2)','current'), V([1,4],'(1,4)'), V([0,4],'(0,4)', null, {dx:14, dy:20})],
-    raw: a => { a.edge([3,0],[3,2],{color:P.COL.iterate, width:5, opacity:.8}); a.edge([3,2],[1,4],{color:P.COL.iterate, width:5, opacity:.8}); }});
+  return lp({verts:[V([0,0],'(0,0)'), V([2,0],'(2,0)'), V([2,2],'(2,2)','current'), V([1,3],'(1,3)'), V([0,3],'(0,3)', null, {dx:14, dy:20})],
+    raw: a => { a.edge([2,0],[2,2],{color:P.COL.iterate, width:5, opacity:.8}); a.edge([2,2],[1,3],{color:P.COL.iterate, width:5, opacity:.8}); }});
 }
 /* the search: frame k shows the first k moves */
 function figSearch(f){
-  const k = Math.round(f||0), pts = [[0,0],[3,0],[3,2]].slice(0, k+1), zs = [0,15,23];
+  const k = Math.round(f||0), pts = [[0,0],[2,0],[2,2]].slice(0, k+1), zs = [0,30,50];
   return lp({path:pts, verts:pts.map((p,i) => i === pts.length-1
-    ? V(p, k === 2 ? 'z^{*}=23' : `z=${zs[i]}`, k === 2 ? 'opt' : 'current')
+    ? V(p, k === 2 ? 'z^{*}=50' : `z=${zs[i]}`, k === 2 ? 'opt' : 'current')
     : V(p, `z=${zs[i]}`))});
 }
-/* a slack is the unused part of a limit, drawn at the plan (2,1) */
+/* a slack is the unused part of a limit, drawn at the plan (1,1) */
 function figSlack(){
   return lp({raw: a => {
     const f = v=>v.toFixed(2), seg = (p, q) => a.raw(`<line x1="${f(a.sx(p[0]))}" y1="${f(a.sy(p[1]))}" x2="${f(a.sx(q[0]))}" y2="${f(a.sy(q[1]))}"
       stroke="${P.COL.ink}" stroke-width="2.2" stroke-dasharray="5 4"/>`);
-    seg([2,1],[3,1]); seg([2,1],[2,3]);
-    a.note(2.5, 1, 's_1=1', {tex:true, anchor:'middle', dy:24, color:P.COL.ink, fs:16});
-    a.note(2, 2, 's_3=2', {tex:true, anchor:'end', dx:-10, color:P.COL.ink, fs:16}); },
-    verts:[V([2,1],'(2,1)','current',{dx:-12, dy:16, anchor:'end'})]});
+    seg([1,1],[2,1]); seg([1,1],[1,3]);
+    a.note(1.5, 1, 's_1=1', {tex:true, anchor:'middle', dy:24, color:P.COL.ink, fs:16});
+    a.note(1, 2, 's_3=2', {tex:true, anchor:'end', dx:-10, color:P.COL.ink, fs:16}); },
+    verts:[V([1,1],'(1,1)','current',{dx:-12, dy:16, anchor:'end'})]});
 }
 /* each edge of the region is one variable at zero */
 function figZeroEdges(){
   const draw = [
-    {a:[1,0], rel:'<=', b:3, d:{label:'s_1=0', at:[3,5.25], dx:8}},
-    {a:[0,1], rel:'<=', b:4, d:{label:'s_2=0', at:[4.05,4], dy:-9}},
-    {a:[1,1], rel:'<=', b:5, d:{label:'s_3=0', at:[4,1], dx:14}}];
-  return lp({draw, raw: a => { a.note(0, 2.4, 'x_1=0', {tex:true, dx:10, color:P.COL.ink, fs:16});
-    a.note(1.6, 0, 'x_2=0', {tex:true, dy:-12, color:P.COL.ink, fs:16}); }});
+    {a:[1,0], rel:'<=', b:2, d:{label:'s_1=0', at:[2,4.45], dx:8}},
+    {a:[0,1], rel:'<=', b:3, d:{label:'s_2=0', at:[3.6,3], dy:-9}},
+    {a:[1,1], rel:'<=', b:4, d:{label:'s_3=0', at:[3.2,0.8], dx:14}}];
+  return lp({draw, raw: a => { a.note(0, 1.8, 'x_1=0', {tex:true, dx:10, color:P.COL.ink, fs:16});
+    a.note(1.1, 0, 'x_2=0', {tex:true, dy:-12, color:P.COL.ink, fs:16}); }});
 }
-/* a corner is two variables at zero: (3,2) has s1 = s3 = 0 */
+/* a corner is two variables at zero: (2,2) has s1 = s3 = 0 */
 function figBasic(){
-  return lp({verts:[V([3,2],'s_1=s_3=0','current'), V([0,0],'x_1=x_2=0',null,{dx:14, dy:-14})]});
+  return lp({verts:[V([2,2],'s_1=s_3=0','current'), V([0,0],'x_1=x_2=0',null,{dx:14, dy:-14})]});
 }
 /* every crossing of two of the five lines; the infeasible ones are hollow */
 function figCross(){
-  return lp({xr:[0,5.6], yr:[0,5.6], verts:[
-    V([0,0],null), V([3,0],null), V([3,2],null), V([1,4],null), V([0,4],null),
-    V([3,4],'(3,4)','hollow',{dx:12, dy:-12}), V([5,0],'(5,0)','hollow',{dx:-10, dy:-14, anchor:'end'}),
-    V([0,5],'(0,5)','hollow',{dx:14, dy:4})]});
+  return lp({xr:[0,4.8], yr:[0,4.8], verts:[
+    V([0,0],null), V([2,0],null), V([2,2],null), V([1,3],null), V([0,3],null),
+    V([2,3],'(2,3)','hollow',{dx:12, dy:-12}), V([4,0],'(4,0)','hollow',{dx:-10, dy:-14, anchor:'end'}),
+    V([0,4],'(0,4)','hollow',{dx:14, dy:4})]});
 }
 /* 3.2 — the two directions out of the origin, with their rates */
 function figRates(){
-  return lp({raw: a => { a.arrow([0,0],[1,0],{len:120, label:'+5\\text{ per unit}', dx:-30, dy:-16});
-    a.arrow([0,0],[0,1],{len:120, label:'+4\\text{ per unit}', dx:10, dy:4}); },
+  return lp({raw: a => { a.arrow([0,0],[1,0],{len:120, label:'+15\\text{ per unit}', dx:-30, dy:-16});
+    a.arrow([0,0],[0,1],{len:120, label:'+10\\text{ per unit}', dx:10, dy:4}); },
     verts:[V([0,0],'z=0','current',{dx:14, dy:-30})]});
 }
 /* the whole first move along each edge, with its gain */
 function figGain(){
-  return lp({path:[[0,0],[3,0]], path2:[[0,0],[0,4]],
-    verts:[V([0,0],'z=0','current',{dx:14, dy:-14}), V([3,0],'z=15',null,{dx:12, dy:-12}), V([0,4],'z=16',null,{dx:14, dy:20})]});
+  return lp({path:[[0,0],[2,0]], path2:[[0,0],[0,3]],
+    verts:[V([0,0],'z=0','current',{dx:14, dy:-14}), V([2,0],'z=30',null,{dx:12, dy:-12}), V([0,3],'z=30',null,{dx:14, dy:20})]});
 }
-/* x1 grows from the origin: s1 hits 0 at 3, s3 would hit 0 at 5 */
+/* x1 grows from the origin: s1 hits 0 at 2, s3 would hit 0 at 4 */
 function figRay(){
-  return lp({path:[[0,0],[3,0]], raw: a => a.arrow([3,0],[1,0],{len:60, color:P.COL.iterate}),
-    verts:[V([0,0],'x_1=0','current',{dx:14, dy:-30}), V([3,0],'s_1=0',null,{dx:12, dy:-14}),
-           V([5,0],'s_3=0','hollow',{dx:-10, dy:-14, anchor:'end'})]});
+  return lp({path:[[0,0],[2,0]], raw: a => a.arrow([2,0],[1,0],{len:60, color:P.COL.iterate}),
+    verts:[V([0,0],'x_1=0','current',{dx:14, dy:-30}), V([2,0],'s_1=0',null,{dx:12, dy:-14}),
+           V([4,0],'s_3=0','hollow',{dx:-10, dy:-14, anchor:'end'})]});
 }
-/* x2 grows from (3,0): s3 hits 0 at x2 = 2, s2 would at x2 = 4 */
+/* x2 grows from (2,0): s3 hits 0 at x2 = 2, s2 would at x2 = 3 */
 function figRay2(){
-  return lp({path:[[0,0],[3,0],[3,2]], verts:[V([3,0],'z=15',null,{dx:12, dy:-12}),
-    V([3,2],'s_3=0','current'), V([3,4],'s_2=0','hollow',{dx:12, dy:-12})]});
+  return lp({path:[[0,0],[2,0],[2,2]], verts:[V([2,0],'z=30',null,{dx:12, dy:-12}),
+    V([2,2],'s_3=0','current'), V([2,3],'s_2=0','hollow',{dx:12, dy:-12})]});
 }
 /* 3.3 — the traffic-mix path up to corner k */
 function figIter(k, opt){
-  const pts = [[0,0],[3,0],[3,2]].slice(0, k+1), zs = [0,15,23];
+  const pts = [[0,0],[2,0],[2,2]].slice(0, k+1), zs = [0,30,50];
   return lp({path:pts, verts:pts.map((p,i) => i === k
-    ? V(p, opt ? 'z^{*}=23' : `z=${zs[i]}`, opt ? 'opt' : 'current')
+    ? V(p, opt ? 'z^{*}=50' : `z=${zs[i]}`, opt ? 'opt' : 'current')
     : V(p, `z=${zs[i]}`))});
 }
-/* the capacity grown to 6: the optimum moves to (3,3) */
+/* the capacity grown to 5: the optimum moves to (2,3) */
 function figShadow(){
-  const draw = MIXD.slice(0,2).concat([{a:[1,1], rel:'<=', b:6, d:{label:'x_1+x_2\\le 6', at:[4.6,1.4], dx:12}}]);
-  return lp({rows:[MIXR[0], MIXR[1], {a:[1,1], rel:'<=', b:6}], draw,
-    raw: a => a.constraint({a:[1,1], rel:'<=', b:5}, {dash:'6 5', color:P.COL.muted, ticks:false}),
-    verts:[V([3,2],'z=23',null,{dx:12, dy:14}), V([3,3],'z^{*}=27','opt')]});
+  const draw = MIXD.slice(0,2).concat([{a:[1,1], rel:'<=', b:5, d:{label:'x_1+x_2\\le 5', at:[3.8,1.2], dx:12}}]);
+  return lp({rows:[MIXR[0], MIXR[1], {a:[1,1], rel:'<=', b:5}], draw,
+    raw: a => a.constraint({a:[1,1], rel:'<=', b:4}, {dash:'6 5', color:P.COL.muted, ticks:false}),
+    verts:[V([2,2],'z=50',null,{dx:12, dy:14}), V([2,3],'z^{*}=60','opt')]});
 }
 /* the x2-first path: four corners, three pivots */
 function figPath2(){
-  return lp({path:[[0,0],[0,4],[1,4],[3,2]], verts:[V([0,0],'z=0',null,{dx:14, dy:-14}), V([0,4],'z=16',null,{dx:14, dy:20}),
-    V([1,4],'z=21',null,{dx:6, dy:-14}), V([3,2],'z^{*}=23','opt')]});
+  return lp({path:[[0,0],[0,3],[1,3],[2,2]], verts:[V([0,0],'z=0',null,{dx:14, dy:-14}), V([0,3],'z=30',null,{dx:14, dy:20}),
+    V([1,3],'z=45',null,{dx:6, dy:-14}), V([2,2],'z^{*}=50','opt')]});
 }
 /* 3.4 — a tie for entering: two paths to the same optimum */
 function figTie(){
-  return lp({path:[[0,0],[3,0],[3,2]], path2:[[0,0],[0,4],[1,4]],
-    verts:[V([0,0],'z=0',null,{dx:14, dy:-14}), V([3,0],'z=12',null,{dx:12, dy:-12}), V([0,4],'z=16',null,{dx:14, dy:20}),
-           V([3,2],'z^{*}=20','opt'), V([1,4],'z^{*}=20','opt',{dx:6, dy:-16})]});
+  return lp({path:[[0,0],[2,0],[2,2]], path2:[[0,0],[0,3],[1,3]],
+    verts:[V([0,0],'z=0',null,{dx:14, dy:-14}), V([2,0],'z=20',null,{dx:12, dy:-12}), V([0,3],'z=30',null,{dx:14, dy:20}),
+           V([2,2],'z^{*}=40','opt'), V([1,3],'z^{*}=40','opt',{dx:6, dy:-16})]});
 }
-/* the degenerate corner (3,0): three lines meet there */
+/* the degenerate corner (2,0): three lines meet there */
 const DEGD = [
-  {a:[1,0], rel:'<=', b:3, d:{label:'x_1\\le 3', at:[3,5.25], dx:8}},
-  {a:[0,1], rel:'<=', b:4, d:{label:'x_2\\le 4', at:[4.05,4], dy:-9}},
-  {a:[2,1], rel:'<=', b:6, d:{label:'2x_1+x_2\\le 6', at:[0.6,4.8], dx:14}}];
+  {a:[1,0], rel:'<=', b:2, d:{label:'x_1\\le 2', at:[2,4.45], dx:8}},
+  {a:[0,1], rel:'<=', b:3, d:{label:'x_2\\le 3', at:[3.6,3], dy:-9}},
+  {a:[3,1], rel:'<=', b:6, d:{label:'3x_1+x_2\\le 6', at:[0.4,4.8], dx:14}}];
 function figDeg(k){
-  const pts = [[0,0],[3,0],[3,0],[1,4]].slice(0, (k == null ? 1 : k) + 1);
+  const pts = [[0,0],[2,0],[2,0],[1,3]].slice(0, (k == null ? 1 : k) + 1);
   const last = pts[pts.length-1], fin = k === 3;
   return lp({rows:DEGR, draw:DEGD, path:pts,
-    verts:[V([0,0],'z=0',null,{dx:14, dy:-14}), V(last, fin ? 'z^{*}=21' : (last[0] === 3 ? 'z=15' : 'z=0'), fin ? 'opt' : 'current', {dx:-12, dy:-14, anchor:'end'})]
-      .concat(fin ? [V([3,0],'z=15',null,{dx:-12, dy:-14, anchor:'end'})] : [])});
+    verts:[V([0,0],'z=0',null,{dx:14, dy:-14}), V(last, fin ? 'z^{*}=45' : (last[0] === 2 ? 'z=30' : 'z=0'), fin ? 'opt' : 'current', {dx:-12, dy:-14, anchor:'end'})]
+      .concat(fin ? [V([2,0],'z=30',null,{dx:-12, dy:-14, anchor:'end'})] : [])});
 }
 /* a cycle of degenerate bases: the basis changes and z does not */
 function figCycle(){
@@ -215,7 +215,7 @@ function figCycle(){
   for(let k = 0; k < n; k++){ const [x1, y1] = at(k), [x2, y2] = at((k+1)%n), L = Math.hypot(x2-x1, y2-y1),
       ux = (x2-x1)/L, uy = (y2-y1)/L, sx = 46*Math.abs(ux) + 26*Math.abs(uy), f = v => +v.toFixed(1);
     it.push({t:'arrow', x1:f(x1+ux*sx), y1:f(y1+uy*sx), x2:f(x2-ux*sx), y2:f(y2-uy*sx)}); }
-  it.push({t:'text', x:cx, y:cy-6, label:'z=15\\ \\text{at every basis}', tex:true, fs:16, anchor:'middle'});
+  it.push({t:'text', x:cx, y:cy-6, label:'z=30\\ \\text{at every basis}', tex:true, fs:16, anchor:'middle'});
   it.push({t:'text', x:cx, y:cy+22, label:'\\text{same corner}', tex:true, fs:15, anchor:'middle'});
   return P.blocks({w:560, h:340, items:it});
 }
@@ -227,10 +227,10 @@ function figUnb(){
     raw: a => a.arrow([2,0],[2,1],{len:110, label:'z\\to\\infty', dx:10, dy:-4}),
     verts:[V([0,0],'z=0',null,{dx:12, dy:-14}), V([2,0],'z=2','current',{dx:-8, dy:-16, anchor:'end'})]});
 }
-/* multiple optima: the whole edge from (3,2) to (1,4) is optimal */
+/* multiple optima: the whole edge from (2,2) to (1,3) is optimal */
 function figMult(){
-  return lp({edge:[[3,2],[1,4]], path:[[0,0],[3,0],[3,2]],
-    verts:[V([3,2],'(3,2)','opt'), V([1,4],'(1,4)','opt',{dx:6, dy:-16}), V([0,0],'z=0',null,{dx:14, dy:-14})]});
+  return lp({edge:[[2,2],[1,3]], path:[[0,0],[2,0],[2,2]],
+    verts:[V([2,2],'(2,2)','opt'), V([1,3],'(1,3)','opt',{dx:6, dy:-16}), V([0,0],'z=0',null,{dx:14, dy:-14})]});
 }
 
 /* ---- the recall deck's sketches (dark-theme tokens, summary is navy) ---- */
@@ -264,7 +264,7 @@ const SC = [
     [{t:'note', kind:'def', head:'3.2 · One move', html:'The entering variable and the minimum-ratio test.'}],
     [{t:'note', kind:'def', head:'3.3 · The tableau', html:'The simplex tableau, the pivot and the optimal tableau.'}],
     [{t:'note', kind:'def', head:'3.4 · Special cases', html:'Ties, degeneracy, unboundedness and multiple optima.'}],
-    [{t:'note', kind:'def', head:'Running example', html:'The traffic-mix model: $\\max z=5x_1+4x_2$ with optimum $(3,2)$.'}],
+    [{t:'note', kind:'def', head:'Running example', html:'The traffic-mix model: $\\max z=15x_1+10x_2$ with optimum $(2,2)$.'}],
     [{t:'note', kind:'def', head:'Convention', html:'A maximization. Row $0$ holds the reduced costs. The tableau is optimal when no entry of row $0$ is negative.'}]
   ]}
 ]},
@@ -278,13 +278,13 @@ const SC = [
   {t:'title', text:'Corner points and adjacent corners'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figCorners,
-      caption:'The two thick edges join $(3,2)$ to its adjacent corners $(3,0)$ and $(1,4)$.'}
+      caption:'The two thick edges join $(2,2)$ to its adjacent corners $(2,0)$ and $(1,3)$.'}
   ], right:[
     {t:'note', kind:'def', head:'Corner point', html:'A point where two constraint lines cross. A corner that satisfies every constraint is a feasible corner.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Adjacent corners', html:'Two feasible corners are adjacent when one edge of the region joins them. They share one active constraint line.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The corners $(0,0)$ and $(3,2)$ of the traffic-mix region.<div class="nsep"></div>Are they adjacent?',
+      {t:'note', kind:'def', head:'Given', html:'The corners $(0,0)$ and $(2,2)$ of the traffic-mix region.<div class="nsep"></div>Are they adjacent?',
         ask:{key:'m3-corners', choices:['Yes','No'], answer:1,
           why:'No edge joins them. They share no constraint line.'}}]}
   ]}
@@ -298,15 +298,15 @@ const SC = [
   {t:'title', text:'Three properties of linear programs'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figIter(2, true),
-      caption:'$(3,2)$ beats both of its adjacent corners, $z=15$ at $(3,0)$ and $z=21$ at $(1,4)$. So it is optimal.'}
+      caption:'$(2,2)$ beats both of its adjacent corners, $z=30$ at $(2,0)$ and $z=45$ at $(1,3)$. So it is optimal.'}
   ], right:[
     {t:'note', kind:'def', head:'Three properties', html:'<ol class="steps"><li>If an optimum exists, some feasible corner is optimal.</li><li>A feasible corner no worse than its adjacent corners is optimal.</li><li>There are only finitely many corners.</li></ol>'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Consequence', html:'A search that moves only between adjacent corners, always improving $z$, stops after finitely many moves.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'At $(1,4)$, $z=21$. Its adjacent corners give $z=16$ and $z=23$.<div class="nsep"></div>Is $(1,4)$ optimal?',
+      {t:'note', kind:'def', head:'Given', html:'At $(1,3)$, $z=45$. Its adjacent corners give $z=30$ and $z=50$.<div class="nsep"></div>Is $(1,3)$ optimal?',
         ask:{key:'m3-properties', choices:['Yes','No'], answer:1,
-          why:'The adjacent corner $(3,2)$ gives $23>21$.'}}]}
+          why:'The adjacent corner $(2,2)$ gives $50>45$.'}}]}
   ]}
 ]},
 
@@ -317,17 +317,17 @@ const SC = [
   {t:'eyebrow', text:EB1},
   {t:'title', text:'The simplex idea'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['start at $(0,0)$','move to $(3,0)$','move to $(3,2)$: stop']},
+    {t:'fig', frame:true, grow:true, frames:{labels:['start at $(0,0)$','move to $(2,0)$','move to $(2,2)$: stop']},
       svg:v=>figSearch(v ? v.frame : 0),
-      caption:'Start at the origin. Each move follows an edge to a better corner. At $(3,2)$ no adjacent corner is better.'}
+      caption:'Start at the origin. Each move follows an edge to a better corner. At $(2,2)$ no adjacent corner is better.'}
   ], right:[
     {t:'note', kind:'def', head:'Method', html:'<ol class="steps"><li>Start at a feasible corner. In standard form the origin is one.</li><li>Move to an adjacent corner with a larger $z$.</li><li>Stop when no adjacent corner is better.</li></ol>'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Two tasks', html:'Finding a first feasible corner is Phase I, treated in Module 4. Moving to better corners is Phase II, the subject here.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The walk $(0,0)\\to(3,0)\\to(3,2)$ with $z=5x_1+4x_2$.<div class="nsep"></div>How much does $z$ grow on the second move?',
-        ask:{key:'m3-search', choices:['$8$','$15$','$23$'], answer:0,
-          why:'$z$ goes from $15$ to $23$, a gain of $8$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The walk $(0,0)\\to(2,0)\\to(2,2)$ with $z=15x_1+10x_2$.<div class="nsep"></div>How much does $z$ grow on the second move?',
+        ask:{key:'m3-search', choices:['$20$','$30$','$50$'], answer:0,
+          why:'$z$ goes from $30$ to $50$, a gain of $20$.'}}]}
   ]}
 ]},
 
@@ -339,15 +339,15 @@ const SC = [
   {t:'title', text:'Slack variables'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figSlack,
-      caption:'At the plan $(2,1)$ one unit of video demand is unused, $s_1=1$, and two units of link capacity, $s_3=2$.'}
+      caption:'At the plan $(1,1)$ one unit of video demand is unused, $s_1=1$, and two units of link capacity, $s_3=2$.'}
   ], right:[
     {t:'note', kind:'def', head:'Slack variable', html:'The unused part of a $\\le$ limit. Adding it turns the inequality into an equation, and the slack must be at least $0$.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Link capacity', tex:'x_1+x_2\\le 5\\quad\\Longleftrightarrow\\quad x_1+x_2+s_3=5,\\ \\ s_3\\ge 0'}]},
+      {t:'eq', label:'Link capacity', tex:'x_1+x_2\\le 4\\quad\\Longleftrightarrow\\quad x_1+x_2+s_3=4,\\ \\ s_3\\ge 0'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The plan $(2,1)$ and the data limit $x_2+s_2=4$.<div class="nsep"></div>What is $s_2$?',
-        ask:{key:'m3-slack', choices:['$1$','$2$','$3$'], answer:2,
-          why:'$s_2=4-x_2=4-1=3$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The plan $(1,1)$ and the data limit $x_2+s_2=3$.<div class="nsep"></div>What is $s_2$?',
+        ask:{key:'m3-slack', choices:['$1$','$2$','$3$'], answer:1,
+          why:'$s_2=3-x_2=3-1=2$.'}}]}
   ]}
 ]},
 
@@ -361,13 +361,13 @@ const SC = [
     {t:'fig', frame:true, grow:true, svg:figZeroEdges,
       caption:'Each edge of the region is the line where one of the five variables is $0$.'}
   ], right:[
-    {t:'eq', label:'Equation form', tex:'\\begin{aligned}\\max\\ z&=5x_1+4x_2\\\\x_1+s_1&=3\\\\x_2+s_2&=4\\\\x_1+x_2+s_3&=5\\\\x_1,x_2,s_1,s_2,s_3&\\ge 0\\end{aligned}'},
+    {t:'eq', label:'Equation form', tex:'\\begin{aligned}\\max\\ z&=15x_1+10x_2\\\\x_1+s_1&=2\\\\x_2+s_2&=3\\\\x_1+x_2+s_3&=4\\\\x_1,x_2,s_1,s_2,s_3&\\ge 0\\end{aligned}'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Reading an edge', html:'On the line $x_1=3$ the video limit is used up, so $s_1=0$. Each slack is $0$ exactly on its own line.'}]},
+      {t:'note', kind:'warn', head:'Reading an edge', html:'On the line $x_1=2$ the video limit is used up, so $s_1=0$. Each slack is $0$ exactly on its own line.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'A plan on the edge $x_1+x_2=5$.<div class="nsep"></div>Which variable is $0$ there?',
+      {t:'note', kind:'def', head:'Given', html:'A plan on the edge $x_1+x_2=4$.<div class="nsep"></div>Which variable is $0$ there?',
         ask:{key:'m3-equations', choices:['$s_1$','$s_2$','$s_3$'], answer:2,
-          why:'$s_3=5-x_1-x_2=0$ on that line.'}}]}
+          why:'$s_3=4-x_1-x_2=0$ on that line.'}}]}
   ]}
 ]},
 
@@ -379,16 +379,16 @@ const SC = [
   {t:'title', text:'Basic and nonbasic variables'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figBasic,
-      caption:'Setting two variables to $0$ picks two lines, and their crossing is a corner: $s_1=s_3=0$ gives $(3,2)$.'}
+      caption:'Setting two variables to $0$ picks two lines, and their crossing is a corner: $s_1=s_3=0$ gives $(2,2)$.'}
   ], right:[
     {t:'eq', label:'Degrees of freedom', tex:'\\mathrm{df}=\\underbrace{5}_{\\text{variables}}-\\underbrace{3}_{\\text{equations}}=2',
       note:'The simplex method sets $\\mathrm{df}$ variables to $0$ and solves the equations for the rest.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Basis', html:'The variables set to $0$ are nonbasic. The others are basic: one for each equation. This split is the basis.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'At $(3,2)$ the nonbasic variables are $s_1$ and $s_3$.<div class="nsep"></div>What is the basic variable $s_2$?',
-        ask:{key:'m3-basic', choices:['$0$','$2$','$4$'], answer:1,
-          why:'$s_2=4-x_2=4-2=2$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'At $(2,2)$ the nonbasic variables are $s_1$ and $s_3$.<div class="nsep"></div>What is the basic variable $s_2$?',
+        ask:{key:'m3-basic', choices:['$0$','$1$','$3$'], answer:1,
+          why:'$s_2=3-x_2=3-2=1$.'}}]}
   ]}
 ]},
 
@@ -404,37 +404,37 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Basic feasible solution', html:'A basic solution whose variables are all at least $0$. It is a feasible corner.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'A basic solution that is not feasible', tex:'\\begin{aligned}s_1=s_2=0&\\;\\Rightarrow\\;x_1=3,\\ x_2=4\\\\s_3&=5-3-4=-2<0\\end{aligned}'}]},
+      {t:'eq', label:'A basic solution that is not feasible', tex:'\\begin{aligned}s_1=s_2=0&\\;\\Rightarrow\\;x_1=2,\\ x_2=3\\\\s_3&=4-2-3=-1<0\\end{aligned}'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Set $x_2=0$ and $s_3=0$.<div class="nsep"></div>Is the basic solution feasible?',
         ask:{key:'m3-bfs', choices:['Yes','No'], answer:1,
-          why:'$x_1=5$, so $s_1=3-5=-2<0$.'}}]}
+          why:'$x_1=4$, so $s_1=2-4=-2<0$.'}}]}
   ]}
 ]},
 
 { id:'m3-ex-bfs', module:'M3', nav:'Worked example · listing basic solutions', title:'Worked example: listing basic solutions',
   objective:'List every basic solution of the running model and keep the feasible ones.',
   keywords:'worked example basic solutions list pairs nonbasic feasible corners ten',
-  src:'CH3 s.12–14', slide:true, steps:2, checks:[{label:'corners', model:MODEL([5,4], MIXR),
-    ans:{x:[3,2], z:23, corners:[[0,0],[0,4],[1,4],[3,0],[3,2]]}, text:{model:false}}], blocks:[
+  src:'CH3 s.12–14', slide:true, steps:2, checks:[{label:'corners', model:MODEL([15,10], MIXR),
+    ans:{x:[2,2], z:50, corners:[[0,0],[0,3],[1,3],[2,0],[2,2]]}, text:{model:false}}], blocks:[
   {t:'eyebrow', text:EB1},
   {t:'title', text:'Worked example: listing basic solutions'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figCross,
-      caption:'The eight crossings of the table. The five feasible ones are the corners $(0,0)$, $(3,0)$, $(3,2)$, $(1,4)$ and $(0,4)$.'}
+      caption:'The eight crossings of the table. The five feasible ones are the corners $(0,0)$, $(2,0)$, $(2,2)$, $(1,3)$ and $(0,3)$.'}
   ], right:[
     {t:'note', kind:'def', head:'Given', html:'The traffic-mix equations. Choose two nonbasic variables in every way.<div class="nsep"></div>How many choices are there?',
       ask:{key:'m3-ex-bfs', choices:['$5$','$8$','$10$'], answer:2,
         why:'Two of five variables: $\\binom{5}{2}=10$ choices.'}},
     {t:'reveal', at:1, items:[
       {t:'raw', html:()=>RENDER.md(`<div class="tab-scroll"><table class="tableau sm"><thead><tr><th>Nonbasic</th><th>Point</th><th>Verdict</th><th>Nonbasic</th><th>Point</th><th>Verdict</th></tr></thead><tbody>
-        <tr><td>$x_1,x_2$</td><td>$(0,0)$</td><td>feasible</td><td>$x_2,s_3$</td><td>$(5,0)$</td><td>$s_1=-2$</td></tr>
-        <tr><td>$x_1,s_1$</td><td colspan="2">no point: parallel</td><td>$s_1,s_2$</td><td>$(3,4)$</td><td>$s_3=-2$</td></tr>
-        <tr><td>$x_1,s_2$</td><td>$(0,4)$</td><td>feasible</td><td>$s_1,s_3$</td><td>$(3,2)$</td><td>feasible</td></tr>
-        <tr><td>$x_1,s_3$</td><td>$(0,5)$</td><td>$s_2=-1$</td><td>$s_2,s_3$</td><td>$(1,4)$</td><td>feasible</td></tr>
-        <tr><td>$x_2,s_1$</td><td>$(3,0)$</td><td>feasible</td><td>$x_2,s_2$</td><td colspan="2">no point: parallel</td></tr></tbody></table></div>`)}]},
+        <tr><td>$x_1,x_2$</td><td>$(0,0)$</td><td>feasible</td><td>$x_2,s_3$</td><td>$(4,0)$</td><td>$s_1=-2$</td></tr>
+        <tr><td>$x_1,s_1$</td><td colspan="2">no point: parallel</td><td>$s_1,s_2$</td><td>$(2,3)$</td><td>$s_3=-1$</td></tr>
+        <tr><td>$x_1,s_2$</td><td>$(0,3)$</td><td>feasible</td><td>$s_1,s_3$</td><td>$(2,2)$</td><td>feasible</td></tr>
+        <tr><td>$x_1,s_3$</td><td>$(0,4)$</td><td>$s_2=-1$</td><td>$s_2,s_3$</td><td>$(1,3)$</td><td>feasible</td></tr>
+        <tr><td>$x_2,s_1$</td><td>$(2,0)$</td><td>feasible</td><td>$x_2,s_2$</td><td colspan="2">no point: parallel</td></tr></tbody></table></div>`)}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'Eight choices give a point and five are feasible. The best is $(3,2)$ with $z=23$. Listing grows fast, so the simplex method visits only a few.'}]}
+      {t:'note', kind:'ok', head:'Solution', html:'Eight choices give a point and five are feasible. The corner $(2,2)$ is the best, with $z=50$ there. Listing grows fast, so the simplex method visits only a few.'}]}
   ]}
 ]},
 
@@ -447,11 +447,11 @@ const SC = [
   {t:'title', text:'The entering variable'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figRates,
-      caption:'From the origin, $z$ grows by $5$ per unit along the $x_1$ edge and by $4$ per unit along the $x_2$ edge.'}
+      caption:'From the origin, $z$ grows by $15$ per unit along the $x_1$ edge and by $10$ per unit along the $x_2$ edge.'}
   ], right:[
     {t:'note', kind:'def', head:'Entering variable', html:'The nonbasic variable that is raised from $0$. It enters the basis. The usual rule picks the largest rate of gain in $z$.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Rate at the origin', tex:'z=5x_1+4x_2\\quad\\Rightarrow\\quad x_1\\ \\text{enters, rate }5',
+      {t:'eq', label:'Rate at the origin', tex:'z=15x_1+10x_2\\quad\\Rightarrow\\quad x_1\\ \\text{enters, rate }15',
         note:'Raising $x_1$ frees the constraint $x_1\\ge0$. The move runs along the $x_1$-axis.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'At the origin, $z=2x_1+7x_2$.<div class="nsep"></div>Which variable enters?',
@@ -468,15 +468,15 @@ const SC = [
   {t:'title', text:'The rate, not the total gain'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figGain,
-      caption:'The $x_1$ move (solid) stops at $3$ and gains $15$. The $x_2$ move (dashed) runs to $4$ and gains $16$.'}
+      caption:'The $x_1$ move (solid) stops at $2$ and gains $30$. The $x_2$ move (dashed) runs to $3$ and also gains $30$.'}
   ], right:[
-    {t:'eq', label:'Gain of each first move', tex:'\\begin{aligned}x_1\\ \\text{enters:}\\quad 5\\times3&=15\\\\x_2\\ \\text{enters:}\\quad 4\\times4&=16\\end{aligned}'},
+    {t:'eq', label:'Gain of each first move', tex:'\\begin{aligned}x_1\\ \\text{enters:}\\quad 15\\times2&=30\\\\x_2\\ \\text{enters:}\\quad 10\\times3&=30\\end{aligned}'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Reading the rule as “the largest total gain”. It picks the largest rate, $5$, even though $x_2$ gains more here.'}]},
+      {t:'note', kind:'err', head:'Common error', html:'Reading the rule as “the largest total gain”. It picks the largest rate, $15$. Here the two total gains are equal, so they could not decide.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Either choice leads to an optimum.<div class="nsep"></div>Does the choice change $z^{*}$?',
         ask:{key:'m3-rate', choices:['Yes','No'], answer:1,
-          why:'Both paths end at $z^{*}=23$. Only the number of moves can differ.'}}]}
+          why:'Both paths end at $z^{*}=50$. Only the number of moves can differ.'}}]}
   ]}
 ]},
 
@@ -488,16 +488,16 @@ const SC = [
   {t:'title', text:'Step length of the entering variable'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figRay,
-      caption:'As $x_1$ grows, $s_1$ reaches $0$ at $x_1=3$. The point $x_1=5$, where $s_3$ would reach $0$, is outside the region.'}
+      caption:'As $x_1$ grows, $s_1$ reaches $0$ at $x_1=2$. The point $x_1=4$, where $s_3$ would reach $0$, is outside the region.'}
   ], right:[
-    {t:'eq', label:'Basic variables as $x_1$ grows', tex:'\\begin{aligned}s_1&=3-x_1\\ge0&&\\Rightarrow x_1\\le 3\\\\s_2&=4&&\\text{no limit}\\\\s_3&=5-x_1\\ge0&&\\Rightarrow x_1\\le 5\\end{aligned}',
+    {t:'eq', label:'Basic variables as $x_1$ grows', tex:'\\begin{aligned}s_1&=2-x_1\\ge0&&\\Rightarrow x_1\\le 2\\\\s_2&=3&&\\text{no limit}\\\\s_3&=4-x_1\\ge0&&\\Rightarrow x_1\\le 4\\end{aligned}',
       note:'$x_2$ stays nonbasic at $0$. Every basic variable must stay at least $0$.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Leaving variable', html:'The basic variable that reaches $0$ first, here $s_1$. It leaves the basis and becomes nonbasic.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Suppose $x_1$ were raised to $4$.<div class="nsep"></div>Which basic variable goes negative?',
+      {t:'note', kind:'def', head:'Given', html:'Suppose $x_1$ were raised to $3$.<div class="nsep"></div>Which basic variable goes negative?',
         ask:{key:'m3-ratio', choices:['$s_1$','$s_2$','$s_3$'], answer:0,
-          why:'$s_1=3-4=-1$, while $s_3=5-4=1$.'}}]}
+          why:'$s_1=2-3=-1$, while $s_3=4-3=1$.'}}]}
   ]}
 ]},
 
@@ -509,7 +509,7 @@ const SC = [
   {t:'title', text:'Minimum-ratio test'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figRay,
-      caption:'The ratios $3/1=3$ and $5/1=5$ are the two stopping points on the $x_1$-axis. The smaller one wins.'}
+      caption:'The ratios $2/1=2$ and $4/1=4$ are the two stopping points on the $x_1$-axis. The smaller one wins.'}
   ], right:[
     {t:'eq', label:'Minimum-ratio test', tex:'\\theta=\\min_{i\\,:\\,a_{iq}>0}\\ \\frac{b_i}{a_{iq}}',
       note:'$q$ is the entering column and $b_i$ the current right-hand side of row $i$. The row that attains $\\theta$ leaves.'},
@@ -523,24 +523,24 @@ const SC = [
 ]},
 
 { id:'m3-ex-mrt', module:'M3', nav:'Worked example · the second move', title:'Worked example: the second move',
-  objective:'Run the entering rule and the ratio test at the corner (3,0).',
+  objective:'Run the entering rule and the ratio test at the corner (2,0).',
   keywords:'worked example second move corner ratio test x2 enters s3 leaves',
-  src:'CH3 s.16–19', slide:true, steps:3, checks:[{label:'move', model:MODEL([5,4], MIXR), ans:{x:[3,2], z:23}, text:{model:false}}], blocks:[
+  src:'CH3 s.16–19', slide:true, steps:3, checks:[{label:'move', model:MODEL([15,10], MIXR), ans:{x:[2,2], z:50}, text:{model:false}}], blocks:[
   {t:'eyebrow', text:EB2},
   {t:'title', text:'Worked example: the second move'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figRay2,
-      caption:'From $(3,0)$ the move goes up. $s_3$ reaches $0$ at $x_2=2$, before $s_2$ would at $x_2=4$.'}
+      caption:'From $(2,0)$ the move goes up. $s_3$ reaches $0$ at $x_2=2$, before $s_2$ would at $x_2=3$.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'At $(3,0)$ the basis is $\\{x_1,s_2,s_3\\}$ and $z=15+4x_2-5s_1$.<div class="nsep"></div>Which variable enters?',
+    {t:'note', kind:'def', head:'Given', html:'At $(2,0)$ the basis is $\\{x_1,s_2,s_3\\}$ and $z=30+10x_2-15s_1$.<div class="nsep"></div>Which variable enters?',
       ask:{key:'m3-ex-mrt', choices:['$x_2$','$s_1$'], answer:0,
-        why:'Only $x_2$ has a positive rate, $+4$. Raising $s_1$ lowers $z$.'}},
+        why:'Only $x_2$ has a positive rate, $+10$. Raising $s_1$ lowers $z$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Step · ratio test', tex:'\\begin{aligned}x_1&=3&&\\text{no limit}\\\\s_2&=4-x_2&&\\Rightarrow x_2\\le 4\\\\s_3&=2-x_2&&\\Rightarrow x_2\\le 2\\end{aligned}'}]},
+      {t:'eq', label:'Step · ratio test', tex:'\\begin{aligned}x_1&=2&&\\text{no limit}\\\\s_2&=3-x_2&&\\Rightarrow x_2\\le 3\\\\s_3&=2-x_2&&\\Rightarrow x_2\\le 2\\end{aligned}'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$s_3$ leaves at $x_2=2$. The new corner is $(3,2)$ with $z=15+4(2)=23$.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'$s_3$ leaves at $x_2=2$. The new corner is $(2,2)$ with $z=30+10(2)=50$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Check', html:'At $(3,2)$: $3\\le3$, $2\\le4$ and $3+2=5\\le5$. The slacks are $s_1=0$, $s_2=2$, $s_3=0$.'}]}
+      {t:'note', kind:'def', head:'Check', html:'At $(2,2)$: $2\\le2$, $2\\le3$ and $2+2=4\\le4$. The slacks are $s_1=0$, $s_2=1$, $s_3=0$.'}]}
   ]}
 ]},
 
@@ -552,15 +552,15 @@ const SC = [
   {t:'title', text:'Swapping basic and nonbasic variables'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figIter(2, false),
-      caption:'Each move swaps one pair of variables. Two moves take the basis from the origin to $(3,2)$.'}
+      caption:'Each move swaps one pair of variables. Two moves take the basis from the origin to $(2,2)$.'}
   ], right:[
-    {t:'eq', label:'Bases along the path', tex:'\\begin{aligned}(0,0):&\\ \\{s_1,s_2,s_3\\}\\\\(3,0):&\\ \\{x_1,s_2,s_3\\}\\\\(3,2):&\\ \\{x_1,s_2,x_2\\}\\end{aligned}'},
+    {t:'eq', label:'Bases along the path', tex:'\\begin{aligned}(0,0):&\\ \\{s_1,s_2,s_3\\}\\\\(2,0):&\\ \\{x_1,s_2,s_3\\}\\\\(2,2):&\\ \\{x_1,s_2,x_2\\}\\end{aligned}'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'One swap', html:'The entering variable joins the basis and the leaving variable drops out. Adjacent corners differ in exactly this one pair.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The move from $(3,0)$ to $(3,2)$.<div class="nsep"></div>Which variable left the basis?',
+      {t:'note', kind:'def', head:'Given', html:'The move from $(2,0)$ to $(2,2)$.<div class="nsep"></div>Which variable left the basis?',
         ask:{key:'m3-swap', choices:['$s_1$','$s_2$','$s_3$'], answer:2,
-          why:'$s_3$ was basic at $(3,0)$ and is nonbasic at $(3,2)$.'}}]}
+          why:'$s_3$ was basic at $(2,0)$ and is nonbasic at $(2,2)$.'}}]}
   ]}
 ]},
 
@@ -568,34 +568,34 @@ const SC = [
 { id:'m3-tableau', module:'M3', nav:'The simplex tableau', title:'The simplex tableau',
   objective:'Write the running model as its first tableau.',
   keywords:'simplex tableau row 0 objective row reduced costs RHS basic column',
-  src:'CH3 s.20–21', slide:true, steps:2, checks:[RUN('start', [5,4], MIXR, TMIX.slice(0,1), {x:[3,2], z:23}, null, {x:false, z:false})], blocks:[
+  src:'CH3 s.20–21', slide:true, steps:2, checks:[RUN('start', [15,10], MIXR, TMIX.slice(0,1), {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'The simplex tableau'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figIter(0, false),
       caption:'The first tableau describes the origin: $x_1=x_2=0$, the slacks hold the whole capacity, and $z=0$.'}
   ], right:[
-    {t:'eq', label:'Row $0$', tex:'z-5x_1-4x_2=0',
+    {t:'eq', label:'Row $0$', tex:'z-15x_1-10x_2=0',
       note:'The objective is moved to the left. Row $0$ then holds the reduced costs $\\bar c_j$.'},
     tab(TMIX[0], {drop:true}),
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Reading the table', html:'Each row is one equation. A column holds the coefficients of one variable. RHS holds the right-hand sides.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The first tableau of the traffic mix.<div class="nsep"></div>What is the RHS of row $0$?',
-        ask:{key:'m3-tableau', choices:['$0$','$5$','$12$'], answer:0,
-          why:'At the origin $z=5(0)+4(0)=0$.'}}]}
+        ask:{key:'m3-tableau', choices:['$0$','$15$','$50$'], answer:0,
+          why:'At the origin $z=15(0)+10(0)=0$.'}}]}
   ]}
 ]},
 
 { id:'m3-proper', module:'M3', nav:'Proper form', title:'Proper form',
   objective:'Read the basic feasible solution from a tableau in proper form.',
   keywords:'proper form unit column basic variable read solution RHS',
-  src:'CH3 s.21', slide:true, steps:2, checks:[RUN('start', [5,4], MIXR, TMIX.slice(0,1), {x:[3,2], z:23}, null, {x:false, z:false})], blocks:[
+  src:'CH3 s.21', slide:true, steps:2, checks:[RUN('start', [15,10], MIXR, TMIX.slice(0,1), {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'Proper form'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figIter(0, false),
-      caption:'Read off the tableau: $x_1=x_2=0$, $s_1=3$, $s_2=4$, $s_3=5$. This is the corner $(0,0)$.'}
+      caption:'Read off the tableau: $x_1=x_2=0$, $s_1=2$, $s_2=3$, $s_3=4$. This is the corner $(0,0)$.'}
   ], right:[
     {t:'note', kind:'def', head:'Proper form', html:'Each row has one basic variable. Its column is $1$ in that row and $0$ in every other row, row $0$ included.'},
     tab(TMIX[0], {drop:true}),
@@ -603,41 +603,41 @@ const SC = [
       {t:'note', kind:'warn', head:'Reading the solution', html:'A basic variable equals the RHS of its row. A nonbasic variable is $0$. Row $0$ gives $z$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The tableau above.<div class="nsep"></div>What is $s_3$?',
-        ask:{key:'m3-proper', choices:['$0$','$3$','$5$'], answer:2,
-          why:'$s_3$ is basic in row $3$, whose RHS is $5$.'}}]}
+        ask:{key:'m3-proper', choices:['$0$','$2$','$4$'], answer:2,
+          why:'$s_3$ is basic in row $3$, whose RHS is $4$.'}}]}
   ]}
 ]},
 
 { id:'m3-iter1', module:'M3', nav:'First iteration · the pivot', title:'First iteration: choosing the pivot',
   objective:'Pick the entering column, run the ratio test and mark the pivot element.',
   keywords:'first iteration pivot column pivot row pivot element most negative ratio',
-  src:'CH3 s.22–23', slide:true, steps:2, checks:[RUN('iteration 1', [5,4], MIXR, TMIX.slice(0,1), {x:[3,2], z:23}, null, {x:false, z:false})], blocks:[
+  src:'CH3 s.22–23', slide:true, steps:2, checks:[RUN('iteration 1', [15,10], MIXR, TMIX.slice(0,1), {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'First iteration: choosing the pivot'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figRay,
-      caption:'The pivot chooses the move: $x_1$ grows along the axis until $s_1$ reaches $0$ at $x_1=3$.'}
+      caption:'The pivot chooses the move: $x_1$ grows along the axis until $s_1$ reaches $0$ at $x_1=2$.'}
   ], right:[
-    {t:'note', kind:'def', head:'Method', html:'<ol class="steps"><li>Entering: the most negative entry of row $0$, here $-5$ under $x_1$.</li><li>Ratio test over the positive entries of that column.</li><li>The pivot is where the column meets the leaving row.</li></ol>'},
+    {t:'note', kind:'def', head:'Method', html:'<ol class="steps"><li>Entering: the most negative entry of row $0$, here $-15$ under $x_1$.</li><li>Ratio test over the positive entries of that column.</li><li>The pivot is where the column meets the leaving row.</li></ol>'},
     tab(TMIX[0]),
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Result', html:'The ratios are $3$ and $5$, and row $2$ has no limit. $s_1$ leaves, and the pivot element is $1$.'}]},
+      {t:'note', kind:'warn', head:'Result', html:'The ratios are $2$ and $4$, and row $2$ has no limit. $s_1$ leaves, and the pivot element is $1$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Suppose the entering column were $x_2$ instead.<div class="nsep"></div>Which variable would leave?',
         ask:{key:'m3-iter1', choices:['$s_1$','$s_2$','$s_3$'], answer:1,
-          why:'The ratios are $4/1=4$ and $5/1=5$, and row $1$ has no limit.'}}]}
+          why:'The ratios are $3/1=3$ and $4/1=4$, and row $1$ has no limit.'}}]}
   ]}
 ]},
 
 { id:'m3-iter1-b', module:'M3', nav:'First iteration · row operations', title:'First iteration: the row operations',
   objective:'Pivot on the chosen element with row operations and read the new corner.',
-  keywords:'row operations pivot Gauss-Jordan new tableau corner (3,0) z 15',
-  src:'CH3 s.22–24', slide:true, steps:2, checks:[RUN('iteration 1', [5,4], MIXR, TMIX.slice(0,2), {x:[3,2], z:23}, null, {x:false, z:false})], blocks:[
+  keywords:'row operations pivot Gauss-Jordan new tableau corner (2,0) z 30',
+  src:'CH3 s.22–24', slide:true, steps:2, checks:[RUN('iteration 1', [15,10], MIXR, TMIX.slice(0,2), {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'First iteration: the row operations'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figIter(1, false),
-      caption:'After the pivot the tableau describes the corner $(3,0)$ with $z=15$.'}
+      caption:'After the pivot the tableau describes the corner $(2,0)$ with $z=30$.'}
   ], right:[
     {t:'eq', label:'Step · row operations', tex:ops(TMIX[0]),
       note:'Divide the pivot row by the pivot element. Then clear the pivot column in every other row.'},
@@ -645,93 +645,95 @@ const SC = [
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The new tableau.<div class="nsep"></div>Is it optimal?',
         ask:{key:'m3-iter1-b', choices:['Yes','No'], answer:1,
-          why:'Row $0$ still has $-4$ under $x_2$.'}}]}
+          why:'Row $0$ still has $-10$ under $x_2$.'}}]}
   ]}
 ]},
 
 { id:'m3-iter2', module:'M3', nav:'Second iteration', title:'Second iteration',
   objective:'Run the second pivot of the traffic-mix tableau.',
-  keywords:'second iteration x2 enters s3 leaves ratio 2 4 row operations',
-  src:'CH3 s.24–26', slide:true, steps:2, checks:[RUN('iteration 2', [5,4], MIXR, TMIX.slice(0,3), {x:[3,2], z:23})], blocks:[
+  keywords:'second iteration x2 enters s3 leaves ratio 3 2 row operations',
+  src:'CH3 s.24–26', slide:true, steps:2, checks:[RUN('iteration 2', [15,10], MIXR, TMIX.slice(0,3), {x:[2,2], z:50})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'Second iteration'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figRay2,
-      caption:'$x_2$ enters at $(3,0)$. $s_3$ reaches $0$ at $x_2=2$, so the move ends at $(3,2)$.'}
+      caption:'$x_2$ enters at $(2,0)$. $s_3$ reaches $0$ at $x_2=2$, so the move ends at $(2,2)$.'}
   ], right:[
     tab(TMIX[1]),
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Step · row operations', tex:ops(TMIX[1]),
-        note:'$x_2$ enters with $-4$. The ratios are $4$ and $2$, so $s_3$ leaves and the pivot is $1$.'}]},
+        note:'$x_2$ enters with $-10$. The ratios are $3$ and $2$, so $s_3$ leaves and the pivot is $1$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The pivot row is row $3$, with RHS $2$.<div class="nsep"></div>What is the new $z$?',
-        ask:{key:'m3-iter2', choices:['$19$','$23$','$27$'], answer:1,
-          why:'Row $0$ gains $4\\times2=8$: $15+8=23$.'}}]}
+        ask:{key:'m3-iter2', choices:['$40$','$50$','$60$'], answer:1,
+          why:'Row $0$ gains $10\\times2=20$: $30+20=50$.'}}]}
   ]}
 ]},
 
 { id:'m3-optimal', module:'M3', nav:'The optimal tableau', title:'The optimal tableau',
   objective:'Recognize an optimal tableau and read the optimal solution from it.',
-  keywords:'optimal tableau stop no negative row 0 read solution x* z* 23',
-  src:'CH3 s.27–28', slide:true, steps:2, checks:[RUN('final', [5,4], MIXR, TMIX, {x:[3,2], z:23}, null, {model:false})], blocks:[
+  keywords:'optimal tableau stop no negative row 0 read solution x* z* 50',
+  src:'CH3 s.27–28', slide:true, steps:2, checks:[RUN('final', [15,10], MIXR, TMIX, {x:[2,2], z:50}, null, {model:false})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'The optimal tableau'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figIter(2, true),
-      caption:'Two pivots took the search from $(0,0)$ to $(3,2)$, the optimum found by drawing in Module 2.'}
+      caption:'Two pivots took the search from $(0,0)$ to $(2,2)$, the optimum found by drawing in Module 2.'}
   ], right:[
     tab(TMIX[2]),
     {t:'reveal', at:1, items:[
       {t:'eq', key:true, result:true, label:'Key result · optimality test', tex:'\\bar c_j\\ge 0\\ \\text{for every } j\\;\\Rightarrow\\;\\text{optimal}',
-        note:'Here $\\mathbf x^{*}=(3,2)$, $s_2=2$, $s_1=s_3=0$ and $z^{*}=23$.'}]},
+        note:'Here $\\mathbf x^{*}=(2,2)$, $s_2=1$, $s_1=s_3=0$ and $z^{*}=50$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The optimal tableau.<div class="nsep"></div>Which constraint has unused capacity?',
-        ask:{key:'m3-optimal', choices:['$x_1\\le3$','$x_2\\le4$','$x_1+x_2\\le5$'], answer:1,
-          why:'Its slack $s_2=2$ is basic and positive.'}}]}
+        ask:{key:'m3-optimal', choices:['$x_1\\le2$','$x_2\\le3$','$x_1+x_2\\le4$'], answer:1,
+          why:'Its slack $s_2=1$ is basic and positive.'}}]}
   ]}
 ]},
 
 { id:'m3-reading', module:'M3', nav:'Reading row 0', title:'Reading row 0 of the optimal tableau',
   objective:'Read the gain of one more unit of a resource from row 0.',
   keywords:'shadow price row 0 slack column value extra unit capacity sensitivity',
-  src:'CH3 s.3, s.27', slide:true, steps:2, checks:[{label:'capacity 6', model:MODEL([5,4], [MIXR[0], MIXR[1], {a:[1,1], rel:'<=', b:6}]),
-    ans:{x:[3,3], z:27}, text:{model:false}}], blocks:[
+  src:'CH3 s.3, s.27', slide:true, steps:2, checks:[{label:'capacity 5', model:MODEL([15,10], [MIXR[0], MIXR[1], {a:[1,1], rel:'<=', b:5}]),
+    ans:{x:[2,3], z:60}, text:{model:false}},
+    {label:'video 3', model:MODEL([15,10], [{a:[1,0], rel:'<=', b:3}, MIXR[1], MIXR[2]]),
+    ans:{x:[3,1], z:55}, text:{model:false}}], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'Reading row 0 of the optimal tableau'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figShadow,
-      caption:'With capacity $6$ the optimum moves from $(3,2)$ to $(3,3)$, and $z^{*}$ grows from $23$ to $27$.'}
+      caption:'With capacity $5$ the optimum moves from $(2,2)$ to $(2,3)$, and $z^{*}$ grows from $50$ to $60$.'}
   ], right:[
     {t:'note', kind:'def', head:'Shadow price', html:'The entry of row $0$ under a slack column. It is the gain in $z^{*}$ from one more unit of that resource.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Capacity $5\\to6$', tex:'\\begin{aligned}\\bar c_{s_3}&=4\\\\z^{*}&=23+4=27\\ \\text{at }(3,3)\\end{aligned}',
+      {t:'eq', label:'Capacity $4\\to5$', tex:'\\begin{aligned}\\bar c_{s_3}&=10\\\\z^{*}&=50+10=60\\ \\text{at }(2,3)\\end{aligned}',
         note:'The rule holds while the same basis stays feasible. Module 4 gives the range.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Row $0$ has $1$ under $s_1$. Video demand grows from $3$ to $4$.<div class="nsep"></div>What is the new $z^{*}$?',
-        ask:{key:'m3-reading', choices:['$23$','$24$','$28$'], answer:1,
-          why:'$23+1=24$, at the corner $(4,1)$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Row $0$ has $5$ under $s_1$. Video demand grows from $2$ to $3$.<div class="nsep"></div>What is the new $z^{*}$?',
+        ask:{key:'m3-reading', choices:['$50$','$55$','$65$'], answer:1,
+          why:'$50+5=55$, at the corner $(3,1)$.'}}]}
   ]}
 ]},
 
 { id:'m3-ex-path', module:'M3', nav:'Worked example · another path', title:'Worked example: another entering choice',
   objective:'Run the simplex method with x2 entering first and compare the paths.',
-  keywords:'worked example another path x2 first three pivots same optimum 23',
-  src:'CH3 s.33', slide:true, steps:3, checks:[RUN('x2 first', [5,4], MIXR, TMIX2, {x:[3,2], z:23})], blocks:[
+  keywords:'worked example another path x2 first three pivots same optimum 50',
+  src:'CH3 s.33', slide:true, steps:3, checks:[RUN('x2 first', [15,10], MIXR, TMIX2, {x:[2,2], z:50})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'Worked example: another entering choice'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figPath2,
-      caption:'With $x_2$ first, the walk is $(0,0)\\to(0,4)\\to(1,4)\\to(3,2)$: three pivots instead of two.'}
+      caption:'With $x_2$ first, the walk is $(0,0)\\to(0,3)\\to(1,3)\\to(2,2)$: three pivots instead of two.'}
   ], right:[
     {t:'note', kind:'def', head:'Given', html:'The traffic mix, with $x_2$ entering first.<div class="nsep"></div>Where does the first pivot go?',
-      ask:{key:'m3-ex-path', choices:['$(0,4)$','$(0,5)$','$(1,4)$'], answer:0,
-        why:'The ratios are $4$ for $s_2$ and $5$ for $s_3$, so $x_2=4$.'}},
+      ask:{key:'m3-ex-path', choices:['$(0,3)$','$(0,4)$','$(1,3)$'], answer:0,
+        why:'The ratios are $3$ for $s_2$ and $4$ for $s_3$, so $x_2=3$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution · three pivots', tex:'\\begin{aligned}x_2\\text{ in},\\ s_2\\text{ out}&:\\ (0,4),\\ z=16\\\\x_1\\text{ in},\\ s_3\\text{ out}&:\\ (1,4),\\ z=21\\\\s_2\\text{ in},\\ s_1\\text{ out}&:\\ (3,2),\\ z=23\\end{aligned}'}]},
+      {t:'eq', label:'Solution · three pivots', tex:'\\begin{aligned}x_2\\text{ in},\\ s_2\\text{ out}&:\\ (0,3),\\ z=30\\\\x_1\\text{ in},\\ s_3\\text{ out}&:\\ (1,3),\\ z=45\\\\s_2\\text{ in},\\ s_1\\text{ out}&:\\ (2,2),\\ z=50\\end{aligned}'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'warn', head:'A slack enters', html:'At $(1,4)$ row $0$ has $-1$ under $s_2$. A slack may enter: the move frees the data limit $x_2\\le4$.'}]},
+      {t:'note', kind:'warn', head:'A slack enters', html:'At $(1,3)$ row $0$ has $-5$ under $s_2$. A slack may enter: the move frees the data limit $x_2\\le3$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Check', html:'The final tableau is the same as on the two-pivot path, with $z^{*}=23$ at $(3,2)$.'}]}
+      {t:'note', kind:'def', head:'Check', html:'The final tableau is the same as on the two-pivot path, with $z^{*}=50$ at $(2,2)$.'}]}
   ]}
 ]},
 
@@ -739,19 +741,19 @@ const SC = [
 { id:'m3-tie', module:'M3', nav:'Tie for the entering variable', title:'Tie for the entering variable',
   objective:'Break a tie for the entering variable and see that z* does not depend on it.',
   keywords:'tie entering variable equal most negative arbitrary choice same optimum',
-  src:'CH3 s.33', slide:true, steps:2, checks:[RUN('tie', [4,4], MIXR, TTIE.slice(0,3), {xs:[[1,4],[3,2]], z:20})], blocks:[
+  src:'CH3 s.33', slide:true, steps:2, checks:[RUN('tie', [10,10], MIXR, TTIE.slice(0,3), {xs:[[1,3],[2,2]], z:40})], blocks:[
   {t:'eyebrow', text:EB4},
   {t:'title', text:'Tie for the entering variable'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figTie,
-      caption:'With $z=4x_1+4x_2$ both columns tie at $-4$. The $x_1$ path (solid) and the $x_2$ path (dashed) both reach $z^{*}=20$.'}
+      caption:'With $z=10x_1+10x_2$ both columns tie at $-10$. The $x_1$ path (solid) and the $x_2$ path (dashed) both reach $z^{*}=40$.'}
   ], right:[
     {t:'note', kind:'def', head:'Tie for entering', html:'Two columns share the most negative entry of row $0$. Either may enter. A common rule takes the smaller index.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Two choices', tex:'\\begin{aligned}x_1\\text{ first}&:\\ (0,0)\\to(3,0)\\to(3,2)\\\\x_2\\text{ first}&:\\ (0,0)\\to(0,4)\\to(1,4)\\end{aligned}',
-        note:'Both end at $z^{*}=20$. The number of pivots may differ in other models.'}]},
+      {t:'eq', label:'Two choices', tex:'\\begin{aligned}x_1\\text{ first}&:\\ (0,0)\\to(2,0)\\to(2,2)\\\\x_2\\text{ first}&:\\ (0,0)\\to(0,3)\\to(1,3)\\end{aligned}',
+        note:'Both end at $z^{*}=40$. The number of pivots may differ in other models.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Row $0$ reads $-4$, $-4$ at the origin.<div class="nsep"></div>Does the choice change $z^{*}$?',
+      {t:'note', kind:'def', head:'Given', html:'Row $0$ reads $-10$, $-10$ at the origin.<div class="nsep"></div>Does the choice change $z^{*}$?',
         ask:{key:'m3-tie', choices:['Yes','No'], answer:1,
           why:'Every path that ends at an optimal tableau gives the same $z^{*}$.'}}]}
   ]}
@@ -760,42 +762,42 @@ const SC = [
 { id:'m3-degenerate', module:'M3', nav:'Degeneracy', title:'Tie for leaving: degeneracy',
   objective:'Recognize a tie in the ratio test and the degenerate corner it creates.',
   keywords:'tie leaving variable degeneracy degenerate basic variable zero three lines',
-  src:'CH3 s.34', slide:true, steps:2, checks:[RUN('degenerate', [5,4], DEGR, TDEG.slice(0,2), {x:[1,4], z:21}, null, {x:false, z:false})], blocks:[
+  src:'CH3 s.34', slide:true, steps:2, checks:[RUN('degenerate', [15,10], DEGR, TDEG.slice(0,2), {x:[1,3], z:45}, null, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB4},
   {t:'title', text:'Tie for leaving: degeneracy'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figDeg(1),
-      caption:'Three lines meet at $(3,0)$: $x_2=0$, $x_1=3$ and $2x_1+x_2=6$. Two of them are enough to fix the corner.'}
+      caption:'Three lines meet at $(2,0)$: $x_2=0$, $x_1=2$ and $3x_1+x_2=6$. Two of them are enough to fix the corner.'}
   ], right:[
     tab(TDEG[0]),
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Degenerate solution', html:'The ratios tie at $3$. $s_1$ leaves, and $s_3$ stays basic with the value $0$. A basic variable at $0$ makes the solution degenerate.'}]},
+      {t:'note', kind:'warn', head:'Degenerate solution', html:'The ratios tie at $2$. $s_1$ leaves, and $s_3$ stays basic with the value $0$. A basic variable at $0$ makes the solution degenerate.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'After this pivot, $s_3$ is basic.<div class="nsep"></div>What is its value?',
-        ask:{key:'m3-degenerate', choices:['$0$','$3$','$6$'], answer:0,
-          why:'$s_3=6-2(3)-0=0$.'}}]}
+        ask:{key:'m3-degenerate', choices:['$0$','$2$','$6$'], answer:0,
+          why:'$s_3=6-3(2)-0=0$.'}}]}
   ]}
 ]},
 
 { id:'m3-ex-degen', module:'M3', nav:'Worked example · a degenerate pivot', title:'Worked example: a degenerate pivot',
   objective:'Run a pivot with ratio zero and see the basis change while the corner stays.',
-  keywords:'worked example degenerate pivot ratio zero basis changes corner stays z 15 21',
-  src:'CH3 s.34', slide:true, steps:3, checks:[RUN('degenerate', [5,4], DEGR, TDEG, {x:[1,4], z:21})], blocks:[
+  keywords:'worked example degenerate pivot ratio zero basis changes corner stays z 30 45',
+  src:'CH3 s.34', slide:true, steps:3, checks:[RUN('degenerate', [15,10], DEGR, TDEG, {x:[1,3], z:45})], blocks:[
   {t:'eyebrow', text:EB4},
   {t:'title', text:'Worked example: a degenerate pivot'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['at $(3,0)$, $z=15$','degenerate pivot: still $(3,0)$','to $(1,4)$, $z^{*}=21$']},
+    {t:'fig', frame:true, grow:true, frames:{labels:['at $(2,0)$, $z=30$','degenerate pivot: still $(2,0)$','to $(1,3)$, $z^{*}=45$']},
       svg:v=>figDeg(Math.max(1, Math.round(v ? v.frame : 0) + 1)),
-      caption:'The second pivot changes the basis but not the corner. The third pivot leaves $(3,0)$ and reaches the optimum.'}
+      caption:'The second pivot changes the basis but not the corner. The third pivot leaves $(2,0)$ and reaches the optimum.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'At $(3,0)$, $x_2$ enters. Row $3$ has RHS $0$ and entry $1$.<div class="nsep"></div>What is its ratio?',
+    {t:'note', kind:'def', head:'Given', html:'At $(2,0)$, $x_2$ enters. Row $3$ has RHS $0$ and entry $1$.<div class="nsep"></div>What is its ratio?',
       ask:{key:'m3-ex-degen', choices:['$0$','$1$','no limit'], answer:0,
         why:'$0/1=0$, a positive entry, so the ratio counts and wins.'}},
     {t:'reveal', at:1, items:[ tab(TDEG[1]) ]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$s_3$ leaves with ratio $0$: $z$ stays $15$. Then $s_1$ enters, $s_2$ leaves, and the optimum is $(1,4)$ with $z^{*}=21$.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'$s_3$ leaves with ratio $0$: $z$ stays $30$. Then $s_1$ enters with $-15$. Its ratios are $2/1=2$ and $3/3=1$, so $s_2$ leaves and the pivot is $3$. $z$ rises by $15(1)$ to $z^{*}=45$ at $(1,3)$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Check', html:'At $(1,4)$: $1\\le3$, $4\\le4$ and $2+4=6\\le6$. $z=5(1)+4(4)=21$.'}]}
+      {t:'note', kind:'def', head:'Check', html:'At $(1,3)$: $1\\le2$, $3\\le3$ and $3+3=6\\le6$. $z=15(1)+10(3)=45$.'}]}
   ]}
 ]},
 
@@ -813,9 +815,9 @@ const SC = [
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Bland’s rule', html:'Enter the negative column with the smallest index. On a ratio tie, the row whose basic variable has the smallest index leaves. With this rule no basis repeats.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'A run of pivots leaves $z=15$ unchanged.<div class="nsep"></div>Are these pivots degenerate?',
+      {t:'note', kind:'def', head:'Given', html:'Each pivot enters a column with a negative row-0 entry. The run leaves $z=30$ unchanged.<div class="nsep"></div>Are these pivots degenerate?',
         ask:{key:'m3-cycling', choices:['Yes','No'], answer:0,
-          why:'$z$ changes by the reduced cost times the ratio. A ratio of $0$ is the only way to stay.'}}]}
+          why:'$z$ changes by the reduced cost times the ratio. With a negative reduced cost, only a ratio of $0$ keeps $z$.'}}]}
   ]}
 ]},
 
@@ -843,20 +845,20 @@ const SC = [
 { id:'m3-multiple', module:'M3', nav:'Multiple optima', title:'Multiple optima in the tableau',
   objective:'Find another optimal corner from a zero entry of row 0.',
   keywords:'multiple optima alternative optimum zero reduced cost nonbasic optimal edge',
-  src:'CH3 s.36', slide:true, steps:2, checks:[RUN('alternative', [4,4], MIXR, TTIE.slice(2), {xs:[[1,4],[3,2]], z:20})], blocks:[
+  src:'CH3 s.36', slide:true, steps:2, checks:[RUN('alternative', [10,10], MIXR, TTIE.slice(2), {xs:[[1,3],[2,2]], z:40})], blocks:[
   {t:'eyebrow', text:EB4},
   {t:'title', text:'Multiple optima in the tableau'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figMult,
-      caption:'For $z=4x_1+4x_2$ the whole edge from $(3,2)$ to $(1,4)$ is optimal, with $z^{*}=20$.'}
+      caption:'For $z=10x_1+10x_2$ the whole edge from $(2,2)$ to $(1,3)$ is optimal, with $z^{*}=40$.'}
   ], right:[
     tab(TTIE[2]),
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Zero in row $0$', html:'The tableau is optimal, but nonbasic $s_1$ has $0$ in row $0$. Entering it changes the corner and leaves $z$ at $20$.'}]},
+      {t:'note', kind:'warn', head:'Zero in row $0$', html:'The tableau is optimal, but nonbasic $s_1$ has $0$ in row $0$. Entering it changes the corner and leaves $z$ at $40$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'$s_1$ enters. The ratios are $3$ for $x_1$ and $2$ for $s_2$.<div class="nsep"></div>Which corner comes next?',
-        ask:{key:'m3-multiple', choices:['$(1,4)$','$(0,4)$','$(3,0)$'], answer:0,
-          why:'$s_2$ leaves at $s_1=2$: $x_1=3-2=1$ and $x_2=2+2=4$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'$s_1$ enters. The ratios are $2$ for $x_1$ and $1$ for $s_2$.<div class="nsep"></div>Which corner comes next?',
+        ask:{key:'m3-multiple', choices:['$(1,3)$','$(0,3)$','$(2,0)$'], answer:0,
+          why:'$s_2$ leaves at $s_1=1$: $x_1=2-1=1$ and $x_2=2+1=3$.'}}]}
   ]}
 ]},
 

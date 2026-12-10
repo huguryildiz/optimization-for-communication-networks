@@ -1,23 +1,28 @@
 /* ==========================================================================
    Module 4 — Solving General Linear Programs.
 
-   The running model keeps the traffic mix of Modules 2 and 3 but replaces
-   the link capacity by a power budget that must be used exactly:
-   max z = 5x1 + 4x2 with x1 <= 3, x2 <= 4, x1 + 2x2 = 9. The origin is not
+   The running model keeps the access link of Module 2 (video x1, data x2,
+   revenue 15 and 10 per unit, demand limits 2 and 3) but the link must be
+   used to exactly its capacity 4:
+   max z = 15x1 + 10x2 with x1 <= 2, x2 <= 3, x1 + x2 = 4. The origin is not
    feasible, so Phase I starts from an artificial basis and walks
-   (0,0) -> (0,4) -> (1,4), where W = 0; Phase II then moves to the optimum
-   (3,3), z* = 27. The Big-M method takes the same pivots with M kept as a
-   symbol. Two more models carry the section: the minimization of Module 2
-   (min 3x1 + 2x2, x1 + x2 >= 4, x1 + 3x2 >= 6, optimum (0,4), z* = 8) and an
-   infeasible variant (x1 + x2 >= 8, Phase I ends with W = 1).
+   (0,0) -> (0,3) -> (1,3), where W = 0; Phase II then moves to the optimum
+   (2,2), z* = 50. The first pivot of Phase I is a tie in row -W (-1 under
+   x1 and x2); this run takes x2. The Big-M method on the same model breaks
+   that tie by the constant parts (-15 before -10), so it takes x1 and walks
+   (0,0) -> (2,0) -> (2,2) with M kept as a symbol. Two more models carry
+   the section: the minimization of Module 2 (min 3x1 + 2x2, x1 + x2 >= 4,
+   x1 + 3x2 >= 6, optimum (0,4), z* = 8) and an infeasible variant
+   (x1 + x2 >= 6, Phase I ends with W = 1).
 
    Conventions: every objective row is a maximization row. A minimization is
    solved as max(-z), its row is labelled -z, and z* is minus its RHS. Phase I
    maximizes -W, W the sum of the artificial variables; its row -W sits above
    the row z and drives the pivots. Big-M writes each entry of row 0 as
    aM + b and compares two entries by a first, then b. The most negative
-   entry enters, ties to the smallest index; ratio ties go to the smallest
-   basic index.
+   entry enters. On a tie any tied column may enter: the running model's
+   Phase I takes x2, every other run takes the smallest index. Ratio ties go
+   to the smallest basic index.
 
    Every teaching scene is a slide: one figure, two to four cards, a Given
    card with a prediction. A tableau is a real table (PLOT.TABP.html).
@@ -30,10 +35,10 @@ const P = PLOT;
 
 /* ---- the models of this module ---------------------------------------- */
 const SIGN = [{a:[-1,0], rel:'<=', b:0}, {a:[0,-1], rel:'<=', b:0}];
-const RUNR = [{a:[1,0], rel:'<=', b:3}, {a:[0,1], rel:'<=', b:4}, {a:[1,2], rel:'=', b:9}];
+const RUNR = [{a:[1,0], rel:'<=', b:2}, {a:[0,1], rel:'<=', b:3}, {a:[1,1], rel:'=', b:4}];
 const MINR = [{a:[1,1], rel:'>=', b:4}, {a:[1,3], rel:'>=', b:6}];
-const INFR = [{a:[1,0], rel:'<=', b:3}, {a:[0,1], rel:'<=', b:4}, {a:[1,1], rel:'>=', b:8}];
-const CONVR = [{a:[1,1], rel:'>=', b:5}, {a:[0,1], rel:'=', b:2}, {a:[1,0], rel:'<=', b:6}];
+const INFR = [{a:[1,0], rel:'<=', b:2}, {a:[0,1], rel:'<=', b:3}, {a:[1,1], rel:'>=', b:6}];
+const CONVR = [{a:[1,0], rel:'<=', b:2}, {a:[0,1], rel:'=', b:3}, {a:[1,1], rel:'>=', b:4}];
 const MODEL = (sense, c, cons) => ({sense, c, cons:cons.map(({a, rel, b}) => ({a, rel, b}))});
 const CRUN = ['x_1','x_2','s_1','s_2','a_1'], CMIN = ['x_1','x_2','s_1','s_2','a_1','a_2'],
       CINF = ['x_1','x_2','s_1','s_2','s_3','a_1'];
@@ -43,17 +48,16 @@ const CRUN = ['x_1','x_2','s_1','s_2','a_1'], CMIN = ['x_1','x_2','s_1','s_2','a
    artificial columns dropped), ph:'M' Big-M (row 0 is m*M + z). `e` is the
    entering column and `l` the leaving basic variable of the next pivot. */
 const TRUN = [
-  {ph:1, B:['s_1','s_2','a_1'], w:'-1 -2 0 0 0 | -9', z:'-5 -4 0 0 0 | 0', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','1 2 0 0 1 | 9'], e:'x_2', l:'s_2'},
-  {ph:1, B:['s_1','x_2','a_1'], w:'-1 0 0 2 0 | -1', z:'-5 0 0 4 0 | 16', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','1 0 0 -2 1 | 1'], e:'x_1', l:'a_1'},
-  {ph:1, B:['s_1','x_2','x_1'], w:'0 0 0 0 1 | 0', z:'0 0 0 -6 5 | 21', R:['0 0 1 2 -1 | 2','0 1 0 1 0 | 4','1 0 0 -2 1 | 1']},
-  {ph:2, B:['s_1','x_2','x_1'], z:'0 0 0 -6 | 21', R:['0 0 1 2 | 2','0 1 0 1 | 4','1 0 0 -2 | 1'], e:'s_2', l:'s_1'},
-  {ph:2, B:['s_2','x_2','x_1'], z:'0 0 3 0 | 27', R:['0 0 1/2 1 | 1','0 1 -1/2 0 | 3','1 0 1 0 | 3']}];
-/* the same model by Big-M */
+  {ph:1, B:['s_1','s_2','a_1'], w:'-1 -1 0 0 0 | -4', z:'-15 -10 0 0 0 | 0', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','1 1 0 0 1 | 4'], e:'x_2', l:'s_2'},
+  {ph:1, B:['s_1','x_2','a_1'], w:'-1 0 0 1 0 | -1', z:'-15 0 0 10 0 | 30', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','1 0 0 -1 1 | 1'], e:'x_1', l:'a_1'},
+  {ph:1, B:['s_1','x_2','x_1'], w:'0 0 0 0 1 | 0', z:'0 0 0 -5 15 | 45', R:['0 0 1 1 -1 | 1','0 1 0 1 0 | 3','1 0 0 -1 1 | 1']},
+  {ph:2, B:['s_1','x_2','x_1'], z:'0 0 0 -5 | 45', R:['0 0 1 1 | 1','0 1 0 1 | 3','1 0 0 -1 | 1'], e:'s_2', l:'s_1'},
+  {ph:2, B:['s_2','x_2','x_1'], z:'0 0 5 0 | 50', R:['0 0 1 1 | 1','0 1 -1 0 | 2','1 0 1 0 | 2']}];
+/* the same model by Big-M: the constant parts break the tie, so x1 enters first */
 const TRUNM = [
-  {ph:'M', B:['s_1','s_2','a_1'], m:'-1 -2 0 0 0 | -9', z:'-5 -4 0 0 0 | 0', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','1 2 0 0 1 | 9'], e:'x_2', l:'s_2'},
-  {ph:'M', B:['s_1','x_2','a_1'], m:'-1 0 0 2 0 | -1', z:'-5 0 0 4 0 | 16', R:['1 0 1 0 0 | 3','0 1 0 1 0 | 4','1 0 0 -2 1 | 1'], e:'x_1', l:'a_1'},
-  {ph:'M', B:['s_1','x_2','x_1'], m:'0 0 0 0 1 | 0', z:'0 0 0 -6 5 | 21', R:['0 0 1 2 -1 | 2','0 1 0 1 0 | 4','1 0 0 -2 1 | 1'], e:'s_2', l:'s_1'},
-  {ph:'M', B:['s_2','x_2','x_1'], m:'0 0 0 0 1 | 0', z:'0 0 3 0 2 | 27', R:['0 0 1/2 1 -1/2 | 1','0 1 -1/2 0 1/2 | 3','1 0 1 0 0 | 3']}];
+  {ph:'M', B:['s_1','s_2','a_1'], m:'-1 -1 0 0 0 | -4', z:'-15 -10 0 0 0 | 0', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','1 1 0 0 1 | 4'], e:'x_1', l:'s_1'},
+  {ph:'M', B:['x_1','s_2','a_1'], m:'0 -1 1 0 0 | -2', z:'0 -10 15 0 0 | 30', R:['1 0 1 0 0 | 2','0 1 0 1 0 | 3','0 1 -1 0 1 | 2'], e:'x_2', l:'a_1'},
+  {ph:'M', B:['x_1','s_2','x_2'], m:'0 0 0 0 1 | 0', z:'0 0 5 0 10 | 50', R:['1 0 1 0 0 | 2','0 0 1 1 -1 | 1','0 1 -1 0 1 | 2']}];
 /* the minimization of Module 2, solved as max(-z) */
 const TMIN = [
   {ph:1, B:['a_1','a_2'], w:'-2 -4 1 1 0 0 | -10', z:'3 2 0 0 0 0 | 0', R:['1 1 -1 0 1 0 | 4','1 3 0 -1 0 1 | 6'], e:'x_2', l:'a_2'},
@@ -61,15 +65,15 @@ const TMIN = [
   {ph:1, B:['x_1','x_2'], w:'0 0 0 0 1 1 | 0', z:'0 0 7/2 -1/2 -7/2 1/2 | -11', R:['1 0 -3/2 1/2 3/2 -1/2 | 3','0 1 1/2 -1/2 -1/2 1/2 | 1']},
   {ph:2, B:['x_1','x_2'], z:'0 0 7/2 -1/2 | -11', R:['1 0 -3/2 1/2 | 3','0 1 1/2 -1/2 | 1'], e:'s_2', l:'x_1'},
   {ph:2, B:['s_2','x_2'], z:'1 0 2 0 | -8', R:['2 0 -3 1 | 6','1 1 -1 0 | 4']}];
-/* the infeasible variant: x1 + x2 >= 8 cannot be met */
+/* the infeasible variant: x1 + x2 >= 6 cannot be met */
 const TINF = [
-  {ph:1, B:['s_1','s_2','a_1'], w:'-1 -1 0 0 1 0 | -8', z:'-5 -4 0 0 0 0 | 0', R:['1 0 1 0 0 0 | 3','0 1 0 1 0 0 | 4','1 1 0 0 -1 1 | 8'], e:'x_1', l:'s_1'},
-  {ph:1, B:['x_1','s_2','a_1'], w:'0 -1 1 0 1 0 | -5', z:'0 -4 5 0 0 0 | 15', R:['1 0 1 0 0 0 | 3','0 1 0 1 0 0 | 4','0 1 -1 0 -1 1 | 5'], e:'x_2', l:'s_2'},
-  {ph:1, B:['x_1','x_2','a_1'], w:'0 0 1 1 1 0 | -1', z:'0 0 5 4 0 0 | 31', R:['1 0 1 0 0 0 | 3','0 1 0 1 0 0 | 4','0 0 -1 -1 -1 1 | 1']}];
+  {ph:1, B:['s_1','s_2','a_1'], w:'-1 -1 0 0 1 0 | -6', z:'-15 -10 0 0 0 0 | 0', R:['1 0 1 0 0 0 | 2','0 1 0 1 0 0 | 3','1 1 0 0 -1 1 | 6'], e:'x_1', l:'s_1'},
+  {ph:1, B:['x_1','s_2','a_1'], w:'0 -1 1 0 1 0 | -4', z:'0 -10 15 0 0 0 | 30', R:['1 0 1 0 0 0 | 2','0 1 0 1 0 0 | 3','0 1 -1 0 -1 1 | 4'], e:'x_2', l:'s_2'},
+  {ph:1, B:['x_1','x_2','a_1'], w:'0 0 1 1 1 0 | -1', z:'0 0 15 10 0 0 | 60', R:['1 0 1 0 0 0 | 2','0 1 0 1 0 0 | 3','0 0 -1 -1 -1 1 | 1']}];
 const TINFM = [
-  {ph:'M', B:['s_1','s_2','a_1'], m:'-1 -1 0 0 1 0 | -8', z:'-5 -4 0 0 0 0 | 0', R:['1 0 1 0 0 0 | 3','0 1 0 1 0 0 | 4','1 1 0 0 -1 1 | 8'], e:'x_1', l:'s_1'},
-  {ph:'M', B:['x_1','s_2','a_1'], m:'0 -1 1 0 1 0 | -5', z:'0 -4 5 0 0 0 | 15', R:['1 0 1 0 0 0 | 3','0 1 0 1 0 0 | 4','0 1 -1 0 -1 1 | 5'], e:'x_2', l:'s_2'},
-  {ph:'M', B:['x_1','x_2','a_1'], m:'0 0 1 1 1 0 | -1', z:'0 0 5 4 0 0 | 31', R:['1 0 1 0 0 0 | 3','0 1 0 1 0 0 | 4','0 0 -1 -1 -1 1 | 1']}];
+  {ph:'M', B:['s_1','s_2','a_1'], m:'-1 -1 0 0 1 0 | -6', z:'-15 -10 0 0 0 0 | 0', R:['1 0 1 0 0 0 | 2','0 1 0 1 0 0 | 3','1 1 0 0 -1 1 | 6'], e:'x_1', l:'s_1'},
+  {ph:'M', B:['x_1','s_2','a_1'], m:'0 -1 1 0 1 0 | -4', z:'0 -10 15 0 0 0 | 30', R:['1 0 1 0 0 0 | 2','0 1 0 1 0 0 | 3','0 1 -1 0 -1 1 | 4'], e:'x_2', l:'s_2'},
+  {ph:'M', B:['x_1','x_2','a_1'], m:'0 0 1 1 1 0 | -1', z:'0 0 15 10 0 0 | 60', R:['1 0 1 0 0 0 | 2','0 1 0 1 0 0 | 3','0 0 -1 -1 -1 1 | 1']}];
 
 /* A tableau block: the table typed by md() when the slide is drawn. Phase II
    tableaux drop the artificial columns. `drop` hides the entering marks. */
@@ -79,7 +83,7 @@ const tab = (t, cols, o = {}) => ({t:'raw', html:() => RENDER.md(P.TABP.html(Obj
 const ops = (t, cols, zl) => P.TABP.opsTeX(Object.assign({cols:t.ph === 2 ? cols.filter(c => !/^a_/.test(c)) : cols, zl:zl || 'z'}, t));
 /* the machine-readable record of a run of tableaux */
 const RUN = (label, model, cols, tabs, ans, text) => ({label, kind:'phase', model, ans, cols, tabs, text:Object.assign({model:false}, text || {})});
-const MRUN = MODEL('max', [5,4], RUNR), MMIN = MODEL('min', [3,2], MINR), MINF = MODEL('max', [5,4], INFR);
+const MRUN = MODEL('max', [15,10], RUNR), MMIN = MODEL('min', [3,2], MINR), MINF = MODEL('max', [15,10], INFR);
 
 /* ---- figures ------------------------------------------------------------ */
 const SZ = o => Object.assign({w:560, h:440, pad:{l:52, r:30, t:24, b:44},
@@ -87,27 +91,34 @@ const SZ = o => Object.assign({w:560, h:440, pad:{l:52, r:30, t:24, b:44},
 const V = (p, label, kind, x) => Object.assign({p, label, kind}, x || {});
 /* a path of points in the iterate role */
 function path(a, pts){ for(let i = 1; i < pts.length; i++) a.edge(pts[i-1], pts[i], {color:P.COL.iterate, width:5, opacity:.8}); }
-/* the running model: two limits and the power line; the feasible set is the
-   segment of the power line from (1,4) to (3,3) */
+/* the running model: two limits and the capacity line; the feasible set is
+   the segment of the capacity line from (1,3) to (2,2) */
 const RUND = [
-  {a:[1,0], rel:'<=', b:3, d:{label:'x_1\\le 3', at:[3,5.3], dx:8}},
-  {a:[0,1], rel:'<=', b:4, d:{label:'x_2\\le 4', at:[5.1,4], dy:-9, anchor:'end'}},
-  {a:[1,2], rel:'=', b:9, d:{label:'x_1+2x_2=9', at:[5.2,1.9], dy:16, anchor:'end'}}];
+  {a:[1,0], rel:'<=', b:2, d:{label:'x_1\\le 2', at:[2,4.5], dx:8}},
+  {a:[0,1], rel:'<=', b:3, d:{label:'x_2\\le 3', at:[4.7,3], dy:-9, anchor:'end'}},
+  {a:[1,1], rel:'=', b:4, d:{label:'x_1+x_2=4', at:[3.4,0.6], dx:14}}];
 function runFig(o){
-  const a = P.Axes(SZ(Object.assign({xr:[0,5.6], yr:[0,5.6]}, o.axes || {})));
+  const a = P.Axes(SZ(Object.assign({xr:[0,4.8], yr:[0,4.8]}, o.axes || {})));
   (o.draw || RUND).forEach(c => a.constraint(c, c.d || {}));
-  if(o.seg !== false) a.edge([1,4], [3,3], {color:P.COL.region, width:8, opacity:.55});
+  if(o.seg !== false) a.edge([1,3], [2,2], {color:P.COL.region, width:8, opacity:.55});
   if(o.path) path(a, o.path);
   if(o.raw) o.raw(a);
   (o.verts || []).forEach(v => a.vertex(v.p[0], v.p[1], v));
   return a.svg();
 }
-/* the run on the running model up to point k: Phase I labels W, then z */
-const RPTS = [[0,0],[0,4],[1,4],[3,3]];
+/* the two-phase run on the running model up to point k: Phase I labels W, then z */
+const RPTS = [[0,0],[0,3],[1,3],[2,2]];
 function figRun(k, mode){
-  const lab = mode === 'M' ? ['z=-9M','z=16-M','z=21','z^{*}=27'] : mode === 'z' ? ['z=0','z=16','z=21','z^{*}=27'] : ['W=9','W=1','W=0','z^{*}=27'];
+  const lab = mode === 'z' ? ['z=0','z=30','z=45','z^{*}=50'] : ['W=4','W=1','W=0','z^{*}=50'];
   const pts = RPTS.slice(0, k+1), off = [{dx:14, dy:-14}, {dx:14, dy:-14}, {dx:-12, dy:-16, anchor:'end'}, {dx:12, dy:16}];
   return runFig({path:pts, verts:pts.map((p, i) => V(p, lab[i], i === k ? (k === 3 ? 'opt' : 'current') : (i < 2 ? 'hollow' : null), off[i]))});
+}
+/* the Big-M run up to point k: it takes x1 first, so (0,0) -> (2,0) -> (2,2) */
+const BPTS = [[0,0],[2,0],[2,2]];
+function figBigM(k){
+  const lab = ['z=-4M','z=30-2M','z^{*}=50'], pts = BPTS.slice(0, k+1);
+  const off = [{dx:14, dy:-14}, {dx:12, dy:-14}, {dx:12, dy:16}];
+  return runFig({path:pts, verts:pts.map((p, i) => V(p, lab[i], i === k ? (k === 2 ? 'opt' : 'current') : 'hollow', off[i]))});
 }
 /* the minimization of Module 2: an unbounded region away from the origin */
 const MIND = [
@@ -130,16 +141,16 @@ function figMin(k){
 }
 /* the infeasible variant: no point meets all three limits */
 const INFD = [
-  {a:[1,0], rel:'<=', b:3, d:{label:'x_1\\le 3', at:[3,0.6], dx:-10, anchor:'end'}},
-  {a:[0,1], rel:'<=', b:4, d:{label:'x_2\\le 4', at:[0.3,4], dy:-10}},
-  {a:[1,1], rel:'>=', b:8, d:{label:'x_1+x_2\\ge 8', at:[5.6,2.4], dx:-6, anchor:'end'}}];
+  {a:[1,0], rel:'<=', b:2, d:{label:'x_1\\le 2', at:[2,0.6], dx:-10, anchor:'end'}},
+  {a:[0,1], rel:'<=', b:3, d:{label:'x_2\\le 3', at:[6.5,3], dy:-10, anchor:'end'}},
+  {a:[1,1], rel:'>=', b:6, d:{label:'x_1+x_2\\ge 6', at:[5.6,0.4], dx:-6, anchor:'end'}}];
 function figInf(k, mode){
   const a = P.Axes(SZ({xr:[0,6.6], yr:[0,6.6]}));
   INFD.forEach(c => a.constraint(c, c.d));
-  const pts = [[0,0],[3,0],[3,4]].slice(0, k+1);
+  const pts = [[0,0],[2,0],[2,3]].slice(0, k+1);
   path(a, pts);
-  const lab = mode === 'M' ? ['z=-8M','z=15-5M','z=31-M'] : ['W=8','W=5','W=1'];
-  const off = [{dx:14, dy:-14}, {dx:12, dy:-14}, {dx:-12, dy:-14, anchor:'end'}];
+  const lab = mode === 'M' ? ['z=-6M','z=30-4M','z=60-M'] : ['W=6','W=4','W=1'];
+  const off = [{dx:14, dy:-14}, {dx:12, dy:-14}, {dx:12, dy:-14}];
   pts.forEach((p, i) => a.vertex(p[0], p[1], Object.assign({kind:i === k ? 'current' : 'hollow', label:lab[i]}, off[i])));
   return a.svg();
 }
@@ -177,7 +188,7 @@ const SC = [
     [{t:'note', kind:'def', head:'4.3 · Phase II', html:'From the first feasible corner to the optimum, and how infeasibility shows.'}],
     [{t:'note', kind:'def', head:'4.4 · Big-M', html:'One run with a penalty $M$ kept as a symbol.'}],
     [{t:'note', kind:'def', head:'4.5 · In practice', html:'Sensitivity ranges and the algorithms solvers use.'}],
-    [{t:'note', kind:'def', head:'Running example', html:'$\\max z=5x_1+4x_2$ with $x_1\\le3$, $x_2\\le4$ and the power budget $x_1+2x_2=9$.'}]
+    [{t:'note', kind:'def', head:'Running example', html:'$\\max z=15x_1+10x_2$ with $x_1\\le2$, $x_2\\le3$ and the link used to its capacity, $x_1+x_2=4$.'}]
   ]}
 ]},
 
@@ -214,7 +225,7 @@ const SC = [
       verts:[V([0,4],'(0,4)','opt',{dx:14, dy:-10})]}),
       caption:'Lowering $z=3x_1+2x_2$ is the same move as raising $-z$. The plan $(0,4)$ is best for both, with $z^{*}=8$.'}
   ], right:[
-    {t:'eq', label:'Conversion', tex:'\\min\\ z=6x_1+2x_2-5x_3\\;\\Longleftrightarrow\\;\\max\\ (-z)=-6x_1-2x_2+5x_3',
+    {t:'eq', label:'Conversion', tex:'\\min\\ z=12x_1+5x_2-7x_3\\;\\Longleftrightarrow\\;\\max\\ (-z)=-12x_1-5x_2+7x_3',
       note:'Multiply every objective coefficient by $-1$. The constraints and the optimal $\\mathbf x^{*}$ do not change.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Recovering $z^{*}$', html:'The tableau row is labelled $-z$, and its RHS is $-z$. So $z^{*}$ is minus the final RHS of that row.'}]},
@@ -228,20 +239,20 @@ const SC = [
 { id:'m4-equality', module:'M4', nav:'Equality constraints', title:'Equality constraints',
   objective:'See that an equality row has no slack and removes the origin.',
   keywords:'equality constraint no slack origin infeasible line segment feasible region',
-  src:'CH4 s.4–5', slide:true, steps:2, checks:[{label:'running model', model:MRUN, ans:{x:[3,3], z:27}, text:{x:false, z:false}}], blocks:[
+  src:'CH4 s.4–5', slide:true, steps:2, checks:[{label:'running model', model:MRUN, ans:{x:[2,2], z:50}, text:{x:false, z:false}}], blocks:[
   {t:'eyebrow', text:EB1},
   {t:'title', text:'Equality constraints'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>runFig({verts:[V([0,0],'(0,0)\\ \\text{infeasible}','hollow',{dx:14, dy:-14}), V([1,4],'(1,4)',null,{dx:-12, dy:-16, anchor:'end'}), V([3,3],'(3,3)',null,{dx:12, dy:16})]}),
-      caption:'With the power budget used exactly, the feasible set is the thick segment from $(1,4)$ to $(3,3)$. The origin is off it.'}
+    {t:'fig', frame:true, grow:true, svg:()=>runFig({verts:[V([0,0],'(0,0)\\ \\text{infeasible}','hollow',{dx:14, dy:-14}), V([1,3],'(1,3)',null,{dx:-12, dy:-16, anchor:'end'}), V([2,2],'(2,2)',null,{dx:12, dy:16})]}),
+      caption:'With the link used to exactly its capacity, the feasible set is the thick segment from $(1,3)$ to $(2,2)$. The origin is off it.'}
   ], right:[
-    {t:'eq', label:'Running model', tex:'\\begin{aligned}\\max\\ z&=5x_1+4x_2\\\\x_1&\\le 3\\\\x_2&\\le 4\\\\x_1+2x_2&=9\\end{aligned}'},
+    {t:'eq', label:'Running model', tex:'\\begin{aligned}\\max\\ z&=15x_1+10x_2\\\\x_1&\\le 2\\\\x_2&\\le 3\\\\x_1+x_2&=4\\end{aligned}'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'No slack', html:'An equality leaves no unused part to measure, so it gets no slack. Its row then has no basic variable at the start.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'At the origin the equality row reads $0+2(0)=9$.<div class="nsep"></div>By how much is it violated?',
-        ask:{key:'m4-equality', choices:['$0$','$4$','$9$'], answer:2,
-          why:'The left side is $0$ and the right side is $9$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'At the origin the equality row reads $0+0=4$.<div class="nsep"></div>By how much is it violated?',
+        ask:{key:'m4-equality', choices:['$0$','$2$','$4$'], answer:2,
+          why:'The left side is $0$ and the right side is $4$.'}}]}
   ]}
 ]},
 
@@ -253,18 +264,18 @@ const SC = [
   {t:'title', text:'Greater-than constraints and surplus variables'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>{ const a = P.Axes(SZ({xr:[0,6.6], yr:[0,5.6]}));
-        const g = {a:[2,3], rel:'>=', b:12};
-        a.region([g].concat(SIGN)); a.constraint(g, {label:'2x_1+3x_2\\ge 12', at:[0.4,3.7], dx:12});
-        a.vertex(3, 4, {kind:'current', label:'s_1=6', dx:12, dy:-12});
-        a.vertex(0, 0, {kind:'hollow', label:'s_1=-12', dx:14, dy:-14});
+        const g = {a:[3,5], rel:'>=', b:20};
+        a.region([g].concat(SIGN)); a.constraint(g, {label:'3x_1+5x_2\\ge 20', at:[0.4,3.76], dx:12});
+        a.vertex(4, 3, {kind:'current', label:'s_1=7', dx:12, dy:-12});
+        a.vertex(0, 0, {kind:'hollow', label:'s_1=-20', dx:14, dy:-14});
         return a.svg(); },
-      caption:'At $(3,4)$ the row exceeds $12$ by $s_1=6$. At the origin the surplus would be $-12$, which is not allowed.'}
+      caption:'At $(4,3)$ the row exceeds $20$ by $s_1=7$. At the origin the surplus would be $-20$, which is not allowed.'}
   ], right:[
-    {t:'eq', label:'Surplus variable', tex:'2x_1+3x_2\\ge 12\\;\\Longleftrightarrow\\;2x_1+3x_2-s_1=12,\\ \\ s_1\\ge0',
+    {t:'eq', label:'Surplus variable', tex:'3x_1+5x_2\\ge 20\\;\\Longleftrightarrow\\;3x_1+5x_2-s_1=20,\\ \\ s_1\\ge0',
       note:'A surplus is the amount above the limit. It is subtracted, and it must stay at least $0$.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Artificial variable', tex:'2x_1+3x_2-s_1+a_1=12',
-        note:'With $x=0$ the surplus would be $-12$, so it cannot start as the basic variable. The artificial $a_1$ starts at $12$ instead.'}]},
+      {t:'eq', label:'Artificial variable', tex:'3x_1+5x_2-s_1+a_1=20',
+        note:'With $x=0$ the surplus would be $-20$, so it cannot start as the basic variable. The artificial $a_1$ starts at $20$ instead.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'A model has two $\\le$ rows and one $\\ge$ row.<div class="nsep"></div>How many variables are added?',
         ask:{key:'m4-geq', choices:['$3$','$4$','$5$'], answer:1,
@@ -279,49 +290,49 @@ const SC = [
   {t:'eyebrow', text:EB1},
   {t:'title', text:'Negative right-hand sides'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>{ const a = P.Axes(SZ({xr:[0,5.6], yr:[0,5.6]}));
-        const g = {a:[-1,1], rel:'>=', b:2};
-        a.region([g].concat(SIGN)); a.constraint(g, {label:'x_1-x_2\\le -2', at:[3.4,5.4], dx:10});
+    {t:'fig', frame:true, grow:true, svg:()=>{ const a = P.Axes(SZ({xr:[0,7.4], yr:[0,5.6]}));
+        const g = {a:[3,-2], rel:'>=', b:12};
+        a.region([g].concat(SIGN)); a.constraint(g, {label:'-3x_1+2x_2\\le -12', at:[6.9,4.35], dx:-12, anchor:'end'});
         a.vertex(0, 0, {kind:'hollow', label:'(0,0)\\ \\text{infeasible}', dx:14, dy:-14});
-        a.vertex(1, 4, {label:'(1,4)', dx:-12, dy:-14, anchor:'end'});
+        a.vertex(6, 3, {label:'(6,3)', dx:12, dy:4});
         return a.svg(); },
-      caption:'The row $x_1-x_2\\le-2$ keeps the points with $x_2$ at least $2$ above $x_1$. The origin is not one of them.'}
+      caption:'The row $-3x_1+2x_2\\le-12$ keeps only the points where $3x_1-2x_2$ is at least $12$. The origin is not one of them.'}
   ], right:[
-    {t:'eq', label:'Multiply by $-1$', tex:'x_1-x_2\\le -2\\;\\Longleftrightarrow\\;-x_1+x_2\\ge 2'},
+    {t:'eq', label:'Multiply by $-1$', tex:'-3x_1+2x_2\\le -12\\;\\Longleftrightarrow\\;3x_1-2x_2\\ge 12'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Flip the sign', html:'Multiplying by a negative number reverses the inequality. A $\\le$ row becomes $\\ge$, which then takes a surplus and an artificial.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'A slack added to $x_1-x_2\\le-2$ at the origin.<div class="nsep"></div>What value would the slack take?',
-        ask:{key:'m4-negrhs', choices:['$2$','$-2$'], answer:1,
-          why:'$s=-2-(0-0)=-2<0$, so the slack cannot start the basis.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'A slack added to $-3x_1+2x_2\\le-12$ at the origin.<div class="nsep"></div>What value would the slack take?',
+        ask:{key:'m4-negrhs', choices:['$12$','$-12$'], answer:1,
+          why:'$s=-12-(0+0)=-12<0$, so the slack cannot start the basis.'}}]}
   ]}
 ]},
 
 { id:'m4-ex-convert', module:'M4', nav:'Worked example · converting a model', title:'Worked example: converting a model',
   objective:'Write a minimization with ≥, = and ≤ rows in the form Phase I needs.',
   keywords:'worked example conversion minimization surplus slack artificial phase I objective equation form',
-  src:'CH4 s.17', slide:true, steps:3, checks:[{label:'model', model:MODEL('min', [4,5], CONVR), ans:{x:[3,2], z:22}, text:{x:false, z:false}}], blocks:[
+  src:'CH4 s.17', slide:true, steps:3, checks:[{label:'model', model:MODEL('min', [15,10], CONVR), ans:{x:[1,3], z:45}, text:{x:false, z:false}}], blocks:[
   {t:'eyebrow', text:EB1},
   {t:'title', text:'Worked example: converting a model'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>{ const a = P.Axes(SZ({xr:[0,7.4], yr:[0,5.6]}));
-        [{a:[1,1], rel:'>=', b:5, d:{label:'x_1+x_2\\ge 5', at:[0.4,4.6], dx:12}}, {a:[0,1], rel:'=', b:2, d:{label:'x_2=2', at:[7.3,2], dy:-10, anchor:'end'}},
-         {a:[1,0], rel:'<=', b:6, d:{label:'x_1\\le 6', at:[6,5.3], dx:8}}].forEach(c => a.constraint(c, c.d));
-        a.edge([3,2], [6,2], {color:P.COL.region, width:8, opacity:.55});
+    {t:'fig', frame:true, grow:true, svg:()=>{ const a = P.Axes(SZ({xr:[0,4.8], yr:[0,4.8]}));
+        [{a:[1,0], rel:'<=', b:2, d:{label:'x_1\\le 2', at:[2,4.5], dx:8}}, {a:[0,1], rel:'=', b:3, d:{label:'x_2=3', at:[4.7,3], dy:-10, anchor:'end'}},
+         {a:[1,1], rel:'>=', b:4, d:{label:'x_1+x_2\\ge 4', at:[3.4,0.6], dx:14}}].forEach(c => a.constraint(c, c.d));
+        a.edge([1,3], [2,3], {color:P.COL.region, width:8, opacity:.55});
         a.vertex(0, 0, {kind:'hollow', label:'(0,0)', dx:14, dy:-14});
         return a.svg(); },
-      caption:'The feasible set is the segment of $x_2=2$ from $x_1=3$ to $x_1=6$. The origin breaks two of the rows.'}
+      caption:'The feasible set is the segment of $x_2=3$ from $x_1=1$ to $x_1=2$. The origin breaks two of the rows.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'$\\min z=4x_1+5x_2$ with $x_1+x_2\\ge5$, $x_2=2$, $x_1\\le6$, $x\\ge0$.<div class="nsep"></div>How many artificial variables are needed?',
+    {t:'note', kind:'def', head:'Given', html:'$\\min z=15x_1+10x_2$ with $x_1\\le2$, $x_2=3$, $x_1+x_2\\ge4$, $x\\ge0$.<div class="nsep"></div>How many artificial variables are needed?',
       ask:{key:'m4-ex-convert', choices:['$1$','$2$','$3$'], answer:1,
-        why:'One for the $\\ge$ row and one for the equality. The $\\le$ row has a slack.'}},
+        why:'One for the equality and one for the $\\ge$ row. The $\\le$ row has a slack.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution · equation form', tex:'\\begin{aligned}\\max\\ (-z)&=-4x_1-5x_2\\\\x_1+x_2-s_1+a_1&=5\\\\x_2+a_2&=2\\\\x_1+s_2&=6\\end{aligned}'}]},
+      {t:'eq', label:'Solution · equation form', tex:'\\begin{aligned}\\max\\ (-z)&=-15x_1-10x_2\\\\x_1+s_1&=2\\\\x_2+a_1&=3\\\\x_1+x_2-s_2+a_2&=4\\end{aligned}'}]},
     {t:'reveal', at:2, items:[
       {t:'eq', label:'Solution · Phase I objective', tex:'\\min\\ W=a_1+a_2\\;\\Longleftrightarrow\\;\\max\\ (-W)=-a_1-a_2',
-        note:'The first basis is $\\{a_1,a_2,s_2\\}$, at the origin, with $W=5+2=7$.'}]},
+        note:'The first basis is $\\{s_1,a_1,a_2\\}$, at the origin, with $W=3+4=7$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Common error: give the $\\ge$ row a slack with $+1$. At the origin it would be $-5$, so it cannot start the basis.'}]}
+      {t:'note', kind:'err', head:'Common error', html:'Common error: give the $\\ge$ row a slack with $+1$. The row then says $x_1+x_2\\le4$, the opposite limit. The surplus is subtracted, and at the origin it is $-4$, so it cannot start the basis.'}]}
   ]}
 ]},
 
@@ -333,16 +344,16 @@ const SC = [
   {t:'eyebrow', text:EB2},
   {t:'title', text:'Artificial variables'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>runFig({verts:[V([0,0],'a_1=9','hollow',{dx:14, dy:-14}), V([0,4],'a_1=1','hollow',{dx:14, dy:-14}), V([1,4],'a_1=0',null,{dx:-12, dy:-16, anchor:'end'})]}),
-      caption:'The artificial $a_1=9-x_1-2x_2$ measures how far a point is from the power line. It is $0$ only on the line.'}
+    {t:'fig', frame:true, grow:true, svg:()=>runFig({verts:[V([0,0],'a_1=4','hollow',{dx:14, dy:-14}), V([0,3],'a_1=1','hollow',{dx:14, dy:-14}), V([1,3],'a_1=0',null,{dx:-12, dy:-16, anchor:'end'})]}),
+      caption:'The artificial $a_1=4-x_1-x_2$ measures how far a point is from the capacity line. It is $0$ only on the line.'}
   ], right:[
-    {t:'eq', label:'Equation form', tex:'\\begin{aligned}x_1+s_1&=3\\\\x_2+s_2&=4\\\\x_1+2x_2+a_1&=9\\end{aligned}'},
+    {t:'eq', label:'Equation form', tex:'\\begin{aligned}x_1+s_1&=2\\\\x_2+s_2&=3\\\\x_1+x_2+a_1&=4\\end{aligned}'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Artificial variable', html:'A variable with no meaning in the model, added so the row has a basic variable. A point is feasible only when every artificial is $0$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The first basis is $\\{s_1,s_2,a_1\\}$ at the origin.<div class="nsep"></div>What is $a_1$ there?',
-        ask:{key:'m4-artificial', choices:['$0$','$4$','$9$'], answer:2,
-          why:'$a_1=9-0-2(0)=9$.'}}]}
+        ask:{key:'m4-artificial', choices:['$0$','$3$','$4$'], answer:2,
+          why:'$a_1=4-0-0=4$.'}}]}
   ]}
 ]},
 
@@ -353,30 +364,30 @@ const SC = [
   {t:'eyebrow', text:EB2},
   {t:'title', text:'The Phase I problem'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['start: $W=9$','first pivot: $W=1$','second pivot: $W=0$']},
+    {t:'fig', frame:true, grow:true, frames:{labels:['start: $W=4$','first pivot: $W=1$','second pivot: $W=0$']},
       svg:v=>figRun(Math.round(v ? v.frame : 0), 'W'),
-      caption:'Phase I moves through basic solutions that break the power line, until $W=0$ at $(1,4)$.'}
+      caption:'Phase I moves through basic solutions that break the capacity line, until $W=0$ at $(1,3)$.'}
   ], right:[
     {t:'eq', label:'Phase I objective', tex:'\\min\\ W=a_1+a_2+\\dots\\;\\Longleftrightarrow\\;\\max\\ (-W)',
       note:'$W$ is the total violation. The row $-W$ goes on top of the tableau, above row $z$.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Stopping rule', html:'Pivot on row $-W$ with the usual rules. At its optimum, $W=0$ gives a feasible corner, and $W>0$ proves that none exists.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Phase I stops with $W=0$ at $(1,4)$.<div class="nsep"></div>Is $(1,4)$ feasible for the running model?',
+      {t:'note', kind:'def', head:'Given', html:'Phase I stops with $W=0$ at $(1,3)$.<div class="nsep"></div>Is $(1,3)$ feasible for the running model?',
         ask:{key:'m4-phase1', choices:['Yes','No'], answer:0,
-          why:'$1\\le3$, $4\\le4$ and $1+2(4)=9$.'}}]}
+          why:'$1\\le2$, $3\\le3$ and $1+3=4$.'}}]}
   ]}
 ]},
 
 { id:'m4-proper', module:'M4', nav:'The Phase I tableau', title:'First Phase I tableau',
   objective:'Bring row −W to proper form by clearing the artificial columns.',
   keywords:'phase I tableau proper form subtract artificial rows row -W row z',
-  src:'CH4 s.7–8', slide:true, steps:2, checks:[RUN('start', MRUN, CRUN, TRUN.slice(0,1), {x:[3,3], z:27}, {x:false, z:false})], blocks:[
+  src:'CH4 s.7–8', slide:true, steps:2, checks:[RUN('start', MRUN, CRUN, TRUN.slice(0,1), {x:[2,2], z:50}, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB2},
   {t:'title', text:'The first Phase I tableau'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figRun(0, 'W'),
-      caption:'The first tableau describes the origin, with $s_1=3$, $s_2=4$ and $a_1=9$. So $W=9$.'}
+      caption:'The first tableau describes the origin, with $s_1=2$, $s_2=3$ and $a_1=4$. So $W=4$.'}
   ], right:[
     {t:'eq', label:'Step · proper form', tex:'\\begin{aligned}-W+a_1&=0\\\\R_W&\\leftarrow R_W-R_3\\end{aligned}',
       note:'$a_1$ is basic, so its column must be $0$ in row $-W$. Subtract its row.'},
@@ -384,51 +395,51 @@ const SC = [
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Two rows on top', html:'Row $-W$ drives Phase I. Row $z$ is carried along, so Phase II can start from it without a new computation.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Row $-W$ reads $-1,\\ -2$ under $x_1,\\ x_2$.<div class="nsep"></div>Which variable enters first?',
-        ask:{key:'m4-proper', choices:['$x_1$','$x_2$'], answer:1,
-          why:'$-2$ is the most negative entry of row $-W$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Row $-W$ reads $-1,\\ -1$ under $x_1,\\ x_2$.<div class="nsep"></div>Which variable may enter first?',
+        ask:{key:'m4-proper', choices:['$x_1$','$x_2$','either'], answer:2,
+          why:'The two entries tie at $-1$, so either may enter. This run takes $x_2$.'}}]}
   ]}
 ]},
 
 { id:'m4-p1-iter1', module:'M4', nav:'Phase I · first pivot', title:'Phase I: the first pivot',
   objective:'Run the first Phase I pivot of the running model.',
-  keywords:'phase I first pivot x2 enters s2 leaves ratio test W 1',
-  src:'CH4 s.10', slide:true, steps:2, checks:[RUN('pivot 1', MRUN, CRUN, TRUN.slice(0,2), {x:[3,3], z:27}, {x:false, z:false})], blocks:[
+  keywords:'phase I first pivot tie x2 enters s2 leaves ratio test W 1',
+  src:'CH4 s.10', slide:true, steps:2, checks:[RUN('pivot 1', MRUN, CRUN, TRUN.slice(0,2), {x:[2,2], z:50}, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB2},
   {t:'title', text:'Phase I: the first pivot'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figRun(1, 'W'),
-      caption:'$x_2$ grows until $s_2$ reaches $0$ at $x_2=4$. The point $(0,4)$ is still off the power line, with $W=1$.'}
+      caption:'$x_2$ grows until $s_2$ reaches $0$ at $x_2=3$. The point $(0,3)$ is still off the capacity line, with $W=1$.'}
   ], right:[
     tab(TRUN[0], CRUN),
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Step · row operations', tex:ops(TRUN[0], CRUN),
-        note:'The ratios are $4$ for $s_2$ and $9/2$ for $a_1$. $s_2$ leaves, and both rows on top are cleared.'}]},
+        note:'Row $-W$ ties at $-1$, and this run takes $x_2$. The ratios are $3/1=3$ for $s_2$ and $4/1=4$ for $a_1$, so $s_2$ leaves.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'After this pivot $a_1=1$.<div class="nsep"></div>Is the new basic solution feasible?',
         ask:{key:'m4-p1-iter1', choices:['Yes','No'], answer:1,
-          why:'An artificial is positive: $x_1+2x_2=8\\ne9$.'}}]}
+          why:'An artificial is positive: $x_1+x_2=3\\ne4$.'}}]}
   ]}
 ]},
 
 { id:'m4-p1-iter2', module:'M4', nav:'Phase I · second pivot', title:'Phase I: the second pivot',
   objective:'Finish Phase I and read the first feasible corner.',
   keywords:'phase I second pivot x1 enters a1 leaves W 0 feasible corner',
-  src:'CH4 s.10, s.12', slide:true, steps:2, checks:[RUN('Phase I', MRUN, CRUN, TRUN.slice(0,3), {x:[3,3], z:27}, {x:false, z:false})], blocks:[
+  src:'CH4 s.10, s.12', slide:true, steps:2, checks:[RUN('Phase I', MRUN, CRUN, TRUN.slice(0,3), {x:[2,2], z:50}, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB2},
   {t:'title', text:'Phase I: the second pivot'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figRun(2, 'W'),
-      caption:'$x_1$ enters and $a_1$ leaves at $x_1=1$. The corner $(1,4)$ lies on the power line: Phase I is done.'}
+      caption:'$x_1$ enters and $a_1$ leaves at $x_1=1$. The corner $(1,3)$ lies on the capacity line: Phase I is done.'}
   ], right:[
     tab(TRUN[1], CRUN),
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Step · row operations', tex:ops(TRUN[1], CRUN),
-        note:'The ratios are $3$ for $s_1$ and $1$ for $a_1$. Afterwards row $-W$ has no negative entry and RHS $0$.'}]},
+        note:'The ratios are $2/1=2$ for $s_1$ and $1/1=1$ for $a_1$. Afterwards row $-W$ has no negative entry and RHS $0$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Row $z$ now has RHS $21$.<div class="nsep"></div>What is $z$ at $(1,4)$?',
-        ask:{key:'m4-p1-iter2', choices:['$16$','$21$','$27$'], answer:1,
-          why:'$5(1)+4(4)=21$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Row $z$ now has RHS $45$.<div class="nsep"></div>What is $z$ at $(1,3)$?',
+        ask:{key:'m4-p1-iter2', choices:['$30$','$45$','$50$'], answer:1,
+          why:'$15(1)+10(3)=45$.'}}]}
   ]}
 ]},
 
@@ -436,50 +447,50 @@ const SC = [
 { id:'m4-phase2', module:'M4', nav:'Phase II', title:'Phase II',
   objective:'Drop the Phase I row and the artificial columns, and continue with row z.',
   keywords:'phase II drop artificial columns remove -W row continue simplex',
-  src:'CH4 s.9, s.11', slide:true, steps:2, checks:[RUN('start of Phase II', MRUN, CRUN, TRUN.slice(0,4), {x:[3,3], z:27}, {x:false, z:false})], blocks:[
+  src:'CH4 s.9, s.11', slide:true, steps:2, checks:[RUN('start of Phase II', MRUN, CRUN, TRUN.slice(0,4), {x:[2,2], z:50}, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'Phase II'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figRun(2, 'z'),
-      caption:'Phase II starts at the feasible corner $(1,4)$, $z=21$, and moves only along the feasible segment.'}
+      caption:'Phase II starts at the feasible corner $(1,3)$, $z=45$, and moves only along the feasible segment.'}
   ], right:[
     tab(TRUN[3], CRUN, {drop:true}),
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Dropped rows and columns', html:'Row $-W$ and every artificial column go. If an artificial is still basic at $0$, pivot it out first, or drop its row when the row is redundant.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Row $z$ reads $0,\\ 0,\\ 0,\\ -6$.<div class="nsep"></div>Is $(1,4)$ optimal?',
+      {t:'note', kind:'def', head:'Given', html:'Row $z$ reads $0,\\ 0,\\ 0,\\ -5$.<div class="nsep"></div>Is $(1,3)$ optimal?',
         ask:{key:'m4-phase2', choices:['Yes','No'], answer:1,
-          why:'$-6$ under $s_2$ is negative, so $z$ can still grow.'}}]}
+          why:'$-5$ under $s_2$ is negative, so $z$ can still grow.'}}]}
   ]}
 ]},
 
 { id:'m4-p2-iter', module:'M4', nav:'Phase II · the pivot', title:'Phase II: the pivot to the optimum',
   objective:'Run the Phase II pivot of the running model and read the optimum.',
-  keywords:'phase II pivot s2 enters s1 leaves optimum (3,3) z 27',
-  src:'CH4 s.11–12', slide:true, steps:2, checks:[RUN('two-phase run', MRUN, CRUN, TRUN, {x:[3,3], z:27})], blocks:[
+  keywords:'phase II pivot s2 enters s1 leaves optimum (2,2) z 50',
+  src:'CH4 s.11–12', slide:true, steps:2, checks:[RUN('two-phase run', MRUN, CRUN, TRUN, {x:[2,2], z:50})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'Phase II: the pivot to the optimum'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['end of Phase I: $(1,4)$','Phase II pivot: $(3,3)$']},
+    {t:'fig', frame:true, grow:true, frames:{labels:['end of Phase I: $(1,3)$','Phase II pivot: $(2,2)$']},
       svg:v=>figRun(2 + Math.round(v ? v.frame : 0), 'z'),
-      caption:'Raising $s_2$ frees the limit $x_2\\le4$. The plan slides down the power line to $(3,3)$, where $x_1\\le3$ stops it.'}
+      caption:'Raising $s_2$ frees the limit $x_2\\le3$. The plan slides down the capacity line to $(2,2)$, where $x_1\\le2$ stops it.'}
   ], right:[
     {t:'eq', label:'Step · row operations', tex:ops(TRUN[3], CRUN),
-      note:'$s_2$ enters with $-6$. The ratios are $2/2=1$ and $4/1=4$, so $s_1$ leaves on the pivot $2$.'},
+      note:'$s_2$ enters with $-5$. The ratios are $1/1=1$ for $s_1$ and $3/1=3$ for $x_2$, so $s_1$ leaves on the pivot $1$.'},
     tab(TRUN[4], CRUN),
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'Row $z$ has no negative entry. $\\mathbf x^{*}=(3,3)$, $s_2=1$ and $z^{*}=21+6(1)=27$.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'Row $z$ has no negative entry. $\\mathbf x^{*}=(2,2)$, $s_2=1$ and $z^{*}=45+5(1)=50$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The optimal tableau has $s_2=1$.<div class="nsep"></div>Which limit has unused room?',
-        ask:{key:'m4-p2-iter', choices:['$x_1\\le3$','$x_2\\le4$'], answer:1,
-          why:'$x_2=3$, one unit below its limit $4$.'}}]}
+        ask:{key:'m4-p2-iter', choices:['$x_1\\le2$','$x_2\\le3$'], answer:1,
+          why:'$x_2=2$, one unit below its limit $3$.'}}]}
   ]}
 ]},
 
 { id:'m4-ex-min', module:'M4', nav:'Worked example · a minimization, Phase I', title:'Worked example: a minimization, Phase I',
   objective:'Run Phase I on the minimization of Module 2.',
   keywords:'worked example minimization phase I two artificials max -z',
-  src:'CH4 s.6–10, s.17', slide:true, steps:2, checks:[RUN('Phase I', MMIN, CMIN, TMIN.slice(0,3), {x:[0,4], z:8}, {model:true, x:false, z:false})], blocks:[
+  src:'CH4 s.6–10', slide:true, steps:2, checks:[RUN('Phase I', MMIN, CMIN, TMIN.slice(0,3), {x:[0,4], z:8}, {model:true, x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'Worked example: a minimization, Phase I'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -500,7 +511,7 @@ const SC = [
 { id:'m4-ex-min-b', module:'M4', nav:'Worked example · a minimization, Phase II', title:'Worked example: a minimization, Phase II',
   objective:'Finish the minimization by Phase II and recover the minimum.',
   keywords:'worked example minimization phase II surplus enters recover z star 8',
-  src:'CH4 s.11, s.17', slide:true, steps:3, checks:[RUN('two-phase run', MMIN, CMIN, TMIN, {x:[0,4], z:8})], blocks:[
+  src:'CH4 s.11', slide:true, steps:3, checks:[RUN('two-phase run', MMIN, CMIN, TMIN, {x:[0,4], z:8})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'Worked example: a minimization, Phase II'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -527,7 +538,7 @@ const SC = [
   {t:'title', text:'Detecting infeasibility'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figInf(2, 'W'),
-      caption:'With $x_1\\le3$ and $x_2\\le4$ the sum $x_1+x_2$ is at most $7$. The row $x_1+x_2\\ge8$ can never be met.'}
+      caption:'With $x_1\\le2$ and $x_2\\le3$ the sum $x_1+x_2$ is at most $5$. The row $x_1+x_2\\ge6$ can never be met.'}
   ], right:[
     {t:'note', kind:'def', head:'Infeasible', html:'Phase I reaches its optimum with $W>0$. Then no point meets every constraint, and Phase II never starts.'},
     {t:'reveal', at:1, items:[
@@ -541,20 +552,21 @@ const SC = [
 
 { id:'m4-ex-infeas', module:'M4', nav:'Worked example · an infeasible program', title:'Worked example: an infeasible program',
   objective:'Run Phase I on an infeasible program and read the shortfall.',
-  keywords:'worked example infeasible phase I W 1 shortfall x1 + x2 8',
+  keywords:'worked example infeasible phase I W 1 shortfall x1 + x2 6',
   src:'CH4 s.13', slide:true, steps:3, checks:[RUN('Phase I', MINF, CINF, TINF, {status:'infeasible', W:1}, {model:true})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'Worked example: an infeasible program'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['start: $W=8$','first pivot: $W=5$','second pivot: $W=1$']},
+    {t:'fig', frame:true, grow:true, frames:{labels:['start: $W=6$','first pivot: $W=4$','second pivot: $W=1$']},
       svg:v=>figInf(Math.round(v ? v.frame : 0), 'W'),
-      caption:'Phase I reaches $(3,4)$ and stops there. The plan falls short of $x_1+x_2\\ge8$ by $W=1$.'}
+      caption:'Phase I reaches $(2,3)$ and stops there. The plan falls short of $x_1+x_2\\ge6$ by $W=1$.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'$\\max z=5x_1+4x_2$ with $x_1\\le3$, $x_2\\le4$, $x_1+x_2\\ge8$. Row $-W$ starts as $-1,\\ -1$ under $x_1,\\ x_2$.<div class="nsep"></div>Which enters first?',
-      ask:{key:'m4-ex-infeas', choices:['$x_1$','$x_2$'], answer:0,
-        why:'A tie at $-1$: take the smaller index.'}},
+    {t:'note', kind:'def', head:'Given', html:'$\\max z=15x_1+10x_2$ with $x_1\\le2$, $x_2\\le3$, $x_1+x_2\\ge6$. The $\\ge$ row takes a surplus and an artificial.<div class="nsep"></div>What is $W$ at the origin?',
+      ask:{key:'m4-ex-infeas', choices:['$1$','$5$','$6$'], answer:2,
+        why:'$W=a_1=6-0-0=6$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Step · two pivots', tex:'\\begin{aligned}x_1\\text{ in},\\ s_1\\text{ out}&:\\ \\text{ratios }3,\\ 8;\\ W=5\\\\x_2\\text{ in},\\ s_2\\text{ out}&:\\ \\text{ratios }4,\\ 5;\\ W=1\\end{aligned}'}]},
+      {t:'eq', label:'Step · two pivots', tex:'\\begin{aligned}x_1\\text{ in},\\ s_1\\text{ out}&:\\ \\text{ratios }2,\\ 6;\\ W=4\\\\x_2\\text{ in},\\ s_2\\text{ out}&:\\ \\text{ratios }3,\\ 4;\\ W=1\\end{aligned}',
+        note:'Row $-W$ ties at $-1$ under $x_1$ and $x_2$. This run takes the smaller index, $x_1$.'}]},
     {t:'reveal', at:2, items:[ tab(TINF[2], CINF) ]},
     {t:'reveal', at:3, items:[
       {t:'note', kind:'ok', head:'Solution', html:'Row $-W$ has no negative entry, but its RHS is $-1$: $W^{*}=1>0$. The program is infeasible.'}]}
@@ -569,10 +581,10 @@ const SC = [
   {t:'eyebrow', text:EB4},
   {t:'title', text:'The Big-M method'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figRun(3, 'M'),
-      caption:'While $a_1>0$ the value carries $-M$. The run reaches the same corners as two-phase: $(0,0)$, $(0,4)$, $(1,4)$, $(3,3)$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figBigM(2),
+      caption:'While $a_1>0$ the value carries $-M$. The run visits $(0,0)$, $(2,0)$ and $(2,2)$, the same optimum as two-phase.'}
   ], right:[
-    {t:'eq', label:'Penalized objective', tex:'\\max\\ z=5x_1+4x_2-Ma_1',
+    {t:'eq', label:'Penalized objective', tex:'\\max\\ z=15x_1+10x_2-Ma_1',
       note:'$M$ is a penalty larger than any other number in the problem. A positive $a_1$ costs so much that the method drives it to $0$.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'$M$ as a symbol', html:'Each entry of row $0$ is written $aM+b$. Compare two entries by $a$ first, and by $b$ only when the $a$ parts are equal.'}]},
@@ -586,44 +598,45 @@ const SC = [
 { id:'m4-bigm-row', module:'M4', nav:'The Big-M row 0', title:'Row 0 of the Big-M tableau',
   objective:'Bring row 0 of the Big-M tableau to proper form.',
   keywords:'big-M row 0 proper form subtract M times artificial row',
-  src:'CH4 s.14', slide:true, steps:2, checks:[RUN('start', MRUN, CRUN, TRUNM.slice(0,1), {x:[3,3], z:27}, {x:false, z:false})], blocks:[
+  src:'CH4 s.14', slide:true, steps:2, checks:[RUN('start', MRUN, CRUN, TRUNM.slice(0,1), {x:[2,2], z:50}, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB4},
   {t:'title', text:'Row 0 of the Big-M tableau'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figRun(0, 'M'),
-      caption:'At the origin $a_1=9$, so the penalized value is $z=0-9M=-9M$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figBigM(0),
+      caption:'At the origin $a_1=4$, so the penalized value is $z=0-4M=-4M$.'}
   ], right:[
-    {t:'eq', label:'Step · proper form', tex:'\\begin{aligned}z-5x_1-4x_2+Ma_1&=0\\\\R_0&\\leftarrow R_0-MR_3\\end{aligned}',
+    {t:'eq', label:'Step · proper form', tex:'\\begin{aligned}z-15x_1-10x_2+Ma_1&=0\\\\R_0&\\leftarrow R_0-MR_3\\end{aligned}',
       note:'$a_1$ is basic, so its entry $M$ in row $0$ must be cleared.'},
     tab(TRUNM[0], CRUN, {drop:true}),
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Same pivot as Phase I', html:'The $M$ parts are the row $-W$ of Phase I. While they decide, Big-M takes the same pivots as Phase I.'}]},
+      {t:'note', kind:'warn', head:'A tie in the $M$ parts', html:'The $M$ parts are the row $-W$ of Phase I, and here they tie at $-1$. The constant parts then decide, so Big-M takes $x_1$ where the two-phase run took $x_2$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Row $0$ reads $-M-5$ under $x_1$ and $-2M-4$ under $x_2$.<div class="nsep"></div>Which variable enters?',
-        ask:{key:'m4-bigm-row', choices:['$x_1$','$x_2$'], answer:1,
-          why:'$-2M-4$ is the most negative: its $M$ part is $-2$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Row $0$ reads $-M-15$ under $x_1$ and $-M-10$ under $x_2$.<div class="nsep"></div>Which variable enters?',
+        ask:{key:'m4-bigm-row', choices:['$x_1$','$x_2$'], answer:0,
+          why:'The $M$ parts tie, so the constants decide: $-15<-10$.'}}]}
   ]}
 ]},
 
 { id:'m4-bigm-run', module:'M4', nav:'The Big-M run', title:'The Big-M run',
   objective:'Run the Big-M method on the running model with M kept symbolic.',
-  keywords:'big-M run pivots symbolic M same corners z 27 shadow price',
-  src:'CH4 s.14', slide:true, steps:2, checks:[RUN('Big-M run', MRUN, CRUN, TRUNM, {x:[3,3], z:27})], blocks:[
+  keywords:'big-M run pivots symbolic M tie constant part z 50 shadow price',
+  src:'CH4 s.14', slide:true, steps:2, checks:[RUN('Big-M run', MRUN, CRUN, TRUNM, {x:[2,2], z:50})], blocks:[
   {t:'eyebrow', text:EB4},
   {t:'title', text:'The Big-M run'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['start: $z=-9M$','$x_2$ in: $z=16-M$','$x_1$ in: $z=21$','$s_2$ in: $z^{*}=27$']},
-      svg:v=>figRun(Math.round(v ? v.frame : 0), 'M'),
-      caption:'Three pivots, the same as two-phase. Once $a_1$ leaves, $M$ drops out of the value of $z$.'}
+    {t:'fig', frame:true, grow:true, frames:{labels:['start: $z=-4M$','$x_1$ in: $z=30-2M$','$x_2$ in: $z^{*}=50$']},
+      svg:v=>figBigM(Math.round(v ? v.frame : 0)),
+      caption:'Two pivots, one fewer than two-phase. Once $a_1$ leaves, $M$ drops out of the value of $z$.'}
   ], right:[
-    {t:'eq', label:'Step · the three pivots', tex:'\\begin{aligned}x_2\\text{ in},\\ s_2\\text{ out}&:\\ R_0\\leftarrow R_0+(2M+4)R_2\\\\x_1\\text{ in},\\ a_1\\text{ out}&:\\ R_0\\leftarrow R_0+(M+5)R_3\\\\s_2\\text{ in},\\ s_1\\text{ out}&:\\ R_0\\leftarrow R_0+6R_1\\end{aligned}'},
-    tab(TRUNM[3], CRUN),
+    {t:'eq', label:'Step · the two pivots', tex:'\\begin{aligned}x_1\\text{ in},\\ s_1\\text{ out}&:\\ R_0\\leftarrow R_0+(M+15)R_1\\\\x_2\\text{ in},\\ a_1\\text{ out}&:\\ R_0\\leftarrow R_0+(M+10)R_3\\end{aligned}',
+      note:'First pivot: ratios $2/1=2$ for $s_1$ and $4/1=4$ for $a_1$. Second pivot: ratios $3/1=3$ for $s_2$ and $2/1=2$ for $a_1$.'},
+    tab(TRUNM[2], CRUN),
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'No entry is negative: $\\mathbf x^{*}=(3,3)$ and $z^{*}=27$. The column $a_1$ holds $M+2$, positive, so $a_1$ never returns.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'No entry is negative: $\\mathbf x^{*}=(2,2)$ and $z^{*}=50$. The column $a_1$ holds $M+10$, positive, so $a_1$ never returns.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'After the first pivot row $0$ has RHS $-M+16$, with $a_1=1$.<div class="nsep"></div>Why does $-M$ appear?',
-        ask:{key:'m4-bigm-run', choices:['$a_1=1$ costs $M$','$M$ is negative'], answer:0,
-          why:'$z=5(0)+4(4)-M(1)=16-M$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'After the first pivot row $0$ has RHS $30-2M$, with $a_1=2$.<div class="nsep"></div>Why does $-2M$ appear?',
+        ask:{key:'m4-bigm-run', choices:['$a_1=2$ costs $2M$','$M$ is negative'], answer:0,
+          why:'$z=15(2)+10(0)-M(2)=30-2M$.'}}]}
   ]}
 ]},
 
@@ -635,7 +648,7 @@ const SC = [
   {t:'title', text:'Big-M and infeasibility'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figInf(2, 'M'),
-      caption:'The Big-M run on $x_1+x_2\\ge8$ stops at $(3,4)$ with $a_1=1$. Its value $31-M$ still carries the penalty.'}
+      caption:'The Big-M run on $x_1+x_2\\ge6$ stops at $(2,3)$ with $a_1=1$. Its value $60-M$ still carries the penalty.'}
   ], right:[
     tab(TINFM[2], CINF),
     {t:'reveal', at:1, items:[
@@ -649,73 +662,73 @@ const SC = [
 { id:'m4-sens', module:'M4', nav:'Sensitivity analysis', title:'Sensitivity analysis',
   objective:'Read shadow prices and reduced costs from the optimal tableau.',
   keywords:'sensitivity analysis shadow price reduced cost optimal tableau basis stays',
-  src:'CH4 s.19', slide:true, steps:2, checks:[{label:'b3 = 10', model:MODEL('max', [5,4], [RUNR[0], RUNR[1], {a:[1,2], rel:'=', b:10}]), ans:{x:[3,'7/2'], z:29}, text:{model:false, x:false}}], blocks:[
+  src:'CH4 s.19', slide:true, steps:2, checks:[{label:'b3 = 5', model:MODEL('max', [15,10], [RUNR[0], RUNR[1], {a:[1,1], rel:'=', b:5}]), ans:{x:[2,3], z:60}, text:{model:false}}], blocks:[
   {t:'eyebrow', text:EB5},
   {t:'title', text:'Sensitivity analysis'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figRun(3, 'z'),
-      caption:'At $(3,3)$ the limit $x_1\\le3$ and the power line are tight. Only these two rows have a price.'}
+      caption:'At $(2,2)$ the limit $x_1\\le2$ and the capacity line are tight. Only these two rows have a price.'}
   ], right:[
     {t:'note', kind:'def', head:'Shadow price', html:'The gain in $z^{*}$ from one more unit of $b_i$, while the optimal basis stays feasible. A row with unused room has price $0$.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Prices of the running model', tex:'\\begin{aligned}x_1\\le3&:\\ 3\\ \\ (\\text{row }z,\\ \\text{column }s_1)\\\\x_2\\le4&:\\ 0\\ \\ (s_2=1\\text{ is basic})\\\\x_1+2x_2=9&:\\ 2\\ \\ (\\text{Big-M column }a_1:\\ M+2)\\end{aligned}',
-        note:'A budget of $10$ gives $(3,\\tfrac{7}{2})$ and $z^{*}=27+2=29$.'}]},
+      {t:'eq', label:'Prices of the running model', tex:'\\begin{aligned}x_1\\le2&:\\ 5\\ \\ (\\text{row }z,\\ \\text{column }s_1)\\\\x_2\\le3&:\\ 0\\ \\ (s_2=1\\text{ is basic})\\\\x_1+x_2=4&:\\ 10\\ \\ (\\text{Big-M column }a_1:\\ M+10)\\end{aligned}',
+        note:'A capacity of $5$ gives $(2,3)$ and $z^{*}=50+10=60$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The limit $x_2\\le4$ grows to $5$.<div class="nsep"></div>What is the new $z^{*}$?',
-        ask:{key:'m4-sens', choices:['$27$','$31$'], answer:0,
-          why:'Its shadow price is $0$: $x_2=3$ never reached $4$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The limit $x_2\\le3$ grows to $4$.<div class="nsep"></div>What is the new $z^{*}$?',
+        ask:{key:'m4-sens', choices:['$50$','$60$'], answer:0,
+          why:'Its shadow price is $0$: $x_2=2$ never reached $3$.'}}]}
   ]}
 ]},
 
 { id:'m4-sens-rhs', module:'M4', nav:'Range of a right-hand side', title:'Range of a right-hand side',
   objective:'Find how far one right-hand side can move before the optimal basis changes.',
   keywords:'right-hand side range allowable increase decrease basis feasible B inverse column',
-  src:'CH4 s.19', slide:true, steps:2, checks:[{label:'b1 = 1', model:MODEL('max', [5,4], [{a:[1,0], rel:'<=', b:1}, RUNR[1], RUNR[2]]), ans:{x:[1,4], z:21}, text:{model:false, x:false}},
-    {label:'b1 = 9', model:MODEL('max', [5,4], [{a:[1,0], rel:'<=', b:9}, RUNR[1], RUNR[2]]), ans:{x:[9,0], z:45}, text:{model:false, x:false}}], blocks:[
+  src:'CH4 s.19', slide:true, steps:2, checks:[{label:'b1 = 1', model:MODEL('max', [15,10], [{a:[1,0], rel:'<=', b:1}, RUNR[1], RUNR[2]]), ans:{x:[1,3], z:45}, text:{model:false, x:false}},
+    {label:'b1 = 4', model:MODEL('max', [15,10], [{a:[1,0], rel:'<=', b:4}, RUNR[1], RUNR[2]]), ans:{x:[4,0], z:60}, text:{model:false, x:false}}], blocks:[
   {t:'eyebrow', text:EB5},
   {t:'title', text:'Range of a right-hand side'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>{ const a = P.Axes(SZ({xr:[0,9.8], yr:[0,5.6]}));
-        a.constraint({a:[1,2], rel:'=', b:9}, {label:'x_1+2x_2=9', at:[9.6,0.6], dy:-14, anchor:'end'});
-        a.constraint({a:[0,1], rel:'<=', b:4}, {label:'x_2\\le 4', at:[9.6,4], dy:-10, anchor:'end'});
-        [1,3,9].forEach(b => a.constraint({a:[1,0], rel:'<=', b}, {dash:'6 5', ticks:false, color:P.COL.muted}));
-        a.edge([1,4], [9,0], {color:P.COL.iterate, width:5, opacity:.6});
-        a.vertex(1, 4, {label:'b_1=1', dx:12, dy:-12}); a.vertex(3, 3, {kind:'opt', label:'b_1=3', dx:12, dy:-12});
-        a.vertex(9, 0, {label:'b_1=9', dx:-10, dy:-14, anchor:'end'});
+    {t:'fig', frame:true, grow:true, svg:()=>{ const a = P.Axes(SZ({xr:[0,4.8], yr:[0,4.8]}));
+        a.constraint({a:[1,1], rel:'=', b:4}, {label:'x_1+x_2=4', at:[4.7,0.6], dy:-14, anchor:'end'});
+        a.constraint({a:[0,1], rel:'<=', b:3}, {label:'x_2\\le 3', at:[4.7,3], dy:-10, anchor:'end'});
+        [1,2,4].forEach(b => a.constraint({a:[1,0], rel:'<=', b}, {dash:'6 5', ticks:false, color:P.COL.muted}));
+        a.edge([1,3], [4,0], {color:P.COL.iterate, width:5, opacity:.6});
+        a.vertex(1, 3, {label:'b_1=1', dx:-12, dy:-14, anchor:'end'}); a.vertex(2, 2, {kind:'opt', label:'b_1=2', dx:12, dy:-12});
+        a.vertex(4, 0, {label:'b_1=4', dx:-10, dy:-14, anchor:'end'});
         return a.svg(); },
-      caption:'As $b_1$ moves from $1$ to $9$, the optimum slides along the power line. The same basis stays optimal on that whole range.'}
+      caption:'As $b_1$ moves from $1$ to $4$, the optimum slides along the capacity line. The same basis stays optimal on that whole range.'}
   ], right:[
-    {t:'eq', label:'Step · RHS with $b_1=3+\\Delta$', tex:'\\begin{aligned}s_2&=1+\\tfrac{1}{2}\\Delta\\ge0&&\\Rightarrow\\Delta\\ge-2\\\\x_2&=3-\\tfrac{1}{2}\\Delta\\ge0&&\\Rightarrow\\Delta\\le6\\\\x_1&=3+\\Delta\\ge0&&\\Rightarrow\\Delta\\ge-3\\end{aligned}',
-      note:'The coefficients of $\\Delta$ are the column $s_1$ of the optimal tableau: $\\tfrac{1}{2},\\ -\\tfrac{1}{2},\\ 1$.'},
+    {t:'eq', label:'Step · RHS with $b_1=2+\\Delta$', tex:'\\begin{aligned}s_2&=1+\\Delta\\ge0&&\\Rightarrow\\Delta\\ge-1\\\\x_2&=2-\\Delta\\ge0&&\\Rightarrow\\Delta\\le2\\\\x_1&=2+\\Delta\\ge0&&\\Rightarrow\\Delta\\ge-2\\end{aligned}',
+      note:'The coefficients of $\\Delta$ are the column $s_1$ of the optimal tableau: $1,\\ -1,\\ 1$.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Range', html:'$-2\\le\\Delta\\le6$, so $1\\le b_1\\le9$. Inside it $z^{*}=27+3\\Delta$: $b_1=1$ gives $21$ and $b_1=9$ gives $45$.'}]},
+      {t:'note', kind:'ok', head:'Range', html:'$-1\\le\\Delta\\le2$, so $1\\le b_1\\le4$. Inside it $z^{*}=50+5\\Delta$: $b_1=1$ gives $45$ and $b_1=4$ gives $60$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'$b_1$ moves from $3$ to $5$.<div class="nsep"></div>What is $z^{*}$?',
-        ask:{key:'m4-sens-rhs', choices:['$29$','$33$','$35$'], answer:1,
-          why:'$\\Delta=2$ is inside the range: $27+3(2)=33$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'$b_1$ moves from $2$ to $3$.<div class="nsep"></div>What is $z^{*}$?',
+        ask:{key:'m4-sens-rhs', choices:['$52$','$55$','$60$'], answer:1,
+          why:'$\\Delta=1$ is inside the range: $50+5(1)=55$.'}}]}
   ]}
 ]},
 
 { id:'m4-sens-obj', module:'M4', nav:'Range of a cost coefficient', title:'Range of an objective coefficient',
   objective:'Find the range of an objective coefficient over which the optimal plan stays the same.',
   keywords:'objective coefficient range reduced cost optimal plan stays iso-line parallel',
-  src:'CH4 s.19', slide:true, steps:2, checks:[{label:'c1 range', model:MRUN, ans:{x:[3,3], z:27, range:{j:0, lo:2, hi:null}}, text:{model:false, z:false}},
-    {label:'c1 = 3', model:MODEL('max', [3,4], RUNR), ans:{x:[3,3], z:21}, text:{model:false}}], blocks:[
+  src:'CH4 s.19', slide:true, steps:2, checks:[{label:'c1 range', model:MRUN, ans:{x:[2,2], z:50, range:{j:0, lo:10, hi:null}}, text:{model:false, z:false}},
+    {label:'c1 = 12', model:MODEL('max', [12,10], RUNR), ans:{x:[2,2], z:44}, text:{model:false}}], blocks:[
   {t:'eyebrow', text:EB5},
   {t:'title', text:'Range of an objective coefficient'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>runFig({raw:a => { a.iso([5,4], 27, {label:'c_1=5', at:[3.9,0.4], dx:8}); a.iso([2,4], 18, {label:'c_1=2', at:[0.2,4.4], dy:-10}); },
-      verts:[V([3,3],'(3,3)','opt',{dx:14, dy:-12}), V([1,4],'(1,4)',null,{dx:-12, dy:-16, anchor:'end'})]}),
-      caption:'At $c_1=2$ the objective lines run parallel to the power line, and both ends of the segment tie. Above $2$, $(3,3)$ wins.'}
+    {t:'fig', frame:true, grow:true, svg:()=>runFig({raw:a => { a.iso([15,10], 50, {label:'c_1=15', at:[3.2,0.2], dx:8}); a.iso([10,10], 40, {label:'c_1=10', at:[0.2,3.8], dy:-10}); },
+      verts:[V([2,2],'(2,2)','opt',{dx:14, dy:-12}), V([1,3],'(1,3)',null,{dx:-12, dy:-16, anchor:'end'})]}),
+      caption:'At $c_1=10$ the objective lines run parallel to the capacity line, and both ends of the segment tie. Above $10$, $(2,2)$ wins.'}
   ], right:[
-    {t:'eq', label:'Step · row $z$ with $c_1=5+\\delta$', tex:'\\bar c_{s_1}=3+\\delta\\cdot 1\\ge 0\\;\\Rightarrow\\;\\delta\\ge-3',
+    {t:'eq', label:'Step · row $z$ with $c_1=15+\\delta$', tex:'\\bar c_{s_1}=5+\\delta\\cdot 1\\ge 0\\;\\Rightarrow\\;\\delta\\ge-5',
       note:'$x_1$ is basic in row $3$, whose entry under $s_1$ is $1$. Only nonbasic columns change.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Range', html:'$(3,3)$ stays optimal for every $c_1\\ge2$. $z^{*}$ changes with $c_1$, but the plan does not.'}]},
+      {t:'note', kind:'ok', head:'Range', html:'$(2,2)$ stays optimal for every $c_1\\ge10$. $z^{*}$ changes with $c_1$, but the plan does not.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'$c_1$ drops from $5$ to $3$.<div class="nsep"></div>Is $(3,3)$ still optimal?',
+      {t:'note', kind:'def', head:'Given', html:'$c_1$ drops from $15$ to $12$.<div class="nsep"></div>Is $(2,2)$ still optimal?',
         ask:{key:'m4-sens-obj', choices:['Yes','No'], answer:0,
-          why:'$3\\ge2$. The new value is $z^{*}=3(3)+4(3)=21$.'}}]}
+          why:'$12\\ge10$. The new value is $z^{*}=12(2)+10(2)=44$.'}}]}
   ]}
 ]},
 
@@ -726,16 +739,16 @@ const SC = [
   {t:'eyebrow', text:EB5},
   {t:'title', text:'Linear programming algorithms'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>{ const a = P.Axes(SZ({xr:[0,5.6], yr:[0,5.6]}));
-        const R = [{a:[1,0], rel:'<=', b:3}, {a:[0,1], rel:'<=', b:4}, {a:[1,1], rel:'<=', b:5}];
+    {t:'fig', frame:true, grow:true, svg:()=>{ const a = P.Axes(SZ({xr:[0,4.8], yr:[0,4.8]}));
+        const R = [{a:[1,0], rel:'<=', b:2}, {a:[0,1], rel:'<=', b:3}, {a:[1,1], rel:'<=', b:4}];
         a.region(R.concat(SIGN)); R.forEach(c => a.constraint(c, {}));
-        path(a, [[0,0],[3,0],[3,2]]);
-        const f = v => v.toFixed(2), pts = [[0.5,0.5],[1.4,0.9],[2.2,1.3],[2.7,1.65],[2.95,1.9]].map(p => [a.sx(p[0]), a.sy(p[1])]);
+        path(a, [[0,0],[2,0],[2,2]]);
+        const f = v => v.toFixed(2), pts = [[0.35,0.4],[0.95,0.75],[1.45,1.15],[1.78,1.55],[1.96,1.88]].map(p => [a.sx(p[0]), a.sy(p[1])]);
         a.raw(`<path d="M${pts.map(p => f(p[0]) + ',' + f(p[1])).join('L')}" fill="none" stroke="${P.COL.objective}" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>`);
         pts.forEach((p, i) => { if(i) a.obstacle(pts[i-1], p, 3); });
-        a.note(1.2, 0.9, '\\text{interior}', {tex:true, anchor:'end', dx:-6, dy:-10, color:P.COL.ink, fs:15});
-        a.note(1.5, 0, '\\text{simplex}', {tex:true, anchor:'middle', dy:-14, color:P.COL.ink, fs:15});
-        a.vertex(3, 2, {kind:'opt', label:'(3,2)', dx:12, dy:-12});
+        a.note(0.9, 0.75, '\\text{interior}', {tex:true, anchor:'end', dx:-6, dy:-10, color:P.COL.ink, fs:15});
+        a.note(1, 0, '\\text{simplex}', {tex:true, anchor:'middle', dy:-14, color:P.COL.ink, fs:15});
+        a.vertex(2, 2, {kind:'opt', label:'(2,2)', dx:12, dy:-12});
         return a.svg(); },
       caption:'The simplex method walks along edges from corner to corner (solid). An interior-point method cuts through the inside of the region (dashed).'}
   ], right:[
@@ -775,7 +788,7 @@ const SC = [
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Irreducible infeasible subset', html:'An IIS is a set of constraints that cannot hold together, while removing any one of them makes the rest feasible. It need not be the shortest such set.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The infeasible variant has rows $x_1\\le3$, $x_2\\le4$, $x_1+x_2\\ge8$.<div class="nsep"></div>How many rows form its IIS?',
+      {t:'note', kind:'def', head:'Given', html:'The infeasible variant has rows $x_1\\le2$, $x_2\\le3$, $x_1+x_2\\ge6$.<div class="nsep"></div>How many rows form its IIS?',
         ask:{key:'m4-practice', choices:['$2$','$3$'], answer:1,
           why:'Any two of the rows can hold together. Only all three conflict.'}}]}
   ]}

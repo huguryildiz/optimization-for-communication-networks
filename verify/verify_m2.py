@@ -106,34 +106,34 @@ def P2(*v):
     return tuple(Fr(x) for x in v)
 
 # ---- 2.1 the traffic-mix model -------------------------------------------
-MIX = [([1, 0], '<=', 3), ([0, 1], '<=', 4), ([1, 1], '<=', 5)]
-CM5 = [5, 4]
+MIX = [([1, 0], '<=', 2), ([0, 1], '<=', 3), ([1, 1], '<=', 4)]
+CM5 = [15, 10]
 CM = norm(MIX)
-chk("m2-variables: (4,1) breaks x1<=3", not ok(norm(MIX[:2]), P2(4, 1)))
+chk("m2-variables: (4,1) breaks x1<=2", not ok(norm(MIX[:2]), P2(4, 1)))
 chk("m2-variables figure: (1,1), (2,3) inside the bounds", ok(norm(MIX[:2]), P2(1, 1)) and ok(norm(MIX[:2]), P2(2, 3)))
-eq("m2-objective: z(2,0), z(0,2.5)", (z(CM5, P2(2, 0)), z(CM5, P2(0, Fr(5, 2)))), (10, 10))
-eq("m2-values figure: z(1,1), z(3,2)", (z(CM5, P2(1, 1)), z(CM5, P2(3, 2))), (9, 23))
-chk("m2-constraints: (4,2) breaks x1<=3 and x1+x2<=5", not ok(norm([MIX[0]]), P2(4, 2)) and not ok(norm([MIX[2]]), P2(4, 2)))
-chk("m2-constraints figure: (1,3) meets x1+x2<=5", ok(norm([MIX[2]]), P2(1, 3)))
+eq("m2-objective: z(2,0), z(0,3)", (z(CM5, P2(2, 0)), z(CM5, P2(0, 3))), (30, 30))
+eq("m2-values figure: z(1,1), z(2,2)", (z(CM5, P2(1, 1)), z(CM5, P2(2, 2))), (25, 50))
+chk("m2-constraints: (4,2) breaks x1<=2 and x1+x2<=4", not ok(norm([MIX[0]]), P2(4, 2)) and not ok(norm([MIX[2]]), P2(4, 2)))
+chk("m2-constraints figure: (1,3) meets x1+x2<=4", ok(norm([MIX[2]]), P2(1, 3)))
 eq("m2-ex-mix: constraints besides sign", len(MIX), 3)
-eq("m2-ex-mix-b: data after x1=3", min(5 - 3, 4), 2)
-eq("m2-ex-mix-b: z(3,2)", z(CM5, P2(3, 2)), 23)
-chk("m2-ex-mix-b: (3,2) feasible", ok(CM, P2(3, 2)))
+eq("m2-ex-mix-b: data after x1=2", min(4 - 2, 3), 2)
+eq("m2-ex-mix-b: z(2,2)", z(CM5, P2(2, 2)), 50)
+chk("m2-ex-mix-b: (2,2) feasible", ok(CM, P2(2, 2)))
 
 # ---- 2.2 graphical method -------------------------------------------------
 _, XC = crossings([MIX[2]])
-chk("m2-halfplane: x1+x2=5 meets the axes at (5,0) and (0,5)", P2(5, 0) in XC and P2(0, 5) in XC)
+chk("m2-halfplane: x1+x2=4 meets the axes at (4,0) and (0,4)", P2(4, 0) in XC and P2(0, 4) in XC)
 chk("m2-halfplane: origin breaks x1+3x2>=6", not ok(norm([([1, 3], '>=', 6)]), P2(0, 0)))
-chk("m2-region: (2,3) feasible, on x1+x2=5", ok(CM, P2(2, 3)) and 2 + 3 == 5)
-eq("m2-iso: slope -5/4", Fr(-5, 4), Fr(-125, 100))
-eq("m2-iso: z=18 meets x2-axis at", Fr(18, 4), Fr(9, 2))
-eq("m2-slide: optimum", best(CM5, MIX), (23, [P2(3, 2)]))
+chk("m2-region: (1.5,2.5) feasible, on x1+x2=4", ok(CM, P2(1.5, 2.5)) and Fr(3, 2) + Fr(5, 2) == 4)
+eq("m2-iso: slope -15/10", Fr(-15, 10), Fr(-3, 2))
+eq("m2-iso: z=30 meets x2-axis at", Fr(30, 10), 3)
+eq("m2-slide: optimum", best(CM5, MIX), (50, [P2(2, 2)]))
 st, v, _ = highs(CM5, MIX)
-chk("m2-slide: HiGHS optimal 23", st == 'optimal' and abs(v - 23) < 1e-9, f"{st} {v}")
-for zz in [8, 15]:
-    chk(f"m2-slide: z={zz} line meets the region", min(z(CM5, p) for p in corners(MIX)) <= zz <= 23)
-chk("notes c2: z=12 line crosses the region", min(z(CM5, p) for p in corners(MIX)) < 12 < max(z(CM5, p) for p in corners(MIX)))
-chk("m2-slide: z=28 line misses the region", max(z(CM5, p) for p in corners(MIX)) < 28)
+chk("m2-slide: HiGHS optimal 50", st == 'optimal' and abs(v - 50) < 1e-9, f"{st} {v}")
+for zz in [20, 40]:
+    chk(f"m2-slide: z={zz} line meets the region", min(z(CM5, p) for p in corners(MIX)) <= zz <= 50)
+chk("notes c2: z=30 line crosses the region", min(z(CM5, p) for p in corners(MIX)) < 30 < max(z(CM5, p) for p in corners(MIX)))
+chk("m2-slide: z=60 line misses the region", max(z(CM5, p) for p in corners(MIX)) < 60)
 MINX = [([1, 1], '>=', 4), ([1, 3], '>=', 6)]
 eq("m2-ex-graph: corners", corners(MINX), sorted([P2(0, 4), P2(3, 1), P2(6, 0)]))
 eq("m2-ex-graph: costs", [z([3, 2], p) for p in [P2(0, 4), P2(3, 1), P2(6, 0)]], [8, 11, 18])
@@ -144,16 +144,18 @@ eq("m2-ex-graph-b: (0,4) LHS", (0 + 4, 0 + 3 * 4), (4, 12))
 chk("m2-ex-graph-b: iso slope -3/2 steeper than edge -1", Fr(-3, 2) < -1)
 
 # ---- 2.3 corner points ---------------------------------------------------
-eq("m2-corner: corners of the mix region", corners(MIX), sorted([P2(0, 0), P2(3, 0), P2(3, 2), P2(1, 4), P2(0, 4)]))
+eq("m2-corner: corners of the mix region", corners(MIX), sorted([P2(0, 0), P2(2, 0), P2(2, 2), P2(1, 3), P2(0, 3)]))
 eq("m2-corner-search: z at corners",
-   [z(CM5, p) for p in [P2(0, 0), P2(3, 0), P2(3, 2), P2(1, 4), P2(0, 4)]], [0, 15, 23, 21, 16])
+   [z(CM5, p) for p in [P2(0, 0), P2(2, 0), P2(2, 2), P2(1, 3), P2(0, 3)]], [0, 30, 50, 45, 30])
 _, X = crossings(MIX)
 eq("m2-corner-search: crossings, feasible", (len(X), len(corners(MIX))), (8, 5))
-chk("m2-corner-search: (5,0) is a crossing that breaks x1<=3", P2(5, 0) in X and not ok(CM, P2(5, 0)))
-eq("m2-multiple: c1=4 optimum", best([4, 4], MIX), (20, [P2(1, 4), P2(3, 2)]))
-eq("m2-multiple: (2,3) gives", z([4, 4], P2(2, 3)), 20)
-chk("m2-multiple: only c1=4 of 2,4,5 ties the edge",
-    [k for k in [2, 4, 5] if best([k, 4], MIX)[1] == [P2(1, 4), P2(3, 2)]] == [4])
+chk("m2-corner-search: (4,0) is a crossing that breaks x1<=2", P2(4, 0) in X and not ok(CM, P2(4, 0)))
+chk("m2-corner-search figure: the infeasible crossings are (0,4), (4,0), (2,3)",
+    sorted(p for p in X if not ok(CM, p)) == sorted([P2(0, 4), P2(4, 0), P2(2, 3)]))
+eq("m2-multiple: c1=10 optimum", best([10, 10], MIX), (40, [P2(1, 3), P2(2, 2)]))
+eq("m2-multiple: (1.5,2.5) gives", z([10, 10], P2(1.5, 2.5)), 40)
+chk("m2-multiple: only c1=10 of 5,10,15 ties the edge",
+    [k for k in [5, 10, 15] if best([k, 10], MIX)[1] == [P2(1, 3), P2(2, 2)]] == [10])
 UNB = [([-1, 1], '<=', 1), ([1, -2], '<=', 2)]
 chk("m2-unbounded: HiGHS unbounded", highs([1, 1], UNB)[0] == 'unbounded')
 chk("m2-unbounded: ray (2+2t,t) feasible, x1-2x2=2, z=2+3t",
@@ -195,14 +197,16 @@ bi = max(lat, key=lambda p: (p[0] + 2 * p[1], p))
 eq("m2-divisible: integer optimum", (bi, bi[0] + 2 * bi[1]), ((2, 1), 4))
 chk("m2-divisible: (1,2) breaks -2x1+2x2<=1", -2 + 4 > 1)
 chk("m2-divisible: (2,2) breaks 2x1+2x2<=7", 4 + 4 > 7)
-rng = [k for k in [Fr(i, 4) for i in range(0, 81)] if P2(3, 2) in best([k, 4], MIX)[1]]
-eq("m2-certainty: (3,2) optimal for c1 >= ", min(rng), 4)
-chk("m2-certainty: and for every c1 up to 20", max(rng) == 20)
-eq("m2-certainty: c1=4.5 optimum", best([Fr(9, 2), 4], MIX), (Fr(43, 2), [P2(3, 2)]))
+rng = [k for k in [Fr(i, 4) for i in range(0, 241)] if P2(2, 2) in best([k, 10], MIX)[1]]
+eq("m2-certainty: (2,2) optimal for c1 >= ", min(rng), 10)
+chk("m2-certainty: and for every c1 up to 60", max(rng) == 60 and len(rng) == 241 - 40)
+eq("m2-certainty: c1=14 optimum", best([14, 10], MIX), (48, [P2(2, 2)]))
+eq("m2-prop figure: 15x1 and 15x1-10 at x1=1.6, 1.96", (15 * Fr(8, 5), 15 * Fr(49, 25) - 10), (24, Fr(97, 5)))
 
 # ---- 2.5 standard form ---------------------------------------------------
 eq("m2-standard-ex: A is m x n", (len(MIX), len(MIX[0][0])), (3, 2))
-eq("m2-origin: z along (0,0),(3,0),(3,2)", [z(CM5, p) for p in [P2(0, 0), P2(3, 0), P2(3, 2)]], [0, 15, 23])
+eq("m2-origin: z along (0,0),(2,0),(2,2)", [z(CM5, p) for p in [P2(0, 0), P2(2, 0), P2(2, 2)]], [0, 30, 50])
+eq("m2-origin figure: z(0,3)", z(CM5, P2(0, 3)), 30)
 CONV = [([-1, 2], '>=', -3), ([1, 1], '<=', 5)]
 CK = corners(CONV, signs=(0,))
 eq("m2-ex-convert: corners (x2 free)", CK, sorted([P2(0, 5), P2(Fr(13, 3), Fr(2, 3)), P2(0, Fr(-3, 2))]))
@@ -221,8 +225,8 @@ eq("m2-quick: min x1+x2 over an unbounded region with the origin", best([1, 1], 
 
 # ---- the laboratory presets ----------------------------------------------
 LAB = {
-    'mix': ([5, 4], [([1, 0], '<=', 3), ([0, 1], '<=', 4), ([1, 1], '<=', 5)], ('optimal', 23)),
-    'tie': ([4, 4], [([1, 0], '<=', 3), ([0, 1], '<=', 4), ([1, 1], '<=', 5)], ('optimal', 20)),
+    'mix': ([15, 10], [([1, 0], '<=', 2), ([0, 1], '<=', 3), ([1, 1], '<=', 4)], ('optimal', 50)),
+    'tie': ([10, 10], [([1, 0], '<=', 2), ([0, 1], '<=', 3), ([1, 1], '<=', 4)], ('optimal', 40)),
     'unb': ([1, 1], [([-1, 1], '<=', 1), ([1, -2], '<=', 2), ([1, 1], '>=', 1)], ('unbounded', None)),
     'inf': ([1, 1], [([1, 1], '<=', 2), ([1, 2], '>=', 6), ([1, 0], '<=', 3)], ('infeasible', None)),
 }
@@ -239,8 +243,8 @@ for k, (c, R, (wst, wz)) in LAB.items():
     r = res[k].get('result', res[k])
     chk(f"lab {k}: 41_lp.js agrees ({r.get('status')})",
         r.get('status') == wst and (wz is None or abs(r.get('obj') - wz) < 1e-9), r)
-eq("lab mix: optimal corner", best(*LAB['mix'][:2]), (23, [P2(3, 2)]))
-eq("lab tie: optimal edge", best(*LAB['tie'][:2]), (20, [P2(1, 4), P2(3, 2)]))
+eq("lab mix: optimal corner", best(*LAB['mix'][:2]), (50, [P2(2, 2)]))
+eq("lab tie: optimal edge", best(*LAB['tie'][:2]), (40, [P2(1, 3), P2(2, 2)]))
 
 print(f"\n{len(P)} passed, {len(F)} failed")
 sys.exit(1 if F else 0)

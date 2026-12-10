@@ -89,17 +89,17 @@ function lpFig(o){
 /* A figure drawn for a column is set narrower than the text. */
 const narrow = (s, pct) => `<div style="max-width:${pct}%;margin:0 auto">${s}</div>`;
 
-/* the traffic-mix region: x1 <= 3, x2 <= 4, x1 + x2 <= 5 */
+/* the traffic-mix region: x1 <= 2, x2 <= 3, x1 + x2 <= 4 */
 const MIXLINES = [
-  {a:[1,0], b:3, side:-1, label:'x1 = 3', lx:3.08, ly:5.3},
-  {a:[0,1], b:4, side:-1, label:'x2 = 4', lx:4.2, ly:4.12},
-  {a:[1,1], b:5, side:-1, label:'x1 + x2 = 5', lx:4.3, ly:0.9}
+  {a:[1,0], b:2, side:-1, label:'x1 = 2', lx:2.08, ly:4.55},
+  {a:[0,1], b:3, side:-1, label:'x2 = 3', lx:3.7, ly:3.12},
+  {a:[1,1], b:4, side:-1, label:'x1 + x2 = 4', lx:3.45, ly:0.9}
 ];
-const figMix = () => lpFig({id:'m', xr:[0,5.6], yr:[0,5.6], region:[[0,0],[3,0],[3,2],[1,4],[0,4]],
-  lines:MIXLINES, dots:[[0,0],[3,0],[1,4],[0,4]], star:[3,2], slabel:'(3, 2)',
-  isos:[{a:[5,4], z:12, dash:true, label:'z = 12', lx:0.12, ly:3.25},
-        {a:[5,4], z:23, label:'z = 23', lx:3.85, ly:0.45, anchor:'end'}],
-  aria:'The traffic-mix region with two iso-profit lines and the optimal corner (3, 2)'});
+const figMix = () => lpFig({id:'m', xr:[0,4.8], yr:[0,4.8], region:[[0,0],[2,0],[2,2],[1,3],[0,3]],
+  lines:MIXLINES, dots:[[0,0],[2,0],[1,3],[0,3]], star:[2,2], slabel:'(2, 2)',
+  isos:[{a:[15,10], z:30, dash:true, label:'z = 30', lx:0.12, ly:3.35},
+        {a:[15,10], z:50, label:'z = 50', lx:3.25, ly:0.3, anchor:'end'}],
+  aria:'The traffic-mix region with two iso-profit lines and the optimal corner (2, 2)'});
 const figUnb = () => lpFig({id:'u', W:420, H:320, xr:[0,6], yr:[0,4],
   region:[[0,0],[2,0],[6,2],[6,4],[3,4],[0,1]],
   lines:[{a:[-1,1], b:1, side:-1, label:'-x1 + x2 = 1', lx:1.75, ly:3.6, anchor:'end'},
@@ -121,27 +121,27 @@ window.C2 = [
 {t:'h2', num:'2.1', text:'Elements of a linear program'},
 {t:'p', text:'Every linear program has three parts: decision variables, an objective and constraints. The running example shows each part.'},
 {t:'p', text:'An access link carries two traffic classes. Video is $x_1$ and data is $x_2$, both in units of $100$ Mb/s. These are the <b>decision variables</b>: the quantities the model is free to choose.'},
-{t:'p', text:'One unit of video earns $5$ and one unit of data earns $4$. The <b>objective</b> is the total revenue, the sum of revenue per unit times amount.'},
-{t:'eq', tex:'\\max\\ z=5x_1+4x_2'},
-{t:'p', text:'Video demand is at most $3$ units and data demand at most $4$. The link carries at most $5$ units in total. Each limit is a <b>constraint</b>. Traffic cannot be negative, so $x_1,x_2\\ge0$.'},
-{t:'eqbox', cap:'The traffic-mix program', tex:'\\begin{aligned}\\max\\ z&=5x_1+4x_2\\\\\\text{s.t.}\\quad x_1&\\le 3\\\\x_2&\\le 4\\\\x_1+x_2&\\le 5\\\\x_1,\\,x_2&\\ge 0\\end{aligned}',
+{t:'p', text:'One unit of video earns $15$ and one unit of data earns $10$. The <b>objective</b> is the total revenue, the sum of revenue per unit times amount.'},
+{t:'eq', tex:'\\max\\ z=15x_1+10x_2'},
+{t:'p', text:'Video demand is at most $2$ units and data demand at most $3$. The link carries at most $4$ units in total. Each limit is a <b>constraint</b>. Traffic cannot be negative, so $x_1,x_2\\ge0$.'},
+{t:'eqbox', cap:'The traffic-mix program', tex:'\\begin{aligned}\\max\\ z&=15x_1+10x_2\\\\\\text{s.t.}\\quad x_1&\\le 2\\\\x_2&\\le 3\\\\x_1+x_2&\\le 4\\\\x_1,\\,x_2&\\ge 0\\end{aligned}',
  after:'The program is in the canonical form of the course: a maximization with $\\le$ constraints and non-negative variables.'},
-{t:'p', text:'A program is <b>linear</b> when the objective and every constraint are sums of constants times single variables. The term $5x_1$ is linear. The terms $3x_1x_2$ and $x_1^{2}$ are not.'},
+{t:'p', text:'A program is <b>linear</b> when the objective and every constraint are sums of constants times single variables. The term $15x_1$ is linear. The terms $3x_1x_2$ and $x_1^{2}$ are not.'},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: leave out $x_1,x_2\\ge0$. A solver may then return negative traffic, which has no meaning.'},
 
 /* ---------------------------------------------------------------- 2.2 */
 {t:'h2', num:'2.2', text:'Feasible region and iso-profit lines'},
 {t:'p', text:'A plan $(x_1,x_2)$ is a point in the plane. A plan is <b>feasible</b> when it meets every constraint. The set of feasible plans is the <b>feasible region</b>.'},
-{t:'p', text:'Each constraint keeps the points on one side of a straight line. To draw $x_1+x_2\\le5$, find the two intercepts of the line $x_1+x_2=5$.'},
-{t:'eq', tex:'\\begin{aligned}x_2=0&\\;\\Rightarrow\\;x_1=5\\\\x_1=0&\\;\\Rightarrow\\;x_2=5\\end{aligned}'},
-{t:'p', text:'Join $(5,0)$ and $(0,5)$. Then test a point that is not on the line, usually the origin. Here $0+0\\le5$ holds, so the side that contains the origin is feasible.'},
+{t:'p', text:'Each constraint keeps the points on one side of a straight line. To draw $x_1+x_2\\le4$, find the two intercepts of the line $x_1+x_2=4$.'},
+{t:'eq', tex:'\\begin{aligned}x_2=0&\\;\\Rightarrow\\;x_1=4\\\\x_1=0&\\;\\Rightarrow\\;x_2=4\\end{aligned}'},
+{t:'p', text:'Join $(4,0)$ and $(0,4)$. Then test a point that is not on the line, usually the origin. Here $0+0\\le4$ holds, so the side that contains the origin is feasible.'},
 {t:'p', text:'The feasible region is the overlap of all such sides. For the traffic mix it is a polygon with five corners, shaded in Figure 2.1.'},
-{t:'p', text:'The objective is drawn as an <b>iso-profit line</b>: all plans with the same value $z$. Solving $5x_1+4x_2=z$ for $x_2$ gives its slope.'},
-{t:'eq', tex:'x_2=\\frac{z}{4}-1.25\\,x_1'},
-{t:'p', text:'The slope is $-1.25$ for every $z$. So the iso-profit lines are parallel, and raising $z$ moves the line away from the origin.'},
-{t:'fig', svg:()=>narrow(figMix(),70), cap:'The traffic-mix region (shaded). The dashed line $z=12$ crosses the region. The solid line $z=23$ touches it only at the corner $(3,2)$.', short:'The traffic-mix region with two iso-profit lines.'},
-{t:'p', text:'Push the iso-profit line in the direction of larger $z$ until it is about to leave the region. The last feasible point it touches is the optimum. For the traffic mix it is $(3,2)$.'},
-{t:'eq', tex:'z^{*}=5(3)+4(2)=23'},
+{t:'p', text:'The objective is drawn as an <b>iso-profit line</b>: all plans with the same value $z$. Solving $15x_1+10x_2=z$ for $x_2$ gives its slope.'},
+{t:'eq', tex:'x_2=\\frac{z}{10}-1.5\\,x_1'},
+{t:'p', text:'The slope is $-1.5$ for every $z$. So the iso-profit lines are parallel, and raising $z$ moves the line away from the origin.'},
+{t:'fig', svg:()=>narrow(figMix(),70), cap:'The traffic-mix region (shaded). The dashed line $z=30$ crosses the region. The solid line $z=50$ touches it only at the corner $(2,2)$.', short:'The traffic-mix region with two iso-profit lines.'},
+{t:'p', text:'Push the iso-profit line in the direction of larger $z$ until it is about to leave the region. The last feasible point it touches is the optimum. For the traffic mix it is $(2,2)$.'},
+{t:'eq', tex:'z^{*}=15(2)+10(2)=50'},
 {t:'ex', hd:'Example 2.1 &middot; A minimization drawn', rows:[
  ['Given','Minimize $z=3x_1+2x_2$ subject to $x_1+x_2\\ge4$, $x_1+3x_2\\ge6$ and $x_1,x_2\\ge0$.'],
  ['Find','The cheapest plan and its cost.'],
@@ -153,16 +153,16 @@ window.C2 = [
 
 /* ---------------------------------------------------------------- 2.3 */
 {t:'h2', num:'2.3', text:'The corner-point principle'},
-{t:'p', text:'A <b>corner point</b> of the region is a feasible point where two boundary lines cross. The traffic-mix region has five: $(0,0)$, $(3,0)$, $(3,2)$, $(1,4)$ and $(0,4)$.'},
+{t:'p', text:'A <b>corner point</b> of the region is a feasible point where two boundary lines cross. The traffic-mix region has five: $(0,0)$, $(2,0)$, $(2,2)$, $(1,3)$ and $(0,3)$.'},
 {t:'box', kind:'ok', hd:'Corner-point principle', html:'If a linear program has an optimal solution, then at least one corner point is optimal.'},
 {t:'p', text:'The condition matters. A program can have no optimum at all, as the cases below show. When an optimum exists, it is enough to compare $z$ at the corners.'},
-{t:'table', cap:'The objective at the corners of the traffic-mix region.', short:'Corner values of the traffic mix.', head:['Corner','$(0,0)$','$(3,0)$','$(3,2)$','$(1,4)$','$(0,4)$'],
- rows:[['$z=5x_1+4x_2$','$0$','$15$','$23$','$21$','$16$']]},
-{t:'p', text:'Not every crossing of two lines is a corner. The lines $x_2=0$ and $x_1+x_2=5$ cross at $(5,0)$, which breaks $x_1\\le3$. The five constraints of the traffic mix give eight crossings, and five of them are feasible.'},
+{t:'table', cap:'The objective at the corners of the traffic-mix region.', short:'Corner values of the traffic mix.', head:['Corner','$(0,0)$','$(2,0)$','$(2,2)$','$(1,3)$','$(0,3)$'],
+ rows:[['$z=15x_1+10x_2$','$0$','$30$','$50$','$45$','$30$']]},
+{t:'p', text:'Not every crossing of two lines is a corner. The lines $x_2=0$ and $x_1+x_2=4$ cross at $(4,0)$, which breaks $x_1\\le2$. The five constraints of the traffic mix give eight crossings, and five of them are feasible.'},
 {t:'p', text:'Listing corners works for two variables. A large program has far too many corners to list. The simplex method of Chapter 3 visits only a few of them.'},
 {t:'h3', text:'Multiple optima'},
-{t:'p', text:'Change the objective to $z=4x_1+4x_2$. Its iso-profit lines have slope $-1$, the same as the edge $x_1+x_2=5$.'},
-{t:'eq', tex:'\\begin{aligned}z(1,4)&=4(1)+4(4)=20\\\\z(3,2)&=4(3)+4(2)=20\\end{aligned}'},
+{t:'p', text:'Change the objective to $z=10x_1+10x_2$. Its iso-profit lines have slope $-1$, the same as the edge $x_1+x_2=4$.'},
+{t:'eq', tex:'\\begin{aligned}z(1,3)&=10(1)+10(3)=40\\\\z(2,2)&=10(2)+10(2)=40\\end{aligned}'},
 {t:'p', text:'Both corners are optimal, and so is every point of the edge between them. A solver reports only one of them.'},
 {t:'h3', text:'Unbounded programs'},
 {t:'p', text:'Maximize $z=x_1+x_2$ subject to $-x_1+x_2\\le1$, $x_1-2x_2\\le2$ and $x\\ge0$. The region has no upper edge. The points $\\mathbf x(t)=(2+2t,\\,t)$ with $t\\ge0$ meet both constraints, since $x_1-2x_2=2$ along them.'},
@@ -195,9 +195,9 @@ window.C2 = [
 ]},
 {t:'p', text:'Divisibility is the assumption a network model breaks most often. Rounding the linear optimum is not a safe repair. Consider $\\max z=x_1+2x_2$ with $-2x_1+2x_2\\le1$ and $2x_1+2x_2\\le7$.'},
 {t:'p', text:'Its linear optimum is $(1.5,2)$ with $z=5.5$. Rounding gives $(1,2)$ or $(2,2)$. The first breaks $-2x_1+2x_2\\le1$ and the second breaks $2x_1+2x_2\\le7$. The best whole-number plan is $(2,1)$ with $z=4$. Chapter 5 finds such plans exactly.'},
-{t:'p', text:'Certainty is tested by changing a coefficient. In the traffic mix, the corner $(3,2)$ stays optimal while the iso-profit line is at least as steep as the edge $x_1+x_2=5$.'},
-{t:'eq', tex:'\\begin{aligned}-\\frac{c_1}{4}&\\le -1\\\\c_1&\\ge 4\\end{aligned}'},
-{t:'p', text:'Multiplying by $-4$ reverses the inequality. So a fall of video revenue from $5$ to $4.5$ leaves the plan unchanged, and only the value drops to $z^{*}=4.5(3)+4(2)=21.5$.'},
+{t:'p', text:'Certainty is tested by changing a coefficient. In the traffic mix, the corner $(2,2)$ stays optimal while the iso-profit line is at least as steep as the edge $x_1+x_2=4$.'},
+{t:'eq', tex:'\\begin{aligned}-\\frac{c_1}{10}&\\le -1\\\\c_1&\\ge 10\\end{aligned}'},
+{t:'p', text:'Multiplying by $-10$ reverses the inequality. So a fall of video revenue from $15$ to $14$ leaves the plan unchanged, and only the value drops to $z^{*}=14(2)+10(2)=48$.'},
 
 /* ---------------------------------------------------------------- 2.5 */
 {t:'h2', num:'2.5', text:'Standard form'},
@@ -206,8 +206,8 @@ window.C2 = [
 {t:'eqbox', cap:'Standard form', tex:'\\max\\ z=\\mathbf c^{\\mathsf T}\\mathbf x\\quad\\text{s.t.}\\quad A\\mathbf x\\le\\mathbf b,\\ \\ \\mathbf x\\ge\\mathbf 0,\\ \\ \\mathbf b\\ge\\mathbf 0',
  after:'It is the canonical form of the course with the extra condition $\\mathbf b\\ge\\mathbf 0$.'},
 {t:'p', text:'For the traffic mix the data are as follows. There are $m=3$ constraints and $n=2$ variables, so $A$ is $3\\times2$.'},
-{t:'eq', tex:'\\mathbf c=\\begin{bmatrix}5\\\\4\\end{bmatrix},\\quad A=\\begin{bmatrix}1&0\\\\0&1\\\\1&1\\end{bmatrix},\\quad \\mathbf b=\\begin{bmatrix}3\\\\4\\\\5\\end{bmatrix}'},
-{t:'p', text:'The condition $\\mathbf b\\ge\\mathbf 0$ makes the origin feasible, because $A\\mathbf 0=\\mathbf 0\\le\\mathbf b$. The origin is a corner, so a search can start there. The simplex method starts at the origin and moves along edges, here from $(0,0)$ to $(3,0)$ and then to $(3,2)$, with $z=0$, $15$ and $23$.'},
+{t:'eq', tex:'\\mathbf c=\\begin{bmatrix}15\\\\10\\end{bmatrix},\\quad A=\\begin{bmatrix}1&0\\\\0&1\\\\1&1\\end{bmatrix},\\quad \\mathbf b=\\begin{bmatrix}2\\\\3\\\\4\\end{bmatrix}'},
+{t:'p', text:'The condition $\\mathbf b\\ge\\mathbf 0$ makes the origin feasible, because $A\\mathbf 0=\\mathbf 0\\le\\mathbf b$. The origin is a corner, so a search can start there. The simplex method starts at the origin and moves along edges, here from $(0,0)$ to $(2,0)$ and then to $(2,2)$, with $z=0$, $30$ and $50$.'},
 {t:'p', text:'Three moves bring most programs to standard form.'},
 {t:'eq', tex:'\\begin{aligned}\\min z&\\;\\to\\;\\max\\,(-z)\\\\\\mathbf a^{\\mathsf T}\\mathbf x\\ge b&\\;\\to\\;-\\mathbf a^{\\mathsf T}\\mathbf x\\le -b\\\\x_j\\ \\text{free}&\\;\\to\\;x_j=x_j^{+}-x_j^{-},\\ \\ x_j^{\\pm}\\ge0\\end{aligned}'},
 {t:'p', text:'A $\\ge$ constraint with $b_i>0$ becomes a $\\le$ constraint with a negative right-hand side. The three moves cannot put such a program in standard form. Chapter 4 handles it.'},

@@ -11,8 +11,8 @@ __pycache__/
 node_modules/
 
 # --- Restricted source material (kept on disk, never tracked) ---
-# Lecture slides, syllabus, exam plan and the reference book. Never reproduced
-# or redistributed; a fresh clone contains none of it.
+# Lecture slides, syllabus, exam plan and the reference book; a fresh clone
+# contains none of it.
 source/
 
 # --- Local working documents ---

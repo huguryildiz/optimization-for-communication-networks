@@ -38,14 +38,14 @@ Object.assign(LABS, (function(){
   /* The four starting cases. `ans` is what the laboratory states at the end
      of the most-negative path; verify/verify_m4.py re-solves each model. */
   const cases = {
-    eq:  { name:'Equality', sense:'max', c:[5,4], view:[[0,5.6],[0,5.6]], ans:{x:[3,3], z:27},
-           rows:[{a:[1,0], rel:'<=', b:3}, {a:[0,1], rel:'<=', b:4}, {a:[1,2], rel:'=', b:9}] },
+    eq:  { name:'Equality', sense:'max', c:[15,10], view:[[0,4.8],[0,4.8]], ans:{x:[2,2], z:50},
+           rows:[{a:[1,0], rel:'<=', b:2}, {a:[0,1], rel:'<=', b:3}, {a:[1,1], rel:'=', b:4}] },
     min: { name:'Minimization', sense:'min', c:[3,2], view:[[0,6.6],[0,5.4]], ans:{x:[0,4], z:8},
            rows:[{a:[1,1], rel:'>=', b:4}, {a:[1,3], rel:'>=', b:6}] },
     neg: { name:'Negative RHS', sense:'max', c:[2,3], view:[[0,6.6],[0,6.6]], ans:{x:[1,5], z:17},
            rows:[{a:[1,1], rel:'<=', b:6}, {a:[1,-1], rel:'<=', b:-2}, {a:[0,1], rel:'<=', b:5}] },
-    inf: { name:'Infeasible', sense:'max', c:[5,4], view:[[0,6.6],[0,6.6]], ans:{status:'infeasible'},
-           rows:[{a:[1,0], rel:'<=', b:3}, {a:[0,1], rel:'<=', b:4}, {a:[1,1], rel:'>=', b:8}] }
+    inf: { name:'Infeasible', sense:'max', c:[15,10], view:[[0,6.6],[0,6.6]], ans:{status:'infeasible'},
+           rows:[{a:[1,0], rel:'<=', b:2}, {a:[0,1], rel:'<=', b:3}, {a:[1,1], rel:'>=', b:6}] }
   };
   const methods = { two:'Two-phase', bigm:'Big-M' };
 

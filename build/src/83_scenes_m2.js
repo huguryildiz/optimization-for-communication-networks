@@ -3,7 +3,7 @@
 
    One running model carries the module: an access link that carries two
    traffic classes, video (x1) and data (x2), in units of 100 Mb/s, with
-   revenue 5 and 4 per unit, demand limits 3 and 4 and a link capacity of 5.
+   revenue 15 and 10 per unit, demand limits 2 and 3 and a link capacity of 4.
    It is written as a linear program, drawn, solved by sliding an iso-profit
    line, explained by the corner-point principle, tested against the four
    assumptions and finally written in standard form.
@@ -28,16 +28,16 @@ const P = PLOT;
    and a pixel offset. */
 const SIGN = [{a:[-1,0], rel:'<=', b:0}, {a:[0,-1], rel:'<=', b:0}];
 const MIX = {
-  c:[5,4],
+  c:[15,10],
   cons:[
-    {a:[1,0], rel:'<=', b:3, d:{label:'x_1\\le 3', at:[3,5.25], dx:8}},
-    {a:[0,1], rel:'<=', b:4, d:{label:'x_2\\le 4', at:[4.05,4], dy:-9}},
-    {a:[1,1], rel:'<=', b:5, d:{label:'x_1+x_2\\le 5', at:[4,1], dx:14}}
+    {a:[1,0], rel:'<=', b:2, d:{label:'x_1\\le 2', at:[2,4.45], dx:8}},
+    {a:[0,1], rel:'<=', b:3, d:{label:'x_2\\le 3', at:[3.6,3], dy:-9}},
+    {a:[1,1], rel:'<=', b:4, d:{label:'x_1+x_2\\le 4', at:[3.2,0.8], dx:14}}
   ]
 };
 /* the five corners of the traffic-mix region, with their revenue */
-const MIXC = [[0,0],[3,0],[3,2],[1,4],[0,4]];
-const zMix = p => 5*p[0] + 4*p[1];
+const MIXC = [[0,0],[2,0],[2,2],[1,3],[0,3]];
+const zMix = p => 15*p[0] + 10*p[1];
 
 /* The machine-readable side of a scene. `checks` on a scene lists each model
    it solves and what it states: status (default optimal), x or xs (all optimal
@@ -60,7 +60,7 @@ const SZ = o => Object.assign({w:560, h:440, pad:{l:52, r:30, t:24, b:44},
    o: {xr, yr, cons (drawn), extra (feasibility only), region, c, isos:[{z,…}],
        verts:[{p, kind, label, …}], edge:[p,q], arrow:{p, len, label}, raw(a)} */
 function lp(o){
-  const a = P.Axes(SZ(Object.assign({xr:o.xr||[0,5.6], yr:o.yr||[0,5.6]}, o.axes||{})));
+  const a = P.Axes(SZ(Object.assign({xr:o.xr||[0,4.8], yr:o.yr||[0,4.8]}, o.axes||{})));
   const cons = o.cons || [];
   if(o.region !== false) a.region(cons.concat(o.extra || SIGN), o.regionOpts || {});
   if(o.raw) o.raw(a);
@@ -113,9 +113,9 @@ function figPlans(){
 }
 /* Each plan has a value; two plans of equal value share one iso-line. */
 function figValues(){
-  return figMix({cons:[], region:false, isos:[{z:10, label:'z=10'}],
-    verts:[{p:[1,1], label:'z=9', dx:-12, anchor:'end'}, {p:[2,0], label:'z=10', dy:-12},
-           {p:[0,2.5], label:'z=10', dx:12}, {p:[3,2], label:'z=23'}]});
+  return figMix({cons:[], region:false, isos:[{z:30, label:'z=30'}],
+    verts:[{p:[1,1], label:'z=25', dx:-12, anchor:'end'}, {p:[2,0], label:'z=30', dy:-12},
+           {p:[0,3], label:'z=30', dx:12}, {p:[2,2], label:'z=50'}]});
 }
 /* One constraint and its half-plane. */
 function figCapacity(){
@@ -125,24 +125,24 @@ function figCapacity(){
 }
 /* A straight constraint edge beside a curved one. */
 function figLinear(){
-  const a = P.Axes(SZ({xr:[0,5.6], yr:[0,5.6]}));
-  a.region([{a:[1,1], rel:'<=', b:5}].concat(SIGN));
-  a.constraint({a:[1,1], rel:'<=', b:5}, {label:'x_1+x_2\\le 5', at:[4,1], dx:14});
+  const a = P.Axes(SZ({xr:[0,4.8], yr:[0,4.8]}));
+  a.region([{a:[1,1], rel:'<=', b:4}].concat(SIGN));
+  a.constraint({a:[1,1], rel:'<=', b:4}, {label:'x_1+x_2\\le 4', at:[3.2,0.8], dx:14});
   a.curve(x => x > 0.05 ? 2/x : NaN, {color:P.COL.muted, dash:'5 5', width:2});
-  a.note(2.5, 2/2.5, 'x_1x_2=2', {tex:true, color:P.COL.muted, dx:8, dy:-8, fs:15});
+  a.note(4.2, 2/4.2, 'x_1x_2=2', {tex:true, color:P.COL.muted, anchor:'middle', dy:-14, fs:15});
   return a.svg();
 }
 
 /* ---- figures of section 2.2 ------------------------------------------- */
-/* Sketch: the line x1 + x2 = 5 and its feasible side. */
+/* Sketch: the line x1 + x2 = 4 and its feasible side. */
 function figHalfSketch(){
-  const a = P.Axes(SZ({xr:[0,5.6], yr:[0,5.6]}));
+  const a = P.Axes(SZ({xr:[0,4.8], yr:[0,4.8]}));
   a.raw(`<rect class="sk-area" x="${a.x0}" y="${a.y1}" width="${a.x1-a.x0}" height="${a.y0-a.y1}" fill="none"/>`);
   a.raw('<g class="sk-key">');
-  a.region([{a:[1,1], rel:'<=', b:5}].concat(SIGN), {inline:true});
-  a.constraint({a:[1,1], rel:'<=', b:5}, {label:'x_1+x_2=5', at:[4,1], dx:14});
-  a.vertex(5, 0, {label:'(5,0)', dx:-10, dy:-12, anchor:'end'});
-  a.vertex(0, 5, {label:'(0,5)', dx:12, dy:4});
+  a.region([{a:[1,1], rel:'<=', b:4}].concat(SIGN), {inline:true});
+  a.constraint({a:[1,1], rel:'<=', b:4}, {label:'x_1+x_2=4', at:[3.2,0.8], dx:14});
+  a.vertex(4, 0, {label:'(4,0)', dx:-10, dy:-12, anchor:'end'});
+  a.vertex(0, 4, {label:'(0,4)', dx:12, dy:4});
   a.raw('</g>');
   a.vertex(0, 0, {label:'(0,0)', dx:12, dy:-10});
   return a.svg();
@@ -155,16 +155,16 @@ function figBuild(f){
 /* Iso-profit lines: the reader moves z. */
 function figIso(z){
   return figMix({isos:[{z, solid:true}],
-    arrow:{p:[3.3,4.4], len:58, label:'\\text{larger } z', dx:8, dy:-4}});
+    arrow:{p:[2.9,3.9], len:58, label:'\\text{larger } z', dx:8, dy:-4}});
 }
-/* Sliding the line: frames at z = 8, 15, 23 and 28. */
-const SLIDE_Z = [8, 15, 23, 28];
+/* Sliding the line: frames at z = 20, 40, 50 and 60. */
+const SLIDE_Z = [20, 40, 50, 60];
 function figSlide(f){
   const t = Math.max(0, Math.min(3, f||0)), i = Math.floor(t), u = t - i;
-  const z = i >= 3 ? 28 : SLIDE_Z[i] + u*(SLIDE_Z[i+1]-SLIDE_Z[i]);
+  const z = i >= 3 ? 60 : SLIDE_Z[i] + u*(SLIDE_Z[i+1]-SLIDE_Z[i]);
   const done = t >= 1.999;
   return figMix({isos:[{z, solid:true, label:`z=${num(Math.round(z))}`}],
-    verts: done ? [{p:[3,2], kind:'opt', label:'z^{*}=23'}] : []});
+    verts: done ? [{p:[2,2], kind:'opt', label:'z^{*}=50'}] : []});
 }
 /* The worked minimization: min 3x1 + 2x2, x1 + x2 >= 4, x1 + 3x2 >= 6. */
 const MINX = { c:[3,2], cons:[
@@ -180,18 +180,18 @@ function figMin(solved){
 
 /* ---- figures of section 2.3 ------------------------------------------- */
 function figCorners(){
-  const lab = [['(0,0),\\ 0',12,-12],['(3,0),\\ 15',12,-12],['(3,2),\\ 23',12,-12],['(1,4),\\ 21',12,-12],['(0,4),\\ 16',12,34]];
+  const lab = [['(0,0),\\ 0',12,-12],['(2,0),\\ 30',12,-12],['(2,2),\\ 50',12,-12],['(1,3),\\ 45',12,-12],['(0,3),\\ 30',12,34]];
   return figMix({verts: MIXC.map((p,i) => ({p, kind: i===2 ? 'opt' : 'plain', label:lab[i][0], dx:lab[i][1], dy:lab[i][2]}))});
 }
 /* All crossings of the five lines: feasible ones solid, the rest hollow. */
 function figCrossings(){
-  const bad = [[0,5],[5,0],[3,4]];
+  const bad = [[0,4],[4,0],[2,3]];
   return figMix({verts: MIXC.map(p => ({p})), raw: a => bad.forEach(p => {
     a.vertex(p[0], p[1], {kind:'hollow'}); })});
 }
-/* Multiple optima: the reader sets c1 with c2 = 4. */
+/* Multiple optima: the reader sets c1 with c2 = 10. */
 function figTie(c1){
-  const c = [c1, 4], z = p => c[0]*p[0] + c[1]*p[1];
+  const c = [c1, 10], z = p => c[0]*p[0] + c[1]*p[1];
   const best = Math.max(...MIXC.map(z)), opt = MIXC.filter(p => Math.abs(z(p) - best) < 1e-9);
   const tie = opt.length > 1;
   return lp({cons:MIX.cons, c, edge: tie ? opt : null,
@@ -238,11 +238,11 @@ function figAssume(){
 }
 /* Revenue of video traffic: proportional against a set-up charge. */
 function figProp(){
-  const a = P.Axes(SZ({xr:[0,4.4], yr:[0,24], ystep:4, xlabel:'x_1', ylabel:'\\text{revenue}'}));
-  a.curve(x => 5*x, {color:P.COL.objective});
-  a.curve(x => x < 0.02 ? NaN : 5*x - 4, {color:P.COL.muted, dash:'6 5', width:2});
-  a.note(3.0, 15, '5x_1', {tex:true, color:P.COL.objective, dx:-12, dy:-10, anchor:'end'});
-  a.note(3.6, 14, '5x_1-4', {tex:true, color:P.COL.muted, dx:10, dy:14});
+  const a = P.Axes(SZ({xr:[0,2.4], yr:[0,36], xstep:0.5, ystep:6, xtickfmt:v=>num(v), xlabel:'x_1', ylabel:'\\text{revenue}'}));
+  a.curve(x => 15*x, {color:P.COL.objective});
+  a.curve(x => x < 0.02 ? NaN : 15*x - 10, {color:P.COL.muted, dash:'6 5', width:2});
+  a.note(1.6, 24, '15x_1', {tex:true, color:P.COL.objective, dx:-12, dy:-10, anchor:'end'});
+  a.note(1.96, 19.4, '15x_1-10', {tex:true, color:P.COL.muted, dx:10, dy:14});
   return a.svg();
 }
 /* Rounding fails: max x1 + 2x2, -2x1 + 2x2 <= 1, 2x1 + 2x2 <= 7. */
@@ -259,7 +259,7 @@ function figRound(){
 }
 /* Sensitivity: the reader sets the video revenue c1. */
 function figSens(c1){
-  const c = [c1, 4], z = p => c[0]*p[0] + c[1]*p[1];
+  const c = [c1, 10], z = p => c[0]*p[0] + c[1]*p[1];
   const best = Math.max(...MIXC.map(z)), opt = MIXC.filter(p => Math.abs(z(p) - best) < 1e-9);
   return lp({cons:MIX.cons, c, edge: opt.length > 1 ? opt : null,
     isos:[{z:best, solid:true, label:`z^{*}=${num(best)}`}],
@@ -269,9 +269,9 @@ function figSens(c1){
 /* ---- figures of section 2.5 ------------------------------------------- */
 function figOrigin(){
   /* one path of the search, drawn as edges in the iterate role */
-  return figMix({raw: a => { a.edge([0,0],[3,0],{color:P.COL.iterate, width:5}); a.edge([3,0],[3,2],{color:P.COL.iterate, width:5}); },
+  return figMix({raw: a => { a.edge([0,0],[2,0],{color:P.COL.iterate, width:5}); a.edge([2,0],[2,2],{color:P.COL.iterate, width:5}); },
     verts:[{p:[0,0], kind:'current', label:'\\text{start},\\ z=0', dx:14, dy:-14},
-           {p:[3,0], label:'z=15', dx:12, dy:-12}, {p:[0,4], label:'z=16', dx:14, dy:20}, {p:[3,2], label:'z=23'}]});
+           {p:[2,0], label:'z=30', dx:12, dy:-12}, {p:[0,3], label:'z=30', dx:14, dy:20}, {p:[2,2], label:'z=50'}]});
 }
 /* One half-plane written two ways: -x1 + 2x2 >= -3 is x1 - 2x2 <= 3. */
 function figFlip(){
@@ -358,12 +358,12 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Decision variable', html:'A quantity the model is free to choose. An access link carries video, $x_1$, and data, $x_2$, in units of $100$ Mb/s.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Bounds', tex:'0\\le x_1\\le 3,\\qquad 0\\le x_2\\le 4',
+      {t:'eq', label:'Bounds', tex:'0\\le x_1\\le 2,\\qquad 0\\le x_2\\le 3',
         note:'Demand limits each class. The lower bound $0$ rules out negative traffic.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The plan $(x_1,x_2)=(4,1)$.<div class="nsep"></div>Does it respect the bounds?',
         ask:{key:'m2-variables', choices:['Yes','No'], answer:1,
-          why:'$x_1=4$ is above its bound $3$.'}}]}
+          why:'$x_1=4$ is above its bound $2$.'}}]}
   ]}
 ]},
 
@@ -375,16 +375,16 @@ const SC = [
   {t:'title', text:'The objective function'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figValues,
-      caption:'The revenue of four plans. Plans $(2,0)$ and $(0,2.5)$ earn the same and lie on one dashed line.'}
+      caption:'The revenue of four plans. Plans $(2,0)$ and $(0,3)$ earn the same and lie on one dashed line.'}
   ], right:[
     {t:'note', kind:'def', head:'Objective', html:'The quantity to maximize or minimize. The coefficient $c_j$ is the gain from one unit of $x_j$.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Revenue', tex:'\\max\\ z=5x_1+4x_2',
-        note:'One unit of video earns $5$, one unit of data earns $4$ (revenue units per hour).'}]},
+      {t:'eq', label:'Revenue', tex:'\\max\\ z=15x_1+10x_2',
+        note:'One unit of video earns $15$, one unit of data earns $10$ (revenue units per hour).'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Plan $(2,0)$ and plan $(0,2.5)$.<div class="nsep"></div>Which earns more?',
-        ask:{key:'m2-objective', choices:['$(2,0)$','$(0,2.5)$','The same'], answer:2,
-          why:'$5(2)+4(0)=10$ and $5(0)+4(2.5)=10$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Plan $(2,0)$ and plan $(0,3)$.<div class="nsep"></div>Which earns more?',
+        ask:{key:'m2-objective', choices:['$(2,0)$','$(0,3)$','The same'], answer:2,
+          why:'$15(2)+10(0)=30$ and $15(0)+10(3)=30$.'}}]}
   ]}
 ]},
 
@@ -400,13 +400,13 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Constraint', html:'A limit every plan must respect. A linear constraint reads $a_{i1}x_1+a_{i2}x_2\\le b_i$.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Link capacity', tex:'x_1+x_2\\le 5', note:'The link carries at most $5$ units in total.'}]},
+      {t:'eq', label:'Link capacity', tex:'x_1+x_2\\le 4', note:'The link carries at most $4$ units in total.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'err', head:'Common error', html:'Dropping $x_1,x_2\\ge 0$. A solver may then return negative traffic.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Given', html:'The plan $(4,2)$, with $x_1\\le 3$ and $x_1+x_2\\le 5$.<div class="nsep"></div>Which constraint does it break?',
-        ask:{key:'m2-constraints', choices:['$x_1\\le 3$ only','$x_1+x_2\\le 5$ only','Both'], answer:2,
-          why:'$4>3$ and $4+2=6>5$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The plan $(4,2)$, with $x_1\\le 2$ and $x_1+x_2\\le 4$.<div class="nsep"></div>Which constraint does it break?',
+        ask:{key:'m2-constraints', choices:['$x_1\\le 2$ only','$x_1+x_2\\le 4$ only','Both'], answer:2,
+          why:'$4>2$ and $4+2=6>4$.'}}]}
   ]}
 ]},
 
@@ -422,7 +422,7 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Linear program', html:'The objective and every constraint are sums of constants times variables. Here “programming” means planning, not coding.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Linear or not', tex:'\\begin{aligned}&5x_1+4x_2 &&\\text{linear}\\\\&3x_1x_2 &&\\text{not linear}\\\\&x_1^{2}+x_2 &&\\text{not linear}\\end{aligned}',
+      {t:'eq', label:'Linear or not', tex:'\\begin{aligned}&15x_1+10x_2 &&\\text{linear}\\\\&3x_1x_2 &&\\text{not linear}\\\\&x_1^{2}+x_2 &&\\text{not linear}\\end{aligned}',
         note:'Linear programs with millions of variables are solved every day.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The constraint $2x_1+3x_2\\le 12$.<div class="nsep"></div>Is it linear?',
@@ -442,34 +442,34 @@ const SC = [
     {t:'fig', frame:true, grow:true, svg:()=>figMix(),
       caption:'The three constraint lines and the sign constraints fence the shaded set of allowed plans.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'Video demand is at most $3$ units, data demand at most $4$, link capacity $5$. Revenue is $5$ per video unit and $4$ per data unit.<div class="nsep"></div>Write the linear program.',
+    {t:'note', kind:'def', head:'Given', html:'Video demand is at most $2$ units, data demand at most $3$, link capacity $4$. Revenue is $15$ per video unit and $10$ per data unit.<div class="nsep"></div>Write the linear program.',
       ask:{key:'m2-ex-mix', q:'How many constraints besides $x_1,x_2\\ge0$?', choices:['$2$','$3$','$4$'], answer:1,
         why:'One for each limit: video demand, data demand and capacity.'}},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'def', head:'Method', html:'<ol class="steps"><li>Name each variable and its unit.</li><li>Write the objective as gain per unit times amount.</li><li>Write one constraint per limit, then $x\\ge 0$.</li></ol>'}]},
     {t:'reveal', at:2, items:[
-      {t:'eq', label:'Solution · the model', tex:'\\begin{aligned}\\max\\ z&=5x_1+4x_2\\\\\\text{s.t.}\\quad x_1&\\le 3\\\\x_2&\\le 4\\\\x_1+x_2&\\le 5\\\\x_1,\\,x_2&\\ge 0\\end{aligned}'}]}
+      {t:'eq', label:'Solution · the model', tex:'\\begin{aligned}\\max\\ z&=15x_1+10x_2\\\\\\text{s.t.}\\quad x_1&\\le 2\\\\x_2&\\le 3\\\\x_1+x_2&\\le 4\\\\x_1,\\,x_2&\\ge 0\\end{aligned}'}]}
   ]}
 ]},
 
 { id:'m2-ex-mix-b', module:'M2', nav:'Worked example · a common-sense plan', title:'Worked example: a common-sense plan',
   objective:'Find a plan by common sense and use it to test the model.',
-  keywords:'worked example common sense plan revenue 23 check intuition',
-  src:'CH2 s.11', slide:true, steps:2, checks:[{label:'plan', model:MIXM(), ans:{x:[3,2], z:23}, text:{model:false}}],
+  keywords:'worked example common sense plan revenue 50 check intuition',
+  src:'CH2 s.11', slide:true, steps:2, checks:[{label:'plan', model:MIXM(), ans:{x:[2,2], z:50}, text:{model:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
   {t:'title', text:'Worked example: a common-sense plan'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figMix({verts:[{p:[3,0], label:'\\text{fill video}', dx:12, dy:-12}, {p:[3,2], kind:'current', label:'(3,2)'}]}),
-      caption:'Fill the higher-revenue class first, then use the spare capacity for data. The plan ends at $(3,2)$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figMix({verts:[{p:[2,0], label:'\\text{fill video}', dx:12, dy:-12}, {p:[2,2], kind:'current', label:'(2,2)'}]}),
+      caption:'Fill the higher-revenue class first, then use the spare capacity for data. The plan ends at $(2,2)$.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'Video earns more per unit than data.<div class="nsep"></div>After $x_1=3$, how much data fits on the link?',
+    {t:'note', kind:'def', head:'Given', html:'Video earns more per unit than data.<div class="nsep"></div>After $x_1=2$, how much data fits on the link?',
       ask:{key:'m2-ex-mix-b', choices:['$1$','$2$','$3$'], answer:1,
-        why:'The capacity leaves $5-3=2$ units, below the data limit $4$.'}},
+        why:'The capacity leaves $4-2=2$ units, below the data limit $3$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution', tex:'\\begin{aligned}x_1&=3,\\quad x_2=5-3=2\\\\z&=5(3)+4(2)=23\\end{aligned}'}]},
+      {t:'eq', label:'Solution', tex:'\\begin{aligned}x_1&=2,\\quad x_2=4-2=2\\\\z&=15(2)+10(2)=50\\end{aligned}'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Check', html:'$3\\le3$, $2\\le4$ and $3+2\\le5$ all hold. A solver must find $z^{*}\\ge 23$, or the model or its data is wrong.'}]}
+      {t:'note', kind:'def', head:'Check', html:'$2\\le2$, $2\\le3$ and $2+2\\le4$ all hold. A solver must find $z^{*}\\ge 50$, or the model or its data is wrong.'}]}
   ]}
 ]},
 
@@ -481,13 +481,13 @@ const SC = [
   {t:'eyebrow', text:'Module 2 · Feasible region and iso-profit lines'},
   {t:'title', text:'A constraint as a half-plane'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, sketch:{label:'Draw $x_1+x_2=5$ and mark its feasible side.'}, svg:figHalfSketch,
+    {t:'fig', frame:true, grow:true, sketch:{label:'Draw $x_1+x_2=4$ and mark its feasible side.'}, svg:figHalfSketch,
       caption:'Draw the line through its two intercepts, then shade the side that holds the constraint.'}
   ], right:[
     {t:'note', kind:'def', head:'Half-plane', html:'The points that satisfy one linear inequality form a half-plane. Its edge is the line where the constraint holds with equality.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Method · two intercepts', tex:'\\begin{aligned}x_2=0&\\;\\Rightarrow\\;x_1=5\\\\x_1=0&\\;\\Rightarrow\\;x_2=5\\end{aligned}',
-        note:'Join $(5,0)$ and $(0,5)$. The origin gives $0+0\\le5$, so its side is feasible.'}]},
+      {t:'eq', label:'Method · two intercepts', tex:'\\begin{aligned}x_2=0&\\;\\Rightarrow\\;x_1=4\\\\x_1=0&\\;\\Rightarrow\\;x_2=4\\end{aligned}',
+        note:'Join $(4,0)$ and $(0,4)$. The origin gives $0+0\\le4$, so its side is feasible.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The constraint $x_1+3x_2\\ge 6$.<div class="nsep"></div>Is the origin on its feasible side?',
         ask:{key:'m2-halfplane', choices:['Yes','No'], answer:1,
@@ -502,7 +502,7 @@ const SC = [
   {t:'eyebrow', text:'Module 2 · Feasible region and iso-profit lines'},
   {t:'title', text:'The feasible region'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['$x_1,x_2\\ge0$','$+\\;x_1\\le 3$','$+\\;x_2\\le 4$','$+\\;x_1+x_2\\le 5$']},
+    {t:'fig', frame:true, grow:true, frames:{labels:['$x_1,x_2\\ge0$','$+\\;x_1\\le 2$','$+\\;x_2\\le 3$','$+\\;x_1+x_2\\le 4$']},
       svg:v=>figBuild(v ? v.frame : 0),
       caption:'Each constraint cuts away part of the plane. The shaded polygon that is left is the feasible region.'}
   ], right:[
@@ -510,9 +510,9 @@ const SC = [
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Convex polygon', html:'Straight edges give a polygon with no dents. The traffic-mix region has five corners.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The point $(2,3)$.<div class="nsep"></div>Is it feasible?',
+      {t:'note', kind:'def', head:'Given', html:'The point $(1.5,2.5)$.<div class="nsep"></div>Is it feasible?',
         ask:{key:'m2-region', choices:['Yes','No'], answer:0,
-          why:'$2\\le3$, $3\\le4$ and $2+3=5\\le5$. It lies on the capacity edge.'}}]}
+          why:'$1.5\\le2$, $2.5\\le3$ and $1.5+2.5=4\\le4$. It lies on the capacity edge.'}}]}
   ]}
 ]},
 
@@ -524,36 +524,36 @@ const SC = [
   {t:'title', text:'Iso-profit lines'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true,
-      live:{controls:[{k:'z', label:'$z$', min:0, max:30, step:1, v:12}]},
-      svg:v=>figIso(v ? v.z : 12),
+      live:{controls:[{k:'z', label:'$z$', min:0, max:70, step:2, v:30}]},
+      svg:v=>figIso(v ? v.z : 30),
       caption:'Move $z$. Every line keeps the same slope and moves up and to the right as $z$ grows.'}
   ], right:[
     {t:'note', kind:'def', head:'Iso-profit line', html:'The line of all plans with the same revenue $z$. For a minimization it is called an iso-cost line.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Slope', tex:'\\begin{aligned}5x_1+4x_2&=z\\\\x_2&=\\frac{z}{4}-1.25\\,x_1\\end{aligned}',
-        note:'The slope is $-5/4=-1.25$ for every $z$, so the lines are parallel.'}]},
+      {t:'eq', label:'Slope', tex:'\\begin{aligned}15x_1+10x_2&=z\\\\x_2&=\\frac{z}{10}-1.5\\,x_1\\end{aligned}',
+        note:'The slope is $-15/10=-1.5$ for every $z$, so the lines are parallel.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The iso-profit line for $z=18$.<div class="nsep"></div>Where does it cross the $x_2$-axis?',
-        ask:{key:'m2-iso', choices:['$x_2=3$','$x_2=4.5$','$x_2=6$'], answer:1,
-          why:'Put $x_1=0$: $4x_2=18$, so $x_2=4.5$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The iso-profit line for $z=30$.<div class="nsep"></div>Where does it cross the $x_2$-axis?',
+        ask:{key:'m2-iso', choices:['$x_2=2$','$x_2=3$','$x_2=4.5$'], answer:1,
+          why:'Put $x_1=0$: $10x_2=30$, so $x_2=3$.'}}]}
   ]}
 ]},
 
 { id:'m2-slide', module:'M2', nav:'Sliding to the optimum', title:'Sliding to the optimum',
   objective:'Slide an iso-profit line to its last contact with the region.',
-  keywords:'graphical method slide iso-profit last contact optimum 23 corner',
-  src:'CH2 s.15', slide:true, steps:2, checks:[{label:'optimum', model:MIXM(), ans:{x:[3,2], z:23}, text:{model:false}}],
+  keywords:'graphical method slide iso-profit last contact optimum 50 corner',
+  src:'CH2 s.15', slide:true, steps:2, checks:[{label:'optimum', model:MIXM(), ans:{x:[2,2], z:50}, text:{model:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Feasible region and iso-profit lines'},
   {t:'title', text:'Sliding to the optimum'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['$z=8$','$z=15$','$z=23$: last contact','$z=28$: no feasible point']},
+    {t:'fig', frame:true, grow:true, frames:{labels:['$z=20$','$z=40$','$z=50$: last contact','$z=60$: no feasible point']},
       svg:v=>figSlide(v ? v.frame : 0),
-      caption:'Push the line in the direction of larger $z$. It leaves the region at the corner $(3,2)$.'}
+      caption:'Push the line in the direction of larger $z$. It leaves the region at the corner $(2,2)$.'}
   ], right:[
     {t:'note', kind:'def', head:'Graphical method', html:'<ol class="steps"><li>Draw the feasible region.</li><li>Draw one iso-profit line.</li><li>Slide it towards better $z$ until it is about to leave the region.</li><li>The last point touched is optimal.</li></ol>'},
     {t:'reveal', at:1, items:[
-      {t:'eq', key:true, result:true, label:'Key result · the optimum', tex:'\\mathbf x^{*}=(3,2),\\qquad z^{*}=5(3)+4(2)=23',
+      {t:'eq', key:true, result:true, label:'Key result · the optimum', tex:'\\mathbf x^{*}=(2,2),\\qquad z^{*}=15(2)+10(2)=50',
         note:'It agrees with the common-sense plan.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'A model asks to minimize cost.<div class="nsep"></div>Which way do you slide the iso-cost line?',
@@ -623,14 +623,14 @@ const SC = [
     {t:'reveal', at:3, items:[
       {t:'note', kind:'def', head:'Given', html:'The traffic-mix region.<div class="nsep"></div>How many corner points does it have?',
         ask:{key:'m2-corner', choices:['$4$','$5$','$6$'], answer:1,
-          why:'$(0,0)$, $(3,0)$, $(3,2)$, $(1,4)$ and $(0,4)$.'}}]}
+          why:'$(0,0)$, $(2,0)$, $(2,2)$, $(1,3)$ and $(0,3)$.'}}]}
   ]}
 ]},
 
 { id:'m2-corner-search', module:'M2', nav:'Corner-point enumeration', title:'Corner-point enumeration',
   objective:'Find every corner by solving pairs of lines and keep the feasible ones.',
   keywords:'corner enumeration crossings pairs of lines feasible infeasible evaluate table',
-  src:'CH2 s.18', slide:true, steps:2, checks:[{label:'table', model:MIXM(), ans:{x:[3,2], z:23, corners:MIXC}, text:{model:false}}],
+  src:'CH2 s.18', slide:true, steps:2, checks:[{label:'table', model:MIXM(), ans:{x:[2,2], z:50, corners:MIXC}, text:{model:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · The corner-point principle'},
   {t:'title', text:'Corner-point enumeration'},
@@ -641,35 +641,35 @@ const SC = [
     {t:'note', kind:'def', head:'Method', html:'<ol class="steps"><li>Solve each pair of lines for its crossing.</li><li>Drop the crossings that break a constraint.</li><li>Evaluate $z$ at the rest and keep the best.</li></ol>'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Corner table', tex:'\\begin{array}{c|ccccc}\\mathbf x&' + MIXC.map(pt).join('&') + '\\\\\\hline z&' + MIXC.map(p => num(zMix(p))).join('&') + '\\end{array}',
-        note:'The best entry is $z=23$ at $(3,2)$. Large programs have far too many corners to list, so the simplex method visits only a few.'}]},
+        note:'The best entry is $z=50$ at $(2,2)$. Large programs have far too many corners to list, so the simplex method visits only a few.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The lines $x_2=0$ and $x_1+x_2=5$ cross at $(5,0)$.<div class="nsep"></div>Is $(5,0)$ a corner point?',
+      {t:'note', kind:'def', head:'Given', html:'The lines $x_2=0$ and $x_1+x_2=4$ cross at $(4,0)$.<div class="nsep"></div>Is $(4,0)$ a corner point?',
         ask:{key:'m2-corner-search', choices:['Yes','No'], answer:1,
-          why:'It breaks $x_1\\le3$, so it is not in the region.'}}]}
+          why:'It breaks $x_1\\le2$, so it is not in the region.'}}]}
   ]}
 ]},
 
 { id:'m2-multiple', module:'M2', nav:'Multiple optima', title:'Multiple optima',
   objective:'Recognize multiple optima when the objective is parallel to an edge.',
   keywords:'multiple optima alternative optimal edge parallel slope tie slider',
-  src:'CH2 s.17', slide:true, steps:2, checks:[{label:'tie', model:MIXM([4,4]), ans:{xs:[[1,4],[3,2]], z:20}, text:{model:false}}],
+  src:'CH2 s.17', slide:true, steps:2, checks:[{label:'tie', model:MIXM([10,10]), ans:{xs:[[1,3],[2,2]], z:40}, text:{model:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · The corner-point principle'},
   {t:'title', text:'Multiple optima'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true,
-      live:{controls:[{k:'c1', label:'$c_1$', min:1, max:8, step:0.5, v:4}]},
-      svg:v=>figTie(v ? v.c1 : 4),
-      caption:'Move $c_1$ in $z=c_1x_1+4x_2$. At $c_1=4$ the iso-profit line lies along a whole edge.'}
+      live:{controls:[{k:'c1', label:'$c_1$', min:2, max:20, step:1, v:10}]},
+      svg:v=>figTie(v ? v.c1 : 10),
+      caption:'Move $c_1$ in $z=c_1x_1+10x_2$. At $c_1=10$ the iso-profit line lies along a whole edge.'}
   ], right:[
     {t:'note', kind:'def', head:'Multiple optima', html:'When the iso-profit line is parallel to an edge of the region, every point of that edge can be optimal.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Tie on the edge', tex:'\\begin{aligned}z(1,4)&=4(1)+4(4)=20\\\\z(3,2)&=4(3)+4(2)=20\\end{aligned}',
-        note:'Every point between them, such as $(2,3)$, also gives $20$. A solver reports only one corner.'}]},
+      {t:'eq', label:'Tie on the edge', tex:'\\begin{aligned}z(1,3)&=10(1)+10(3)=40\\\\z(2,2)&=10(2)+10(2)=40\\end{aligned}',
+        note:'Every point between them, such as $(1.5,2.5)$, also gives $40$. A solver reports only one corner.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The objective $z=c_1x_1+4x_2$.<div class="nsep"></div>For which $c_1$ is the whole edge from $(1,4)$ to $(3,2)$ optimal?',
-        ask:{key:'m2-multiple', choices:['$2$','$4$','$5$'], answer:1,
-          why:'The edge lies on $x_1+x_2=5$, slope $-1$. The iso-line slope $-c_1/4$ equals $-1$ at $c_1=4$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The objective $z=c_1x_1+10x_2$.<div class="nsep"></div>For which $c_1$ is the whole edge from $(1,3)$ to $(2,2)$ optimal?',
+        ask:{key:'m2-multiple', choices:['$5$','$10$','$15$'], answer:1,
+          why:'The edge lies on $x_1+x_2=4$, slope $-1$. The iso-line slope $-c_1/10$ equals $-1$ at $c_1=10$.'}}]}
   ]}
 ]},
 
@@ -793,7 +793,7 @@ const SC = [
   {t:'title', text:'Proportionality and additivity'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figProp,
-      caption:'Revenue $5x_1$ is a straight line through the origin. A fixed charge of $4$ shifts it down, so doubling $x_1$ no longer doubles it.'}
+      caption:'Revenue $15x_1$ is a straight line through the origin. A fixed charge of $10$ shifts it down, so doubling $x_1$ no longer doubles it.'}
   ], right:[
     {t:'note', kind:'def', head:'Two properties', html:'<div class="cmp"><div><b>Proportionality.</b> Doubling $x_j$ doubles $c_jx_j$. No set-up charges, no volume discounts.</div><div><b>Additivity.</b> The total is the sum of the terms. No cross terms such as $3x_1x_2$.</div></div>'},
     {t:'reveal', at:1, items:[
@@ -831,24 +831,24 @@ const SC = [
 { id:'m2-certainty', module:'M2', nav:'Certainty and sensitivity', title:'Certainty and sensitivity',
   objective:'See how far a coefficient may move before the optimal corner changes.',
   keywords:'certainty data accuracy sensitivity analysis coefficient range slider revenue',
-  src:'CH2 s.22–23', slide:true, steps:2, checks:[{label:'c1 = 4.5', model:MIXM([4.5,4]), ans:{x:[3,2], z:21.5, range:{j:0, lo:4, hi:null}}, text:{model:false}}],
+  src:'CH2 s.22–23', slide:true, steps:2, checks:[{label:'c1 = 14', model:MIXM([14,10]), ans:{x:[2,2], z:48, range:{j:0, lo:10, hi:null}}, text:{model:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Assumptions of linear programming'},
   {t:'title', text:'Certainty and sensitivity'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true,
-      live:{controls:[{k:'c1', label:'$c_1$', min:1, max:10, step:0.5, v:4.5}]},
-      svg:v=>figSens(v ? v.c1 : 4.5),
-      caption:'Move the video revenue $c_1$. The optimal corner stays at $(3,2)$ for every $c_1\\ge4$.'}
+      live:{controls:[{k:'c1', label:'$c_1$', min:2, max:30, step:1, v:14}]},
+      svg:v=>figSens(v ? v.c1 : 14),
+      caption:'Move the video revenue $c_1$. The optimal corner stays at $(2,2)$ for every $c_1\\ge10$.'}
   ], right:[
     {t:'note', kind:'def', head:'Certainty', html:'A linear program treats every coefficient as exact. In practice revenue, cost and capacity are estimates.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Range of $c_1$', tex:'\\begin{aligned}-\\frac{c_1}{4}&\\le -1\\\\c_1&\\ge 4\\end{aligned}',
-        note:'The corner $(3,2)$ stays optimal while the iso-line is at least as steep as the edge $x_1+x_2=5$. Sensitivity analysis finds such ranges.'}]},
+      {t:'eq', label:'Range of $c_1$', tex:'\\begin{aligned}-\\frac{c_1}{10}&\\le -1\\\\c_1&\\ge 10\\end{aligned}',
+        note:'The corner $(2,2)$ stays optimal while the iso-line is at least as steep as the edge $x_1+x_2=4$. Sensitivity analysis finds such ranges.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The video revenue falls from $5$ to $4.5$.<div class="nsep"></div>Does the optimal plan change?',
+      {t:'note', kind:'def', head:'Given', html:'The video revenue falls from $15$ to $14$.<div class="nsep"></div>Does the optimal plan change?',
         ask:{key:'m2-certainty', choices:['Yes','No'], answer:1,
-          why:'$4.5\\ge4$, so $(3,2)$ stays optimal. Only the value drops, to $z^{*}=4.5(3)+4(2)=21.5$.'}}]}
+          why:'$14\\ge10$, so $(2,2)$ stays optimal. Only the value drops, to $z^{*}=14(2)+10(2)=48$.'}}]}
   ]}
 ]},
 
@@ -884,7 +884,7 @@ const SC = [
     {t:'fig', frame:true, grow:true, svg:()=>figMix(),
       caption:'Each line is one row of $A\\mathbf x\\le\\mathbf b$. The axes are the sign constraints.'}
   ], right:[
-    {t:'eq', label:'Data', tex:'\\mathbf c=\\begin{bmatrix}5\\\\4\\end{bmatrix},\\quad A=\\begin{bmatrix}1&0\\\\0&1\\\\1&1\\end{bmatrix},\\quad \\mathbf b=\\begin{bmatrix}3\\\\4\\\\5\\end{bmatrix}',
+    {t:'eq', label:'Data', tex:'\\mathbf c=\\begin{bmatrix}15\\\\10\\end{bmatrix},\\quad A=\\begin{bmatrix}1&0\\\\0&1\\\\1&1\\end{bmatrix},\\quad \\mathbf b=\\begin{bmatrix}2\\\\3\\\\4\\end{bmatrix}',
       note:'$m=3$ constraints and $n=2$ variables, so $A$ is $3\\times2$.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'def', head:'Reading $A$', html:'Entry $a_{ij}$ is how much of resource $i$ one unit of $x_j$ uses. $b_i$ is how much of resource $i$ there is.'}]},
@@ -898,21 +898,21 @@ const SC = [
 { id:'m2-origin', module:'M2', nav:'Starting at the origin', title:'Starting at the origin',
   objective:'See why standard form gives a feasible starting corner.',
   keywords:'origin feasible corner starting point simplex adjacent corner move improve',
-  src:'CH2 s.26–27', slide:true, steps:2, checks:[{label:'path end', model:MIXM(), ans:{x:[3,2], z:23}, text:{model:false}}],
+  src:'CH2 s.26–27', slide:true, steps:2, checks:[{label:'path end', model:MIXM(), ans:{x:[2,2], z:50}, text:{model:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Standard form'},
   {t:'title', text:'Starting at the origin'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figOrigin,
-      caption:'A search starts at the origin and moves along edges, here to $(3,0)$ and then to $(3,2)$. The simplex method works this way.'}
+      caption:'A search starts at the origin and moves along edges, here to $(2,0)$ and then to $(2,2)$. The simplex method works this way.'}
   ], right:[
     {t:'note', kind:'def', head:'Starting corner', html:'With $\\mathbf b\\ge\\mathbf 0$ the origin is feasible, because $A\\mathbf 0=\\mathbf 0\\le\\mathbf b$. It is a corner, so a search can start there.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Moving between corners', html:'Each move goes to a neighbouring corner with a larger $z$. The search stops at a corner with no better neighbour.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The path $(0,0)\\to(3,0)\\to(3,2)$.<div class="nsep"></div>What is $z=5x_1+4x_2$ at each corner?',
-        ask:{key:'m2-origin', choices:['$0,\\ 15,\\ 23$','$0,\\ 12,\\ 20$','$0,\\ 15,\\ 21$'], answer:0,
-          why:'$5(3)=15$, then $5(3)+4(2)=23$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The path $(0,0)\\to(2,0)\\to(2,2)$.<div class="nsep"></div>What is $z=15x_1+10x_2$ at each corner?',
+        ask:{key:'m2-origin', choices:['$0,\\ 30,\\ 50$','$0,\\ 20,\\ 40$','$0,\\ 30,\\ 45$'], answer:0,
+          why:'$15(2)=30$, then $15(2)+10(2)=50$.'}}]}
   ]}
 ]},
 

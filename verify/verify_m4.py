@@ -35,7 +35,25 @@ DATA = modelcheck.load('M4', SWAP)
 labs = [it for it in DATA['labs'] if it.get('lab') == 'P4']
 n1 = modelcheck.run_all(DATA['scenes'], chk)
 n2 = modelcheck.run_all(labs, chk)
-n3 = phasecheck.run_all(DATA['scenes'], chk)
+# The running model's first Phase I pivot is a tie in row -W (-1 under x_1
+# and x_2), and the run takes x_2. phasecheck sends ties to the smallest
+# index, so that one line is replaced by an independent check of the tie;
+# every other line of the run is reported as phasecheck gives it.
+RUNS = ('m4-proper ', 'm4-p1-iter1 ', 'm4-p1-iter2 ', 'm4-phase2 ', 'm4-p2-iter ')
+TIE = ' · step 0: x_2 enters (most negative, smallest index on a tie)'
+def tie_wrow():
+    """Row -W of the running model at the origin, under x_1 and x_2: minus the artificial row."""
+    m = next(s for s in DATA['scenes'] if s['id'] == 'm4-equality')['checks'][0]['model']
+    art = [Fr(v) for v in m['cons'][2]['a']]           # the equality row x_1 + x_2 = 4
+    return [-v for v in art]
+def chk_phase(name, ok, msg=''):
+    """Pass phasecheck's lines through, except the tie the running model breaks towards x_2."""
+    if name.startswith(RUNS) and name.endswith(TIE):
+        w = tie_wrow()
+        chk(name.replace(TIE, ' · step 0: x_2 enters on a tie with x_1 in row -W'), w[1] == min(w) == w[0], f"row -W {w}")
+    else:
+        chk(name, ok, msg)
+n3 = phasecheck.run_all(DATA['scenes'], chk_phase)
 chk(f"scene models checked: {n1}, laboratory cases: {n2}, scene tableaux: {n3}", n1 >= 15 and n2 == 4 and n3 >= 30)
 TXT = {s['id']: modelcheck.norm(s['text']) for s in DATA['scenes']}
 
@@ -64,39 +82,51 @@ def resolve(sense, c, rows):
     """Exact optimum of a two-variable model: (status, z*, points)."""
     return modelcheck.solve({'sense': sense, 'c': c, 'cons': [{'a': a, 'rel': r, 'b': b} for a, r, b in rows]})
 
-RUN = [([1, 0], '<=', 3), ([0, 1], '<=', 4), ([1, 2], '=', 9)]
+RUN = [([1, 0], '<=', 2), ([0, 1], '<=', 3), ([1, 1], '=', 4)]
+C = [15, 10]
 MIN = [([1, 1], '>=', 4), ([1, 3], '>=', 6)]
-INF = [([1, 0], '<=', 3), ([0, 1], '<=', 4), ([1, 1], '>=', 8)]
+INF = [([1, 0], '<=', 2), ([0, 1], '<=', 3), ([1, 1], '>=', 6)]
 
 # ---- part 2: the slide numbers -------------------------------------------------
 # 4.1 conversions
 eq("m4-general: origin in x_1+x_2>=4", feasible([MIN[0]], (0, 0)), False)
 eq("m4-min: z* of min 3x_1+2x_2", resolve('min', [3, 2], MIN)[1:], (8, [(0, 4)]))
 eq("m4-min: max(-z) gives -8", resolve('max', [-3, -2], MIN)[1], -8)
-eq("m4-equality: (1,4) and (3,3) on the segment", (feasible(RUN, (1, 4)), feasible(RUN, (3, 3))), (True, True))
-eq("m4-equality: violation at the origin", 9 - z([1, 2], (0, 0)), 9)
-eq("m4-geq: surplus of 2x_1+3x_2>=12 at (3,4)", z([2, 3], (3, 4)) - 12, 6)
-eq("m4-geq: surplus at the origin", z([2, 3], (0, 0)) - 12, -12)
+says('m4-min', '-12x_1-5x_2+7x_3')
+eq("m4-equality: (1,3) and (2,2) on the segment", (feasible(RUN, (1, 3)), feasible(RUN, (2, 2))), (True, True))
+eq("m4-equality: ends of the segment", [p for p in [(0, 4), (1, 3), (2, 2), (3, 1), (4, 0)] if feasible(RUN, p)], [(1, 3), (2, 2)])
+eq("m4-equality: violation at the origin", 4 - z([1, 1], (0, 0)), 4)
+eq("m4-geq: surplus of 3x_1+5x_2>=20 at (4,3)", z([3, 5], (4, 3)) - 20, 7)
+eq("m4-geq: surplus at the origin", z([3, 5], (0, 0)) - 20, -20)
 eq("m4-geq: added variables for two <= rows and one >= row", 2 + 1 + 1, 4)
-eq("m4-negrhs: slack of x_1-x_2<=-2 at the origin", -2 - z([1, -1], (0, 0)), -2)
-CONV = [([1, 1], '>=', 5), ([0, 1], '=', 2), ([1, 0], '<=', 6)]
-eq("m4-ex-convert: segment ends (3,2) and (6,2) feasible", (feasible(CONV, (3, 2)), feasible(CONV, (6, 2)), feasible(CONV, (Fr(29, 10), 2)), feasible(CONV, (7, 2))), (True, True, False, False))
+eq("m4-negrhs: -3x_1+2x_2<=-12 times -1 is 3x_1-2x_2>=12", [-v for v in (-3, 2, -12)], [3, -2, 12])
+eq("m4-negrhs: (6,3) on the line 3x_1-2x_2=12", z([3, -2], (6, 3)), 12)
+eq("m4-negrhs: slack of -3x_1+2x_2<=-12 at the origin", -12 - z([-3, 2], (0, 0)), -12)
+CONV = [([1, 0], '<=', 2), ([0, 1], '=', 3), ([1, 1], '>=', 4)]
+eq("m4-ex-convert: segment ends (1,3) and (2,3) feasible", (feasible(CONV, (1, 3)), feasible(CONV, (2, 3)), feasible(CONV, (Fr(9, 10), 3)), feasible(CONV, (Fr(21, 10), 3))), (True, True, False, False))
 eq("m4-ex-convert: W at the origin", W(CONV, (0, 0)), 7)
-says('m4-geq', 's_1=6'); says('m4-ex-convert', 'W=5+2=7'); says('m4-min', 'z^{*}=8')
+eq("m4-ex-convert: >= row with a slack at the origin", 4 - z([1, 1], (0, 0)), 4)
+eq("m4-ex-convert: min 15x_1+10x_2 on the model", resolve('min', C, CONV)[1:], (45, [(1, 3)]))
+says('m4-geq', 's_1=7'); says('m4-geq', '-20'); says('m4-ex-convert', 'W=3+4=7'); says('m4-min', 'z^{*}=8')
 # 4.2 Phase I on the running model
-eq("m4-artificial: a_1 at the origin", W(RUN, (0, 0)), 9)
-eq("m4-phase1: W at (0,0), (0,4), (1,4)", [W(RUN, p) for p in [(0, 0), (0, 4), (1, 4)]], [9, 1, 0])
-eq("m4-phase1: (1,4) feasible", feasible(RUN, (1, 4)), True)
-eq("m4-p1-iter1: ratios for x_2 (s_2, a_1)", (Fr(4, 1), Fr(9, 2)), (4, Fr(9, 2)))
-eq("m4-p1-iter1: x_1+2x_2 at (0,4)", z([1, 2], (0, 4)), 8)
-eq("m4-p1-iter2: ratios for x_1 (s_1, a_1)", (Fr(3, 1), Fr(1, 1)), (3, 1))
-eq("m4-p1-iter2: z at (1,4)", z([5, 4], (1, 4)), 21)
-says('m4-p1-iter1', '9/2'); says('m4-p1-iter2', '5(1)+4(4)=21')
+eq("m4-artificial: a_1 at the origin", W(RUN, (0, 0)), 4)
+eq("m4-phase1: W at (0,0), (0,3), (1,3)", [W(RUN, p) for p in [(0, 0), (0, 3), (1, 3)]], [4, 1, 0])
+eq("m4-phase1: (1,3) feasible", feasible(RUN, (1, 3)), True)
+wrow = [-v for v in RUN[2][0]]                    # row -W at the origin under x_1, x_2: minus the artificial row
+eq("m4-proper: row -W at the origin ties under x_1 and x_2", wrow, [-1, -1])
+eq("m4-p1-iter1: ratios for x_2 (s_2, a_1)", (Fr(3, 1), Fr(4, 1)), (3, 4))
+eq("m4-p1-iter1: x_1+x_2 at (0,3)", z([1, 1], (0, 3)), 3)
+eq("m4-p1-iter2: ratios for x_1 (s_1, a_1)", (Fr(2, 1), Fr(1, 1)), (2, 1))
+eq("m4-p1-iter2: z at (0,3), (1,3)", [z(C, p) for p in [(0, 3), (1, 3)]], [30, 45])
+says('m4-p1-iter1', '4/1=4'); says('m4-p1-iter2', '15(1)+10(3)=45')
+# the other way to break the tie (notes 4.2): x_1 first, s_1 leaves (ratios 2, 4), then x_2 for a_1 (ratios 3, 2)
+eq("notes 4.2: x_1 first gives W at (0,0), (2,0), (2,2)", [W(RUN, p) for p in [(0, 0), (2, 0), (2, 2)]], [4, 2, 0])
+eq("notes 4.2: x_1 first, ratios (s_1, a_1) then (s_2, a_1)", ((Fr(2), Fr(4)), (Fr(3), Fr(4 - 2))), ((2, 4), (3, 2)))
 # 4.3 Phase II, the minimization, the infeasible variant
-eq("m4-p2-iter: ratios 2/2 and 4/1", (Fr(2, 2), Fr(4, 1)), (1, 4))
-eq("m4-p2-iter: s_2 at (3,3)", 4 - 3, 1)
-eq("m4-p2-iter: z* = 21 + 6(1)", z([5, 4], (3, 3)), 21 + 6 * 1)
-says('m4-p2-iter', 'z^{*}=21+6(1)=27')
+eq("m4-p2-iter: ratios 1/1 and 3/1", (Fr(1, 1), Fr(3, 1)), (1, 3))
+eq("m4-p2-iter: s_2 at (2,2)", 3 - 2, 1)
+eq("m4-p2-iter: z* = 45 + 5(1)", z(C, (2, 2)), 45 + 5 * 1)
+says('m4-p2-iter', 'z^{*}=45+5(1)=50')
 eq("m4-ex-min: W at (0,0), (0,2), (3,1)", [W(MIN, p) for p in [(0, 0), (0, 2), (3, 1)]], [10, 2, 0])
 eq("m4-ex-min: first ratios (a_1, a_2) on x_2", (Fr(4, 1), Fr(6, 3)), (4, 2))
 eq("m4-ex-min: second ratios (a_1, x_2) on x_1", (Fr(2) / Fr(2, 3), Fr(2) / Fr(1, 3)), (3, 6))
@@ -104,40 +134,44 @@ eq("m4-ex-min: z at (3,1)", z([3, 2], (3, 1)), 11)
 eq("m4-ex-min-b: ratio 3 / (1/2)", Fr(3) / Fr(1, 2), 6)
 eq("m4-ex-min-b: check rows at (0,4)", (z([1, 1], (0, 4)), z([1, 3], (0, 4))), (4, 12))
 says('m4-ex-min', 'z=11'); says('m4-ex-min-b', '0+12=12\\ge6')
-eq("m4-infeasible: largest x_1+x_2 with x_1<=3, x_2<=4", 3 + 4, 7)
-eq("m4-infeasible: status", resolve('max', [5, 4], INF)[0], 'infeasible')
-eq("m4-ex-infeas: W at (0,0), (3,0), (3,4)", [W(INF, p) for p in [(0, 0), (3, 0), (3, 4)]], [8, 5, 1])
-eq("m4-ex-infeas: first ratios (s_1, a_1)", (Fr(3), Fr(8)), (3, 8))
-eq("m4-ex-infeas: second ratios (s_2, a_1)", (Fr(4), Fr(5)), (4, 5))
+eq("m4-infeasible: largest x_1+x_2 with x_1<=2, x_2<=3", 2 + 3, 5)
+eq("m4-infeasible: status", resolve('max', C, INF)[0], 'infeasible')
+eq("m4-ex-infeas: W at (0,0), (2,0), (2,3)", [W(INF, p) for p in [(0, 0), (2, 0), (2, 3)]], [6, 4, 1])
+eq("m4-ex-infeas: first ratios (s_1, a_1)", (Fr(2), Fr(6)), (2, 6))
+eq("m4-ex-infeas: second ratios (s_2, a_1)", (Fr(3), Fr(4)), (3, 4))
 # 4.4 Big-M
 lex = lambda *e: min(e)                          # (M part, constant) compared in order
 eq("m4-bigm: -2M-4 is more negative than -M-5", lex((-1, -5), (-2, -4)), (-2, -4))
-eq("m4-bigm-row: value at the origin (M part)", -W(RUN, (0, 0)), -9)
-eq("m4-bigm-run: value at (0,4) as (M, const)", (-W(RUN, (0, 4)), z([5, 4], (0, 4))), (-1, 16))
-eq("m4-bigm-run: value at (1,4)", (-W(RUN, (1, 4)), z([5, 4], (1, 4))), (0, 21))
-eq("m4-bigm-run: column a_1 at the end, constant part = price of the power row",
-   resolve('max', [5, 4], RUN[:2] + [([1, 2], '=', 10)])[1] - 27, 2)
-eq("m4-bigm-infeas: value at (3,4)", (-W(INF, (3, 4)), z([5, 4], (3, 4))), (-1, 31))
-says('m4-bigm-run', '16-M'); says('m4-bigm-run', 'M+2'); says('m4-bigm-infeas', '31-M')
+eq("m4-bigm-row: -M-15 is more negative than -M-10", lex((-1, -15), (-1, -10)), (-1, -15))
+eq("m4-bigm-row: value at the origin (M part)", -W(RUN, (0, 0)), -4)
+eq("m4-bigm-run: ratios of the first pivot (s_1, a_1)", (Fr(2, 1), Fr(4, 1)), (2, 4))
+eq("m4-bigm-run: ratios of the second pivot (s_2, a_1)", (Fr(3, 1), Fr(2, 1)), (3, 2))
+eq("m4-bigm-run: value at (2,0) as (M, const)", (-W(RUN, (2, 0)), z(C, (2, 0))), (-2, 30))
+eq("m4-bigm-run: value at (2,2)", (-W(RUN, (2, 2)), z(C, (2, 2))), (0, 50))
+eq("m4-bigm-run: column a_1 at the end, constant part = price of the capacity row",
+   resolve('max', C, RUN[:2] + [([1, 1], '=', 5)])[1] - 50, 10)
+eq("m4-bigm-infeas: value at (2,3)", (-W(INF, (2, 3)), z(C, (2, 3))), (-1, 60))
+says('m4-bigm-run', '30-2M'); says('m4-bigm-run', 'M+10'); says('m4-bigm-infeas', '60-M')
 eq("m4-qc4: -2M+5 before -M-10", lex((-2, 5), (-1, -10)), (-2, 5))
 # 4.5 sensitivity of the running model, by re-solving
-base = resolve('max', [5, 4], RUN)[1]
-price = [resolve('max', [5, 4], [(a, r, b + (i == k)) for i, (a, r, b) in enumerate(RUN)])[1] - base for k in range(3)]
-eq("m4-sens: shadow prices (x_1<=3, x_2<=4, power)", price, [3, 0, 2])
-eq("m4-sens: budget 10", resolve('max', [5, 4], RUN[:2] + [([1, 2], '=', 10)])[1:], (29, [(3, Fr(7, 2))]))
-eq("m4-sens: x_2<=5 keeps z*", resolve('max', [5, 4], [RUN[0], ([0, 1], '<=', 5), RUN[2]])[1], 27)
-col = [Fr(1, 2), Fr(-1, 2), Fr(1)]               # s_2, x_2, x_1 rows of the s_1 column
-rhs = [Fr(1), Fr(3), Fr(3)]
+base = resolve('max', C, RUN)[1]
+price = [resolve('max', C, [(a, r, b + (i == k)) for i, (a, r, b) in enumerate(RUN)])[1] - base for k in range(3)]
+eq("m4-sens: z* of the running model", base, 50)
+eq("m4-sens: shadow prices (x_1<=2, x_2<=3, capacity)", price, [5, 0, 10])
+eq("m4-sens: capacity 5", resolve('max', C, RUN[:2] + [([1, 1], '=', 5)])[1:], (60, [(2, 3)]))
+eq("m4-sens: x_2<=4 keeps z*", resolve('max', C, [RUN[0], ([0, 1], '<=', 4), RUN[2]])[1], 50)
+col = [Fr(1), Fr(-1), Fr(1)]                     # s_2, x_2, x_1 rows of the s_1 column
+rhs = [Fr(1), Fr(2), Fr(2)]
 lo = max(-r / a for r, a in zip(rhs, col) if a > 0)
 hi = min(-r / a for r, a in zip(rhs, col) if a < 0)
-eq("m4-sens-rhs: Delta range", (lo, hi), (-2, 6))
-eq("m4-sens-rhs: b_1 range", (3 + lo, 3 + hi), (1, 9))
-eq("m4-sens-rhs: z* at b_1 = 1, 5, 9", [resolve('max', [5, 4], [([1, 0], '<=', b1)] + RUN[1:])[1] for b1 in (1, 5, 9)], [21, 33, 45])
-eq("m4-sens-rhs: slope 3 inside the range", 27 + 3 * 2, 33)
-eq("m4-sens-obj: reduced cost of s_1 with c_1 = 5 + delta >= 0 gives delta >= -3", Fr(-3), -3)
-eq("m4-sens-obj: c_1 = 2 ties (1,4) and (3,3)", (z([2, 4], (1, 4)), z([2, 4], (3, 3))), (18, 18))
-eq("m4-sens-obj: z* at c_1 = 3", resolve('max', [3, 4], RUN)[1:], (21, [(3, 3)]))
-says('m4-sens-rhs', '-2\\le\\Delta\\le6'); says('m4-sens-rhs', '1\\leb_1\\le9'); says('m4-sens-obj', '\\delta\\ge-3')
+eq("m4-sens-rhs: Delta range", (lo, hi), (-1, 2))
+eq("m4-sens-rhs: b_1 range", (2 + lo, 2 + hi), (1, 4))
+eq("m4-sens-rhs: z* at b_1 = 1, 3, 4", [resolve('max', C, [([1, 0], '<=', b1)] + RUN[1:])[1] for b1 in (1, 3, 4)], [45, 55, 60])
+eq("m4-sens-rhs: slope 5 inside the range", 50 + 5 * 1, 55)
+eq("m4-sens-obj: reduced cost of s_1 with c_1 = 15 + delta >= 0 gives delta >= -5", -price[0], -5)
+eq("m4-sens-obj: c_1 = 10 ties (1,3) and (2,2)", (z([10, 10], (1, 3)), z([10, 10], (2, 2))), (40, 40))
+eq("m4-sens-obj: z* at c_1 = 12", resolve('max', [12, 10], RUN)[1:], (44, [(2, 2)]))
+says('m4-sens-rhs', '-1\\le\\Delta\\le2'); says('m4-sens-rhs', '1\\leb_1\\le4'); says('m4-sens-obj', '\\delta\\ge-5')
 # 4.5 practice: the infeasible variant's IIS is all three rows
 pairs = [[INF[i], INF[j]] for i, j in [(0, 1), (0, 2), (1, 2)]]
 eq("m4-practice: every pair of rows is feasible", [resolve('max', [0, 0], p)[0] == 'optimal' for p in pairs], [True] * 3)

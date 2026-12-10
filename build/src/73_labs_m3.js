@@ -34,14 +34,14 @@ Object.assign(LABS, (function(){
 
   /* The four starting cases. `ans` is what the laboratory states at the end
      of the most-negative path; verify/verify_m3.py re-solves each model. */
-  const MIXR = [{a:[1,0], rel:'<=', b:3}, {a:[0,1], rel:'<=', b:4}, {a:[1,1], rel:'<=', b:5}];
+  const MIXR = [{a:[1,0], rel:'<=', b:2}, {a:[0,1], rel:'<=', b:3}, {a:[1,1], rel:'<=', b:4}];
   const cases = {
-    mix: { name:'Traffic mix', c:[5,4], rows:MIXR, view:[[0,5.6],[0,5.6]], ans:{x:[3,2], z:23} },
-    deg: { name:'Degenerate', c:[5,4], view:[[0,5.6],[0,5.6]], ans:{x:[1,4], z:21},
-           rows:[{a:[1,0], rel:'<=', b:3}, {a:[0,1], rel:'<=', b:4}, {a:[2,1], rel:'<=', b:6}] },
+    mix: { name:'Traffic mix', c:[15,10], rows:MIXR, view:[[0,4.8],[0,4.8]], ans:{x:[2,2], z:50} },
+    deg: { name:'Degenerate', c:[15,10], view:[[0,4.8],[0,4.8]], ans:{x:[1,3], z:45},
+           rows:[{a:[1,0], rel:'<=', b:2}, {a:[0,1], rel:'<=', b:3}, {a:[3,1], rel:'<=', b:6}] },
     unb: { name:'Unbounded', c:[1,1], view:[[0,5],[0,4]], ans:{status:'unbounded'},
            rows:[{a:[-1,1], rel:'<=', b:1}, {a:[1,-2], rel:'<=', b:2}] },
-    tie: { name:'Multiple optima', c:[4,4], rows:MIXR, view:[[0,5.6],[0,5.6]], ans:{xs:[[1,4],[3,2]], z:20} }
+    tie: { name:'Multiple optima', c:[10,10], rows:MIXR, view:[[0,4.8],[0,4.8]], ans:{xs:[[1,3],[2,2]], z:40} }
   };
   const SIGN = [{a:[-1,0], rel:'<=', b:0}, {a:[0,-1], rel:'<=', b:0}];
 

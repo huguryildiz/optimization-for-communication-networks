@@ -32,7 +32,8 @@ be backed up with the working copy.
   `TODO.md` carries the state of each module.
 - The reference book is Chinneck, *Practical Optimization: A Gentle Introduction*
   (optimization101.org). It is linked, never copied: its reuse licence is not confirmed, so no figure,
-  wording or worked example is taken from it. The book mark in the artifact is `PO`.
+  wording or story is taken from it. A slide example that comes from the book keeps its data and
+  numbers on the site, told in the course's own words. The book mark in the artifact is `PO`.
 - Code pages run Python only: PuLP 3.3.0 driving HiGHS through `highspy`
   (`pulp.HiGHS(msg=False, threads=1)`), in the browser through Pyodide. The laboratories do not use
   Python; they call this course's own teaching solver, `build/src/41_lp.js`, live in JavaScript.
@@ -58,8 +59,9 @@ those details; do not duplicate their full text here.
 
 - `build/src/` holds the interactive artifact; `notes/src/` holds lecture notes; `web/` builds the
   public page; `verify/` holds numerical checks; `dist/` is generated output. `source/` contains
-  private reference material (lecture slides, syllabus, exam plan, the book); never reproduce or
-  redistribute it.
+  reference material (lecture slides, syllabus, exam plan, the book). The site reproduces every worked
+  example of the lecture slides with the same data and numbers; the book and the exam material follow
+  their own rules below.
 - Exam questions, exam solutions, the exam plan and any instructor-only material never enter a
   published source. Hiding content in static HTML is not access control, so such material is kept out
   of `build/`, `notes/` and `web/` altogether. Practice questions are written for the site, and their

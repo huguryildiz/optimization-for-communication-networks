@@ -24,8 +24,8 @@ const CODE_M2 = {
 'mix-solve': {
   title:'The traffic-mix model',
   what:'States the traffic-mix model, solves it, and prints the status, the plan and the revenue.',
-  try:'Raise the link capacity from $5$ to $6$. Predict the new plan and revenue before you run it.',
-  out:'status: Optimal\nx1 = 3, x2 = 2\nz* = 23',
+  try:'Raise the link capacity from $4$ to $5$. Predict the new plan and revenue before you run it.',
+  out:'status: Optimal\nx1 = 2, x2 = 2\nz* = 50',
   py:`import pulp
 
 # traffic-mix model: video x1, data x2, in units of 100 Mb/s
@@ -33,10 +33,10 @@ prob = pulp.LpProblem("traffic_mix", pulp.LpMaximize)
 x1 = pulp.LpVariable("x1", lowBound=0)
 x2 = pulp.LpVariable("x2", lowBound=0)
 
-prob += 5*x1 + 4*x2, "revenue"
-prob += x1 <= 3, "video_demand"
-prob += x2 <= 4, "data_demand"
-prob += x1 + x2 <= 5, "link_capacity"
+prob += 15*x1 + 10*x2, "revenue"
+prob += x1 <= 2, "video_demand"
+prob += x2 <= 3, "data_demand"
+prob += x1 + x2 <= 4, "link_capacity"
 
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print("status:", pulp.LpStatus[prob.status])
@@ -47,16 +47,16 @@ print(f"z* = {pulp.value(prob.objective):g}")`},
   title:'Checking a plan against the constraints',
   what:'Solves the model, then prints each constraint at the optimum: its left side, its limit and the unused amount.',
   try:'Predict which constraint keeps unused capacity at the optimum. Then run it.',
-  out:'video_demand   3 <= 3   unused 0\ndata_demand    2 <= 4   unused 2\nlink_capacity  5 <= 5   unused 0\ncommon-sense plan (3, 2): z = 23',
+  out:'video_demand   2 <= 2   unused 0\ndata_demand    2 <= 3   unused 1\nlink_capacity  4 <= 4   unused 0\ncommon-sense plan (2, 2): z = 50',
   py:`import pulp
 
 prob = pulp.LpProblem("traffic_mix", pulp.LpMaximize)
 x1 = pulp.LpVariable("x1", lowBound=0)
 x2 = pulp.LpVariable("x2", lowBound=0)
-prob += 5*x1 + 4*x2
-prob += x1 <= 3, "video_demand"
-prob += x2 <= 4, "data_demand"
-prob += x1 + x2 <= 5, "link_capacity"
+prob += 15*x1 + 10*x2
+prob += x1 <= 2, "video_demand"
+prob += x2 <= 3, "data_demand"
+prob += x1 + x2 <= 4, "link_capacity"
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 
 # left side, limit and unused amount of every constraint
@@ -65,7 +65,7 @@ for name, con in prob.constraints.items():
     print(f"{name:14s} {lhs:g} <= {rhs:g}   unused {rhs - lhs:g}")
 
 # the common-sense plan earns the same
-print(f"common-sense plan (3, 2): z = {5*3 + 4*2}")`},
+print(f"common-sense plan (2, 2): z = {15*2 + 10*2}")`},
 
 'mix-diet': {
   title:'A model with no feasible plan',
@@ -91,22 +91,22 @@ print("status:", pulp.LpStatus[prob.status])`},
   title:'Iso-profit lines',
   what:'Solves the traffic-mix model, then prints the slope of the iso-profit lines and where three of them cross the axes.',
   try:'Change the revenues to $6$ and $2$. Predict the slope first.',
-  out:'slope = -c1/c2 = -1.25\nz = 8: x1-intercept 1.600, x2-intercept 2\nz = 16: x1-intercept 3.200, x2-intercept 4\nz = 23: x1-intercept 4.600, x2-intercept 5.75',
+  out:'slope = -c1/c2 = -1.5\nz = 20: x1-intercept 1.333, x2-intercept 2\nz = 40: x1-intercept 2.667, x2-intercept 4\nz = 50: x1-intercept 3.333, x2-intercept 5',
   py:`import pulp
 
-c1, c2 = 5, 4
+c1, c2 = 15, 10
 prob = pulp.LpProblem("traffic_mix", pulp.LpMaximize)
 x1 = pulp.LpVariable("x1", lowBound=0)
 x2 = pulp.LpVariable("x2", lowBound=0)
 prob += c1*x1 + c2*x2
-prob += x1 <= 3
-prob += x2 <= 4
-prob += x1 + x2 <= 5
+prob += x1 <= 2
+prob += x2 <= 3
+prob += x1 + x2 <= 4
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 zstar = pulp.value(prob.objective)
 
 print(f"slope = -c1/c2 = {-c1/c2:g}")
-for level in (8, 16, zstar):
+for level in (20, 40, zstar):
     # on each axis the other variable is zero
     print(f"z = {level:g}: x1-intercept {level/c1:.3f}, x2-intercept {level/c2:g}")`},
 
@@ -133,9 +133,9 @@ for p in [(0, 4), (3, 1), (6, 0)]:
 
 'graph-contact': {
   title:'The last contact of the iso-profit line',
-  what:'Asks whether any feasible plan reaches revenue $z$, by adding $5x_1+4x_2\\ge z$ to the model.',
-  try:'Add the level $z=22.5$. Predict the status before you run it.',
-  out:'z >= 15: Optimal\nz >= 23: Optimal\nz >= 25: Infeasible',
+  what:'Asks whether any feasible plan reaches revenue $z$, by adding $15x_1+10x_2\\ge z$ to the model.',
+  try:'Add the level $z=49.5$. Predict the status before you run it.',
+  out:'z >= 30: Optimal\nz >= 50: Optimal\nz >= 55: Infeasible',
   py:`import pulp
 
 def reaches(level):
@@ -143,59 +143,59 @@ def reaches(level):
     x1 = pulp.LpVariable("x1", lowBound=0)
     x2 = pulp.LpVariable("x2", lowBound=0)
     prob += 0*x1                       # no objective: only feasibility
-    prob += x1 <= 3
-    prob += x2 <= 4
-    prob += x1 + x2 <= 5
-    prob += 5*x1 + 4*x2 >= level     # the iso-profit line or beyond
+    prob += x1 <= 2
+    prob += x2 <= 3
+    prob += x1 + x2 <= 4
+    prob += 15*x1 + 10*x2 >= level   # the iso-profit line or beyond
     prob.solve(pulp.HiGHS(msg=False, threads=1))
     return pulp.LpStatus[prob.status]
 
-for level in (15, 23, 25):
+for level in (30, 50, 55):
     print(f"z >= {level}: {reaches(level)}")`},
 
 /* -------------------------------------------------------------- 2.3 ---- */
 'corner-table': {
   title:'The corner table',
   what:'Fixes the plan at each corner of the traffic-mix region with bounds, solves, and prints the revenue there and at the optimum.',
-  try:'Add the crossing $(5,0)$ to the list. Predict the status before you run it.',
-  out:'(0, 0): Optimal, z = 0\n(3, 0): Optimal, z = 15\n(3, 2): Optimal, z = 23\n(1, 4): Optimal, z = 21\n(0, 4): Optimal, z = 16',
+  try:'Add the crossing $(4,0)$ to the list. Predict the status before you run it.',
+  out:'(0, 0): Optimal, z = 0\n(2, 0): Optimal, z = 30\n(2, 2): Optimal, z = 50\n(1, 3): Optimal, z = 45\n(0, 3): Optimal, z = 30',
   py:`import pulp
 
 def revenue_at(a, b):
     prob = pulp.LpProblem("corner", pulp.LpMaximize)
     x1 = pulp.LpVariable("x1", lowBound=a, upBound=a)   # fixed at a
     x2 = pulp.LpVariable("x2", lowBound=b, upBound=b)   # fixed at b
-    prob += 5*x1 + 4*x2
-    prob += x1 <= 3
-    prob += x2 <= 4
-    prob += x1 + x2 <= 5
+    prob += 15*x1 + 10*x2
+    prob += x1 <= 2
+    prob += x2 <= 3
+    prob += x1 + x2 <= 4
     prob.solve(pulp.HiGHS(msg=False, threads=1))
     return pulp.LpStatus[prob.status], pulp.value(prob.objective)
 
-for p in [(0, 0), (3, 0), (3, 2), (1, 4), (0, 4)]:
+for p in [(0, 0), (2, 0), (2, 2), (1, 3), (0, 3)]:
     status, z = revenue_at(*p)
     print(f"{p}: {status}, z = {z:g}")`},
 
 'corner-tie': {
   title:'Multiple optima',
-  what:'Solves the traffic-mix model with $z=4x_1+4x_2$. The solver returns one corner, and both ends of the optimal edge give the same value.',
-  try:'Set the coefficient of $x_1$ to $5$. Predict whether the tie survives.',
-  out:'z* = 20\nz(1, 4) = 20\nz(3, 2) = 20\nz(2, 3) = 20',
+  what:'Solves the traffic-mix model with $z=10x_1+10x_2$. The solver returns one corner, and both ends of the optimal edge give the same value.',
+  try:'Set the coefficient of $x_1$ to $15$. Predict whether the tie survives.',
+  out:'z* = 40\nz(1, 3) = 40\nz(2, 2) = 40\nz(1.5, 2.5) = 40',
   py:`import pulp
 
 prob = pulp.LpProblem("tie", pulp.LpMaximize)
 x1 = pulp.LpVariable("x1", lowBound=0)
 x2 = pulp.LpVariable("x2", lowBound=0)
-prob += 4*x1 + 4*x2
-prob += x1 <= 3
-prob += x2 <= 4
-prob += x1 + x2 <= 5
+prob += 10*x1 + 10*x2
+prob += x1 <= 2
+prob += x2 <= 3
+prob += x1 + x2 <= 4
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 
 print(f"z* = {pulp.value(prob.objective):g}")
-# both ends of the edge x1 + x2 = 5 and a point between them
-for p in [(1, 4), (3, 2), (2, 3)]:
-    print(f"z{p} = {4*p[0] + 4*p[1]:g}")`},
+# both ends of the edge x1 + x2 = 4 and a point between them
+for p in [(1, 3), (2, 2), (1.5, 2.5)]:
+    print(f"z{p} = {10*p[0] + 10*p[1]:g}")`},
 
 'corner-unbounded': {
   title:'An unbounded program',
@@ -241,22 +241,22 @@ print("largest x1 + 2*x2 =", 0 + 2*2)`},
 'assume-sens': {
   title:'Sensitivity to the video revenue',
   what:'Solves the traffic-mix model for several values of the video revenue $c_1$ and prints the plan and $z^{*}$.',
-  try:'Add $c_1=4$ to the list. Predict what makes that case different.',
-  out:'c1 =  2: plan (1, 4), z* = 18\nc1 =  3: plan (1, 4), z* = 19\nc1 =  5: plan (3, 2), z* = 23\nc1 =  6: plan (3, 2), z* = 26\nc1 =  8: plan (3, 2), z* = 32',
+  try:'Add $c_1=10$ to the list. Predict what makes that case different.',
+  out:'c1 =  5: plan (1, 3), z* = 35\nc1 =  8: plan (1, 3), z* = 38\nc1 = 14: plan (2, 2), z* = 48\nc1 = 15: plan (2, 2), z* = 50\nc1 = 20: plan (2, 2), z* = 60',
   py:`import pulp
 
 def best(c1):
     prob = pulp.LpProblem("mix", pulp.LpMaximize)
     x1 = pulp.LpVariable("x1", lowBound=0)
     x2 = pulp.LpVariable("x2", lowBound=0)
-    prob += c1*x1 + 4*x2
-    prob += x1 <= 3
-    prob += x2 <= 4
-    prob += x1 + x2 <= 5
+    prob += c1*x1 + 10*x2
+    prob += x1 <= 2
+    prob += x2 <= 3
+    prob += x1 + x2 <= 4
     prob.solve(pulp.HiGHS(msg=False, threads=1))
     return x1.value(), x2.value(), pulp.value(prob.objective)
 
-for c1 in (2, 3, 5, 6, 8):
+for c1 in (5, 8, 14, 15, 20):
     a, b, z = best(c1)
     print(f"c1 = {c1:2d}: plan ({a:g}, {b:g}), z* = {z:g}")`},
 
@@ -304,15 +304,15 @@ print("LP value 5.5 is an upper bound on it")`},
 'std-data': {
   title:'The model as data',
   what:'Builds the traffic-mix model from $\\mathbf c$, $A$ and $\\mathbf b$ in loops, the way a large model is built.',
-  try:'Add a third class with revenue $6$ that uses the link only. Predict the size of $A$ and the new $z^{*}$.',
-  out:'m = 3 constraints, n = 2 variables\nx* = (3, 2), z* = 23',
+  try:'Add a third class with revenue $18$ that uses the link only. Predict the size of $A$ and the new $z^{*}$.',
+  out:'m = 3 constraints, n = 2 variables\nx* = (2, 2), z* = 50',
   py:`import pulp
 
-c = [5, 4]
+c = [15, 10]
 A = [[1, 0],
      [0, 1],
      [1, 1]]
-b = [3, 4, 5]
+b = [2, 3, 4]
 m, n = len(A), len(c)
 
 prob = pulp.LpProblem("standard_form", pulp.LpMaximize)
@@ -356,24 +356,24 @@ print(f"standard: x2+ = {yp.value():g}, x2- = {ym.value():g}, w* = {pulp.value(q
   title:'The origin as a starting corner',
   what:'Tests the origin against every constraint of the traffic-mix model, then solves and prints the path value at each corner.',
   try:'Change the capacity row to $x_1+x_2\\ge 1$. Predict whether the origin is still feasible.',
-  out:'origin feasible: True\ncorner (0, 0): z = 0\ncorner (3, 0): z = 15\ncorner (3, 2): z = 23\nsolver z* = 23',
+  out:'origin feasible: True\ncorner (0, 0): z = 0\ncorner (2, 0): z = 30\ncorner (2, 2): z = 50\nsolver z* = 50',
   py:`import pulp
 
 prob = pulp.LpProblem("origin", pulp.LpMaximize)
 x1 = pulp.LpVariable("x1", lowBound=0)
 x2 = pulp.LpVariable("x2", lowBound=0)
-prob += 5*x1 + 4*x2
-prob += x1 <= 3
-prob += x2 <= 4
-prob += x1 + x2 <= 5
+prob += 15*x1 + 10*x2
+prob += x1 <= 2
+prob += x2 <= 3
+prob += x1 + x2 <= 4
 
 # set the origin and test each constraint there
 x1.varValue, x2.varValue = 0, 0
 print("origin feasible:", all(con.valid() for con in prob.constraints.values()))
 
 # the corners on one path from the origin to the optimum
-for p in [(0, 0), (3, 0), (3, 2)]:
-    print(f"corner {p}: z = {5*p[0] + 4*p[1]}")
+for p in [(0, 0), (2, 0), (2, 2)]:
+    print(f"corner {p}: z = {15*p[0] + 10*p[1]}")
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print(f"solver z* = {pulp.value(prob.objective):g}")`}
 

@@ -25,7 +25,8 @@ own sake.
 - **No material the course does not need.** Where a gap has to be filled, private reference material
   is the authority for the fact, but the passage is written in the course's own words and at the
   level the rest of the course is written at. The reference book (`PO`) is linked, never copied: no
-  figure, wording or worked example is taken from it.
+  figure, wording or story is taken from it (`source-audit.md` says how a slide example from the book
+  keeps its numbers).
 - **Name the mistake.** Every worked example carries the error a student actually makes, said
   plainly. That is worth more than another example.
 - **One idea a scene.** A scene that needs a scale factor below 0.90 to fit is a scene carrying two

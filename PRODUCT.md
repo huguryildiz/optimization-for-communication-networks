@@ -80,7 +80,7 @@ impressive. `.claude/rules/content-writing.md` R1–R10 is the standard.
 
 ## Evidence on Hand
 
-- Private reference material in `source/` (not in git, never reproduced or quoted).
+- Reference material in `source/` (not in git). The lecture slides' worked examples appear on the site with the same numbers.
 - No testimonials, usage figures or outcomes data exist. Do not invent any.
 
 ## Product Principles

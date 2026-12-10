@@ -81,81 +81,97 @@ def walk(c, A, b, first=None):
         z, R, B = pivot(z, R, B, e, r)
     return 'limit', path, None
 
-MIX = ([5, 4], [[1, 0], [0, 1], [1, 1]], [3, 4, 5])
-DEG = ([5, 4], [[1, 0], [0, 1], [2, 1]], [3, 4, 6])
+# the laboratory's cases (part 3): the traffic mix and its variants
+MIX = ([15, 10], [[1, 0], [0, 1], [1, 1]], [2, 3, 4])
+DEG = ([15, 10], [[1, 0], [0, 1], [3, 1]], [2, 3, 6])
 UNB = ([1, 1], [[-1, 1], [1, -2]], [1, 2])
-TIE = ([4, 4], [[1, 0], [0, 1], [1, 1]], [3, 4, 5])
+TIE = ([10, 10], [[1, 0], [0, 1], [1, 1]], [2, 3, 4])
+# the slides' running model and its variants, typed here independently of the scene file
+SMIX = ([15, 10], [[1, 0], [0, 1], [1, 1]], [2, 3, 4])
+SDEG = ([15, 10], [[1, 0], [0, 1], [3, 1]], [2, 3, 6])
+STIE = ([10, 10], [[1, 0], [0, 1], [1, 1]], [2, 3, 4])
 def zof(c, p): return sum(Fr(a) * q for a, q in zip(c, p))
+def slacks(m, p):
+    """Slack of every row of model m at the point p."""
+    return tuple(Fr(bi) - sum(Fr(a) * q for a, q in zip(row, p)) for row, bi in zip(m[1], m[2]))
 
 # ---- part 2: the slide numbers -------------------------------------------------
+C = SMIX[0]
 # corners and adjacency
-eq("m3-corners: (0,0) and (3,2) share no constraint line (tight sets intersect)",
-   {'x1>=0', 'x2>=0'} & {'x1<=3', 'x1+x2<=5'}, set())
-eq("m3-properties: z at (1,4)", zof(MIX[0], (1, 4)), 21)
-eq("m3-properties: z at adjacent (0,4)", zof(MIX[0], (0, 4)), 16)
-eq("m3-properties: z at adjacent (3,2)", zof(MIX[0], (3, 2)), 23)
-eq("m3-search: z at (3,0)", zof(MIX[0], (3, 0)), 15)
-eq("m3-search: gain on the second move", zof(MIX[0], (3, 2)) - zof(MIX[0], (3, 0)), 8)
+eq("m3-corners: (0,0) and (2,2) share no constraint line (tight sets intersect)",
+   {'x1>=0', 'x2>=0'} & {'x1<=2', 'x1+x2<=4'}, set())
+eq("m3-properties: z at (2,0)", zof(C, (2, 0)), 30)
+eq("m3-properties: z at (1,3)", zof(C, (1, 3)), 45)
+eq("m3-properties: z at (1,3)'s adjacent (0,3)", zof(C, (0, 3)), 30)
+eq("m3-properties: z at (1,3)'s adjacent (2,2)", zof(C, (2, 2)), 50)
+eq("m3-search: gain on the second move", zof(C, (2, 2)) - zof(C, (2, 0)), 20)
 # slacks
-eq("m3-slack: s_2 at (2,1)", 4 - 1, 3)
-eq("m3-slack figure: s_1 at (2,1)", 3 - 2, 1)
-eq("m3-slack figure: s_3 at (2,1)", 5 - 2 - 1, 2)
-eq("m3-equations: s_3 on x_1+x_2=5", 5 - 5, 0)
+eq("m3-slack: slacks at the plan (1,1)", slacks(SMIX, (1, 1)), (1, 2, 2))
+eq("m3-equations: s_3 on x_1+x_2=4", 4 - 4, 0)
 eq("m3-basic: df = 5 - 3", 5 - 3, 2)
-eq("m3-basic: s_2 at (3,2)", 4 - 2, 2)
-eq("m3-bfs: x_2=s_3=0 gives x_1", 5, 5)
-eq("m3-bfs: then s_1", 3 - 5, -2)
-eq("m3-bfs: s_1=s_2=0 gives s_3", 5 - 3 - 4, -2)
+eq("m3-basic: slacks at (2,2)", slacks(SMIX, (2, 2)), (0, 1, 0))
+eq("m3-bfs: s_1=s_2=0 gives (2,3), then s_3", slacks(SMIX, (2, 3)), (0, 0, -1))
+eq("m3-bfs: x_2=s_3=0 gives (4,0), then s_1", slacks(SMIX, (4, 0)), (-2, 3, 0))
 eq("m3-ex-bfs: choices of two nonbasic of five", comb(5, 2), 10)
+eq("m3-ex-bfs: x_1=s_3=0 gives (0,4), then s_2", slacks(SMIX, (0, 4)), (2, -1, 0))
+for p, s in [((0, 0), (2, 3, 4)), ((0, 3), (2, 0, 1)), ((2, 0), (0, 3, 2)), ((1, 3), (1, 0, 0))]:
+    eq(f"notes table: slacks at {p}", slacks(SMIX, p), s)
 # entering and gain
 eq("m3-enter: larger rate of 2x_1+7x_2", max([(2, 'x1'), (7, 'x2')])[1], 'x2')
-eq("m3-rate: gain if x_1 enters (5 x 3)", 5 * 3, 15)
-eq("m3-rate: gain if x_2 enters (4 x 4)", 4 * 4, 16)
-eq("m3-rate: both paths end at z*", (walk(*MIX)[1][-1][2], walk(*MIX, first=1)[1][-1][2]), (23, 23))
+eq("m3-rate: gain if x_1 enters (15 x 2)", 15 * 2, 30)
+eq("m3-rate: gain if x_2 enters (10 x 3)", 10 * 3, 30)
+eq("m3-rate: both paths end at z*", (walk(*SMIX)[1][-1][2], walk(*SMIX, first=1)[1][-1][2]), (50, 50))
+eq("m3-rate: pivots with x_1 first and x_2 first", (len(walk(*SMIX)[1]) - 1, len(walk(*SMIX, first=1)[1]) - 1), (2, 3))
 # ratio test
-eq("m3-ratio: s_1 at x_1=4", 3 - 4, -1)
-eq("m3-ratio: s_3 at x_1=4", 5 - 4, 1)
-eq("m3-ratio: limits of x_1 (s_1, s_3)", (Fr(3, 1), Fr(5, 1)), (3, 5))
+eq("m3-ratio: s_1, s_3 at x_1=3", (2 - 3, 4 - 3), (-1, 1))
+z0, R0, B0 = tableau(*SMIX)
+eq("m3-ratio: limits of x_1 (s_1, s_3)", (R0[0][-1] / R0[0][0], R0[2][-1] / R0[2][0]), (2, 4))
+eq("m3-ratio: row 2 entry under x_1 (no limit)", R0[1][0], 0)
 eq("m3-mrt: column (2,0,-1), RHS (6,4,3): rows with a positive entry", [i + 1 for i, a in enumerate([2, 0, -1]) if a > 0], [1])
 eq("m3-mrt: its ratio", Fr(6, 2), 3)
-eq("m3-ex-mrt: z at (3,0) = 15 + 4x_2 - 5s_1; limits on x_2 (s_2, s_3)", (Fr(4), Fr(5 - 3)), (4, 2))
-eq("m3-swap: basis at (3,0)", walk(*MIX)[1][1][0], [0, 3, 4])
-eq("m3-swap: basis at (3,2)", walk(*MIX)[1][2][0], [0, 3, 1])
-# the tableau
-eq("m3-tableau: RHS of row 0 at the origin", tableau(*MIX)[0][-1], 0)
-eq("m3-proper: s_3 in row 3", tableau(*MIX)[1][2][-1], 5)
-z0, R0, B0 = tableau(*MIX)
-eq("m3-iter1: ratios if x_2 entered (s_2, s_3)", (R0[1][-1] / R0[1][1], R0[2][-1] / R0[2][1]), (4, 5))
-eq("m3-iter1: row 1 entry under x_2", R0[0][1], 0)
 z1, R1, B1 = pivot(z0, R0, B0, 0, 0)
-eq("m3-iter1-b: row 0 under x_2 after pivot 1", z1[1], -4)
+eq("m3-ex-mrt: at (2,0), z = 30 + 10x_2 - 15s_1 (RHS, -rbar x2, rbar s1)", (z1[-1], -z1[1], z1[2]), (30, 10, 15))
+eq("m3-ex-mrt: limits on x_2 (s_2, s_3)", (R1[1][-1] / R1[1][1], R1[2][-1] / R1[2][1]), (3, 2))
+eq("m3-ex-mrt: z at (2,2) = 30 + 10 x 2", z1[-1] - z1[1] * 2, 50)
+eq("m3-swap: basis at (2,0)", walk(*SMIX)[1][1][0], [0, 3, 4])
+eq("m3-swap: basis at (2,2)", walk(*SMIX)[1][2][0], [0, 3, 1])
+# the tableau
+eq("m3-tableau: RHS of row 0 at the origin", z0[-1], 0)
+eq("m3-proper: s_1, s_2, s_3 at the origin", tuple(r[-1] for r in R0), (2, 3, 4))
+eq("m3-iter1: ratios if x_2 entered (s_2, s_3)", (R0[1][-1] / R0[1][1], R0[2][-1] / R0[2][1]), (3, 4))
+eq("m3-iter1: row 1 entry under x_2", R0[0][1], 0)
+eq("m3-iter1-b: row 0 under x_2 after pivot 1", z1[1], -10)
+eq("m3-iter1-b: corner and z after pivot 1", (walk(*SMIX)[1][1][1], z1[-1]), ((2, 0), 30))
 eq("m3-iter2: pivot row 3 RHS", R1[2][-1], 2)
-eq("m3-iter2: new z = 15 + 4 x 2", z1[-1] - z1[1] * R1[2][-1] / R1[2][1], 23)
-_, (zf, Rf, Bf) = walk(*MIX)[0], walk(*MIX)[2]
-eq("m3-optimal: basic s_2 (unused data limit)", next(Rf[i][-1] for i in range(3) if Bf[i] == 3), 2)
-eq("m3-reading: row 0 under s_1", zf[2], 1)
-eq("m3-reading: row 0 under s_3 (capacity)", zf[4], 4)
-st, path, _ = walk([5, 4], [[1, 0], [0, 1], [1, 1]], [4, 4, 5])
-eq("m3-reading: video 3 -> 4 gives z*", path[-1][2], 24)
-eq("m3-reading: at the corner", path[-1][1], (4, 1))
-st, path, _ = walk([5, 4], [[1, 0], [0, 1], [1, 1]], [3, 4, 6])
-eq("m3-reading: capacity 5 -> 6 gives z* (23 + 4)", (path[-1][2], path[-1][1]), (27, (3, 3)))
+eq("m3-iter2: new z = 30 + 10 x 2", z1[-1] - z1[1] * R1[2][-1] / R1[2][1], 50)
+zf, Rf, Bf = walk(*SMIX)[2]
+eq("m3-optimal: basic s_2 (unused data limit)", next(Rf[i][-1] for i in range(3) if Bf[i] == 3), 1)
+eq("m3-reading: row 0 under s_1", zf[2], 5)
+eq("m3-reading: row 0 under s_3 (capacity)", zf[4], 10)
+st, path, _ = walk([15, 10], [[1, 0], [0, 1], [1, 1]], [3, 3, 4])
+eq("m3-reading: video 2 -> 3 gives z* (50 + 5)", (path[-1][2], path[-1][1]), (55, (3, 1)))
+st, path, _ = walk([15, 10], [[1, 0], [0, 1], [1, 1]], [2, 3, 5])
+eq("m3-reading: capacity 4 -> 5 gives z* (50 + 10)", (path[-1][2], path[-1][1]), (60, (2, 3)))
 # x_2 first: three pivots
-st, path, _ = walk(*MIX, first=1)
+st, path, _ = walk(*SMIX, first=1)
 eq("m3-ex-path: corners and z with x_2 first", [(p[1], p[2]) for p in path],
-   [((0, 0), 0), ((0, 4), 16), ((1, 4), 21), ((3, 2), 23)])
-eq("m3-ex-path: first ratios (s_2, s_3)", (Fr(4, 1), Fr(5, 1)), (4, 5))
+   [((0, 0), 0), ((0, 3), 30), ((1, 3), 45), ((2, 2), 50)])
+eq("m3-ex-path: first ratios (s_2, s_3)", (R0[1][-1] / R0[1][1], R0[2][-1] / R0[2][1]), (3, 4))
+zp, Rp, Bp = pivot(*pivot(z0, R0, B0, 1, 1), 0, 2)
+eq("m3-ex-path: row 0 under s_2 at (1,3)", zp[3], -5)
 # ties, degeneracy, unboundedness, multiple optima
-eq("m3-tie: x_1 first path", [p[1] for p in walk(*TIE)[1]], [(0, 0), (3, 0), (3, 2)])
-st, path, _ = walk(*TIE, first=1)
-eq("m3-tie: x_2 first reaches (1,4), optimal", (st, path[-1][1], path[-1][2]), ('optimal', (1, 4), 20))
-st, path, _ = walk(*DEG)
-eq("m3-degenerate: s_3 after the first pivot", 6 - 2 * 3 - 0, 0)
-eq("m3-degenerate: path corners and z", [(p[1], p[2]) for p in path], [((0, 0), 0), ((3, 0), 15), ((3, 0), 15), ((1, 4), 21)])
-zd, Rd, Bd = pivot(*tableau(*DEG), 0, 0)
-eq("m3-ex-degen: row 3 RHS and entry under x_2 at (3,0)", (Rd[2][-1], Rd[2][1]), (0, 1))
+eq("m3-tie: x_1 first path and z", [(p[1], p[2]) for p in walk(*STIE)[1]], [((0, 0), 0), ((2, 0), 20), ((2, 2), 40)])
+st, path, _ = walk(*STIE, first=1)
+eq("m3-tie: x_2 first path, optimal", (st, [(p[1], p[2]) for p in path]), ('optimal', [((0, 0), 0), ((0, 3), 30), ((1, 3), 40)]))
+st, path, _ = walk(*SDEG)
+eq("m3-degenerate: first ratios tie (s_1, s_3)", (Fr(2, 1), Fr(6, 3)), (2, 2))
+eq("m3-degenerate: s_3 after the first pivot", 6 - 3 * 2 - 0, 0)
+eq("m3-degenerate: path corners and z", [(p[1], p[2]) for p in path], [((0, 0), 0), ((2, 0), 30), ((2, 0), 30), ((1, 3), 45)])
+zd, Rd, Bd = pivot(*tableau(*SDEG), 0, 0)
+eq("m3-ex-degen: row 3 RHS and entry under x_2 at (2,0)", (Rd[2][-1], Rd[2][1]), (0, 1))
 eq("m3-ex-degen: its ratio wins", ratio_row(Rd, Bd, 1), 2)
-eq("m3-cycling: change in z = reduced cost x ratio, ratio 0", Fr(-4) * 0, 0)
+eq("m3-ex-degen: check at (1,3): 3x_1+x_2", 3 * 1 + 3, 6)
+eq("m3-cycling: change in z = reduced cost x ratio, ratio 0", Fr(-10) * 0, 0)
 st, path, end = walk(*UNB)
 eq("m3-unbounded: lab/scene run ends unbounded", st, 'unbounded')
 zu, Ru, Bu, eu = end
@@ -163,12 +179,12 @@ eq("m3-unbounded: entering column x_2 entries", [r[eu] for r in Ru], [-1, -2])
 eq("m3-unbounded: s_1 = 3 + x_2 (RHS, rate)", (Ru[0][-1], -Ru[0][eu]), (3, 1))
 eq("m3-unbounded: x_1 = 2 + 2x_2 (RHS, rate)", (Ru[1][-1], -Ru[1][eu]), (2, 2))
 eq("m3-unbounded: z = 2 + 3x_2", (zu[-1], -zu[eu]), (2, 3))
-zt, Rt, Bt = walk(*TIE)[2]
-eq("m3-multiple: s_1 nonbasic with zero reduced cost at (3,2)", zt[2], 0)
-eq("m3-multiple: ratios for s_1 (x_1 row, s_2 row)", sorted((Rt[i][-1] / Rt[i][2], Bt[i]) for i in range(3) if Rt[i][2] > 0), [(2, 3), (3, 0)])
+zt, Rt, Bt = walk(*STIE)[2]
+eq("m3-multiple: s_1 nonbasic with zero reduced cost at (2,2)", zt[2], 0)
+eq("m3-multiple: ratios for s_1 (s_2 row, x_1 row)", sorted((Rt[i][-1] / Rt[i][2], Bt[i]) for i in range(3) if Rt[i][2] > 0), [(1, 3), (2, 0)])
 zt2, Rt2, Bt2 = pivot(zt, Rt, Bt, 2, ratio_row(Rt, Bt, 2))
-eq("m3-multiple: next corner", tuple(next((Rt2[i][-1] for i in range(3) if Bt2[i] == j), Fr(0)) for j in range(2)), (1, 4))
-eq("m3-multiple: z unchanged", zt2[-1], 20)
+eq("m3-multiple: next corner", tuple(next((Rt2[i][-1] for i in range(3) if Bt2[i] == j), Fr(0)) for j in range(2)), (1, 3))
+eq("m3-multiple: z unchanged", zt2[-1], 40)
 # quick check
 eq("m3-qc0: basic variables = constraints", 4, 4)
 eq("m3-qc1: most negative of (-2,3,-6,0) is column", min(range(4), key=lambda j: [-2, 3, -6, 0][j]) + 1, 3)
@@ -190,7 +206,7 @@ cases = [{'id': k, 'method': 'solve', 'model': {'sense': 'max', 'c': c, 'A': A, 
           'opts': {'scale': False, 'trace': False}} for k, (c, A, b) in {'mix': MIX, 'deg': DEG, 'unb': UNB, 'tie': TIE}.items()]
 res = {r['id']: r.get('result', r) for r in json.loads(subprocess.run(['node', os.path.join(HERE, 'lp_trace.js')],
        input=json.dumps(cases), capture_output=True, text=True, check=True).stdout)}
-for k, (wst, wz) in {'mix': ('optimal', 23), 'deg': ('optimal', 21), 'unb': ('unbounded', None), 'tie': ('optimal', 20)}.items():
+for k, (wst, wz) in {'mix': ('optimal', 50), 'deg': ('optimal', 45), 'unb': ('unbounded', None), 'tie': ('optimal', 40)}.items():
     r = res[k]
     chk(f"lab S3 {k}: 41_lp.js {wst}" + (f" z* = {wz}" if wz else ''),
         r.get('status') == wst and (wz is None or abs(r.get('obj') - wz) < 1e-9), r)
