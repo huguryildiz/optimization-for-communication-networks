@@ -15,7 +15,7 @@ const CODE_BANKS_M5 = {
   'm5-code-bb':    ['asg-solve', 'asg-bound', 'asg-count'],
   'm5-code-balas': ['balas-solve', 'balas-root', 'balas-enum'],
   'm5-code-dakin': ['dakin-root', 'dakin-split', 'dakin-mixed'],
-  'm5-code-model': ['fc-solve', 'fc-relax', 'eo-solve']
+  'm5-code-model': ['fc-solve', 'fc-relax', 'eo-solve', 'kn-solve', 'dv-solve']
 };
 
 const CODE_M5 = {
@@ -360,6 +360,58 @@ prob.solve(pulp.HiGHS(msg=False, threads=1))
 
 print(f"x = ({x1.value():g}, {x2.value():g}), z = {pulp.value(prob.objective):g}")
 row = "first" if d.value() > 0.5 else "second"
-print(f"d = {d.value():g}: the {row} row is switched off")`}
+print(f"d = {d.value():g}: the {row} row is switched off")`},
+
+'kn-solve': {
+  title:'$k$ out of $N$ constraints',
+  what:'Three rows, each with its own binary $y_i$ and its own $M_i$. The sum $\\sum_i y_i=N-k=1$ switches off exactly one row, so at least $k=2$ rows hold.',
+  try:'Change $k$ from $2$ to $3$, so no row may be switched off. Predict the new $z$ before you run it.',
+  out:'x = (4, 3), z = 7\nrow 1: y = 1, 7 <= 6  fails\nrow 2: y = 0, 11 <= 11  holds\nrow 3: y = 0, 10 <= 10  holds',
+  py:`import pulp
+
+# three rows f_i(x) <= b_i, each with its own M_i; at least k = 2 must hold
+rows = [((1, 1), 6, 6), ((2, 1), 11, 7), ((1, 2), 10, 8)]  # (a, b, M)
+N, k = len(rows), 2
+
+prob = pulp.LpProblem("k_out_of_n", pulp.LpMaximize)
+x1 = pulp.LpVariable("x1", lowBound=0, upBound=6)
+x2 = pulp.LpVariable("x2", lowBound=0, upBound=6)
+y = [pulp.LpVariable(f"y{i+1}", cat="Binary") for i in range(N)]
+prob += x1 + x2
+for (a, b, M), yi in zip(rows, y):
+    prob += a[0]*x1 + a[1]*x2 <= b + M*yi  # off when y_i = 1
+prob += pulp.lpSum(y) == N - k              # N - k rows switched off
+prob.solve(pulp.HiGHS(msg=False, threads=1))
+
+print(f"x = ({x1.value():g}, {x2.value():g}), z = {pulp.value(prob.objective):g}")
+for i, ((a, b, _), yi) in enumerate(zip(rows, y), 1):
+    lhs = a[0]*x1.value() + a[1]*x2.value()   # the row's left side at x
+    ok = "holds" if lhs <= b + 1e-9 else "fails"
+    print(f"row {i}: y = {round(yi.value())}, {lhs:g} <= {b}  {ok}")`},
+
+'dv-solve': {
+  title:'Power from a list of levels',
+  what:'Each link $i$ transmits at one of the levels $v_j = 0.5$, $1$ or $2$ W. A binary $y_{ij}$ picks level $v_j$, so $p_i=\\sum_j v_jy_{ij}$ with $\\sum_j y_{ij}=1$, and the program finds the least total power that meets each link\'s need.',
+  try:'Add the level $1.5$ W to the list. Predict the new total before you run it.',
+  out:'link 1: p = 1 W (needs 0.75)\nlink 2: p = 2 W (needs 1.2)\ntotal = 3 W\ncontinuous power would give 1.95 W',
+  py:`import pulp
+
+levels = [0.5, 1, 2]           # allowed transmit powers in W
+p_min = {1: 0.75, 2: 1.2}      # least power each link needs, in W
+L = range(len(levels))
+
+prob = pulp.LpProblem("discrete_power", pulp.LpMinimize)
+y = {(i, j): pulp.LpVariable(f"y_{i}_{j}", cat="Binary") for i in p_min for j in L}
+p = {i: pulp.lpSum(levels[j]*y[i, j] for j in L) for i in p_min}
+prob += pulp.lpSum(p.values())                      # total power
+for i in p_min:
+    prob += pulp.lpSum(y[i, j] for j in L) == 1     # exactly one level
+    prob += p[i] >= p_min[i]                         # the link's need
+prob.solve(pulp.HiGHS(msg=False, threads=1))
+
+for i in p_min:
+    print(f"link {i}: p = {pulp.value(p[i]):g} W (needs {p_min[i]:g})")
+print(f"total = {pulp.value(prob.objective):g} W")
+print(f"continuous power would give {sum(p_min.values()):g} W")`}
 
 };

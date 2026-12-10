@@ -1283,8 +1283,8 @@ const SC = [
   {t:'raw', html:()=>CODEBANK.page('m5-code-dakin')}
 ]},
 { id:'m5-code-model', module:'M5', nav:'Code · MIP modeling', title:'MIP modeling in code',
-  objective:'Write either-or, fixed-charge and logical constraints in PuLP.',
-  keywords:'code python pulp fixed charge either or big M binary logical and',
+  objective:'Write fixed-charge, either-or, k-out-of-N and discrete-value constraints in PuLP.',
+  keywords:'code python pulp fixed charge either or big M binary logical and k out of N discrete values power levels',
   slide:true, steps:0, budget:'a code page: the program prints its own result', blocks:[
   {t:'eyebrow', text:'Module 5 · MIP modeling in code'},
   {t:'title', text:'MIP modeling in code'},
