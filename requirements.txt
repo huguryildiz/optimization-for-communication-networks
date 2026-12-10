@@ -1,0 +1,6 @@
+# Python packages for the numerical checks in verify/ and the code pages.
+numpy==2.5.5
+scipy==1.18.1
+highspy==1.11.0  # same as the Pyodide build
+pulp==3.3.0
+networkx==3.7

@@ -1,0 +1,651 @@
+---
+name: Optimization for Communication Networks
+description: A lecture deck, lecture notes and practice questions for a one-semester graduate course, in one design.
+colors:
+  canvas: "#FAF8F4"
+  panel: "#FFFFFF"
+  well: "#F2EFE8"
+  ink: "#232B33"
+  graphite: "#3B4650"
+  muted: "#616B76"
+  faint: "#939BA4"
+  hairline: "#DCD7CC"
+  hairline-strong: "#C2BCB0"
+  coral: "#A0451C"
+  slate: "#28567E"
+  navy: "#12314E"
+  region: "#4A7A46"
+  constraint: "#28567E"
+  objective: "#C08422"
+  iterate: "#6A5A92"
+  flow: "#14707F"
+  cut: "#8B3A62"
+  error: "#A63B2A"
+  tab-amber: "#8A5E12"
+typography:
+  display:
+    fontFamily: "Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
+    fontSize: "74px"
+    fontWeight: 400
+    lineHeight: 1.04
+    letterSpacing: "-0.012em"
+  title:
+    fontFamily: "Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
+    fontSize: "45px"
+    fontWeight: 400
+    lineHeight: 1.1
+    letterSpacing: "-0.008em"
+  body:
+    fontFamily: "Inter, SF Pro Text, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontSize: "19px"
+    fontWeight: 400
+    lineHeight: 1.55
+  card:
+    fontFamily: "Inter, SF Pro Text, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontSize: "24px"
+    fontWeight: 400
+    lineHeight: 1.52
+  label:
+    fontFamily: "ui-monospace, SF Mono, JetBrains Mono, IBM Plex Mono, Menlo, monospace"
+    fontSize: "13.5px"
+    fontWeight: 600
+    lineHeight: 1.35
+    letterSpacing: "0.12em"
+rounded:
+  sm: "3px"
+spacing:
+  s1: "8px"
+  s2: "16px"
+  s3: "24px"
+  s4: "32px"
+  s5: "48px"
+  gutter: "44px"
+  s7: "80px"
+  page: "104px"
+  flow: "18px"
+components:
+  card:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.graphite}"
+    typography: "{typography.card}"
+    rounded: "{rounded.sm}"
+    padding: "17px 22px 16px"
+  card-tab:
+    backgroundColor: "{colors.slate}"
+    textColor: "#FFFFFF"
+    typography: "{typography.label}"
+    rounded: "{rounded.sm}"
+    padding: "4px 12px 4px 10px"
+  equation:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sm}"
+    padding: "16px 22px 16px 24px"
+  figure-frame:
+    backgroundColor: "{colors.panel}"
+    rounded: "{rounded.sm}"
+    padding: "14px 16px"
+---
+
+# Design System: Optimization for Communication Networks
+
+This file holds every visual decision for the project. `CLAUDE.md` holds how to build and check;
+`PRODUCT.md` holds who it is for. The source of truth for a value is the code: `:root` and
+`body[data-theme=dark]` in `build/src/10_style.css`. Where this file and the code disagree, say so and
+stop; do not pick one silently.
+
+This course is the third on one design. Signals and Systems built and locked it first; Digital
+Communications carries it unchanged. Every surface, accent, spacing and typography token below
+matches theirs, so the three artifacts read as one publication. What differs is the figure palette:
+the mathematics here is discrete (regions, polytopes, tableaux, trees, graphs), so the colour roles
+are different. See "Optimization colour roles".
+
+**Status of each part.** Sections marked **LOCKED** describe what is built and may not be changed
+without the owner saying so. The slide language (the sections from *Rollout* to *A laboratory on a
+slide*) is inherited from the sibling courses. No module of this course is frozen yet. Module 2
+becomes this course's design reference once the owner approves it; from then on it is the evidence
+where this file and a module disagree, and this file is corrected to match. Until then, where a
+module needs something this file does not settle, stop and ask, or read the sibling course.
+
+**Example scenes.** Where a section below names a reference scene (`m1-theorem`, `m1-spectrum-b`,
+`m1-quick`, and so on), it is a scene id in the sibling course Digital Communications
+(`build/src/82_scenes_m1.js` there). It shows the mechanism; its subject matter does not carry over.
+This course's own reference scenes are named here once its Module 2 is approved.
+
+A figure of stacked panels nests one `<svg>` per panel inside the figure's own `<svg>`. Each panel
+keeps its own axes and coordinates, and `textclash.js` measures each nested panel on its own.
+
+## Overview
+
+**Creative North Star: "The lecture deck of a careful department"**
+
+A scene is a lecture slide: a title, a rule, two columns, a figure, the equations, and short
+information cards. It is read from the back row of a 16:9 room while the instructor talks, so it
+carries little prose and large type. The long explanation lives in the lecture notes.
+
+The look is calm, rigorous and editorial: ivory paper or deep navy, a serif title, a plain sans body,
+small uppercase mono labels, hairline rules, a 3 px radius. There is no gradient, no glass, no
+decorative shadow, no emoji, no hero number. Colour is spent on meaning: the optimization colour roles say
+what a drawn object *is*, and the card colours say what a card *does*.
+
+**Key characteristics**
+
+- One slide, one figure, two to four tabbed cards. See "A slide" under Layout.
+- One idea a card, one or two short sentences a card.
+- The stage is full: nothing top-heavy, nothing clipped.
+- The same slide works in both themes without a second design.
+
+## Colors
+
+### Optimization colour roles — provisional
+
+Six roles name what a drawn object is. They are reused in every module, in every figure, in the
+artifact and in the notes. The hex values are proposals: they are wired into `10_style.css`, `60_plot.js` and `textclash.js`,
+but they are not locked until the owner approves them and a colour-blind simulation of every pair has been checked.
+The names are proposals too. The `cut` value equals the plum tone that `toneCards()` hands out to a repeated
+card, so a cut and a card can share a colour on one slide; whether to keep that overlap is open.
+
+| role | token | light | dark | what it draws |
+| --- | --- | --- | --- | --- |
+| feasible region | `region` | `#4A7A46` | `#82C27B` | the feasible set of a model, as a low-opacity fill |
+| constraint | `constraint` | `#28567E` | `#8FB8DC` | a constraint line or half-plane edge, a capacity, a bound |
+| objective | `objective` | `#C08422` | `#E5B255` | the objective direction and its iso-lines |
+| current iterate | `iterate` | `#6A5A92` | `#AC99DC` | the vertex, basis, node or path the algorithm is at now |
+| flow | `flow` | `#14707F` | `#4FBECE` | flow on an arc, a route, a shortest path |
+| cut | `cut` | `#8B3A62` | `#D98CB3` | a cut in a graph, a cutting plane, a branching split |
+
+Red `#A63B2A` (dark `#E8785F`) keeps its one meaning from the sibling courses: an error or a
+misconception. A figure does not use it for a state of the algorithm. An infeasible or pruned object is
+shown muted and marked by shape and label (see below).
+
+**State is never colour alone.** Each of these is carried by a shape or a label as well:
+
+- the current iterate is a ringed marker or a thick outline, with its name in the label;
+- a pruned node is dashed and carries a cross, and the reason in text (bound, infeasible, integral);
+- a saturated edge is drawn thick with the label `f = u`;
+- a cut is a dashed line or a dotted outline, labelled with its capacity or its inequality;
+- an optimal vertex carries a star or the label `z*`.
+
+A figure never uses one of the six roles for anything else. A card may borrow green for a solution and
+red for a common error because those meanings agree; it never borrows the other roles. Where several
+series are needed that are not one of the six roles, they differ by dash pattern and by label, not by a
+new colour.
+
+The six roles must be added together to three places, which move together once they are approved:
+`:root` and `body[data-theme=dark]` in `build/src/10_style.css`, `LIGHT` and `DARK` in
+`build/src/60_plot.js`, and the token lists in `build/textclash.js`. The collision sweep classifies a
+drawn element as guide, axis or content by its colour, so a palette change that skips `textclash.js`
+makes the gate report on colours the artifact no longer draws.
+
+### Surface and accent tokens — LOCKED
+
+| | light | dark |
+| --- | --- | --- |
+| canvas | `#FAF8F4` | `#0E1621` |
+| raised panel | `#FFFFFF` | `#1A2634` |
+| ink | `#232B33` | `#E6E2D9` |
+| hairline | `#DCD7CC` | `#27333F` |
+| coral, editorial emphasis | `#A0451C` | `#E09A6A` |
+| slate, metadata | `#28567E` | `#8FB8DC` |
+| navy, module-opening and synthesis scenes only | `#12314E` | `#080F18` |
+
+The dark page is a deep navy, not a warm brown-black. In the dark theme the figure tokens are the
+light tints listed in the table of colour roles.
+
+The three places that hold these values are named under "Optimization colour roles".
+
+`notes/src/notes.css` takes coral, slate and navy from the table above: navy for chapter and
+contents titles, slate for section titles, coral for every number. Its page, ink and hairline values
+are still an earlier, lighter-only palette, so the lecture notes and the artifact are not guaranteed to
+be the same colour; this is a known gap, not a decision. The print layout rules are in
+`.claude/rules/notes-and-pdf.md`.
+
+### The public cover page
+
+The cover is built on the pattern of the sibling covers
+(`~/Documents/GitHub/signals-and-systems/web/index.html`); the three share the layout and differ in
+their figure and their text. The styles are inline in `web/index.html`, with no web font and no
+stylesheet request. The page is dark only: ground `#070C13`, ink `#E6E2D9`, hairlines in ink at 13% and
+28%, coral `#E09A6A` for the nav dots and the `+` on the figure label, and the dark-theme tokens for
+the drawing. The cover is the one place where the rule against hero numbers does not apply; it has no
+gradient text, no glass and no neon.
+
+**The frame.** The first 300vh is one pinned stage with four corner marks, like a viewfinder. It holds
+the course name and links to the modules and the documents; on the left a figure label, a large serif
+title whose second line is italic, one caption sentence, `Open the course` and `Download the PDFs`; on
+the right Figure 1, frameless, with a `+` label naming what is drawn and its reading; a vertical label
+on the right edge; and at the foot the step counter, a timeline whose marks scroll to their step, and a
+GitHub button linking the repository. On a phone the caption, the second link and the side label are
+hidden.
+
+After the frame: the facts as large serif numerals, the modules as a two-column list, the PDFs, and a
+footer with the copyright line and the GitHub button again.
+
+**Figure 1** (`web/fig.js`) is a figure from the course drawn from the scroll position, in steps. It
+moves only when the reader scrolls, so it needs no reduced-motion branch. What it draws, and every
+number in it, is written in the header of `web/fig.js`, and that comment is the record of it. Each
+number it states is recomputed by a script in `verify/`.
+
+**The backdrop** (`web/backdrop.js`) is Radiant Shaders "Signal Decay" (MIT; see
+`THIRD_PARTY_NOTICES.md`), shared with the sibling covers. It is animated, sits behind the left of the
+stage at low opacity and fades out towards the figure; under reduced motion it draws one still frame.
+
+**The facts row** is written by hand, one `data-fact` attribute per number. `web/sitecheck.js` counts
+the same things in the published artifact and fails when a number on the cover disagrees.
+
+**The document images** are the real PDFs: each card shows page 1 and one inside page behind it,
+rendered with `pdftoppm -r 72 -jpeg -jpegopt quality=80 -singlefile -f N -l N` into
+`web/img/{ln,wb,fr}_{cover,page}.jpg`. Re-render them when those pages change.
+
+## Typography
+
+Serif for the display and scene titles, sans for everything read as a sentence, mono uppercase with
+wide tracking for labels: the eyebrow, a card tab, an equation label, the key of a worked-example row.
+Mono is used for labels and addresses only, never for running text.
+
+| role | size | notes |
+| --- | --- | --- |
+| display `h1` | 74 px serif 400 | module openings |
+| scene title `h2` | 45 px serif 400 | topic-style heading, never a sentence |
+| lede | 23.5 px serif italic | one sentence under a title, used sparingly |
+| body | 19 px / 1.55 | max width 900 px |
+| card body | 24 px / 1.52 | slide cards (`.scene.slide .note`) |
+| label / tab | 13.5 px mono, `.12em`, 600 | card and equation tabs |
+| equation | 19 px, KaTeX at 1.30 em, in every scene, laboratory and display mode; no `lg` or `sm` size | scales with `--ts`; see Equation |
+| figure caption | 18 px / 1.45 on converted slides and converted-module laboratories | unconverted scenes remain 14 px |
+
+**Every size is written `calc(Npx * var(--ts))`.** `--ts` is 1 on the page and is raised only where
+a block sets it for itself. A size written as a bare pixel value cannot follow it.
+
+**Every scene title reads at one size.** The eyebrow and the scene title (`h1.display`, `h2.title`)
+keep their table sizes on every scene, including a dense scene that `fitScene()` scales down. The fit
+sets `--hk` = 1/k on the column, and the eyebrow, the titles and the title rule multiply their sizes
+by `var(--hk,1)`, so the transform takes back exactly what `--hk` added. Nothing else in the column is
+exempt from the fit.
+
+**Laboratory type floor.** When a laboratory is authored or restyled, control and result labels are
+at least 16 px, segmented choices at least 17 px, live and result values at least 20 px, and
+explanatory prose at least 19 px at `--ts:1`. These are source sizes, all multiplied by `var(--ts)`;
+inline pixel sizes do not qualify. Inspect populated, long-text states in both themes at 1920×1080.
+The scene must keep a fit factor of at least 0.90 with no clipping. Reflow controls or results, or
+split the laboratory, before reducing type.
+
+**A label frame does not rewrite the mathematics it carries (R8).** The label classes are uppercase
+with wide tracking, and both are inherited: `text-transform` turns `a_k` into `A_K` and
+`letter-spacing` pulls an expression apart. One global rule in `10_style.css`,
+`.katex{text-transform:none; letter-spacing:normal}`, resets both for every label class at once. Do
+not remove it, and do not set either property on a `.katex` subtree.
+
+## Layout
+
+### The stage — LOCKED
+
+- **One file, opened from the site.** No analytics, and no network request of its own. - **Fixed
+  1920×1080 stage**, scaled to fit the window and centred. A window that is not 16:9 shows bands in
+  the page colour above and below; accepted, because the lecture room is 16:9. The one exception is
+  the practice-question page (below, *Practice questions*): there the stage keeps the window's width
+  scale, grows downward to the window's foot and sits at the top. - Scene padding `54px 104px 74px`;
+  the content box under the padding is 952 px tall. - `fitScene()` scales an oversized scene down to
+  a floor of 0.82. It is a safety net, not a licence to overfill: a scene that needs below about
+  0.90 is split instead. On the floor, what is left is taken from the figures in proportion to their
+  height, and a scene that gives up more than 3% of its figure height marks itself `data-capped`.
+  `qa.js` names both under `dense`. Reaching that rescue is the signal to split the scene. -
+  **Radial and orbital compositions** are reserved for course maps and synthesis scenes.
+
+### The two layouts — LOCKED
+
+The artifact is one document with two layouts, and `body[data-layout]` says which is in force. The
+wide one above is the original. On a screen held upright that cannot carry that basis (under 760 px
+width, or up to 1024 px wide with a coarse pointer; the test is `NARROW` in `build/src/40_core.js`)
+the stage is dropped rather than shrunk further: the scene becomes one fluid column of real pixels
+that scrolls, the contents rail becomes a drawer, and the header hands the theme switch to its foot.
+So a phone and a tablet held upright get the column; any screen on its side, a phone included, is a
+desktop and gets the wide stage scaled to its height, and so does a laptop window of any width above
+760 px, because a mouse is not a finger. On a touch screen under 480 px tall the contents rail opens
+closed, and the stored rail choice is kept for the desktop. In the column, slide captions, cards and
+slider labels take the phone reading sizes, and an in-plot legend becomes one row above the drawing.
+None of the gates in `.claude/rules/build-pipeline.md` reads this layout; `mcheck.js` and `mshot.js`
+do, in the phone and tablet sweeps listed there.
+
+### Rollout: a scene opts in
+
+Everything in the slide language is scoped to scenes that carry `slide:true`. The renderer puts the
+class `slide` on the scene host and every new rule is written under `.scene.slide`. A scene that does not carry the flag keeps the base look and the base fit factor. Teaching scenes of
+this course carry it from the start.
+
+### Filling the stage
+
+A sparse scene would sit at the top of the stage with a third of it empty, because a plain fit only
+scales down. Two parts fix this:
+
+1. Every teaching slide's `cols` block carries `fill:true`. Its columns stretch to the full height of
+   the content box and distribute their children over it (`justify-content:space-between`), so the air
+   is shared between the cards and not left under them.
+2. The figure takes the slack. A `fig` with `grow:true` is grown by `growFigures()` (called from
+   `fitScene()` in `90_app.js`) into the room that is left, up to a cap, only at k = 1 on a slide
+   scene; `data-capped` marks the opposite case.
+
+### A slide
+
+Title, then a full-width hairline under it with a 150 px coral segment, 2 px, at its left end. Then two
+columns in the ratio 5:7, written `{t:'cols', ratio:'c-5-7', fill:true, left:[…], right:[…]}`: the
+figure (with `frame:true, grow:true`) and its caption on the left, the given data, the method, the
+steps and the result on the right. Every teaching slide uses this split. The gallery keeps `c-8-4` for its 2×2 grid, and the navy
+opening keeps `c-6-6`. Reveal steps stay; a slide builds in the order
+the instructor speaks.
+
+**Figure and card budget.** A teaching slide carries exactly one figure and two to four tabbed cards.
+A tabbed card is every `note` (the prediction card included) and every `eq` with a `label`; an
+unlabelled `eq` is free. The figure is required. A slide outside the budget states its reason in a
+`budget:'...'` field on its scene. More than that means the slide holds more than one idea and is
+split. Laboratories, galleries, code pages and navy scenes keep their own layout and are outside this
+budget. `build/slidebudget.js` counts figures and tabbed cards on every `slide:true` scene and lists
+the slides outside the budget (see `.claude/rules/build-pipeline.md`, Advisory tools).
+
+A laboratory uses the full remaining stage height. Its main columns stretch to the bottom of the
+scene, and stacked controls, readouts and explanations distribute through that height. Do not leave a
+laboratory compressed against the title with an unused lower half.
+
+The figure column fills that height too. A laboratory's plots are drawn at the height the column has
+left over, not at the height their viewBox was authored with; a plot pair sitting at the top of the
+column with an empty lower half is the same fault as a compressed laboratory. This is done at render
+time, in every display mode, by `growLabs()` in `build/src/90_app.js`: after the fit factor is
+settled it measures the spare height of the first column, scales every plot in `.plots` by one factor
+(capped at 2.2) and redraws. Plots set side by side in a row count once in that measure. This holds
+for every laboratory, including those of a module not yet converted to slides. Growth never changes the fit factor, because it only uses height the
+column already has. A laboratory takes part by setting `root.redraw = () => draw(root)` in `mount()`
+and passing each desktop plot height through `LABS.KIT.GH(root)` (`h: ph ? 230 : gh(185)`); every
+laboratory in the course does both. The authored heights stay the minimum the laboratory is
+designed at, and the phone heights are not scaled.
+
+A dense scene is split, one example or one idea a slide. Splitting is a renumbering: it is an edit to
+`build/src/89_sections.js` and nothing else carries an address.
+
+Spacing is tight inside a card and generous between cards, with 30 px above every card so a tab never
+touches the block above it.
+
+## Elevation & Depth
+
+Flat. Depth is tonal: canvas, raised panel, sunken well. There are no shadows on cards, figures or
+equations. The paper grain on the stage is the only texture, and it never sits over an equation.
+
+## Shapes
+
+One radius, 3 px. Hairline borders, 1 px. The only thicker strokes are the 3 px left edge of a card or
+an equation and the 2 px coral segment under a title. A block outline or a summing junction in a
+figure has no fill at all; the label halo does the separating.
+
+## Components
+
+### Information card
+
+The card is a restyle of the existing `note` block, so every note in the course takes it with no
+content change. The markup stays `<div class="note KIND"><span class="note-h">HEAD</span>…</div>`.
+
+- Body: raised panel tinted 4% with the kind's colour, 1 px hairline border, 3 px left edge in the
+  kind's colour, 3 px radius, padding `17px 22px 16px`, 24 px type.
+- Tab: `.note-h` becomes a filled tab on the card's top-left edge, outside the reading column. Mono
+  13.5 px uppercase, `.12em`, weight 600, padding `4px 12px 4px 10px`, top corners rounded.
+- Icon: one drawn set, 15 px, 1.6 px stroke, as an inline SVG `mask-image` data URI on
+  `.note-h::before` so it takes the tab's ink.
+
+| kind | colour | icon | used for |
+| --- | --- | --- | --- |
+| `def` | slate | bookmark | Given, Method, Check, a definition |
+| `ok` | green | check | Solution, a result |
+| `warn` | amber; tab fill `#8A5E12` in the light theme | lightbulb | an interpretation, a thing to notice |
+| `err` | red; tint 8% | warning triangle | Common error, a misconception |
+
+**No two cards on a slide share a colour.** A slide holds at most four cards, and each takes its own
+colour. A card keeps its kind's colour while that colour is still free on the slide; a repeat takes the
+first free tone in the order slate, plum (`#8B3A62`, dark `#D98CB3`), graphite (`#5E5850`, dark
+`#C4BDB2`), then amber and coral for a fifth card. Green and red are never handed out this way, because
+they mean a solution and an error. A labelled equation has a tab like a card, so it counts as one:
+`draw()` in `build/src/90_app.js` applies this through `toneCards()`, which sets `data-tone` on the
+repeat, so scene data never names a colour. A quick-check grid of six cards keeps its own form and is
+outside the rule. Sibling reference: `m1-quant-b`.
+
+### Equation
+
+Raised panel, hairline border, 3 px coral left edge. An equation with a `label` takes the same tab as a
+card, in coral, no icon: `Step 1 · …`. `.eq.key` adds a faint coral tint. `.eq.plain` has no frame.
+
+Every equation block sets its mathematics at one size: 19 px with KaTeX at 1.30 em. An equation wider
+than its column is the one exception: `fitScene()` in `90_app.js` sets it smaller until it fits, down
+to 0.75 em, so it never runs into the figure beside it. A formula that reaches that floor is too long
+for its column and belongs split over two lines.
+
+### Worked example
+
+Given, Find, Method, Solution, Check (R7). On a slide these are cards, not the rows of a `wex` ladder:
+`Given` and the `Find` line share one card with a hairline between them, each step is a labelled
+equation, `Solution` is a green card, and `Check` or `Common error` closes the column. Sibling
+reference: `m1-ex-pcm`.
+
+### Inside a card
+
+Seven forms that give a card or an equation a different shape for a different job. None is a block of
+its own: each is a class inside a card's `html`, a TeX construct, or a flag on an `eq` block, so the
+slide budget counts it as the card it sits in and `md()` still reads every text field.
+
+| Form | Markup | Use it for | Sibling example |
+| --- | --- | --- | --- |
+| Annotated equation | `\underbrace{…}_{\text{name}}` in the TeX | naming the parts of one formula; at most two braces a line | `m1-lloydmax` |
+| Comparison panel | `<div class="cmp">…` | two cases read side by side; one or two sentences a side | `m1-quant-b` |
+| Property chips | `<span class="chips">…` | a verdict on named properties, after the sentence that proves it | `m1-ex-gauss-b` |
+| Step strip | `<ol class="steps"><li>…</li></ol>` | a procedure of two to four moves, one line a move, in a `Method` card | `m1-ex-pcm` |
+| Key result | `eq` with `result:true`, label `Key result · …` | the one result a module carries forward; at most one a slide | `m1-spectrum` |
+| Margin note | `eq` with `side:true` | the reason for a short equation, beside it; the equation must fit half the column | `m1-theorem` |
+| Value chip | `<span class="val">…` | the single number a solution ends on, with its name | `m1-sqnr` |
+
+Colours come from existing tokens: the chips take the `ok` and `err` card colours, the rest coral and
+the rule tones. A sticky note (tilted, shadowed, paper yellow) was considered and rejected: it breaks
+the flat surface, the single radius, and the no-shadow rule.
+
+### Interaction on a slide
+
+Three additions to existing blocks. None is a block of its own, so the slide budget still counts one
+figure and two or three cards. Each is rendered in `build/src/90_app.js` and styled at the end of
+`build/src/10_style.css`; every text field goes through `md()`.
+
+- **A prediction in a card (`note.ask`).** A card that already asks a question can carry
+  `ask:{key, q?, choices, answer, why?}`. The choices are buttons under the card text. The first click
+  marks the right choice green with a check and a wrong pick red with a cross and a strike. `why` is
+  optional; when given, its line is laid out from the start and made visible on the answer, so nothing
+  on the slide moves. Every teaching slide carries one such card with the head **Given** (exceptions in
+  `.claude/rules/content-writing.md`). Sibling reference: `m1-theorem`.
+  **The ringed letter is the one form for a lettered choice anywhere in the artifact**: a `note.ask`
+  choice, a laboratory's classification buttons, and any later quiz or drill option. The letter is
+  mono, coral, in a circle with a 55% coral ring, sized in `em`; on hover the ring fills coral and the
+  letter turns to paper.
+- **Sliders under a figure (`fig.live`).** `live:{controls:[{k, label, min, max, step, v, show?}]}`.
+  `svg` then takes the current values, `svg:v=>…`, and falls back to the default when `v` is absent. A
+  slider is only for a continuous parameter the reader explores, such as a coefficient, a
+  capacity or a right-hand side. A draggable object (a constraint line, the objective slope) is a
+  control of the same kind and always has a keyboard alternative: the arrow keys move it by one step,
+  and a numeric field sets it exactly. Sibling reference: `m1-cases`.
+- **A figure played in frames (`fig.frames`).** `frames:{labels:[…], ms?}`. A figure that builds or
+  takes apart a result in a sequence of moves uses *Previous* and *Next*, never a slider. Each press
+  plays the change as an animation: `svg:v=>…` receives `v.frame`, running continuously from the old
+  index to the new one, so the figure must be written for a fractional frame. Reduced motion jumps
+  straight to the new frame. Frame 0 is the printed figure. The frames fit a solver: one pivot, one
+  node expansion or one augmenting path per frame. Sibling reference: `m1-spectrum-b`.
+- **A sketch on a figure (`fig.sketch`).** `sketch:{label?}`. The reader draws on the axes with the
+  pointer, then presses *Show the answer*. The figure's `svg` marks its data area with an invisible
+  `<rect class="sk-area">` and wraps the answer in `<g class="sk-key">`. The reader's ink is coral,
+  drawn under the answer so the two can be compared.
+
+Sliders and sketch buttons share one row under the figure (`.fxbar`); the everyday link goes in
+the caption, one sentence. Control labels are at least 17 px, values 20 px, all times `--ts`.
+
+A **quick-check slide** closes a module before its summary: six `note.ask` cards in a 3×2 grid, each
+answerable in a few seconds. It carries `budget:` because it has no figure. Sibling reference: `m1-quick`. The
+module's practice questions stay open-ended.
+
+A **module summary is a recall deck**. Each result the module carries forward is
+one card: the front is a short question in the lede's serif italic, the back is the answer in card body
+type, one or two sentences. The student answers first, then clicks the card to check. The scene calls
+it through a raw block, `{t:'raw', html:()=>RECALL.deck(id, cards, {cols})}` with
+`cards = [{q, a, tag?, glyph?}]`. Sibling reference: `m1-synth`.
+
+- Both faces share one grid cell, so a card is as tall as its longer face and opening it moves nothing.
+- A bar above the deck counts `Recalled k of N` and holds one `Show all / Hide all` button.
+- The answer must stand without its question: when the front is only a name, the answer opens with
+  that name in bold, `<b>Aliasing.</b> …`.
+- `glyph` is an optional inline SVG sketch, about 92×44 in viewBox units, in the dark-theme figure
+  tokens because summary pages are navy.
+- `tag` is a short mono label that sorts the cards. `cols:2` suits short answers; long answers take one
+  column.
+
+### Code pages — a rule for every teaching section
+
+Each teaching section closes with a code page, after its laboratory: gallery, laboratory, code. The
+page is a scene with the id shape `m<N>-code-<name>`, address `<section>.C`. It pages through the
+section's programs one at a time: numbered program tabs across the top, the code on the left, and on
+the right what the program does, a **Try it** card (`warn`) with a change to predict before running,
+and the output. It carries `budget:` because the program draws or prints its own result. The scene
+calls it through a raw block, `{t:'raw', html:()=>CODEBANK.page('<scene id>')}`.
+
+- **Where the code lives.** `build/src/7?_code_m<N>.js`: `CODE_M<N>`, one entry a program keyed by a
+  short name, and `CODE_BANKS_M<N>`, the list of programs on each code page. An entry is
+  `{title, what, try, out, py}`; `title`, `what` and `try` go through `md()`, the code is plain text.
+- **What a program is.** Python only. It states one model from the section in PuLP, solves it with
+  `pulp.HiGHS(msg=False, threads=1)` through `highspy`, and prints the numbers the section computes.
+  10 to 25 lines, the section's variable names, English comments. `out` is the text it prints.
+- **A time limit changes the status.** A program that sets a time limit also prints
+  `pulp.LpSolution[prob.sol_status]`, because the status alone reads Optimal when only a feasible
+  solution was found (`.claude/rules/build-pipeline.md`, Traps).
+- **Figures do not link to it.** The code page is reached as the last scene of its section.
+- **Check.** A check in `verify/` runs every entry in the same PuLP and HiGHS versions the site uses
+  and compares what each prints with `out`.
+
+### Title icons
+
+A scene that is not a teaching slide carries a drawn icon at the left of its title, so its kind reads
+at a glance. The icon is a coral stroke (24-unit grid, 1.7 stroke) in a square of 1.04 em with a 1.5 px
+coral border, the one 3 px radius and a 7% coral tint. It is chosen from the scene id in `TITLE_ICONS`
+(`build/src/90_app.js`): `-lab-` a flask, `-code-` the `</>` brackets, `-real-` a globe, `-drill` a
+pencil, `-quick` a bolt. Teaching slides, openings and summaries have none.
+
+### Heading icons
+
+Every small mono heading that labels a block inside a panel carries a drawn icon at its left, in place
+of the tick. The icon is a coral stroke (24-unit grid, 1.8 stroke) at 1.4 em, drawn as a CSS mask on
+`.hi::before`. A heading takes it with two classes, `hi` and the role. A new role adds one `.hi-*` rule
+to `build/src/10_style.css`; it does not reuse an icon that already means something else.
+
+### A laboratory on a slide
+
+A laboratory scene carries `slide:true` like any other slide, and its text follows the card language
+rather than a plain stack. Every laboratory of the course follows it.
+
+- A laboratory runs the algorithm the section teaches, one step at a time, on a small example the
+  reader can change. A tableau, a search tree or a residual graph it draws is also given as a readable
+  table or text, in the same scene.
+- Every derivation, verdict and note that the laboratory draws is a card. A computed equation takes a
+  coral tab that names what it computes; a note keeps its kind's tab and icon (`ok` for a result,
+  `warn` for a trap or a counterexample). The equation that restates the current model at the top of a
+  column stays untabbed: it is a readout, not a step.
+- Type is the laboratory scale: control labels, readout keys and tabs 16 px, control values
+  20 px, readout values 21 px, card text 19 px, the model equation at the top 22 px, all times `--ts`.
+  Plot text grows by narrowing the viewBox, not by a font override.
+- The laboratory must fit at k = 1 in normal display. When the tabs push it over, shorten it before
+  accepting a scale-down: pair two sliders in one row, drop the doubled flow gap inside a stack, move a
+  verdict under the figure where the column has spare height, or lower a stacked plot's viewBox
+  height.
+- The lecture-mode floor of 0.90 is the target for every new laboratory. Reflow controls or results, or
+  split the laboratory, before reducing type; measure the actual fit factor with `build/fitlist.js`
+  rather than assuming it.
+
+### Practice questions
+
+A module's practice questions show one question at a time under a pager. The page scrolls; it is never
+scaled.
+
+- **The page reaches the foot of the window.** On a window taller than 16:9, `APP.fit()` sets the
+  stage height to the window height divided by the width scale and places the stage at the top.
+- **The counter is a pill.** `Question 13 of 20` sits in a rounded pill (`.dr-count`): mono 16 px,
+  muted, on `--paper-2` with a `--rule-strong` border. The current number (`.dr-n`) is coral, semibold
+  and 1.2 em.
+- **The current number is a field.** `.dr-n` is a number input (`data-drill-go`): the reader types a
+  question number and Enter, or leaving the field, jumps there. A number out of range is clamped to
+  the first or last question.
+- **The question's code is a coral pill.** The question id above the statement (`.drill .qid`) is mono
+  15 px semibold, coral, on a 12% coral fill with a 45% coral border.
+- **Every question sits on a card.** The question (`.dr-page .quiz.drill`) is one raised panel, the
+  same as `.card`. A practice question is never laid out as bare text on the page background.
+- **The worked solution is a column of information cards.** `solCards()` in `90_app.js` splits `sol`
+  at its `<b>Given.</b>`, `Find`, `Method`, `Solution — …`, `Check` heads and draws each as the slide
+  card: Given with Find under a hairline (slate), Method (slate), one green card per `Solution` head,
+  Check (slate), and `err` as a red `Common error` card.
+
+### Eyebrow
+
+The band above the title carries the module, the scene's address in coral, and, where verified, a
+book anchor as a chip: an open book drawn as inline SVG (`CONTENT.BOOKICON`), then `PO`
+and the chapter. The anchor never reaches a reader as a bare address, and it takes nothing from the
+book: it says only where the same material is developed at length.
+
+### Figures — LOCKED
+
+- **Axis names live outside the data area**: the independent variable under it, the dependent
+  variable above it. `Axes` widens the bottom or top margin by itself when the given `pad` is too
+  small. Every label carries a halo in `--fig-halo`. Do not move labels back inside the data area.
+- **`xlabel` and `ylabel` are TeX source**, typeset with KaTeX. Words go in `\text{...}`, Greek
+  letters are `\tau`, `\omega`.
+- **`texName` typesets every other piece of mathematics in a figure**, anchored on `xLeft`, `xMid` or
+  `xRight` at a baseline. In `blocks()` a label that is mathematics is marked `tex:true`.
+- **Every piece of figure mathematics is TeX (R7).** Never a plain string, never a Unicode
+  substitute. Mixed text and mathematics is one TeX string with the words in `\text{...}`.
+- **Nothing written in a figure is crossed by anything drawn in it**, and no label sits on another,
+  at any step. `textclash.js` fails on any contact, and an axis name fails on any hit at all.
+- **A trace stays inside the data area.** `curve()` and `poly()` are clipped to it, widened by
+  `CLIP_PAD`.
+- **A figure belongs to the palette it is drawn in.** No figure code carries a page, plate or ink
+  colour of its own: `PLOT.COL` holds them and `setTheme` swaps them.
+- **Drawing vocabulary.** A feasible region is a filled polygon in the `region` role. A constraint is
+  a line in the `constraint` role with its inequality as a label and a short tick on the feasible
+  side. An iso-line is a dashed line in the `objective` role, with the objective value as a label. A
+  vertex is a dot; the current iterate is ringed and the optimum carries a star. A graph node is a
+  circle with its name inside; an arc has an arrowhead, an edge has none. A flow label reads
+  `f/u` on the arc, with the flow in the `flow` role. A cut is a dashed curve in the `cut` role
+  with its capacity as a label. A search-tree node is a rounded box with its bound; a pruned node is
+  dashed and crossed, and says why in text.
+- **Every state is marked by shape or label as well as colour** (see "Optimization colour roles").
+- **A tableau or a tree has a twin.** Anything drawn as a tableau grid or a search tree is also
+  present in the scene as a readable table or as text, so a screen reader and a printout carry the
+  same content. A draggable object has a keyboard alternative (see "Interaction on a slide").
+- **Legend type.** A legend is set at 19 px. The swatch is 26 px. Size is set once on `.legend` in
+  `10_style.css`.
+- **Legend placement.** A legend sits inside the plot it keys, as a small card in a corner the
+  traces and annotations leave free. A scene writes it as a `legend` block right after its `fig`.
+  Sibling reference: `m1-sqnr`.
+- **Series use the colour roles**, never arbitrary series colours. A series that is none of the six
+  roles is told apart by dash pattern and label.
+- **A caption says what the figure means**, never where it came from.
+- **Motion respects the reader's setting.** A figure that animates under `prefers-reduced-motion`
+  jumps to the end frame; it does not disappear.
+
+## Do's and Don'ts
+
+**Do**
+
+- Put a figure on every slide that has a model, an algorithm or a graph in it.
+- Cut a paragraph to one card of one or two sentences, and move what is lost to the lecture notes.
+- Split a scene that holds two examples.
+- Multiply every type size by `var(--ts)`.
+- Route every text field a renderer accepts through `md()` (R8), a tab and a caption included.
+- Re-run all the gates after any style change: a restyle changes the fit factor of every scene.
+
+**Don't**
+
+- Don't add a block type where a restyle of existing markup will do.
+- Don't use a colour role for decoration, or any role but green and red for a card.
+- Don't carry state in colour alone.
+- Don't add shadows, gradients, glass, emoji, or a second radius.
+- Don't set `text-transform` or `letter-spacing` on a `.katex` subtree.
+- Don't hard-code a page or ink colour in figure code or in a card.
+- Don't let the artifact and the lecture notes drift further: a card added to `10_style.css` is owed
+  to `notes/src/notes.css`.
+- Don't write a sentence to sound impressive. The copy rules are in
+  `.claude/rules/content-writing.md`.

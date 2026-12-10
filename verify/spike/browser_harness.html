@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><script src="pyodide/v0.29.3/pyodide.js"></script>
+<script>
+window.run = async () => {
+  const B = new URL('pyodide/v0.29.3/', location.href).href, t0 = performance.now();
+  const py = await loadPyodide({ indexURL: B });
+  await py.loadPackage(['numpy','matplotlib','highspy','networkx','micropip'], { messageCallback(){} });
+  await py.pyimport('micropip').install(B + 'pulp-3.3.0-py3-none-any.whl');
+  const tl = performance.now() - t0, out = [];
+  py.setStdout({ batched: t => out.push(t) }); py.setStderr({ batched: t => out.push('ERR ' + t) });
+  const src = await (await fetch('spike.py')).text();
+  await py.runPythonAsync(src, { globals: py.globals.get('dict')() });
+  /* a second, separate run in the same page: repeated use of the runtime */
+  await py.runPythonAsync(src, { globals: py.globals.get('dict')() });
+  /* status under a time limit: what PuLP reports vs the solution status */
+  await py.runPythonAsync(`
+import pulp, random
+random.seed(1); n=150
+w=[random.randint(10,99) for _ in range(n)]; v=[x+random.randint(-5,5) for x in w]
+p=pulp.LpProblem('tl',pulp.LpMaximize); z=[pulp.LpVariable('z%d'%i,cat='Binary') for i in range(n)]
+p+=pulp.lpSum(v[i]*z[i] for i in range(n)); p+=pulp.lpSum(w[i]*z[i] for i in range(n))<=sum(w)//2
+for k in range(40): p+=pulp.lpSum(random.randint(1,30)*z[i] for i in range(n))<=900+7*k
+st=p.solve(pulp.HiGHS(msg=False,threads=1,timeLimit=1))
+print('TL status', pulp.LpStatus[st], 'sol_status', pulp.LpSolution[p.sol_status])
+`, { globals: py.globals.get('dict')() });
+  return { loadMs: Math.round(tl), out };
+};
+</script>

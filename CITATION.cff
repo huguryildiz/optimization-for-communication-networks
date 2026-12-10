@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this course material, please cite it as below."
+title: "Optimization for Communication Networks"
+type: software
+authors:
+  - family-names: "Yıldız"
+    given-names: "Hüseyin Uğur"
+url: "https://optimization-for-communication-networks.huguryildiz.com/"
+repository-code: "https://github.com/huguryildiz/optimization-for-communication-networks"
+license: CC-BY-NC-SA-4.0
+version: "0.1"
+keywords:
+  - optimization
+  - communication networks
+  - linear programming
+  - integer programming
+  - network flows
+  - engineering education
+  - open educational resources

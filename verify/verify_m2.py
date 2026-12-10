@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""Recompute every number stated on the Module 2 slides (83_scenes_m2.js) and
+the fixed cases of its laboratory (72_labs_m2.js).
+
+The models are solved independently of the artifact: exact corner enumeration
+with Fractions, and HiGHS through SciPy's linprog. The laboratory presets are
+also run through the teaching solver (41_lp.js, via lp_trace.js) and its answer
+compared with HiGHS.
+
+Part 1 reads the scenes and laboratory cases through extract.js: every
+`checks` model is re-solved (modelcheck.py) and compared with its stated
+answer, and the model and each stated number must appear in the scene text.
+Part 2 checks the remaining slide numbers one by one.
+
+Run with the project venv:   cd verify && ../.venv/bin/python verify_m2.py
+Test the checks on a changed copy: verify_m2.py --swap 83_scenes_m2.js=/tmp/x.js"""
+import itertools, json, os, subprocess, sys
+import modelcheck
+from fractions import Fraction as Fr
+from scipy.optimize import linprog
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+P, F = [], []
+def chk(name, ok, msg=''):
+    """Record and print one PASS/FAIL line."""
+    (P if ok else F).append(name)
+    print(("PASS  " if ok else "FAIL  ") + name + ("" if ok else "\n      " + str(msg)))
+
+def eq(name, got, want):
+    """Exact comparison of a computed value with the stated one."""
+    chk(f"{name} = {want}", got == want, f"got {got}")
+
+# ---- part 1: the machine-readable models of the scenes and laboratory ----
+SWAP = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--swap') + 1:sys.argv.index('--swap') + 2]) if '--swap' in sys.argv else {}
+DATA = modelcheck.load('M2', SWAP)
+n1 = modelcheck.run_all(DATA['scenes'], chk)
+n2 = modelcheck.run_all(DATA['labs'], chk)
+chk(f"scene models checked: {n1}, laboratory cases: {n2}", n1 >= 15 and n2 == 4)
+
+# ---- exact geometry ------------------------------------------------------
+def norm(cons, signs=(0, 1)):
+    """Constraints with Fractions, plus x_j >= 0 for the listed j."""
+    out = [([Fr(v) for v in a], r, Fr(b)) for a, r, b in cons]
+    n = len(out[0][0])
+    for j in signs:
+        out.append(([Fr(int(i == j)) for i in range(n)], '>=', Fr(0)))
+    return out
+
+def ok(C, x):
+    """Does x satisfy every (already normalised) constraint exactly?"""
+    for a, r, b in C:
+        v = sum(ai * xi for ai, xi in zip(a, x))
+        if (r == '<=' and v > b) or (r == '>=' and v < b) or (r == '=' and v != b):
+            return False
+    return True
+
+def cross(a1, b1, a2, b2):
+    """Crossing of two lines a.x = b, exactly; None when parallel."""
+    d = a1[0] * a2[1] - a1[1] * a2[0]
+    if d == 0:
+        return None
+    return ((b1 * a2[1] - a1[1] * b2) / d, (a1[0] * b2 - b1 * a2[0]) / d)
+
+def crossings(cons, signs=(0, 1)):
+    """Every crossing of two boundary lines, feasible or not."""
+    C = norm(cons, signs)
+    pts = set()
+    for (a1, _, b1), (a2, _, b2) in itertools.combinations(C, 2):
+        p = cross(a1, b1, a2, b2)
+        if p is not None:
+            pts.add(p)
+    return C, sorted(pts)
+
+def corners(cons, signs=(0, 1)):
+    """Feasible corners of a two-variable region."""
+    C, pts = crossings(cons, signs)
+    return sorted(p for p in pts if ok(C, p))
+
+def z(c, p):
+    """Objective value at a point."""
+    return sum(Fr(ci) * pi for ci, pi in zip(c, p))
+
+def best(c, cons, sense='max', signs=(0, 1)):
+    """Optimal value and optimal corners by enumeration."""
+    pts = corners(cons, signs)
+    vals = {p: z(c, p) for p in pts}
+    zs = max(vals.values()) if sense == 'max' else min(vals.values())
+    return zs, sorted(p for p in pts if vals[p] == zs)
+
+def highs(c, cons, sense='max', bounds=None):
+    """Status and optimal value from HiGHS (scipy linprog)."""
+    Au, bu, Ae, be = [], [], [], []
+    for a, r, b in cons:
+        if r == '<=': Au.append(a); bu.append(b)
+        elif r == '>=': Au.append([-v for v in a]); bu.append(-b)
+        else: Ae.append(a); be.append(b)
+    s = -1 if sense == 'max' else 1
+    res = linprog([s * v for v in c], A_ub=Au or None, b_ub=bu or None, A_eq=Ae or None, b_eq=be or None,
+                  bounds=bounds or [(0, None)] * len(c), method='highs')
+    st = {0: 'optimal', 2: 'infeasible', 3: 'unbounded'}.get(res.status, str(res.status))
+    return st, (s * res.fun if res.status == 0 else None), (list(res.x) if res.status == 0 else None)
+
+def P2(*v):
+    """A point with Fraction coordinates."""
+    return tuple(Fr(x) for x in v)
+
+# ---- 2.1 the traffic-mix model -------------------------------------------
+MIX = [([1, 0], '<=', 3), ([0, 1], '<=', 4), ([1, 1], '<=', 5)]
+CM5 = [5, 4]
+CM = norm(MIX)
+chk("m2-variables: (4,1) breaks x1<=3", not ok(norm(MIX[:2]), P2(4, 1)))
+chk("m2-variables figure: (1,1), (2,3) inside the bounds", ok(norm(MIX[:2]), P2(1, 1)) and ok(norm(MIX[:2]), P2(2, 3)))
+eq("m2-objective: z(2,0), z(0,2.5)", (z(CM5, P2(2, 0)), z(CM5, P2(0, Fr(5, 2)))), (10, 10))
+eq("m2-values figure: z(1,1), z(3,2)", (z(CM5, P2(1, 1)), z(CM5, P2(3, 2))), (9, 23))
+chk("m2-constraints: (4,2) breaks x1<=3 and x1+x2<=5", not ok(norm([MIX[0]]), P2(4, 2)) and not ok(norm([MIX[2]]), P2(4, 2)))
+chk("m2-constraints figure: (1,3) meets x1+x2<=5", ok(norm([MIX[2]]), P2(1, 3)))
+eq("m2-ex-mix: constraints besides sign", len(MIX), 3)
+eq("m2-ex-mix-b: data after x1=3", min(5 - 3, 4), 2)
+eq("m2-ex-mix-b: z(3,2)", z(CM5, P2(3, 2)), 23)
+chk("m2-ex-mix-b: (3,2) feasible", ok(CM, P2(3, 2)))
+
+# ---- 2.2 graphical method -------------------------------------------------
+_, XC = crossings([MIX[2]])
+chk("m2-halfplane: x1+x2=5 meets the axes at (5,0) and (0,5)", P2(5, 0) in XC and P2(0, 5) in XC)
+chk("m2-halfplane: origin breaks x1+3x2>=6", not ok(norm([([1, 3], '>=', 6)]), P2(0, 0)))
+chk("m2-region: (2,3) feasible, on x1+x2=5", ok(CM, P2(2, 3)) and 2 + 3 == 5)
+eq("m2-iso: slope -5/4", Fr(-5, 4), Fr(-125, 100))
+eq("m2-iso: z=18 meets x2-axis at", Fr(18, 4), Fr(9, 2))
+eq("m2-slide: optimum", best(CM5, MIX), (23, [P2(3, 2)]))
+st, v, _ = highs(CM5, MIX)
+chk("m2-slide: HiGHS optimal 23", st == 'optimal' and abs(v - 23) < 1e-9, f"{st} {v}")
+for zz in [8, 15]:
+    chk(f"m2-slide: z={zz} line meets the region", min(z(CM5, p) for p in corners(MIX)) <= zz <= 23)
+chk("notes c2: z=12 line crosses the region", min(z(CM5, p) for p in corners(MIX)) < 12 < max(z(CM5, p) for p in corners(MIX)))
+chk("m2-slide: z=28 line misses the region", max(z(CM5, p) for p in corners(MIX)) < 28)
+MINX = [([1, 1], '>=', 4), ([1, 3], '>=', 6)]
+eq("m2-ex-graph: corners", corners(MINX), sorted([P2(0, 4), P2(3, 1), P2(6, 0)]))
+eq("m2-ex-graph: costs", [z([3, 2], p) for p in [P2(0, 4), P2(3, 1), P2(6, 0)]], [8, 11, 18])
+eq("m2-ex-graph: min", best([3, 2], MINX, 'min'), (8, [P2(0, 4)]))
+st, v, _ = highs([3, 2], MINX, 'min')
+chk("m2-ex-graph: HiGHS optimal 8", st == 'optimal' and abs(v - 8) < 1e-9)
+eq("m2-ex-graph-b: (0,4) LHS", (0 + 4, 0 + 3 * 4), (4, 12))
+chk("m2-ex-graph-b: iso slope -3/2 steeper than edge -1", Fr(-3, 2) < -1)
+
+# ---- 2.3 corner points ---------------------------------------------------
+eq("m2-corner: corners of the mix region", corners(MIX), sorted([P2(0, 0), P2(3, 0), P2(3, 2), P2(1, 4), P2(0, 4)]))
+eq("m2-corner-search: z at corners",
+   [z(CM5, p) for p in [P2(0, 0), P2(3, 0), P2(3, 2), P2(1, 4), P2(0, 4)]], [0, 15, 23, 21, 16])
+_, X = crossings(MIX)
+eq("m2-corner-search: crossings, feasible", (len(X), len(corners(MIX))), (8, 5))
+chk("m2-corner-search: (5,0) is a crossing that breaks x1<=3", P2(5, 0) in X and not ok(CM, P2(5, 0)))
+eq("m2-multiple: c1=4 optimum", best([4, 4], MIX), (20, [P2(1, 4), P2(3, 2)]))
+eq("m2-multiple: (2,3) gives", z([4, 4], P2(2, 3)), 20)
+chk("m2-multiple: only c1=4 of 2,4,5 ties the edge",
+    [k for k in [2, 4, 5] if best([k, 4], MIX)[1] == [P2(1, 4), P2(3, 2)]] == [4])
+UNB = [([-1, 1], '<=', 1), ([1, -2], '<=', 2)]
+chk("m2-unbounded: HiGHS unbounded", highs([1, 1], UNB)[0] == 'unbounded')
+chk("m2-unbounded: ray (2+2t,t) feasible, x1-2x2=2, z=2+3t",
+    all(ok(norm(UNB), P2(2 + 2 * t, t)) and (2 + 2 * t) - 2 * t == 2 and z([1, 1], P2(2 + 2 * t, t)) == 2 + 3 * t
+        for t in range(0, 100)))
+eq("m2-unbounded: min", best([1, 1], UNB, 'min'), (0, [P2(0, 0)]))
+INF = [([1, 1], '<=', 2), ([1, 2], '>=', 6)]
+chk("m2-infeasible: HiGHS infeasible", highs([1, 1], INF)[0] == 'infeasible')
+eq("m2-infeasible: max x1+2x2 over x1+x2<=2", best([1, 2], [INF[0]])[0], 4)
+INF4 = [([1, 1], '<=', 2), ([1, 2], '>=', 4)]
+chk("m2-infeasible: with >=4, (0,2) feasible", ok(norm(INF4), P2(0, 2)))
+
+# the diet program: x1, x2, x3 >= 0, cost 4,3,2
+def diet(protein):
+    """Status of the three-variable diet model for a protein need."""
+    cons = [([30, 10, 5], '>=', protein), ([20, 40, 10], '=', 200), ([5, 2, 8], '<=', 30)]
+    return highs([4, 3, 2], cons, 'min')
+chk("m2-ex-diet: infeasible at protein 180", diet(180)[0] == 'infeasible')
+# substitution x1 = 10 - 2x2 - 0.5x3, checked at sample points
+ok_sub = True
+for x2, x3 in itertools.product([Fr(0), Fr(1), Fr(5, 2)], [Fr(0), Fr(2)]):
+    x1 = 10 - 2 * x2 - x3 / 2
+    ok_sub &= 20 * x1 + 40 * x2 + 10 * x3 == 200
+    ok_sub &= 30 * x1 + 10 * x2 + 5 * x3 == 300 - 50 * x2 - 10 * x3
+    ok_sub &= 5 * x1 + 2 * x2 + 8 * x3 == 50 - 8 * x2 + Fr(11, 2) * x3
+chk("m2-ex-diet: substituted protein and vitamin rows", ok_sub)
+eq("m2-ex-diet-b: bounds at x3=0", (Fr(12, 5), Fr(20, 8)), (Fr(12, 5), Fr(5, 2)))
+eq("m2-ex-diet-b: slopes 0.2 and 0.6875", (Fr(1, 5), Fr(11, 2) / 8), (Fr(1, 5), Fr(11, 16)))
+x = (Fr(5), Fr(5, 2), Fr(0))
+chk("m2-ex-diet-b: protein 175 makes (5,2.5,0) feasible",
+    30 * x[0] + 10 * x[1] + 5 * x[2] >= 175 and 20 * x[0] + 40 * x[1] + 10 * x[2] == 200
+    and 5 * x[0] + 2 * x[1] + 8 * x[2] <= 30 and diet(175)[0] == 'optimal')
+
+# ---- 2.4 assumptions -----------------------------------------------------
+RND = [([-2, 2], '<=', 1), ([2, 2], '<=', 7)]
+eq("m2-divisible: LP optimum", best([1, 2], RND), (Fr(11, 2), [P2(1.5, 2)]))
+lat = [(i, j) for i in range(5) for j in range(5) if ok(norm(RND), P2(i, j))]
+bi = max(lat, key=lambda p: (p[0] + 2 * p[1], p))
+eq("m2-divisible: integer optimum", (bi, bi[0] + 2 * bi[1]), ((2, 1), 4))
+chk("m2-divisible: (1,2) breaks -2x1+2x2<=1", -2 + 4 > 1)
+chk("m2-divisible: (2,2) breaks 2x1+2x2<=7", 4 + 4 > 7)
+rng = [k for k in [Fr(i, 4) for i in range(0, 81)] if P2(3, 2) in best([k, 4], MIX)[1]]
+eq("m2-certainty: (3,2) optimal for c1 >= ", min(rng), 4)
+chk("m2-certainty: and for every c1 up to 20", max(rng) == 20)
+eq("m2-certainty: c1=4.5 optimum", best([Fr(9, 2), 4], MIX), (Fr(43, 2), [P2(3, 2)]))
+
+# ---- 2.5 standard form ---------------------------------------------------
+eq("m2-standard-ex: A is m x n", (len(MIX), len(MIX[0][0])), (3, 2))
+eq("m2-origin: z along (0,0),(3,0),(3,2)", [z(CM5, p) for p in [P2(0, 0), P2(3, 0), P2(3, 2)]], [0, 15, 23])
+CONV = [([-1, 2], '>=', -3), ([1, 1], '<=', 5)]
+CK = corners(CONV, signs=(0,))
+eq("m2-ex-convert: corners (x2 free)", CK, sorted([P2(0, 5), P2(Fr(13, 3), Fr(2, 3)), P2(0, Fr(-3, 2))]))
+eq("m2-ex-convert: min", best([4, -1], CONV, 'min', signs=(0,)), (-5, [P2(0, 5)]))
+st, v, x = highs([4, -1], CONV, 'min', bounds=[(0, None), (None, None)])
+chk("m2-ex-convert: HiGHS min -5 at (0,5)", st == 'optimal' and abs(v + 5) < 1e-9 and abs(x[1] - 5) < 1e-9)
+STD = [([1, -2, 2], '<=', 3), ([1, 1, -1], '<=', 5)]
+st, v, x = highs([-4, 1, -1], STD)
+chk("m2-ex-convert: standard form w*=5 with x2+=5, x2-=0",
+    st == 'optimal' and abs(v - 5) < 1e-9 and abs(x[1] - x[2] - 5) < 1e-9, f"{st} {v} {x}")
+eq("m2-ex-convert: variables in standard form", len(STD[0][0]), 3)
+
+# ---- 2.6 quick check -----------------------------------------------------
+eq("m2-quick: slope of 12x1+4x2", Fr(-12, 4), -3)
+eq("m2-quick: min x1+x2 over an unbounded region with the origin", best([1, 1], UNB, 'min')[0], 0)
+
+# ---- the laboratory presets ----------------------------------------------
+LAB = {
+    'mix': ([5, 4], [([1, 0], '<=', 3), ([0, 1], '<=', 4), ([1, 1], '<=', 5)], ('optimal', 23)),
+    'tie': ([4, 4], [([1, 0], '<=', 3), ([0, 1], '<=', 4), ([1, 1], '<=', 5)], ('optimal', 20)),
+    'unb': ([1, 1], [([-1, 1], '<=', 1), ([1, -2], '<=', 2), ([1, 1], '>=', 1)], ('unbounded', None)),
+    'inf': ([1, 1], [([1, 1], '<=', 2), ([1, 2], '>=', 6), ([1, 0], '<=', 3)], ('infeasible', None)),
+}
+cases = [{'id': k, 'method': 'solve',
+          'model': {'sense': 'max', 'c': c, 'A': [a for a, _, _ in R], 'rel': [r for _, r, _ in R], 'b': [b for _, _, b in R]},
+          'opts': {'scale': False, 'trace': False}} for k, (c, R, _) in LAB.items()]
+js = json.loads(subprocess.run(['node', os.path.join(HERE, 'lp_trace.js')], input=json.dumps(cases),
+                               capture_output=True, text=True, check=True).stdout)
+res = {r['id']: r for r in (js if isinstance(js, list) else js.get('results', js))}
+for k, (c, R, (wst, wz)) in LAB.items():
+    st, v, _ = highs(c, R)
+    chk(f"lab {k}: HiGHS {wst}" + (f" {wz}" if wz is not None else ""),
+        st == wst and (wz is None or abs(v - wz) < 1e-9), f"{st} {v}")
+    r = res[k].get('result', res[k])
+    chk(f"lab {k}: 41_lp.js agrees ({r.get('status')})",
+        r.get('status') == wst and (wz is None or abs(r.get('obj') - wz) < 1e-9), r)
+eq("lab mix: optimal corner", best(*LAB['mix'][:2]), (23, [P2(3, 2)]))
+eq("lab tie: optimal edge", best(*LAB['tie'][:2]), (20, [P2(1, 4), P2(3, 2)]))
+
+print(f"\n{len(P)} passed, {len(F)} failed")
+sys.exit(1 if F else 0)

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>Optimization for Communication Networks social preview</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { width: 1280px; height: 640px; margin: 0; overflow: hidden; }
+  body { background: #05090d; color: #f4f6f6; -webkit-font-smoothing: antialiased; }
+  .card { position: relative; width: 1280px; height: 640px; overflow: hidden; font-family: Arial, Helvetica, sans-serif; }
+  /* the backdrop is drawn, not photographed: a feasible region with its
+     iso-profit lines on the right, and a small network beside it */
+  .photo { position: absolute; inset: 0; }
+  .photo svg { position: absolute; inset: 0; width: 1280px; height: 640px; display: block; }
+  .veil { position: absolute; inset: 0; background: linear-gradient(90deg, #05090d 0%, #05090d 25%, rgba(5,9,13,.98) 36%, rgba(5,9,13,.86) 48%, rgba(5,9,13,.32) 67%, rgba(5,9,13,.04) 85%); }
+  .brand { position: absolute; left: 64px; top: 62px; display: flex; align-items: center; gap: 22px; }
+  .tile { width: 76px; height: 76px; border: 1px solid #294047; border-radius: 21px; background: #04050f; display: grid; place-items: center; overflow: hidden; }
+  .tile img { width: 76px; height: 76px; display: block; }
+  .brand-copy { display: flex; flex-direction: column; gap: 13px; white-space: nowrap; }
+  .brand-name { font-size: 16px; line-height: 1; font-weight: 700; letter-spacing: .20em; color: #dce4e9; }
+  .brand-sub { font-size: 13px; line-height: 1; font-weight: 600; letter-spacing: .16em; color: #8199a7; }
+  h1 { position: absolute; left: 64px; top: 192px; margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 50px; line-height: 1.08; font-weight: 700; letter-spacing: -.035em; color: #fafbfd; }
+  .rule { position: absolute; left: 67px; top: 342px; width: 91px; height: 5px; border-radius: 5px; background: #4fbece; }
+  .subtitle { position: absolute; left: 64px; top: 370px; margin: 0; color: #d1dbe1; font-size: 20px; font-weight: 600; line-height: 1.4; letter-spacing: -.02em; }
+  .chips { position: absolute; left: 64px; top: 492px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .chip { height: 35px; display: inline-flex; align-items: center; gap: 9px; border: 1px solid #275764; border-radius: 20px; background: rgba(11, 24, 29, .82); padding: 0 13px; color: #c8d5dc; font-size: 12px; font-weight: 600; letter-spacing: .065em; }
+  .chip:nth-child(3) { border-color: #385876; }
+  .chip:nth-child(4) { border-color: #39557d; }
+  .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #4fbece; }
+  .chip:nth-child(2) .dot { background: #73c7a2; }
+  .chip:nth-child(3) .dot { background: #85b9fc; }
+  .chip:nth-child(4) .dot { background: #b1a0e0; }
+  .footer { position: absolute; bottom: 46px; color: #96aab7; font-size: 13px; font-weight: 600; letter-spacing: .14em; white-space: nowrap; }
+  .footer.left { left: 260px; }
+  .footer.right { right: 64px; }
+  .bottom-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: linear-gradient(90deg, #39ff85, #5b8cff 55%, #ff9f45); }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="photo"><svg viewBox="0 0 1280 640" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs><radialGradient id="bg" cx="72%" cy="52%" r="60%"><stop offset="0" stop-color="#15384F"/><stop offset=".6" stop-color="#0B1C2B"/><stop offset="1" stop-color="#05090d"/></radialGradient>
+      <clipPath id="q"><rect x="700" y="60" width="430" height="440"/></clipPath></defs>
+    <rect width="1280" height="640" fill="url(#bg)"/>
+    <g transform="translate(780,48) scale(.85) translate(-700,-60)">
+    <g stroke="#9FB6CC" stroke-opacity=".08" stroke-width="1"><path d="M700 60V500M760 60V500M820 60V500M880 60V500M940 60V500M1000 60V500M1060 60V500M1120 60V500M700 120H1130M700 200H1130M700 280H1130M700 360H1130M700 440H1130"/></g>
+    <path d="M700 500H1140M700 500V60" stroke="#C9D4DE" stroke-opacity=".5" stroke-width="1.5"/>
+    <polygon points="700,500 1000,500 1000,440 940,380 820,310 700,310" fill="#6FC3CF" fill-opacity=".14" stroke="#8AD6E0" stroke-width="3" stroke-linejoin="round"/>
+    <g clip-path="url(#q)" stroke="#E0B070" fill="none">
+      <path d="M700 230L900 530" stroke-opacity=".3" stroke-width="2" stroke-dasharray="9 8"/>
+      <path d="M760 160L990 505" stroke-opacity=".5" stroke-width="2" stroke-dasharray="9 8"/>
+      <path d="M840 70L1086 439" stroke-width="3"/>
+    </g>
+    <path d="M700 500H1000V440L940 380" fill="none" stroke="#E09A6A" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="700" cy="500" r="6" fill="#F2B48A"/><circle cx="1000" cy="500" r="6" fill="#F2B48A"/><circle cx="1000" cy="440" r="6" fill="#F2B48A"/>
+    <circle cx="940" cy="380" r="11" fill="#F2B48A" stroke="#05090d" stroke-width="3"/>
+    <g stroke="#C9D4DE" stroke-opacity=".45" stroke-width="2" fill="none"><path d="M1160 330L1210 430M1160 330L1240 250M1210 430L1240 250"/></g>
+    <g stroke="#E0B070" stroke-width="3" fill="none"><path d="M1240 250L1268 352"/></g>
+    <g fill="#07111C" stroke="#8AD6E0" stroke-width="2.5"><circle cx="1160" cy="330" r="12"/><circle cx="1240" cy="250" r="12"/><circle cx="1210" cy="430" r="12"/><circle cx="1268" cy="352" r="12"/></g>
+    </g>
+  </svg></div><div class="veil"></div>
+  <div class="brand">
+    <div class="tile"><img src="../icon.svg" alt=""></div>
+    <div class="brand-copy"><span class="brand-name">OPTIMIZATION-FOR-COMMUNICATION-NETWORKS</span><span class="brand-sub">INTERACTIVE COURSE MATERIAL</span></div>
+  </div>
+  <h1>Optimization for<br>Communication Networks</h1>
+  <div class="rule"></div>
+  <p class="subtitle">Write a network decision as a model<br>and solve it: linear, integer and flow.<br>Lectures, laboratories and practice.</p>
+  <div class="chips">
+    <span class="chip"><i class="dot"></i>LECTURE DECK</span>
+    <span class="chip"><i class="dot"></i>LABORATORIES</span>
+    <span class="chip"><i class="dot"></i>PRACTICE QUESTIONS</span>
+    <span class="chip"><i class="dot"></i>LECTURE NOTES</span>
+  </div>
+  <div class="footer left">OPEN · BROWSER-BASED · STATIC</div>
+  <div class="footer right">ELECTRICAL ENGINEERING</div>
+  <div class="bottom-bar"></div>
+</main>
+</body>
+</html>
