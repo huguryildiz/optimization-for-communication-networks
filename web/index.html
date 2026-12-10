@@ -210,17 +210,17 @@ a:focus-visible, button:focus-visible{ outline:2px solid var(--coral); outline-o
 
         <div class="body">
           <div class="copy">
-            <p class="chapter label">Figure 1 · a first linear program</p>
+            <p class="chapter label">Figure 1 · network lifetime</p>
             <div class="titles">
               <h1 data-s="0">Network<br><em>optimization.</em></h1>
-              <h2 data-s="1" aria-hidden="true">Push the<br><em>objective.</em></h2>
-              <h2 data-s="2" aria-hidden="true">Corner to<br><em>corner.</em></h2>
+              <h2 data-s="1" aria-hidden="true">One sensor<br><em>runs out.</em></h2>
+              <h2 data-s="2" aria-hidden="true">Share the<br><em>load.</em></h2>
             </div>
             <div class="rule" aria-hidden="true"></div>
             <div class="caps" aria-live="polite">
-              <p data-s="0">A model chooses x<sub>1</sub> and x<sub>2</sub> under three limits. Each limit is a line, and the choices that respect all three form the feasible region.</p>
-              <p data-s="1">The objective z = 3x<sub>1</sub> + 2x<sub>2</sub> is constant along parallel lines. Push the line up until it last touches the region.</p>
-              <p data-s="2">The simplex method reaches the same corner without a drawing. It walks from the origin along the edges, two pivots, to z* = 11.5 at (3.5, 0.5).</p>
+              <p data-s="0">Twelve sensors run on batteries. Each round, every sensor sends one packet to the base station. Short hops cost less energy, so packets travel through neighbours.</p>
+              <p data-s="1">Shortest-path routing sends each packet on its cheapest route. The sensor next to the base station relays the packets of nine other sensors and is empty at round 1,000.</p>
+              <p data-s="2">A linear program splits the traffic over several routes. Seven sensors run out together, at round 2,190: the network lives 2.19 times longer.</p>
             </div>
             <div class="actions">
               <a class="btn" href="Optimization_for_Communication_Networks.html" data-goatcounter-click="/optimization-for-communication-networks/open/course">Open the course
@@ -231,9 +231,9 @@ a:focus-visible, button:focus-visible{ outline:2px solid var(--coral); outline-o
 
           <figure class="fig">
             <canvas id="plot" data-pad="40,16,24,40" data-glow role="img"
-              aria-label="Three constraint lines and the feasible region they leave, an iso-profit line moving to the optimal corner, then the simplex path from the origin to that corner."></canvas>
+              aria-label="Twelve sensors send packets to a base station. With shortest-path routing one sensor near the base station empties its battery at round 1,000; with the max-lifetime linear program seven sensors empty together at round 2,190."></canvas>
             <figcaption class="tag"><span class="plus" aria-hidden="true">+</span>
-              <span class="label"><b id="tag-t">Ax ≤ b</b><small id="tag-s">constraints · 0 of 3 drawn</small></span></figcaption>
+              <span class="label"><b id="tag-t">12 sensors → base station</b><small id="tag-s">one packet per sensor per round</small></span></figcaption>
           </figure>
         </div>
 
@@ -243,9 +243,9 @@ a:focus-visible, button:focus-visible{ outline:2px solid var(--coral); outline-o
             <div class="line__head"><span class="label">Optimization for Communication Networks · Figure 1</span><span class="label" id="pct">0%</span></div>
             <div class="line__track"><div class="line__fill" id="fill"></div><div class="line__knob" id="knob"></div></div>
             <div class="line__marks">
-              <button class="label" data-go="0" style="left:0%">Constraints</button>
-              <button class="label" data-go=".36" style="left:36%">Objective</button>
-              <button class="label" data-go=".68" style="left:68%">Simplex</button>
+              <button class="label" data-go="0" style="left:0%">Sensors</button>
+              <button class="label" data-go=".36" style="left:36%">Shortest path</button>
+              <button class="label" data-go=".68" style="left:68%">Linear program</button>
               <button class="label" data-go="1" style="left:100%">Documents</button>
             </div>
           </div>
@@ -322,10 +322,9 @@ window.onFig = function (f) {
   document.getElementById('fill').style.width = pc;
   document.getElementById('knob').style.left = pc;
   document.querySelectorAll('.line__marks button').forEach(function (b, i) { b.classList.toggle('on', i === f.s); });
-  document.getElementById('tag-t').textContent = ['Ax ≤ b', 'z = 3x₁ + 2x₂', 'z* = 11.5'][f.s];
-  document.getElementById('tag-s').textContent = f.s === 0 ? 'constraints · ' + f.drawn + ' of ' + f.ncons + ' drawn'
-    : f.s === 1 ? 'iso-profit line · z = ' + f.z.toFixed(1)
-    : 'simplex · ' + f.pivots + ' of 2 pivots · z = ' + f.z.toFixed(1);
+  document.getElementById('tag-t').textContent = [f.n + ' sensors → base station', 'shortest path', 'max-lifetime LP'][f.s];
+  document.getElementById('tag-s').textContent = f.s === 0 ? 'one packet per sensor per round · ' + f.shown + ' of ' + f.n + ' on'
+    : 'round ' + f.rounds + ' · ' + f.empty + ' of ' + f.n + ' empty' + (f.s === 2 && f.empty ? ' · lifetime ×' + f.ratio : '');
 };
 document.querySelectorAll('.line__marks button').forEach(function (b) {
   b.addEventListener('click', function () {

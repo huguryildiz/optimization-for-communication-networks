@@ -1,14 +1,20 @@
 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Optimization for Communication Networks">
   <defs>
-    <linearGradient id="ocn-edge" x1="11" y1="37" x2="37" y2="15" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#39ff85"/><stop offset="0.55" stop-color="#5b8cff"/><stop offset="1" stop-color="#ff9f45"/>
-    </linearGradient>
     <linearGradient id="ocn-border" x1="2" y1="2" x2="46" y2="46" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#39ff85" stop-opacity="0.75"/><stop offset="0.5" stop-color="#5b8cff" stop-opacity="0.5"/><stop offset="1" stop-color="#ff9f45" stop-opacity="0.75"/>
     </linearGradient>
   </defs>
+  <!-- the tile -->
   <rect x="2.5" y="2.5" width="43" height="43" rx="12" fill="#04050f" stroke="url(#ocn-border)" stroke-width="1.6"/>
-  <path d="M11 37 H 37 V 27 L 29 15 H 11 Z" fill="#5b8cff" fill-opacity="0.16" stroke="url(#ocn-edge)" stroke-width="2.6" stroke-linejoin="round"/>
-  <path d="M32.5 18 L 41.5 36" stroke="#ff9f45" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2.4 2.4"/>
-  <circle cx="37" cy="27" r="3.4" fill="#ff9f45" stroke="#04050f" stroke-width="1.2"/>
+  <!-- the links: two sensors relay through a third, and one also sends straight to the base station -->
+  <g stroke="#4FBECE" stroke-width="2" stroke-linecap="round">
+    <line x1="11" y1="13" x2="19" y2="25"/><line x1="11" y1="36" x2="19" y2="25"/><line x1="19" y1="25" x2="32" y2="25"/>
+  </g>
+  <line x1="11" y1="13" x2="32.5" y2="19" stroke="#E0B070" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2.2 2.4"/>
+  <!-- the sensors -->
+  <g fill="#04050f" stroke="#4FBECE" stroke-width="2"><circle cx="11" cy="13" r="3.4"/><circle cx="11" cy="36" r="3.4"/><circle cx="19" cy="25" r="3.4"/></g>
+  <!-- the base station: a mast with radio arcs; the path is the part the app header animates -->
+  <path d="M30.5 37 L36 15 L41.5 37 M32.6 31 H39.4" stroke="#E09A6A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M31.2 9.4 A6.5 6.5 0 0 0 31.2 18.6 M40.8 9.4 A6.5 6.5 0 0 1 40.8 18.6" stroke="#E09A6A" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="36" cy="14" r="2.4" fill="#E09A6A"/>
 </svg>

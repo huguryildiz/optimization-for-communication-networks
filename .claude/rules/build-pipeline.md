@@ -53,6 +53,7 @@ cd verify && ../.venv/bin/python verify_lp.py       # N passed, 0 failed: the te
 cd verify && for m in 1 2 3 4 5 6 7 8; do ../.venv/bin/python verify_m$m.py; \
   ../.venv/bin/python drills_m$m.py; done          # each: N passed, 0 failed
 cd verify && ../.venv/bin/python code_check.py      # N passed, 0 failed: code pages, native
+cd verify && ../.venv/bin/python verify_cover.py    # N passed, 0 failed: Figure 1 of the cover
 node web/pyodide.js <dir>/pyodide && \
   node verify/code_pyodide.js <dir>/pyodide/v0.29.3 # N passed, 0 failed: code pages in Pyodide
 .venv/bin/python tools/rule_check.py "build/src/8[1-9]_scenes*.js" \
