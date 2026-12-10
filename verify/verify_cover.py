@@ -124,5 +124,10 @@ chk(f"{len(empty)} of {N} sensors empty together at the LP lifetime = 7", len(em
 chk("number of sensors = 12", N == 12)
 says("round 1,000", "2,190", "2.19", "Seven sensors", "nine other sensors", "Twelve")
 
+# the PDF cover art draws the same network from a copy of the data block
+art = open(os.path.join(HERE, '..', 'notes', 'src', 'render.js'), encoding='utf8').read()
+m = re.search(r'/\*DATA\*/(.*?)/\*END\*/', art, re.S)
+chk("PDF cover art (notes/src/render.js) carries the same data block", bool(m) and json.loads(m.group(1)) == D)
+
 print(f"\n{len(P)} passed, {len(F)} failed")
 sys.exit(1 if F else 0)

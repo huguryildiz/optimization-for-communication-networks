@@ -21,11 +21,14 @@
   ];
 
   /* Cover artwork in page millimetres (210 x 297), drawn from what the course
-     does. Left: a two-variable linear program, its feasible region (teal),
-     a family of iso-profit lines (amber) that ends on the optimal corner, and
-     the corner-to-corner path the simplex method takes to reach it (coral).
-     Right: a small directed network with one source-to-sink path carrying
-     flow (amber) and a cut (dashed) that separates the sink.
+     does: the wireless sensor network of Figure 1 on the course web page.
+     Twelve battery-powered sensors send their packets to a base station
+     (coral mast). The amber links carry the traffic of the max-lifetime linear
+     program, wider where more packets flow; the faint links are the other
+     radio links in range. Each battery shows the charge left at 60% of the
+     network lifetime, so the drain is visibly shared.
+     The data block (between the DATA and END markers) is a copy of the one in
+     web/fig.js; verify/verify_cover.py checks the two are the same.
      Everything is plain vector with constant-opacity strokes and fills, so PDF
      viewers draw the cover at once: fades are stepped opacities, not masks. */
   const COVER_ART = ()=>{
@@ -34,38 +37,39 @@
       return v0+(v1-v0)*(t-t0)/(t1-t0); } return st[st.length-1][1]; };
     const vw=y=>lerp([[0,.25],[148.5,.6],[237.6,1],[297,.2]],y);                 /* grid fade */
 
-    /* ---- the linear program: origin (ox,oy) in mm, k mm per unit */
-    const ox=20, oy=222, k=12.5, X=x=>ox+k*x, Y=y=>oy-k*y;
-    /* corners of the feasible region, counter-clockwise from the origin */
-    const V=[[0,0],[6.2,0],[6.2,1.8],[4.6,4.4],[1.8,5.4],[0,5.4]];
-    const region=V.map(([x,y])=>f(X(x))+','+f(Y(y))).join(' ');
-    /* objective 2x + 1.4y: largest at (4.6, 4.4), where it equals 15.36 */
-    const cx=2, cy=1.4, zs=[3,6,9,12,15.36];
-    let iso='';
-    zs.forEach((z,i)=>{ const x0=-1, x1=8.2, y0=(z-cx*x0)/cy, y1=(z-cx*x1)/cy;
-      const last=i===zs.length-1;
-      iso+=`<line x1="${f(X(x0))}" y1="${f(Y(y0))}" x2="${f(X(x1))}" y2="${f(Y(y1))}" stroke-opacity="${f3(last?.95:.18+.12*i)}"${last?'':' stroke-dasharray="1.6 1.6"'} stroke-width="${last?.55:.35}"/>`; });
-    /* the simplex path: origin -> (6.2,0) -> (6.2,1.8) -> (4.6,4.4) */
-    const path=[V[0],V[1],V[2],V[3]];
-    const walk=path.map(([x,y],i)=>(i?'L':'M')+f(X(x))+' '+f(Y(y))).join('');
-    const dots=path.map(([x,y],i)=>`<circle cx="${f(X(x))}" cy="${f(Y(y))}" r="${i===path.length-1?1.6:1}"/>`).join('');
-    let axes=`<line x1="${ox}" y1="${oy}" x2="${f(X(7.6))}" y2="${oy}"/><line x1="${ox}" y1="${oy}" x2="${ox}" y2="${f(Y(6.3))}"/>`;
+    /* ---- the network, in model units: origin (ox,oy) in mm, k mm per unit */
+    const D = /*DATA*/{"model":{"Eelec":5,"eps":10,"alpha":2,"Erx":5,"range":5.0,"E0":640000},"sink":[9.6,3.6],"sensors":[[7.6,5.4],[7.9,2.0],[6.0,3.6],[5.6,6.2],[5.4,1.2],[3.9,4.6],[3.7,2.4],[2.2,6.0],[1.8,3.6],[2.0,1.0],[0.6,5.2],[0.5,2.2]],"sp":[12,12,1,0,1,2,4,5,6,6,7,9],"lp":[[0,12,3.607316513],[1,12,4.608416754],[2,12,2.129246996],[3,0,0.6683544734],[3,12,1.092372426],[4,1,2.027337602],[4,12,0.5626473109],[5,0,1.938962039],[6,1,1.581079152],[7,3,0.7607268991],[7,5,0.9389620396],[8,2,1.129246996],[8,6,0.1710640653],[9,4,1.589984913],[9,6,0.4100150871],[10,7,0.6996889387],[10,8,0.3003110613],[11,9,1.0]]}/*END*/;
+    const M=D.model, n=D.sensors.length, P=D.sensors.concat([D.sink]);      /* the sink last */
+    const ox=24, oy=233, k=14, X=x=>ox+k*x, Y=y=>oy-k*y;
+    const dist=(i,j)=>Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]);
+    /* energy each sensor spends per round under the LP flows */
+    const drain=new Array(n).fill(0);
+    D.lp.forEach(([i,j,q])=>{ drain[i]+=(M.Eelec+M.eps*Math.pow(dist(i,j),M.alpha))*q; if(j<n) drain[j]+=M.Erx*q; });
+    const life=M.E0/Math.max(...drain), level=drain.map(d=>1-d*.6*life/M.E0);  /* charge left at 60% of the lifetime */
 
-    /* ---- the network: nodes in mm, arcs directed from the first to the second */
-    const N={s:[134,190],a:[158,162],b:[160,214],c:[183,176],t:[198,202]};
-    const A=[['s','a'],['s','b'],['a','c'],['b','c'],['a','b'],['c','t'],['b','t']];
-    const R=3.2, onPath=new Set(['s-a','a-c','c-t']);
-    let arcs='', flow='';
-    A.forEach(([u,v])=>{ const [x0,y0]=N[u],[x1,y1]=N[v], d=Math.hypot(x1-x0,y1-y0), ux=(x1-x0)/d, uy=(y1-y0)/d;
-      const ax=x0+ux*R, ay=y0+uy*R, bx=x1-ux*(R+.6), by=y1-uy*(R+.6);
-      /* arrowhead: a small triangle at the head of the arc */
-      const hx=bx-ux*2.2, hy=by-uy*2.2, px=-uy*1.1, py=ux*1.1;
-      const head=`<path d="M${f(bx)} ${f(by)}L${f(hx+px)} ${f(hy+py)}L${f(hx-px)} ${f(hy-py)}Z"/>`;
-      const seg=`<line x1="${f(ax)}" y1="${f(ay)}" x2="${f(hx)}" y2="${f(hy)}"/>`;
-      if(onPath.has(u+'-'+v)) flow+=`<g stroke="#E0B070" fill="#E0B070" stroke-width=".7">${seg}${head}</g>`;
-      else arcs+=seg+head; });
-    const nodes=Object.keys(N).map(n=>`<circle cx="${N[n][0]}" cy="${N[n][1]}" r="${R}"/>`).join('');
-    const names=['s','t'].map(n=>`<text x="${N[n][0]}" y="${N[n][1]+1.25}">${n}</text>`).join('');
+    /* the other radio links in range, faint */
+    const used=new Set(D.lp.map(([i,j])=>i+'-'+j));
+    let radio='';
+    for(let i=0;i<=n;i++) for(let j=i+1;j<=n;j++)
+      if(dist(i,j)<=M.range && !used.has(i+'-'+j) && !used.has(j+'-'+i))
+        radio+=`<line x1="${f(X(P[i][0]))}" y1="${f(Y(P[i][1]))}" x2="${f(X(P[j][0]))}" y2="${f(Y(P[j][1]))}"/>`;
+    /* the LP links, wider where more packets flow, with one packet dot at the middle */
+    let flow='', dots='';
+    D.lp.forEach(([i,j,q])=>{ const x0=X(P[i][0]),y0=Y(P[i][1]),x1=X(P[j][0]),y1=Y(P[j][1]);
+      flow+=`<line x1="${f(x0)}" y1="${f(y0)}" x2="${f(x1)}" y2="${f(y1)}" stroke-width="${f(.3+.16*q)}" stroke-opacity="${f3(.45+.1*Math.min(q,4))}"/>`;
+      if(q>=.9) dots+=`<circle cx="${f((x0+x1)/2)}" cy="${f((y0+y1)/2)}" r=".75"/>`; });
+    /* the sensors: a ring, and a battery under it filled to the charge left */
+    let nodes='', bats='', fills='';
+    for(let i=0;i<n;i++){ const x=X(P[i][0]), y=Y(P[i][1]), bw=7, bh=2, bx=x-bw/2, by=y+4;
+      nodes+=`<circle cx="${f(x)}" cy="${f(y)}" r="2.3"/>`;
+      bats+=`<rect x="${f(bx)}" y="${f(by)}" width="${bw}" height="${bh}" rx=".3"/><rect x="${f(bx+bw)}" y="${f(by+.55)}" width=".5" height=".9"/>`;
+      fills+=`<rect x="${f(bx+.35)}" y="${f(by+.35)}" width="${f((bw-.7)*level[i])}" height="${f(bh-.7)}" fill="${level[i]>.5?'#8FD18A':'#E0B070'}"/>`; }
+    /* the base station: a mast with radio arcs either side of the tip */
+    const sx=X(D.sink[0]), sy=Y(D.sink[1]), tx=sx, ty=sy-4.2;
+    let arcs='';
+    for(const r of [3.2,5.6]){ const a=.32*Math.PI, c=Math.cos(a)*r, s=Math.sin(a)*r;
+      arcs+=`<path d="M${f(tx+c)} ${f(ty-s)}A${r} ${r} 0 0 1 ${f(tx+c)} ${f(ty+s)}M${f(tx-c)} ${f(ty-s)}A${r} ${r} 0 0 0 ${f(tx-c)} ${f(ty+s)}"/>`; }
+    const mast=`<path d="M${f(sx-3.2)} ${f(sy+5)}L${f(tx)} ${f(ty)}L${f(sx+3.2)} ${f(sy+5)}M${f(sx-1.9)} ${f(sy+1.4)}H${f(sx+1.9)}"/>${arcs}`;
 
     let grid='';
     for(let x=0;x<=210;x+=7.5) for(let y=0;y<297;y+=15)
@@ -75,20 +79,17 @@
     return `<svg class="cv-art" viewBox="0 0 210 297" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <defs>
 <radialGradient id="cv-bg" cx="55%" cy="70%" r="78%"><stop offset="0" stop-color="#15384F"/><stop offset=".55" stop-color="#0D2337"/><stop offset="1" stop-color="#07111C"/></radialGradient>
-<clipPath id="cv-lp"><rect x="${ox-6}" y="${f(Y(6.6))}" width="${f(k*8.6)}" height="${f(k*7.1)}"/></clipPath>
 </defs>
 <rect width="210" height="297" fill="url(#cv-bg)"/>
 <g stroke="#9FB6CC" stroke-width=".18">${grid}</g>
-<g stroke="#C9D4DE" stroke-opacity=".45" stroke-width=".3">${axes}</g>
-<polygon points="${region}" fill="#6FC3CF" fill-opacity=".12" stroke="#8AD6E0" stroke-width=".6" stroke-linejoin="round"/>
-<g stroke="#E0B070" clip-path="url(#cv-lp)">${iso}</g>
-<path d="${walk}" fill="none" stroke="#E09A6A" stroke-width=".7" stroke-linejoin="round"/>
-<g fill="#F2B48A">${dots}</g>
-<g stroke="#C9D4DE" stroke-opacity=".55" fill="#C9D4DE" fill-opacity=".55" stroke-width=".4">${arcs}</g>
-${flow}
-<path d="M186 220 C 190 206, 196 190, 204 184" fill="none" stroke="#C9D4DE" stroke-opacity=".6" stroke-width=".4" stroke-dasharray="1.2 1.2"/>
+<g stroke="#C9D4DE" stroke-opacity=".16" stroke-width=".3" stroke-dasharray="1 1.2">${radio}</g>
+<g stroke="#E0B070" stroke-linecap="round">${flow}</g>
+<g fill="#F2C98A">${dots}</g>
 <g fill="#07111C" stroke="#8AD6E0" stroke-width=".5">${nodes}</g>
-<g font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="3.4" fill="#C9D4DE" text-anchor="middle">${names}</g>
+<g fill="none" stroke="#C9D4DE" stroke-opacity=".6" stroke-width=".25">${bats}</g>
+<g>${fills}</g>
+<g fill="none" stroke="#E09A6A" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round">${mast}</g>
+<circle cx="${f(tx)}" cy="${f(ty)}" r="1" fill="#E09A6A"/>
 </svg>`;
   };
 
