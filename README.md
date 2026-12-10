@@ -17,6 +17,7 @@
   <img src="https://img.shields.io/badge/Pyodide-0b1220?style=for-the-badge&logo=python&logoColor=3776AB" alt="Pyodide">
   <img src="https://img.shields.io/badge/PuLP_%C2%B7_HiGHS-0b1220?style=for-the-badge&logo=python&logoColor=3776AB" alt="PuLP and HiGHS">
   <img src="https://img.shields.io/badge/Playwright-0b1220?style=for-the-badge&logo=playwright&logoColor=45BA4B" alt="Playwright">
+  <a href="https://optimization-for-communication-networks.huguryildiz.com/"><img src="https://img.shields.io/badge/optimization--for--communication--networks.huguryildiz.com-0b1220?style=for-the-badge&logo=vercel&logoColor=white" alt="Live site"></a>
 </p>
 
 <h3 align="center">
@@ -199,7 +200,7 @@ gives it in APA and BibTeX. In BibTeX:
   title        = {Optimization for Communication Networks: An Interactive Lecture Artifact},
   year         = {2026},
   version      = {0.1},
-  howpublished = {\url{https://optimization-for-communication-networks.huguryildiz.com}},
+  howpublished = {\url{https://optimization-for-communication-networks.huguryildiz.com/}},
   note         = {Source: \url{https://github.com/huguryildiz/optimization-for-communication-networks}}
 }
 ```
