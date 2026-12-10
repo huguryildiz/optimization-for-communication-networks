@@ -1,7 +1,7 @@
 /* ==========================================================================
    Module 8 laboratory, and the wireless data and drawings the module shares.
 
-   NET8 holds the energy model, the two networks of the module and pure
+   NET8 holds the energy models, the three networks of the module and pure
    drawing helpers. The scenes, the code pages, the practice questions and
    the laboratory all read it, so a number lives in one place. No answer is
    computed here at load time: every optimum a page states is a literal in
@@ -9,7 +9,7 @@
    (distances, energy model, objective) and solves it with SciPy (HiGHS).
    The JavaScript is never ported into the checks.
 
-   The energy model (written for the course, used on every page):
+   The energy model of SPOKE and RING (the laboratory and its checks):
      transmit one packet over distance d:  e_tx(d) = e_el + eps * d^alpha
      receive one packet:                    e_rx    = e_el
    with e_el = 5 uJ per packet, eps = 10 uJ per packet per unit distance^alpha
@@ -19,10 +19,12 @@
    costs 5. The sink is mains-powered: it spends nothing.
 
    The data of the module:
+     W19    the lecture network of the teaching scenes (described with its
+            data below): 19 nodes on three rings, energies in nJ.
      SPOKE  one spoke: a sink S, a relay A at distance 1 and a far node D at
-            distance 2, on one line. Arcs (A,S), (D,A), (D,S). Every worked
-            example of the module runs on it; each objective has a unique
-            optimum (literals in SPOKE.opt).
+            distance 2, on one line. Arcs (A,S), (D,A), (D,S). Each
+            objective has a unique optimum (literals in SPOKE.opt); the
+            laboratory's fixed cases are three copies of it.
      RING   the laboratory network: a sink S, an inner ring A, B, C at
             radius 1 and an outer ring D, E, F at radius 2, each outer node
             behind an inner one. A node may send only to a node nearer the
@@ -141,7 +143,112 @@ window.NET8 = (function(){
     return ax.svg();
   }
 
-  return { EM, etx, erx, SPOKE, RING, K, N, energy, fig, bars };
+  /* ---- the lecture network: 19 nodes on three rings --------------------
+     The teaching scenes run on it. Sink 1 at the centre; ring 1 (nodes
+     2-7, radius 1.2, angles 0+60k), ring 2 (8-13, radius 2.2, 30+60k) and
+     ring 3 (14-19, radius 3.2, 15+60k). An arc joins every ordered pair
+     within R = 1.5: 60 arcs, 30 two-way links of three lengths. Energies are
+     in nJ: e_tx = 50 + 0.01 d^2, e_rx = 50. Bandwidth B (packets a round)
+     comes in three tables, one per model family, in the order of ARCS:
+     total, min-max and lifetime use B1 (10-25), throughput B2 (1-2), hop
+     count B3 (3-5); the code a..p in B1 stands for 10..25. */
+  const W19 = (function(){
+    const EM19 = {eel:50, eps:0.01, alpha:2, R:1.5};
+    const POL = {}; POL[1] = [0, 0];
+    for(let k = 0; k < 6; k++){ POL[2 + k] = [1.2, 60*k]; POL[8 + k] = [2.2, 30 + 60*k]; POL[14 + k] = [3.2, 15 + 60*k]; }
+    /* exact position in distance units */
+    const xy = v => [POL[v][0]*Math.cos(POL[v][1]*Math.PI/180), POL[v][0]*Math.sin(POL[v][1]*Math.PI/180)];
+    const dist = (i, j) => { const p = xy(i), q = xy(j); return Math.hypot(p[0] - q[0], p[1] - q[1]); };
+    const V = Array.from({length:19}, (_, k) => k + 1);
+    /* every ordered pair within range, sorted by tail then head */
+    const ARCS = [];
+    V.forEach(i => V.forEach(j => { if(i !== j && dist(i, j) <= EM19.R + 1e-9) ARCS.push([i, j, dist(i, j)]); }));
+    const tab = (s, dec) => { const o = {}; ARCS.forEach((a, k) => { const c = s[k]; o[`${a[0]}-${a[1]}`] = dec ? c.charCodeAt(0) - 87 : +c; }); return o; };
+    const B1 = tab('cpocnkhknnhjemdnkbcbbjdljbdbgjefcbldchcbhgmnnefoddlcghbpkojf', true);
+    const B2 = tab('122122122212121221111212211112111121111111222112112111122221');
+    const B3 = tab('554533345335343435335335535345553534335354453353334435345553');
+    const etx19 = d => EM19.eel + EM19.eps*d*d;
+    const ring = v => v === 1 ? 0 : v <= 7 ? 1 : v <= 13 ? 2 : 3;
+    /* energy of each non-sink node under flows f {'i-j': packets} */
+    function energy19(f){
+      const E = {}; V.forEach(v => { if(v !== 1) E[v] = 0; });
+      ARCS.forEach(a => { const x = f[`${a[0]}-${a[1]}`] || 0; if(!x) return;
+        E[a[0]] += etx19(a[2])*x; if(a[1] !== 1) E[a[1]] += EM19.eel*x; });
+      return E;
+    }
+    /* the two ring-1 neighbours of each ring-2 node, and the ring-2 partner of each ring-3 node */
+    const up = v => ARCS.filter(a => a[0] === v && ring(a[1]) === ring(v) - 1).map(a => a[1]);
+    /* the balanced routing: ring 3 to its partner, each ring-2 node one
+       packet to each ring-1 neighbour, ring 1 straight to the sink. It is
+       optimal for least total, min-max and hop count. */
+    const BAL = {};
+    V.forEach(v => { if(ring(v) === 3) BAL[`${v}-${up(v)[0]}`] = 1;
+      if(ring(v) === 2) up(v).forEach(u => { BAL[`${v}-${u}`] = 1; });
+      if(ring(v) === 1) BAL[`${v}-1`] = 3; });
+    /* a routing of least total energy that loads nodes 2, 4 and 6: each
+       ring-2 node sends both its packets to its even ring-1 neighbour */
+    const HOT = {};
+    V.forEach(v => { if(ring(v) === 3) HOT[`${v}-${up(v)[0]}`] = 1;
+      if(ring(v) === 2) HOT[`${v}-${up(v).find(u => u % 2 === 0)}`] = 2;
+      if(ring(v) === 1) HOT[`${v}-1`] = v % 2 === 0 ? 5 : 1; });
+    /* the stated optima (nJ, rounds, packets a round); verify_m8.py re-solves each */
+    const OPT = {total:2700.553, minmax:250.0432, life:3999.309, thr:0.4545, hop:36, E0life:1e6, E0thr:150, E0hop:350};
+    return {EM:EM19, POL, xy, V, ARCS, B1, B2, B3, etx:etx19, ring, energy:energy19, up, BAL, HOT, OPT};
+  })();
+
+  /* The 19-node network on PLOT.graph. Every two-way link is one thin line;
+     an arc that carries flow is drawn over it, directed, thick and labelled
+     with its amount. o: {f, lab (arc key -> label), hi (arc keys in the
+     iterate role), cap (arc key -> label: an arc drawn in the constraint
+     role with its capacity), peak (ringed nodes), links (link key -> label),
+     w, h, aria}. */
+  function fig19(o = {}){
+    const C = PLOT.COL, G = W19, w = o.w || 640, h = o.h || 520, k = (Math.min(w, h)/2 - 30)/3.2;
+    const nodes = {}; G.V.forEach(v => { const p = G.xy(v); nodes[v] = [Math.round(w/2 + k*p[0]), Math.round(h/2 - k*p[1])]; });
+    const f = o.f || {}, cap = o.cap || {}, used = key => (f[key] || 0) > 1e-9 || key in cap, edges = [];
+    /* the links, once each */
+    G.ARCS.forEach(a => { if(a[0] > a[1]) return; const key = `${a[0]}-${a[1]}`, back = `${a[1]}-${a[0]}`;
+      if(used(key) || used(back)) return;
+      edges.push({u:String(a[0]), v:String(a[1]), dir:false, color:o.f ? C.muted : C.ink, width:o.f ? 1.3 : 1.8,
+        label:o.links ? (o.links[key] || null) : null, off:12, size:15}); });
+    /* the arcs with flow */
+    G.ARCS.forEach(a => { const key = `${a[0]}-${a[1]}`; if(!used(key)) return; const hi = (o.hi || []).includes(key);
+      /* a capacity shown on an arc: directed, in the constraint role, labelled */
+      if(key in cap){ edges.push({u:String(a[0]), v:String(a[1]), dir:true, color:C.constraint, lcolor:C.constraint, width:2.4,
+        label:cap[key], off:12, size:15}); return; }
+      edges.push({u:String(a[0]), v:String(a[1]), dir:true, color:hi ? C.iterate : C.flow, lcolor:hi ? C.iterate : C.flow,
+        width:hi ? 3.6 : 2.6, label:o.lab ? o.lab(key) : N(f[key]), off:12, size:15}); });
+    const N2 = {}; Object.keys(nodes).forEach(v => { N2[v] = nodes[v]; });
+    return PLOT.graph({w, h, r:19, nodes:N2, edges, ring:(o.peak || []).map(String), tags:o.tags,
+      aria:o.aria || 'Nineteen nodes: the sink 1 at the centre and three rings of six nodes around it'});
+  }
+
+  /* The energy of the 18 nodes as bars, grouped by ring. E: {node: nJ or uJ}.
+     o: {E0, peak (nodes outlined and marked), unit, ystep, dec, h, w, aria}.
+     Each value is written above its bar, rounded to dec decimals (default a
+     whole unit); the exact values
+     are in the text beside the figure. */
+  function bars19(E, o = {}){
+    const C = PLOT.COL, ks = W19.V.filter(v => v !== 1), n = ks.length;
+    const top = Math.max(o.E0 || 0, ...ks.map(k => E[k])), step = o.ystep || 100;
+    const ymax = Math.ceil(top*1.18/step)*step;
+    const ax = PLOT.Axes({w:o.w || 640, h:o.h || 300, xr:[0.3, n + 0.7], yr:[0, ymax], ystep:step,
+      xticksOverride:[], ylabel:`E_i\\ (${o.unit || '\\text{nJ}'})`, pad:{l:70, r:o.E0 != null ? 92 : 18, t:20, b:64}, zeroAxes:false, arrows:false});
+    const pk = new Set((o.peak || []).map(Number));
+    ks.forEach((k, i) => { const x = i + 1, v = E[k], p = pk.has(k);
+      ax.rect(x - 0.34, 0, x + 0.34, v, {fill:C.ruleStrong, stroke:p ? C.iterate : C.ink, width:p ? 3 : 1.2});
+      ax.note(x, v, o.dec != null ? v.toFixed(o.dec) : String(Math.round(v)), {tex:true, anchor:'middle', dy:-8, fs:13, color:p ? C.iterate : C.ink});
+      ax.note(x, 0, String(k), {tex:true, anchor:'middle', dy:22, fs:14, color:C.ink}); });
+    /* the ring of each group of six, under its node numbers */
+    [1, 2, 3].forEach(r => ax.note(6*r - 2.5, 0, `\\text{ring ${r}}`, {tex:true, anchor:'middle', dy:46, fs:15, color:C.ink}));
+    if(o.E0 != null){
+      ax.hline(o.E0, {color:C.constraint, dash:'8 5', width:2, opacity:1});
+      ax.note(n + 0.7, o.E0, `E_0=${o.E0lab || N(o.E0)}`, {tex:true, anchor:'start', dx:8, dy:5, fs:15, color:C.constraint});
+    }
+    return ax.svg();
+  }
+
+  return { EM, etx, erx, SPOKE, RING, K, N, energy, fig, bars, W19, fig19, bars19 };
 })();
 
 Object.assign(LABS, (function(){
@@ -270,7 +377,7 @@ Object.assign(LABS, (function(){
       `<button type="button" data-seg="${k}" data-val="${v}" aria-pressed="${String(st[k]) === v}">${t}</button>`).join('')}</div>`;
     root.innerHTML = M(`<div class="cols c-6-6" style="gap:40px">
       <div class="col stack"><div class="plots"></div>
-        <p class="small w8-hint">Thick arc: used, with its flow. Dashed arc: unused. Ringed node and bar marked max: peak energy.</p>
+        <p class="small w8-hint">This network has its own energy model: $e^{\\text{tx}}(d)=5+10\\,d^{\\alpha}$ and $e^{\\text{rx}}=5$, in $\\mu$J. Thick arc: used, with its flow. Dashed arc: unused. Ringed node and bar marked max: peak energy.</p>
         <div class="w8-twin-wrap"></div></div>
       <div class="col stack">
         ${seg('obj', Object.entries(OBJ).map(([k, o]) => [k, o.name]), 'Objective')}

@@ -232,6 +232,15 @@ body[data-pointer=laser] textarea{ user-select:text; -webkit-user-select:text; }
   border:1px solid var(--rule); border-radius:8px; background:var(--paper-2);
 }
 #board[data-over] canvas{ cursor:move !important; }
+/* the same glass over the slide: clear, with no paper to choose, and arrows to
+   move the slides. Closed, the writing is drawn in the stage and takes no clicks;
+   a phone has no stage to write on, and a printed page carries none of it */
+#board[data-glass]{ background:transparent !important; background-image:none !important; }
+#board[data-glass] [data-paper], #board[data-glass] .bd-paper,
+#board:not([data-glass]) [data-bd=prev], #board:not([data-glass]) [data-bd=next], #board:not([data-glass]) .bd-nav{ display:none; }
+#slide-ink{ position:absolute; left:0; top:0; display:none; pointer-events:none; z-index:30; }
+body[data-layout=phone] #slide-ink{ display:none !important; }
+@media print{ #slide-ink{ display:none !important; } }
 
 /* the teaching tools: the laser, its ink and the board. They need a mouse or a
    pen and a screen the class can see, so a phone drops them altogether. */
@@ -309,7 +318,7 @@ body[data-sidebar=off] #viewport{ --sbw:0px; }
 #appheader button:disabled:hover{ color:var(--muted); background:transparent; }
 #appheader button:has(svg){ display:inline-flex; align-items:center; gap:6px; }
 #appheader button svg{ display:block; width:16px; height:16px; flex:none; }
-/* the laser and the board add two tools to the bar; below this width their words would wrap */
+/* the laser, the pen and the board add three tools to the bar; below this width their words would wrap */
 @media (max-width:1340px){ #appheader button:has(svg) span{ display:none; } }
 #sbtoggle{ font-size:15px !important; line-height:1; padding:5px 9px !important; }
 
@@ -2317,6 +2326,7 @@ body[data-layout=phone] .lab .w8-seg button{ flex:1 1 40%; }
     <span class="sep"></span>
     <button id="btn-pointer" class="teach-only" data-act="pointer" title="Laser: off, the dot, the dot with ink (P) — T holds the ink until C clears it">Laser</button>
     <label id="trail-len" class="teach-only" title="How long the ink stays before it fades"><input id="trail-sec" type="range" min="1" max="15" step="1" value="1" aria-label="Ink duration in seconds"><output for="trail-sec">1 s</output></label>
+    <button id="btn-pen" class="teach-only" data-act="slide-ink" title="Write on the slide; the writing stays with it (A)">Pen</button>
     <button id="btn-board" class="teach-only" data-act="board" title="A blank board to write on (W)">Board</button>
     <span class="sep teach-only"></span>
     <button id="btn-theme" data-act="theme" title="Light / dark (D)">Light</button>
@@ -3893,7 +3903,12 @@ const APP = (() => {
 
   /* ---------- initialisation ---------- */
   function init({scenes, modules, chapters, render}){
-    SCENES = scenes; MODULES = modules; CHAPTERS = chapters || []; onRender = render;
+    SCENES = scenes; MODULES = modules; CHAPTERS = chapters || [];
+    /* every render is followed by the writing that belongs to the scene shown */
+    onRender = () => { render(); board.turn(); };
+    /* a practice question's pager and its solution redraw the scene by themselves */
+    const host = document.getElementById('scene-host');
+    if(host && window.MutationObserver) new MutationObserver(()=>board.turn()).observe(host, { childList:true });
     const saved = store.read();
     Object.assign(state, {
       mode: 'lecture',
@@ -4194,7 +4209,18 @@ const APP = (() => {
      ink, not the colour, so the board redraws in the other theme's inks.
      Points are carried into the canvas through its own box, as the laser's
      are, and the canvas takes every touch, so the page under it never scrolls
-     and the browser never reads a pencil's tap or stroke as a gesture. */
+     and the browser never reads a pencil's tap or stroke as a gesture.
+     The same glass also lies over the slide itself, opened with A or the Pen
+     button. Then it is clear, so the slide shows through, and the paper is
+     fixed to the stage: strokes are kept in the stage's own 1920-wide units,
+     follow it when the window is resized, and have no paper of their own to
+     drag or zoom. Each scene keeps its own writing and its own Undo. The keys
+     and the arrows in the tool row that move the slides still move them while
+     it is open, and the writing of the scene arrived at comes up. Closed, the
+     writing stays on its slide, drawn on a canvas inside the stage that takes
+     no clicks, until it is cleared or the page is reloaded. A finger writes
+     only until a pen has touched the glass, and then rests. What Copy keeps is
+     shared with the board, so strokes can be carried between the two. */
   const board = (() => {
     const INKS = [['ink','--ink','Black'],['red','--sig-err','Red'],['blue','--slate','Blue'],['green','--sig-out','Green']];
     const WIDTHS = [[2,'Fine'],[3.4,'Medium'],[6.5,'Bold']];
@@ -4218,6 +4244,27 @@ const APP = (() => {
     const ZMIN = 0.25, ZMAX = 4;
     let ox=0, oy=0, zm=1, pox=0, poy=0, pzm=1, gest=null;
     const fing = new Map();
+    /* writing on the slide: whether the glass lies over the slide, the scene it
+       is on, each scene's strokes and Undo, the board's own, the board's view
+       while the slide has the glass, and the canvas in the stage that shows a
+       scene's writing while the glass is closed */
+    let glass=false, sid=null, bview={ ox:0, oy:0, zm:1 }, sk=null, skx=null;
+    const pages = new Map(), paper = { s:[], u:[] };
+    /* the page the writing belongs to: the scene, and on a practice page the question shown */
+    const here = () => { const s = SCENES[state.i]; if(!s) return '';
+      return document.querySelector('#scene-host .dr-page') ? s.id+'#'+(state.drillPage[s.module]|0) : s.id; };
+    function page(){ if(!glass) return paper; if(!pages.has(sid)) pages.set(sid, { s:[], u:[] }); return pages.get(sid); }
+    function stash(){ const p = page(); p.s = strokes; p.u = past; }
+    function load(){ const p = page(); strokes = p.s; past = p.u; }
+    /* A practice question scrolls inside its own page, so the writing on it is
+       kept in the page's scrolled units and moves with the question */
+    const scrolled = st => { const d = st.querySelector('.dr-page'); return d ? d.scrollTop : 0; };
+    /* over the slide the paper is the stage: one stage unit is zm glass pixels */
+    function onStage(){
+      const st = document.getElementById('stage'); if(!st || !cv) return;
+      const r = st.getBoundingClientRect(), c = cv.getBoundingClientRect(), f = c.width ? W/c.width : 1;
+      zm = (r.width/(st.offsetWidth||1920))*f || 1; ox = -(r.left-c.left)*f/zm; oy = -(r.top-c.top)*f/zm + scrolled(st);
+    }
     function size(){
       const de = document.documentElement, w = de.clientWidth, h = de.clientHeight;
       const k = Math.min(window.devicePixelRatio||1, 3);
@@ -4245,23 +4292,49 @@ const APP = (() => {
       raf = 0;
       cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,cv.width,cv.height);
       cx.setTransform(dpr*zm,0,0,dpr*zm,-ox*dpr*zm,-oy*dpr*zm);
-      cx.lineCap='round'; cx.lineJoin='round';
-      const css = getComputedStyle(el), col = {};
-      INKS.forEach(([k,v])=>{ col[k] = css.getPropertyValue(v).trim(); });
-      for(const s of strokes){
-        const p = s.p;
-        cx.strokeStyle = cx.fillStyle = col[s.c]; cx.lineWidth = s.w;
-        if(p.length===1){ cx.beginPath(); cx.arc(p[0].x,p[0].y,s.w/2,0,Math.PI*2); cx.fill(); continue; }
-        cx.beginPath(); cx.moveTo(p[0].x,p[0].y);
-        for(let k=1;k<p.length-1;k++) cx.quadraticCurveTo(p[k].x,p[k].y,(p[k].x+p[k+1].x)/2,(p[k].y+p[k+1].y)/2);
-        cx.lineTo(p[p.length-1].x,p[p.length-1].y); cx.stroke();
-      }
+      const css = getComputedStyle(el);
+      strokeAll(cx, strokes, css);
       cx.strokeStyle = css.getPropertyValue('--graphite').trim(); cx.lineWidth = 1.2/zm; cx.setLineDash([5/zm,4/zm]);
       if(lasso){ cx.beginPath(); lasso.forEach((q,k)=>k ? cx.lineTo(q.x,q.y) : cx.moveTo(q.x,q.y)); if(lasso.length>2) cx.closePath(); cx.stroke(); }
       if(sel.length){ const b = box(sel); cx.strokeRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0); }
       cx.setLineDash([]);
       menu();
     }
+    /* strokes drawn into a context already set to paper units, in the theme's inks */
+    function strokeAll(c, ss, css){
+      const col = {};
+      INKS.forEach(([k,v])=>{ col[k] = css.getPropertyValue(v).trim(); });
+      c.lineCap='round'; c.lineJoin='round';
+      for(const s of ss){
+        const p = s.p;
+        c.strokeStyle = c.fillStyle = col[s.c]; c.lineWidth = s.w;
+        if(p.length===1){ c.beginPath(); c.arc(p[0].x,p[0].y,s.w/2,0,Math.PI*2); c.fill(); continue; }
+        c.beginPath(); c.moveTo(p[0].x,p[0].y);
+        for(let k=1;k<p.length-1;k++) c.quadraticCurveTo(p[k].x,p[k].y,(p[k].x+p[k+1].x)/2,(p[k].y+p[k+1].y)/2);
+        c.lineTo(p[p.length-1].x,p[p.length-1].y); c.stroke();
+      }
+    }
+    /* a scene's writing on the stage while the glass is closed, sharp at the
+       size the stage is shown; nothing is drawn, and nothing kept, for an empty page */
+    function paint(){
+      const st = document.getElementById('stage'); if(!st) return;
+      const p = pages.get(here()), ss = (p && !(open && glass) && state.layout!=='phone') ? p.s : [];
+      if(!ss.length){ if(sk) sk.style.display = 'none'; return; }
+      if(!sk){ sk = document.createElement('canvas'); sk.id = 'slide-ink'; sk.setAttribute('aria-hidden','true'); skx = sk.getContext('2d'); }
+      if(sk.parentNode!==st) st.appendChild(sk);
+      const w = st.offsetWidth||1920, h = st.offsetHeight||1080;
+      const k = Math.min(3, Math.max(1, (parseFloat(st.dataset.k)||1)*(window.devicePixelRatio||1)));
+      sk.style.display = 'block'; sk.style.width = w+'px'; sk.style.height = h+'px';
+      /* the backing store is reallocated only when its size changes, so a scroll just redraws */
+      if(sk.width!==Math.round(w*k) || sk.height!==Math.round(h*k)){ sk.width = Math.round(w*k); sk.height = Math.round(h*k); }
+      skx.setTransform(1,0,0,1,0,0); skx.clearRect(0,0,sk.width,sk.height);
+      skx.setTransform(k,0,0,k,0,-scrolled(st)*k); strokeAll(skx, ss, getComputedStyle(sk));
+    }
+    let sraf = 0;
+    document.addEventListener('scroll', e=>{
+      if(sraf || !(e.target.classList && e.target.classList.contains('dr-page'))) return;
+      sraf = requestAnimationFrame(()=>{ sraf = 0; paint(); });
+    }, true);
     /* the box round some strokes, with a margin, and whether q lies in it or in the loop */
     function box(ss){
       let x0=Infinity, y0=Infinity, x1=-Infinity, y1=-Infinity;
@@ -4342,7 +4415,9 @@ const APP = (() => {
     function down(e){
       if(e.pointerType==='touch'){
         if(id!==null && kind!=='touch') return;               /* a palm beside the writing pen */
-        if(pen || tool==='laser' || tool==='select' || fing.size || id!==null){
+        /* over the slide there is no paper to drag: a finger after a pen is a palm, and a second finger rests */
+        if(glass){ if(pen || tool==='laser' || id!==null){ e.preventDefault(); return; } }
+        else if(pen || tool==='laser' || tool==='select' || fing.size || id!==null){
           e.preventDefault();
           /* a second finger turns the first one's stroke into a drag */
           if(id!==null){ fing.set(id, null); strokes = past.pop(); id = null; cur = null; erasing = false; ring.style.display = 'none'; tick(); }
@@ -4373,7 +4448,8 @@ const APP = (() => {
       }
       save();
       if(tool==='erase' || e.button===5){ erasing = true; cut = false; rub(at(e)); }
-      else { cur = { c:ink, w:width, p:[at(e)] }; strokes = strokes.concat([cur]); tick(); }
+      /* over the slide a line is as wide on the glass as on the board, and then grows and shrinks with the stage */
+      else { cur = { c:ink, w:glass ? width/zm : width, p:[at(e)] }; strokes = strokes.concat([cur]); tick(); }
     }
     function move(e){
       if(fing.has(e.pointerId)){
@@ -4466,10 +4542,13 @@ const APP = (() => {
         + RUBS.map(([r,n])=>'<button data-rub="'+r+'" title="'+n+' eraser: removes whole strokes" aria-label="'+n+' eraser"><u style="width:'+(8+r*0.35)+'px;height:'+(8+r*0.35)+'px"></u></button>').join('')
         + sep
         + PAPERS.map(([k,n,d])=>'<button data-paper="'+k+'" title="'+n+'" aria-label="'+n+'">'+svg(d)+'</button>').join('')
-        + sep
+        + '<span class="bd-sep bd-paper"></span>'
+        + '<button data-bd="prev" title="Previous (←)" aria-label="Previous">'+svg('<path d="M15 5l-7 7 7 7"/>')+'</button>'
+        + '<button data-bd="next" title="Next (→)" aria-label="Next">'+svg('<path d="M9 5l7 7-7 7"/>')+'</button>'
+        + '<span class="bd-sep bd-nav"></span>'
         + '<button data-bd="undo" title="Undo (Z)">Undo</button>'
-        + '<button data-bd="clear" title="Clear the board (C)">Clear</button>'
-        + '<button data-act="board" title="Close the board (W or Esc)">Close</button></div>'
+        + '<button data-bd="clear" title="Clear (C)">Clear</button>'
+        + '<button data-bd="close" title="Close (Esc)">Close</button></div>'
         + '<div class="bd-menu"><button data-sel="cut" title="Cut (Ctrl or Cmd X)">Cut</button><button data-sel="copy" title="Copy (Ctrl or Cmd C)">Copy</button>'
         + '<button data-sel="paste" title="Paste (Ctrl or Cmd V)">Paste</button><button data-sel="del" title="Delete (Delete)">Delete</button></div>';
       document.body.appendChild(el);
@@ -4486,6 +4565,7 @@ const APP = (() => {
       cv.addEventListener('touchmove',hold,{passive:false});
       cv.addEventListener('wheel', e=>{
         e.preventDefault();
+        if(glass) return;                                     /* the slide's paper does not move */
         const k = e.deltaMode===1 ? 32 : 1;
         if(e.ctrlKey){ const q = scr(e); zoomAt(Math.exp(-e.deltaY*k*0.01), q.x, q.y); return; }   /* a trackpad pinch */
         ox += e.deltaX*k/zm; oy += e.deltaY*k/zm; place();
@@ -4499,32 +4579,67 @@ const APP = (() => {
         else if(b.dataset.paper){ state.paper = b.dataset.paper; persist(); mark(); }
         else if(b.dataset.bd==='undo') undo();
         else if(b.dataset.bd==='clear') clear();
+        else if(b.dataset.bd==='close') hide();
+        else if(b.dataset.bd==='prev') prev();
+        else if(b.dataset.bd==='next') next();
         else if(b.dataset.sel) ({ cut:cutSel, copy:copySel, paste:pasteSel, del:delSel })[b.dataset.sel]();
       });
     }
-    function refit(){ if(open){ size(); tick(); } }
-    function show(){
+    function refit(){ if(open){ size(); if(glass) onStage(); tick(); } }
+    /* the glass goes over the slide (g) or becomes the board; each keeps its own
+       strokes and Undo, and the board its own view of the paper */
+    function setGlass(g){
+      stash();
+      if(!glass) bview = { ox, oy, zm };
+      glass = g; sid = g ? here() : null;
+      load();
+      if(glass) onStage(); else ({ ox, oy, zm } = bview);
+      id = null; cur = null; erasing = false; fing.clear(); gest = null;
+      mode = ''; lasso = null; moved = false; sel = []; spot = null;
+      el.toggleAttribute('data-glass', glass);
+      cv.setAttribute('aria-label', glass ? 'Writing on the slide' : 'Board');
+      if(!glass) place();
+      mark(); paint(); tick();
+    }
+    function show(g){
       if(!el) build();
+      if(open){ if(glass===g) hide(); else setGlass(g); return; }
       open = true;
       el.style.display = 'block';
       if(TOP){ try{ el.showPopover(); }catch(_){} }
+      size(); setGlass(g);
       use(tool);
-      size(); draw();
+      draw();
       window.addEventListener('resize',refit);
     }
     function hide(){
+      stash();
       open = false; id = null; cur = null; erasing = false; fing.clear(); gest = null;
       mode = ''; lasso = null; moved = false; sel = []; spot = null;
       window.removeEventListener('resize',refit);
       if(TOP){ try{ el.hidePopover(); }catch(_){} }
       el.style.display = 'none';
       laser.clear(); laser.sync();
+      paint();
+    }
+    /* after every render: a new scene brings its own writing to the glass, and
+       the stage shows the writing of the scene now on it */
+    function turn(){
+      if(open && glass && here()!==sid){
+        stash(); sid = here(); load();
+        id = null; cur = null; erasing = false; mode = ''; lasso = null; moved = false; sel = []; spot = null;
+      }
+      requestAnimationFrame(()=>{ if(open && glass){ onStage(); tick(); } paint(); });
     }
     function undo(){ if(past.length){ strokes = past.pop(); sel = []; spot = null; tick(); } }
     function clear(){ if(strokes.length){ save(); strokes = []; sel = []; spot = null; tick(); } }
     function deselect(){ if(!sel.length && !spot) return false; sel = []; spot = null; tick(); return true; }
     return { isOpen:()=>open, lasering:()=>open && tool==='laser',
-             toggle(){ open ? hide() : show(); }, close(){ if(open) hide(); }, undo, clear,
+             onSlide:()=>open && glass,
+             toggle(){ show(false); },
+             /* a phone has no stage to write on: there the key only closes the glass */
+             slide(){ if(state.layout!=='phone') show(true); else if(open && glass) hide(); },
+             close(){ if(open) hide(); }, turn, undo, clear,
              cut:cutSel, copy:copySel, paste:pasteSel, del:delSel, deselect };
   })();
 
@@ -4572,7 +4687,8 @@ const APP = (() => {
     const onLayout = () => {
       const L = layoutNow();
       if(L === state.layout) return;
-      if(L === 'phone'){ if(railRoom()) state.rail = state.sidebar; state.sidebar = 'off'; }
+      /* the glass over the slide has no stage to lie on in the column */
+      if(L === 'phone'){ if(railRoom()) state.rail = state.sidebar; state.sidebar = 'off'; if(board.onSlide()) board.close(); }
       else state.sidebar = railRoom() ? (state.rail || 'on') : 'off';
       state.layout = L;
       applyBodyFlags(); relayoutChrome();
@@ -4655,8 +4771,10 @@ const APP = (() => {
     document.addEventListener('keydown', e=>{
       const tag=(e.target.tagName||'').toLowerCase();
       const typing = tag==='input'||tag==='textarea';
-      /* the board takes the keyboard while it is open: the slides under it stay put */
-      if(board.isOpen()){
+      /* the board takes the keyboard while it is open: the slides under it stay
+         put, except that writing on the slide lets the keys that move them through */
+      const NAV = ['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','PageUp','PageDown',' ','Home','End'];
+      if(board.isOpen() && !(board.onSlide() && NAV.includes(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey)){
         if(e.metaKey||e.ctrlKey||e.altKey){
           const k = e.key.toLowerCase(), f = { x:board.cut, c:board.copy, v:board.paste }[k];
           if(k==='z' && !e.shiftKey){ e.preventDefault(); board.undo(); }
@@ -4664,7 +4782,8 @@ const APP = (() => {
           return;
         }
         if(e.key==='Escape'){ if(!board.deselect()) board.close(); }
-        else if(e.key==='w'||e.key==='W') board.close();
+        else if(e.key==='w'||e.key==='W') board.toggle();
+        else if(e.key==='a'||e.key==='A') board.slide();
         else if(e.key==='Delete'||e.key==='Backspace') board.del();
         else if(e.key==='c'||e.key==='C') board.clear();
         else if(e.key==='z'||e.key==='Z') board.undo();
@@ -4691,6 +4810,7 @@ const APP = (() => {
         case 't': case 'T': toggleTrail(); break;
         case 'c': case 'C': laser.clear(); break;
         case 'w': case 'W': e.preventDefault(); closeAll(); board.toggle(); break;
+        case 'a': case 'A': e.preventDefault(); closeAll(); board.slide(); break;
       }
     });
   }
@@ -4826,6 +4946,7 @@ const APP = (() => {
       else if(a==='pointer') togglePointer();
       else if(a==='trail') toggleTrail();
       else if(a==='board') board.toggle();
+      else if(a==='slide-ink'){ closeAll(); board.slide(); }
       else if(a==='goto'){ goId(t.dataset.id, parseInt(t.dataset.step||'0',10));
         /* a drawer has done its job once a scene is chosen */
         if(state.layout==='phone' && state.sidebar==='on') toggleSidebar(); }
@@ -7064,6 +7185,7 @@ def _ss_figs():
     arrow:    '<path d="M5 3l14 7.5-6.2 1.7L10 18.5z"/>',
     laserdot: '<circle cx="12" cy="12" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="6.5"/>',
     laserink: '<path d="M3 20c3-1 4-5 7-5s3 3 6 2" stroke-dasharray="2 2.5"/><circle cx="17" cy="7" r="2.2" fill="currentColor"/><circle cx="17" cy="7" r="6"/>',
+    pen:      '<path d="M4 20l1.2-4.4L15.6 5.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.4 18.8z"/><path d="M13.5 7.3l3.2 3.2"/>',
     board:    '<rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21l4-4 4 4M7 11c1.5-2 3 2 4.5 0s3-2 4.5 0"/>',
     sun:      '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     moon:     '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
@@ -7100,6 +7222,7 @@ def _ss_figs():
     const tl=document.getElementById('trail-sec'); if(tl){ tl.value=S.trailSec;
       tl.disabled = !ink || S.trail!=='fade';
       tl.nextElementSibling.textContent = S.trailSec+' s'; }
+    const bw=document.getElementById('btn-pen'); if(bw) tb(bw, false, 'pen', 'Pen');
     const bb=document.getElementById('btn-board'); if(bb) tb(bb, false, 'board', 'Board');
     APP.buildMap();
     APP.buildSidebar();
@@ -9419,7 +9542,7 @@ Object.assign(LABS, (function(){
 /* ==========================================================================
    Module 8 laboratory, and the wireless data and drawings the module shares.
 
-   NET8 holds the energy model, the two networks of the module and pure
+   NET8 holds the energy models, the three networks of the module and pure
    drawing helpers. The scenes, the code pages, the practice questions and
    the laboratory all read it, so a number lives in one place. No answer is
    computed here at load time: every optimum a page states is a literal in
@@ -9427,7 +9550,7 @@ Object.assign(LABS, (function(){
    (distances, energy model, objective) and solves it with SciPy (HiGHS).
    The JavaScript is never ported into the checks.
 
-   The energy model (written for the course, used on every page):
+   The energy model of SPOKE and RING (the laboratory and its checks):
      transmit one packet over distance d:  e_tx(d) = e_el + eps * d^alpha
      receive one packet:                    e_rx    = e_el
    with e_el = 5 uJ per packet, eps = 10 uJ per packet per unit distance^alpha
@@ -9437,10 +9560,12 @@ Object.assign(LABS, (function(){
    costs 5. The sink is mains-powered: it spends nothing.
 
    The data of the module:
+     W19    the lecture network of the teaching scenes (described with its
+            data below): 19 nodes on three rings, energies in nJ.
      SPOKE  one spoke: a sink S, a relay A at distance 1 and a far node D at
-            distance 2, on one line. Arcs (A,S), (D,A), (D,S). Every worked
-            example of the module runs on it; each objective has a unique
-            optimum (literals in SPOKE.opt).
+            distance 2, on one line. Arcs (A,S), (D,A), (D,S). Each
+            objective has a unique optimum (literals in SPOKE.opt); the
+            laboratory's fixed cases are three copies of it.
      RING   the laboratory network: a sink S, an inner ring A, B, C at
             radius 1 and an outer ring D, E, F at radius 2, each outer node
             behind an inner one. A node may send only to a node nearer the
@@ -9559,7 +9684,112 @@ window.NET8 = (function(){
     return ax.svg();
   }
 
-  return { EM, etx, erx, SPOKE, RING, K, N, energy, fig, bars };
+  /* ---- the lecture network: 19 nodes on three rings --------------------
+     The teaching scenes run on it. Sink 1 at the centre; ring 1 (nodes
+     2-7, radius 1.2, angles 0+60k), ring 2 (8-13, radius 2.2, 30+60k) and
+     ring 3 (14-19, radius 3.2, 15+60k). An arc joins every ordered pair
+     within R = 1.5: 60 arcs, 30 two-way links of three lengths. Energies are
+     in nJ: e_tx = 50 + 0.01 d^2, e_rx = 50. Bandwidth B (packets a round)
+     comes in three tables, one per model family, in the order of ARCS:
+     total, min-max and lifetime use B1 (10-25), throughput B2 (1-2), hop
+     count B3 (3-5); the code a..p in B1 stands for 10..25. */
+  const W19 = (function(){
+    const EM19 = {eel:50, eps:0.01, alpha:2, R:1.5};
+    const POL = {}; POL[1] = [0, 0];
+    for(let k = 0; k < 6; k++){ POL[2 + k] = [1.2, 60*k]; POL[8 + k] = [2.2, 30 + 60*k]; POL[14 + k] = [3.2, 15 + 60*k]; }
+    /* exact position in distance units */
+    const xy = v => [POL[v][0]*Math.cos(POL[v][1]*Math.PI/180), POL[v][0]*Math.sin(POL[v][1]*Math.PI/180)];
+    const dist = (i, j) => { const p = xy(i), q = xy(j); return Math.hypot(p[0] - q[0], p[1] - q[1]); };
+    const V = Array.from({length:19}, (_, k) => k + 1);
+    /* every ordered pair within range, sorted by tail then head */
+    const ARCS = [];
+    V.forEach(i => V.forEach(j => { if(i !== j && dist(i, j) <= EM19.R + 1e-9) ARCS.push([i, j, dist(i, j)]); }));
+    const tab = (s, dec) => { const o = {}; ARCS.forEach((a, k) => { const c = s[k]; o[`${a[0]}-${a[1]}`] = dec ? c.charCodeAt(0) - 87 : +c; }); return o; };
+    const B1 = tab('cpocnkhknnhjemdnkbcbbjdljbdbgjefcbldchcbhgmnnefoddlcghbpkojf', true);
+    const B2 = tab('122122122212121221111212211112111121111111222112112111122221');
+    const B3 = tab('554533345335343435335335535345553534335354453353334435345553');
+    const etx19 = d => EM19.eel + EM19.eps*d*d;
+    const ring = v => v === 1 ? 0 : v <= 7 ? 1 : v <= 13 ? 2 : 3;
+    /* energy of each non-sink node under flows f {'i-j': packets} */
+    function energy19(f){
+      const E = {}; V.forEach(v => { if(v !== 1) E[v] = 0; });
+      ARCS.forEach(a => { const x = f[`${a[0]}-${a[1]}`] || 0; if(!x) return;
+        E[a[0]] += etx19(a[2])*x; if(a[1] !== 1) E[a[1]] += EM19.eel*x; });
+      return E;
+    }
+    /* the two ring-1 neighbours of each ring-2 node, and the ring-2 partner of each ring-3 node */
+    const up = v => ARCS.filter(a => a[0] === v && ring(a[1]) === ring(v) - 1).map(a => a[1]);
+    /* the balanced routing: ring 3 to its partner, each ring-2 node one
+       packet to each ring-1 neighbour, ring 1 straight to the sink. It is
+       optimal for least total, min-max and hop count. */
+    const BAL = {};
+    V.forEach(v => { if(ring(v) === 3) BAL[`${v}-${up(v)[0]}`] = 1;
+      if(ring(v) === 2) up(v).forEach(u => { BAL[`${v}-${u}`] = 1; });
+      if(ring(v) === 1) BAL[`${v}-1`] = 3; });
+    /* a routing of least total energy that loads nodes 2, 4 and 6: each
+       ring-2 node sends both its packets to its even ring-1 neighbour */
+    const HOT = {};
+    V.forEach(v => { if(ring(v) === 3) HOT[`${v}-${up(v)[0]}`] = 1;
+      if(ring(v) === 2) HOT[`${v}-${up(v).find(u => u % 2 === 0)}`] = 2;
+      if(ring(v) === 1) HOT[`${v}-1`] = v % 2 === 0 ? 5 : 1; });
+    /* the stated optima (nJ, rounds, packets a round); verify_m8.py re-solves each */
+    const OPT = {total:2700.553, minmax:250.0432, life:3999.309, thr:0.4545, hop:36, E0life:1e6, E0thr:150, E0hop:350};
+    return {EM:EM19, POL, xy, V, ARCS, B1, B2, B3, etx:etx19, ring, energy:energy19, up, BAL, HOT, OPT};
+  })();
+
+  /* The 19-node network on PLOT.graph. Every two-way link is one thin line;
+     an arc that carries flow is drawn over it, directed, thick and labelled
+     with its amount. o: {f, lab (arc key -> label), hi (arc keys in the
+     iterate role), cap (arc key -> label: an arc drawn in the constraint
+     role with its capacity), peak (ringed nodes), links (link key -> label),
+     w, h, aria}. */
+  function fig19(o = {}){
+    const C = PLOT.COL, G = W19, w = o.w || 640, h = o.h || 520, k = (Math.min(w, h)/2 - 30)/3.2;
+    const nodes = {}; G.V.forEach(v => { const p = G.xy(v); nodes[v] = [Math.round(w/2 + k*p[0]), Math.round(h/2 - k*p[1])]; });
+    const f = o.f || {}, cap = o.cap || {}, used = key => (f[key] || 0) > 1e-9 || key in cap, edges = [];
+    /* the links, once each */
+    G.ARCS.forEach(a => { if(a[0] > a[1]) return; const key = `${a[0]}-${a[1]}`, back = `${a[1]}-${a[0]}`;
+      if(used(key) || used(back)) return;
+      edges.push({u:String(a[0]), v:String(a[1]), dir:false, color:o.f ? C.muted : C.ink, width:o.f ? 1.3 : 1.8,
+        label:o.links ? (o.links[key] || null) : null, off:12, size:15}); });
+    /* the arcs with flow */
+    G.ARCS.forEach(a => { const key = `${a[0]}-${a[1]}`; if(!used(key)) return; const hi = (o.hi || []).includes(key);
+      /* a capacity shown on an arc: directed, in the constraint role, labelled */
+      if(key in cap){ edges.push({u:String(a[0]), v:String(a[1]), dir:true, color:C.constraint, lcolor:C.constraint, width:2.4,
+        label:cap[key], off:12, size:15}); return; }
+      edges.push({u:String(a[0]), v:String(a[1]), dir:true, color:hi ? C.iterate : C.flow, lcolor:hi ? C.iterate : C.flow,
+        width:hi ? 3.6 : 2.6, label:o.lab ? o.lab(key) : N(f[key]), off:12, size:15}); });
+    const N2 = {}; Object.keys(nodes).forEach(v => { N2[v] = nodes[v]; });
+    return PLOT.graph({w, h, r:19, nodes:N2, edges, ring:(o.peak || []).map(String), tags:o.tags,
+      aria:o.aria || 'Nineteen nodes: the sink 1 at the centre and three rings of six nodes around it'});
+  }
+
+  /* The energy of the 18 nodes as bars, grouped by ring. E: {node: nJ or uJ}.
+     o: {E0, peak (nodes outlined and marked), unit, ystep, dec, h, w, aria}.
+     Each value is written above its bar, rounded to dec decimals (default a
+     whole unit); the exact values
+     are in the text beside the figure. */
+  function bars19(E, o = {}){
+    const C = PLOT.COL, ks = W19.V.filter(v => v !== 1), n = ks.length;
+    const top = Math.max(o.E0 || 0, ...ks.map(k => E[k])), step = o.ystep || 100;
+    const ymax = Math.ceil(top*1.18/step)*step;
+    const ax = PLOT.Axes({w:o.w || 640, h:o.h || 300, xr:[0.3, n + 0.7], yr:[0, ymax], ystep:step,
+      xticksOverride:[], ylabel:`E_i\\ (${o.unit || '\\text{nJ}'})`, pad:{l:70, r:o.E0 != null ? 92 : 18, t:20, b:64}, zeroAxes:false, arrows:false});
+    const pk = new Set((o.peak || []).map(Number));
+    ks.forEach((k, i) => { const x = i + 1, v = E[k], p = pk.has(k);
+      ax.rect(x - 0.34, 0, x + 0.34, v, {fill:C.ruleStrong, stroke:p ? C.iterate : C.ink, width:p ? 3 : 1.2});
+      ax.note(x, v, o.dec != null ? v.toFixed(o.dec) : String(Math.round(v)), {tex:true, anchor:'middle', dy:-8, fs:13, color:p ? C.iterate : C.ink});
+      ax.note(x, 0, String(k), {tex:true, anchor:'middle', dy:22, fs:14, color:C.ink}); });
+    /* the ring of each group of six, under its node numbers */
+    [1, 2, 3].forEach(r => ax.note(6*r - 2.5, 0, `\\text{ring ${r}}`, {tex:true, anchor:'middle', dy:46, fs:15, color:C.ink}));
+    if(o.E0 != null){
+      ax.hline(o.E0, {color:C.constraint, dash:'8 5', width:2, opacity:1});
+      ax.note(n + 0.7, o.E0, `E_0=${o.E0lab || N(o.E0)}`, {tex:true, anchor:'start', dx:8, dy:5, fs:15, color:C.constraint});
+    }
+    return ax.svg();
+  }
+
+  return { EM, etx, erx, SPOKE, RING, K, N, energy, fig, bars, W19, fig19, bars19 };
 })();
 
 Object.assign(LABS, (function(){
@@ -9688,7 +9918,7 @@ Object.assign(LABS, (function(){
       `<button type="button" data-seg="${k}" data-val="${v}" aria-pressed="${String(st[k]) === v}">${t}</button>`).join('')}</div>`;
     root.innerHTML = M(`<div class="cols c-6-6" style="gap:40px">
       <div class="col stack"><div class="plots"></div>
-        <p class="small w8-hint">Thick arc: used, with its flow. Dashed arc: unused. Ringed node and bar marked max: peak energy.</p>
+        <p class="small w8-hint">This network has its own energy model: $e^{\\text{tx}}(d)=5+10\\,d^{\\alpha}$ and $e^{\\text{rx}}=5$, in $\\mu$J. Thick arc: used, with its flow. Dashed arc: unused. Ringed node and bar marked max: peak energy.</p>
         <div class="w8-twin-wrap"></div></div>
       <div class="col stack">
         ${seg('obj', Object.entries(OBJ).map(([k, o]) => [k, o.name]), 'Objective')}
@@ -12142,472 +12372,573 @@ print("weight:", pulp.value(prob.objective))`}
    Code for Module 8: wireless routing models in Python.
    One entry a program, keyed by a short name. A program states the
    section's model in PuLP, solves it with HiGHS (pulp.HiGHS(msg=False,
-   threads=1)), and prints the numbers the section computes. The data are
-   the module's own: the energy model e_tx(d) = 5 + 10 d^alpha, e_rx = 5
-   (uJ), the spoke S, A, D and the two-ring network of the laboratory.
+   threads=1)), and prints the numbers the section computes. Every program
+   builds the network of the teaching scenes in code: the sink 1 at the
+   origin and three rings of six nodes (radius 1.2, 2.2, 3.2; first angle
+   0, 30, 15 degrees, then every 60), an arc for every ordered pair within
+   R_max = 1.5, 60 arcs sorted by tail and head. Energies are in nJ:
+   e_tx = 50 + 0.01 d^2, e_rx = 50, and the sink spends nothing. A program
+   whose bandwidth binds or belongs to the model carries the 60-character
+   bandwidth string of NET8.W19 (build/src/77_labs_m8.js) and maps it onto
+   the sorted arc list. Only values shared by every optimal routing are
+   printed, since several optima tie.
    `title`, `what` and `try` are student text and go through md(); the code
    is plain text. Each teaching section closes with a code page
    (`CODE_BANKS_M8`) that pages through its programs.
    verify/code_check.py runs every entry and compares what it prints with `out`.
    ========================================================================== */
 const CODE_BANKS_M8 = {
-  'm8-code-energy': ['en-range', 'en-route', 'en-alpha'],
-  'm8-code-minmax': ['mm-total', 'mm-epi', 'mm-compare'],
-  'm8-code-life': ['lf-life', 'lf-thr', 'lf-hop', 'lf-band'],
-  'm8-code-practice': ['pr-status', 'pr-unsplit', 'pr-time'],
-  'm8-code-reproduce': ['rp-table', 'rp-sweep', 'rp-alpha']
+  'm8-code-energy': ['en-range', 'en-packet', 'en-balance'],
+  'm8-code-minmax': ['mm-total', 'mm-hot', 'mm-epi', 'mm-both'],
+  'm8-code-life': ['lf-life', 'lf-thr', 'lf-hop', 'lf-ratio'],
+  'm8-code-practice': ['pr-status', 'pr-units', 'pr-time'],
+  'm8-code-reproduce': ['rp-table', 'rp-small', 'rp-sweep', 'rp-alpha']
 };
 
 const CODE_M8 = {
 
 /* ------------------------------------------------------------ m8-code-energy ---- */
 'en-range': {
-  title:'The arc set of the two-ring network',
-  what:'Places the sink and six nodes on two rings, keeps each arc within range $R=2$ that ends nearer the sink, and solves the least-total routing.',
-  try:'Lower the range to $R=1.5$. Predict how many arcs are left.',
-  out:"arcs: 9\nAS BS CS DA DS EB ES FC FS\nleast total energy: 150",
+  title:'The arc set within range',
+  what:'Places the sink and three rings of six nodes, and keeps every ordered pair within $R_{\\max}=1.5$ as an arc. HiGHS then finds the fewest hops from node $9$ to the sink.',
+  try:'Raise the range to $R_{\\max}=2.3$. Predict the hop count of node $9$.',
+  out:"arcs: 60  links: 30\nlengths: [1.2, 1.216, 1.307]\n(9, 1) is an arc: False\nhops from node 9: 2",
   py:`import math, pulp
 
-ang = {"A": 90, "B": 210, "C": 330, "D": 90, "E": 210, "F": 330}
-rad = {"A": 1, "B": 1, "C": 1, "D": 2, "E": 2, "F": 2}
-pol = lambda r, a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
-pos = {v: pol(rad[v], a) for v, a in ang.items()}
-pos["S"] = (0.0, 0.0)                       # the sink at the centre
-R = 2                                       # maximum range
-dist = lambda i, j: math.dist(pos[i], pos[j])
-arcs = {(i, j): dist(i, j) for i in ang for j in pos
-        if i != j and dist(i, j) <= R + 1e-9
-        and dist(j, "S") < dist(i, "S") - 1e-9}
-print("arcs:", len(arcs))
-print(" ".join(sorted(i + j for i, j in arcs)))
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+d = lambda i, j: math.dist(pos[i], pos[j])
+A = [(i, j) for i in pos for j in pos if i != j and d(i, j) <= 1.5]  # R_max = 1.5
+print("arcs:", len(A), " links:", len(A) // 2)
+print("lengths:", sorted({round(d(i, j), 3) for i, j in A}))
+print("(9, 1) is an arc:", (9, 1) in A)
 
-prob = pulp.LpProblem("total", pulp.LpMinimize)
-f = {a: pulp.LpVariable("f_" + a[0] + a[1], lowBound=0) for a in arcs}
-cost = {a: 5 + 10 * arcs[a] ** 2 + (5 if a[1] != "S" else 0) for a in arcs}
-prob += pulp.lpSum(cost[a] * f[a] for a in arcs)
-for v in ang:                               # one packet a round leaves each node
-    out = pulp.lpSum(f[a] for a in arcs if a[0] == v)
-    prob += out - pulp.lpSum(f[a] for a in arcs if a[1] == v) == 1
+prob = pulp.LpProblem("hops", pulp.LpMinimize)  # fewest hops for the packet of node 9
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}
+prob += pulp.lpSum(f.values())  # every arc used counts one hop
+for v in pos:  # one packet leaves node 9 and ends at the sink
+    out = pulp.lpSum(f[a] for a in A if a[0] == v)
+    prob += out - pulp.lpSum(f[a] for a in A if a[1] == v) == {9: 1, 1: -1}.get(v, 0)
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-print(f"least total energy: {pulp.value(prob.objective):g}")`},
+print("hops from node 9:", round(pulp.value(prob.objective)))`},
 
-'en-route': {
-  title:'The energy of each node on the spoke',
-  what:'Writes $E_i$ as send cost on the arcs out plus receive cost on the arcs in, and solves the least-total routing of the spoke.',
-  try:'Raise $e^{\\text{rx}}$ from $5$ to $15$. Predict whether $D$ still relays through $A$.',
-  out:"status: Optimal\nf_DA = 1  f_AS = 2  f_DS = 0\nE_A = 35  E_D = 15  total = 50",
-  py:`import pulp
+'en-packet': {
+  title:'The energy of one packet',
+  what:'Writes $E_i$ as send cost on the arcs out plus receive cost on the arcs in. HiGHS then routes the packet of node $14$ at the least energy.',
+  try:'Give the sink $1$ an energy row as well. Predict the energy of the packet.',
+  out:"arcs used: 3\nenergy: 250.0463 nJ",
+  py:`import math, pulp
 
-d = {("D", "A"): 1, ("A", "S"): 1, ("D", "S"): 2}          # arc lengths
-etx = {a: 5 + 10 * d[a] ** 2 for a in d}                   # transmit energy, uJ
-erx = 5                                                    # receive energy, uJ
-nodes = ["A", "D"]  # the sink S spends nothing
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
 
-prob = pulp.LpProblem("total_energy", pulp.LpMinimize)
-f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in d}
-E = {v: pulp.lpSum(etx[a] * f[a] for a in d if a[0] == v)
-        + erx * pulp.lpSum(f[a] for a in d if a[1] == v) for v in nodes}
+prob = pulp.LpProblem("one_packet", pulp.LpMinimize)
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}
+E = {v: pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v)  # send on every arc out
+        + 50 * pulp.lpSum(f[a] for a in A if a[1] == v)  # receive on every arc in
+     for v in range(2, 20)}  # the sink 1 has no energy row
 prob += pulp.lpSum(E.values())
-for v in nodes:  # balance: one packet a round
-    out = pulp.lpSum(f[a] for a in d if a[0] == v)
-    prob += out - pulp.lpSum(f[a] for a in d if a[1] == v) == 1
-
+for v in pos:  # one packet leaves node 14 and ends at the sink
+    out = pulp.lpSum(f[a] for a in A if a[0] == v)
+    prob += out - pulp.lpSum(f[a] for a in A if a[1] == v) == {14: 1, 1: -1}.get(v, 0)
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-print("status:", pulp.LpStatus[prob.status])
-print("  ".join(f"f_{i}{j} = {f[(i, j)].value():g}" for i, j in d))
-print(f"E_A = {E['A'].value():g}  E_D = {E['D'].value():g}",
-      f" total = {pulp.value(prob.objective):g}")`},
+print("arcs used:", sum(f[a].value() > 0.5 for a in A))
+print(f"energy: {pulp.value(prob.objective):.4f} nJ")`},
 
-'en-alpha': {
-  title:'The path-loss exponent decides the route',
-  what:'Solves the least-total routing of the spoke for $\\alpha=1,2,3$. A small $\\alpha$ makes the long hop cheap.',
-  try:'Set $\\varepsilon=4$ in place of $10$. Predict the smallest $\\alpha$ at which $D$ relays.',
-  out:"alpha = 1: f_DA = 0  total = 40\nalpha = 2: f_DA = 1  total = 50\nalpha = 3: f_DA = 1  total = 50",
-  py:`import pulp
+'en-balance': {
+  title:'The redundant sink row',
+  what:'Solves the least-total model twice, with the balance row of the sink and without it. The rows add to zero, so both give the same answer.',
+  try:'Set the right side of the sink row to $-17$. Predict the status of the first model.',
+  out:"sink row kept: Optimal, total 2700.553 nJ\nsink row dropped: Optimal, total 2700.553 nJ",
+  py:`import math, pulp
 
-d = {("D", "A"): 1, ("A", "S"): 1, ("D", "S"): 2}          # arc lengths
-nodes = ["A", "D"]
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
 
-def total(alpha):
-    """Least total energy of the spoke for one path-loss exponent."""
-    etx = {a: 5 + 10 * d[a] ** alpha for a in d}
+def solve(sink_row):
+    """Least total energy, with or without the balance row of the sink."""
     prob = pulp.LpProblem("total", pulp.LpMinimize)
-    f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in d}
-    prob += pulp.lpSum((etx[a] + (5 if a[1] != "S" else 0)) * f[a] for a in d)
-    for v in nodes:
-        out = pulp.lpSum(f[a] for a in d if a[0] == v)
-        prob += out - pulp.lpSum(f[a] for a in d if a[1] == v) == 1
+    f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}
+    prob += pulp.lpSum((etx[a] + (50 if a[1] != 1 else 0)) * f[a] for a in A)
+    for v in pos if sink_row else range(2, 20):  # one packet a node, 18 into the sink
+        out = pulp.lpSum(f[a] for a in A if a[0] == v)
+        prob += out - pulp.lpSum(f[a] for a in A if a[1] == v) == (1 if v != 1 else -18)
     prob.solve(pulp.HiGHS(msg=False, threads=1))
-    return f[("D", "A")].value(), pulp.value(prob.objective)
+    return pulp.LpStatus[prob.status], pulp.value(prob.objective)
 
-for alpha in [1, 2, 3]:
-    x, z = total(alpha)
-    print(f"alpha = {alpha}: f_DA = {x:g}  total = {z:g}")`},
+for row in [True, False]:
+    st, z = solve(row)
+    print(f"sink row {'kept' if row else 'dropped'}: {st}, total {z:.3f} nJ")`},
 
 /* ------------------------------------------------------------ m8-code-minmax ---- */
 'mm-total': {
-  title:'Least total energy on the two rings',
-  what:'Solves the least-total routing of the laboratory network and prints the energy of each node. The inner ring carries the outer traffic.',
-  try:'Remove the arc $(D,A)$. Predict the energy of $A$ and of $D$.',
-  out:"total = 150\nA 35  B 35  C 35  D 15  E 15  F 15",
-  py:`import pulp
+  title:'Least total energy',
+  what:'Solves the least-total model and prints only values that every optimal routing shares. The bandwidth rows are left out: every $B_{ij}$ is at least $11$, and no arc needs more than $5$.',
+  try:'Raise $e^{\\text{rx}}$ from $50$ to $60$ nJ. Predict $z^{*}$.',
+  out:"z* = 2700.553 nJ\nring 1 together: 1500.259\neach ring-2 node: 150.034  each ring-3 node: 50.015",
+  py:`import math, pulp
 
-inner, outer = ["A", "B", "C"], ["D", "E", "F"]
-d = {}  # arc lengths of the three spokes
-for a, o in zip(inner, outer):
-    d[(a, "S")], d[(o, a)], d[(o, "S")] = 1, 1, 2
-nodes = inner + outer
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
 
 prob = pulp.LpProblem("total", pulp.LpMinimize)
-f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in d}
-E = {v: pulp.lpSum((5 + 10 * d[a] ** 2) * f[a] for a in d if a[0] == v)
-        + 5 * pulp.lpSum(f[a] for a in d if a[1] == v) for v in nodes}
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}
+E = {v: pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v)  # send on every arc out
+        + 50 * pulp.lpSum(f[a] for a in A if a[1] == v)  # receive on every arc in
+     for v in range(2, 20)}  # the sink 1 has no energy row
 prob += pulp.lpSum(E.values())
-for v in nodes:
-    out = pulp.lpSum(f[a] for a in d if a[0] == v)
-    prob += out - pulp.lpSum(f[a] for a in d if a[1] == v) == 1
-
+for v in E:  # one packet a round leaves each node
+    out = pulp.lpSum(f[a] for a in A if a[0] == v)
+    prob += out - pulp.lpSum(f[a] for a in A if a[1] == v) == 1
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-print(f"total = {pulp.value(prob.objective):g}")
-print("  ".join(f"{v} {round(E[v].value(), 6):g}" for v in nodes))`},
+print(f"z* = {pulp.value(prob.objective):.3f} nJ")
+print(f"ring 1 together: {sum(E[v].value() for v in range(2, 8)):.3f}")
+print(f"each ring-2 node: {E[8].value():.3f}  each ring-3 node: {E[14].value():.3f}")`},
+
+'mm-hot': {
+  title:'A hotspot at the least total',
+  what:'Stops ring $2$ from sending to nodes $3$, $5$ and $7$, and solves the least-total model again. The total stays $2700.553$ nJ, but nodes $2$, $4$ and $6$ become hotspots.',
+  try:'Forbid nodes $2$, $4$ and $6$ instead. Predict the ring-$1$ energies.',
+  out:"total: 2700.553 nJ\nring 1: [450.072, 50.0144, 450.072, 50.0144, 450.072, 50.0144]",
+  py:`import math, pulp
+
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
+
+prob = pulp.LpProblem("hotspot", pulp.LpMinimize)
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}
+E = {v: pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v)  # send on every arc out
+        + 50 * pulp.lpSum(f[a] for a in A if a[1] == v)  # receive on every arc in
+     for v in range(2, 20)}
+prob += pulp.lpSum(E.values())  # least total energy
+for v in E:
+    out = pulp.lpSum(f[a] for a in A if a[0] == v)
+    prob += out - pulp.lpSum(f[a] for a in A if a[1] == v) == 1
+for i, j in A:  # ring 2 may not send to nodes 3, 5, 7
+    if 8 <= i <= 13 and j in (3, 5, 7):
+        prob += f[(i, j)] == 0
+prob.solve(pulp.HiGHS(msg=False, threads=1))
+print(f"total: {pulp.value(prob.objective):.3f} nJ")
+print("ring 1:", [round(E[v].value(), 4) for v in range(2, 8)])`},
 
 'mm-epi': {
   title:'Min-max energy with one added variable',
-  what:'Adds the variable $E$ with $E_i\\le E$ for every node and minimizes $E$. Every node ends at the same energy.',
-  try:'Drop the row $E_D\\le E$. Predict $E^{*}$ and the flow $f_{DA}$.',
-  out:"E* = 27\nf_DA = 0.6  f_AS = 1.6  f_DS = 0.4\nE_A = 27  E_D = 27",
-  py:`import pulp
+  what:'Adds the variable $E$ with $E_i\\le E$ for every node and minimizes $E$. Every ring-$1$ node ends at the bound $250.0432$ nJ.',
+  try:'Drop the row $E_2\\le E$. Predict $E^{*}$ and the energy of node $2$.',
+  out:"E* = 250.0432 nJ\nring 1: [250.0432, 250.0432, 250.0432, 250.0432, 250.0432, 250.0432]",
+  py:`import math, pulp
 
-d = {("D", "A"): 1, ("A", "S"): 1, ("D", "S"): 2}
-nodes = ["A", "D"]
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
 
 prob = pulp.LpProblem("min_max", pulp.LpMinimize)
-f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in d}
-Emax = pulp.LpVariable("E", lowBound=0)                    # the epigraph variable
-E = {v: pulp.lpSum((5 + 10 * d[a] ** 2) * f[a] for a in d if a[0] == v)
-        + 5 * pulp.lpSum(f[a] for a in d if a[1] == v) for v in nodes}
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}
+Emax = pulp.LpVariable("E")  # the epigraph variable
+E = {v: pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v)  # send on every arc out
+        + 50 * pulp.lpSum(f[a] for a in A if a[1] == v)  # receive on every arc in
+     for v in range(2, 20)}
 prob += Emax
-for v in nodes:
-    out = pulp.lpSum(f[a] for a in d if a[0] == v)
-    prob += out - pulp.lpSum(f[a] for a in d if a[1] == v) == 1
+for v in E:
+    out = pulp.lpSum(f[a] for a in A if a[0] == v)
+    prob += out - pulp.lpSum(f[a] for a in A if a[1] == v) == 1
     prob += E[v] <= Emax  # every node below the bound
-
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-r = lambda v: round(v, 6)
-print(f"E* = {r(Emax.value()):g}")
-print("  ".join(f"f_{i}{j} = {r(f[(i, j)].value()):g}" for i, j in d))
-print(f"E_A = {r(E['A'].value()):g}  E_D = {r(E['D'].value()):g}")`},
+print(f"E* = {Emax.value():.4f} nJ")
+print("ring 1:", [round(E[v].value(), 4) for v in range(2, 8)])`},
 
-'mm-compare': {
-  title:'Total against peak',
-  what:'Solves the spoke under both objectives and prints the total and the peak energy of each routing.',
-  try:'Change the long hop to $d_{DS}=1.5$. Predict which objective changes its routing.',
-  out:"total:  sum = 50  peak = 35\nminmax: sum = 54  peak = 27",
-  py:`import pulp
+'mm-both': {
+  title:'The least peak, then the least total',
+  what:'Minimizes the peak $E$ first. Then it keeps that peak and minimizes the total. The balanced routing is optimal for both, so the total stays $2700.553$ nJ.',
+  try:'Swap the stages: the least total first, then the least peak. Predict the peak.',
+  out:"least peak: 250.0432 nJ\nleast total with that peak: 2700.553 nJ",
+  py:`import math, pulp
 
-d = {("D", "A"): 1, ("A", "S"): 1, ("D", "S"): 2}
-nodes = ["A", "D"]
-
-def route(obj):
-    """Solve the spoke for one objective; return the total and the peak energy."""
-    prob = pulp.LpProblem(obj, pulp.LpMinimize)
-    f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in d}
-    Emax = pulp.LpVariable("E", lowBound=0)
-    E = {v: pulp.lpSum((5 + 10 * d[a] ** 2) * f[a] for a in d if a[0] == v)
-            + 5 * pulp.lpSum(f[a] for a in d if a[1] == v) for v in nodes}
-    prob += pulp.lpSum(E.values()) if obj == "total" else Emax
-    for v in nodes:
-        out = pulp.lpSum(f[a] for a in d if a[0] == v)
-        prob += out - pulp.lpSum(f[a] for a in d if a[1] == v) == 1
-        prob += E[v] <= Emax
-    prob.solve(pulp.HiGHS(msg=False, threads=1))
-    e = [E[v].value() for v in nodes]
-    return round(sum(e), 6), round(max(e), 6)
-
-for obj in ["total", "minmax"]:
-    s, p = route(obj)
-    print(f"{obj + ':':7} sum = {s:g}  peak = {p:g}")`},
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
+prob = pulp.LpProblem("two_stage", pulp.LpMinimize)
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}
+Emax = pulp.LpVariable("E")
+E = {v: pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v)
+        + 50 * pulp.lpSum(f[a] for a in A if a[1] == v) for v in range(2, 20)}
+for v in E:
+    out = pulp.lpSum(f[a] for a in A if a[0] == v)
+    prob += out - pulp.lpSum(f[a] for a in A if a[1] == v) == 1
+    prob += E[v] <= Emax
+prob += Emax  # stage 1: the least peak
+prob.solve(pulp.HiGHS(msg=False, threads=1))
+print(f"least peak: {Emax.value():.4f} nJ")
+prob += Emax <= Emax.value() + 1e-6  # stage 2: keep that peak
+prob.setObjective(pulp.lpSum(E.values()))  # and spend the least in total
+prob.solve(pulp.HiGHS(msg=False, threads=1))
+print(f"least total with that peak: {pulp.value(prob.objective):.3f} nJ")`},
 
 /* ------------------------------------------------------------ m8-code-life ---- */
 'lf-life': {
-  title:'Maximum lifetime of the spoke',
-  what:'Each node makes $T$ packets over the lifetime and spends at most $E_0=270$. HiGHS maximizes $T$.',
-  try:'Give $A$ a battery of $540$ and keep $270$ for $D$. Predict whether $T^{*}$ doubles.',
-  out:"T* = 10\nf_DA = 6  f_AS = 16  f_DS = 4",
-  py:`import pulp
+  title:'Maximum lifetime',
+  what:'Each node makes $T$ packets over the lifetime and spends at most $E_0=10^{6}$ nJ. The bandwidth $B_{ij}$ comes as a string of letters, $a$ to $p$ for $10$ to $25$ packets a round.',
+  try:'Write the battery as $E_0=1$, in mJ. Predict $T^{*}$.',
+  out:"T* = 3999.309 rounds\nf_2,1 = 11998 packets",
+  py:`import math, pulp
 
-d = {("D", "A"): 1, ("A", "S"): 1, ("D", "S"): 2}
-nodes, E0 = ["A", "D"], 270  # battery of each node, uJ
-
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
+B = {a: ord(c) - 87 for a, c in zip(A, "cpocnkhknnhjemdnkbcbbjdljbdbgjefcbldchcbhgmnnefoddlcghbpkojf")}
+E0 = 10 ** 6  # battery: 1 mJ in nJ; B: letter a..p = 10..25 packets a round
 prob = pulp.LpProblem("lifetime", pulp.LpMaximize)
-f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in d}
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}  # packets over the lifetime
 T = pulp.LpVariable("T", lowBound=0)  # rounds until the first battery is empty
 prob += T
-for v in nodes:
-    out = pulp.lpSum(f[a] for a in d if a[0] == v)
-    inn = pulp.lpSum(f[a] for a in d if a[1] == v)
-    prob += out - inn == T  # T packets over the lifetime
-    send = pulp.lpSum((5 + 10 * d[a] ** 2) * f[a] for a in d if a[0] == v)
-    prob += send + 5 * inn <= E0
-
+for v in range(2, 20):
+    inn = pulp.lpSum(f[a] for a in A if a[1] == v)
+    prob += pulp.lpSum(f[a] for a in A if a[0] == v) - inn == T  # T packets of its own
+    prob += pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v) + 50 * inn <= E0
+for a in A:
+    prob += f[a] <= T * B[a]  # bandwidth over T rounds
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-print(f"T* = {round(T.value(), 6):g}")
-print("  ".join(f"f_{i}{j} = {round(f[(i, j)].value(), 6):g}" for i, j in d))`},
+print(f"T* = {T.value():.3f} rounds")
+print(f"f_2,1 = {f[(2, 1)].value():.0f} packets")`},
 
 'lf-thr': {
   title:'Maximum common rate',
-  what:'Every node sends at the rate $\\lambda\\le1$ with a budget of $13.5$ a round. HiGHS maximizes $\\lambda$.',
-  try:'Raise the budget to $40$. Predict $\\lambda^{*}$.',
-  out:"lambda* = 0.5\ndelivered a round = 1",
-  py:`import pulp
+  what:'Every node sends at the rate $\\lambda\\le1$ with a budget of $150$ nJ a round. The bandwidth $B_{ij}$, $1$ or $2$ packets a round, bounds each flow.',
+  try:'Remove the bandwidth bounds. Predict $\\lambda^{*}$.',
+  out:"lambda* = 0.4545\ninto the sink a round: 8.181 packets",
+  py:`import math, pulp
 
-d = {("D", "A"): 1, ("A", "S"): 1, ("D", "S"): 2}
-nodes, E0 = ["A", "D"], 13.5                               # budget a round, uJ
-
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
+B = dict(zip(A, map(int, "122122122212121221111212211112111121111111222112112111122221")))
+E0 = 150  # budget a round, nJ; B: packets a round on each arc
 prob = pulp.LpProblem("throughput", pulp.LpMaximize)
-f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in d}
-lam = pulp.LpVariable("lam", lowBound=0, upBound=1)        # the common rate
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0, upBound=B[a]) for a in A}
+lam = pulp.LpVariable("lam", lowBound=0, upBound=1)  # the common rate
 prob += lam
-for v in nodes:
-    out = pulp.lpSum(f[a] for a in d if a[0] == v)
-    inn = pulp.lpSum(f[a] for a in d if a[1] == v)
-    prob += out - inn == lam  # lambda packets a round
-    send = pulp.lpSum((5 + 10 * d[a] ** 2) * f[a] for a in d if a[0] == v)
-    prob += send + 5 * inn <= E0
-
+for v in range(2, 20):
+    inn = pulp.lpSum(f[a] for a in A if a[1] == v)
+    prob += pulp.lpSum(f[a] for a in A if a[0] == v) - inn == lam  # lambda packets a round
+    prob += pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v) + 50 * inn <= E0
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-print(f"lambda* = {round(lam.value(), 6):g}")
-print(f"delivered a round = {round(len(nodes) * lam.value(), 6):g}")`},
+print(f"lambda* = {lam.value():.4f}")
+print(f"into the sink a round: {18 * lam.value():.3f} packets")`},
 
 'lf-hop': {
-  title:'Hop count with and without a budget',
-  what:'Minimizes $\\sum f_{ij}$, the total hop count, for a budget that does not bind and for $E_0=30$.',
-  try:'Set the budget to $25$. Predict the status.',
-  out:"E0 = 100: hops = 2  f_DA = 0\nE0 = 30: hops = 2.5  f_DA = 0.5",
-  py:`import pulp
+  title:'Minimum hop count with a budget',
+  what:'Minimizes $\\sum f_{ij}$, the total hop count, under the budget $E_0=350$ nJ and the bandwidth $B_{ij}$ of $3$ to $5$ packets a round.',
+  try:'Lower the budget to $E_0=250$ nJ. Predict the status.',
+  out:"status: Optimal\nH* = 36 hops, 2 hops a packet on average",
+  py:`import math, pulp
 
-d = {("D", "A"): 1, ("A", "S"): 1, ("D", "S"): 2}
-nodes = ["A", "D"]
-
-def hops(E0):
-    """Least hop count of the spoke under an energy budget E0 a round."""
-    prob = pulp.LpProblem("hops", pulp.LpMinimize)
-    f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in d}
-    prob += pulp.lpSum(f.values())  # every arc counts one hop
-    for v in nodes:
-        inn = pulp.lpSum(f[a] for a in d if a[1] == v)
-        prob += pulp.lpSum(f[a] for a in d if a[0] == v) - inn == 1
-        send = pulp.lpSum((5 + 10 * d[a] ** 2) * f[a] for a in d if a[0] == v)
-        prob += send + 5 * inn <= E0
-    prob.solve(pulp.HiGHS(msg=False, threads=1))
-    return pulp.value(prob.objective), f[("D", "A")].value()
-
-for E0 in [100, 30]:
-    h, x = hops(E0)
-    print(f"E0 = {E0}: hops = {round(h, 6):g}  f_DA = {round(x, 6):g}")`},
-
-'lf-band': {
-  title:'Lifetime with a bandwidth limit',
-  what:'Caps each long hop at $B=0.25$ packet a round, so $f_{ij}\\le T\\,B_{ij}$ over the lifetime. The relays take more load and $T^{*}$ falls.',
-  try:'Raise the cap to $B=0.5$. Predict $T^{*}$.',
-  out:"T* = 9\nf_DS = 2.25 on each long hop",
-  py:`import pulp
-
-inner, outer, E0, B = ["A", "B", "C"], ["D", "E", "F"], 270, 0.25
-d = {}
-for a, o in zip(inner, outer):
-    d[(a, "S")], d[(o, a)], d[(o, "S")] = 1, 1, 2
-nodes = inner + outer
-
-prob = pulp.LpProblem("lifetime_bandwidth", pulp.LpMaximize)
-f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in d}
-T = pulp.LpVariable("T", lowBound=0)
-prob += T
-for v in nodes:
-    inn = pulp.lpSum(f[a] for a in d if a[1] == v)
-    prob += pulp.lpSum(f[a] for a in d if a[0] == v) - inn == T
-    send = pulp.lpSum((5 + 10 * d[a] ** 2) * f[a] for a in d if a[0] == v)
-    prob += send + 5 * inn <= E0
-for a in d:
-    if d[a] == 2:
-        prob += f[a] <= B * T  # B packets a round on a long hop
-
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
+B = dict(zip(A, map(int, "554533345335343435335335535345553534335354453353334435345553")))
+E0 = 350  # budget a round, nJ; B: packets a round on each arc
+prob = pulp.LpProblem("hops", pulp.LpMinimize)
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0, upBound=B[a]) for a in A}
+prob += pulp.lpSum(f.values())  # a packet adds one for every arc it crosses
+for v in range(2, 20):
+    inn = pulp.lpSum(f[a] for a in A if a[1] == v)
+    prob += pulp.lpSum(f[a] for a in A if a[0] == v) - inn == 1
+    prob += pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v) + 50 * inn <= E0
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-print(f"T* = {round(T.value(), 6):g}")
-print(f"f_DS = {round(f[('D', 'S')].value(), 6):g} on each long hop")`},
+print("status:", pulp.LpStatus[prob.status])
+H = pulp.value(prob.objective)  # the total hop count
+print(f"H* = {H:.0f} hops, {H / 18:.0f} hops a packet on average")`},
+
+'lf-ratio': {
+  title:'Lifetime from min-max',
+  what:'Solves the lifetime model and the min-max model with one function. The lifetime equals $E_0/E^{*}$.',
+  try:'Double the battery. Predict $T^{*}$ and $E^{*}$.',
+  out:"T* = 3999.309  E* = 250.0432  E0 / E* = 3999.309",
+  py:`import math, pulp
+
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
+E0 = 10 ** 6  # battery: 1 mJ in nJ
+
+def solve(life):  # the lifetime T* if life, else the min-max energy E*
+    prob = pulp.LpProblem("m", pulp.LpMaximize if life else pulp.LpMinimize)
+    f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}
+    t = pulp.LpVariable("t", lowBound=0)  # T or E
+    prob += t
+    for v in range(2, 20):
+        inn = pulp.lpSum(f[a] for a in A if a[1] == v)
+        prob += pulp.lpSum(f[a] for a in A if a[0] == v) - inn == (t if life else 1)
+        prob += pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v) + 50 * inn <= (E0 if life else t)
+    prob.solve(pulp.HiGHS(msg=False, threads=1))
+    return t.value()
+
+T, Em = solve(True), solve(False)
+print(f"T* = {T:.3f}  E* = {Em:.4f}  E0 / E* = {E0 / Em:.3f}")`},
 
 /* ------------------------------------------------------------ m8-code-practice ---- */
 'pr-status': {
   title:'Read the status first',
-  what:'Solves two models with the budget $E_0=20$. The throughput model is optimal. The hop-count model is infeasible, since no routing keeps both nodes under $20$.',
-  try:'Set $E_0=27$. Predict both statuses.',
-  out:"throughput: Optimal  lambda = 0.740741\nhop count: Infeasible",
-  py:`import pulp
+  what:'Solves two models with the budget $E_0=100$ nJ. The throughput model is optimal at a lower rate. The hop-count model is infeasible, since ring $1$ needs $1500.2592$ nJ and its six budgets give $600$.',
+  try:'Raise the budget to $E_0=260$ nJ. Predict both statuses.',
+  out:"throughput: Optimal, lambda* = 0.3636\nhop count: Infeasible",
+  py:`import math, pulp
 
-d = {("D", "A"): 1, ("A", "S"): 1, ("D", "S"): 2}
-nodes, E0 = ["A", "D"], 20
-
-def model(kind):
-    """The throughput or hop-count model of the spoke under the budget E0."""
-    thr = kind == "throughput"
-    prob = pulp.LpProblem(kind, pulp.LpMaximize if thr else pulp.LpMinimize)
-    f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in d}
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
+B = dict(zip(A, map(int, "122122122212121221111212211112111121111111222112112111122221")))  # throughput bandwidth
+E0 = 100  # budget a round, nJ, below the min-max energy 250.0432
+def model(thr):  # throughput if thr, else hop count (its bandwidth never binds)
+    prob = pulp.LpProblem("m", pulp.LpMaximize if thr else pulp.LpMinimize)
+    f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", 0, B[a] if thr else None) for a in A}
     lam = pulp.LpVariable("lam", lowBound=0, upBound=1)
     prob += lam if thr else pulp.lpSum(f.values())
-    for v in nodes:
-        inn = pulp.lpSum(f[a] for a in d if a[1] == v)
-        out = pulp.lpSum(f[a] for a in d if a[0] == v)
-        prob += out - inn == (lam if thr else 1)
-        send = pulp.lpSum((5 + 10 * d[a] ** 2) * f[a] for a in d if a[0] == v)
-        prob += send + 5 * inn <= E0
+    for v in range(2, 20):
+        inn = pulp.lpSum(f[a] for a in A if a[1] == v)
+        prob += pulp.lpSum(f[a] for a in A if a[0] == v) - inn == (lam if thr else 1)
+        prob += pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v) + 50 * inn <= E0
     prob.solve(pulp.HiGHS(msg=False, threads=1))
     return pulp.LpStatus[prob.status], lam.value()
+st, lam = model(True)
+print(f"throughput: {st}, lambda* = {lam:.4f}")
+print("hop count:", model(False)[0])`},
 
-st, lam = model("throughput")
-print(f"throughput: {st}  lambda = {round(lam, 6)}")
-print("hop count:", model("hops")[0])`},
+'pr-units': {
+  title:'Units and solver tolerances',
+  what:'Solves min-max energy in nJ and in J, with the rescaling inside the solver on and off. In J every energy coefficient is below the tolerance $10^{-7}$. Without rescaling the solver stops early at $350.0576$ nJ and still reports Optimal.',
+  try:'Write the energies in $\\mu$J, with the unit $10^{-3}$. Predict the result without rescaling.',
+  out:"in nJ: rescaled Optimal 250.0432 nJ, not rescaled Optimal 250.0432 nJ\nin J: rescaled Optimal 250.0432 nJ, not rescaled Optimal 350.0576 nJ",
+  py:`import math, pulp
 
-'pr-unsplit': {
-  title:'Unsplittable packets need integers',
-  what:'Solves min-max energy on the spoke twice: with a split flow, and with the packet of $D$ on one route ($f_{DA}$ binary). The integer peak is higher.',
-  try:'Allow $D$ to send two half packets: make $2f_{DA}$ an integer. Predict the peak.',
-  out:"split packets: E* = 27\none route each: E* = 35",
-  py:`import pulp
-
-d = {("D", "A"): 1, ("A", "S"): 1, ("D", "S"): 2}
-nodes = ["A", "D"]
-
-def minmax(cat):
-    """Min-max energy of the spoke; cat is 'Continuous' or 'Integer'."""
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+def peak(unit, rescale):  # min-max energy; unit = 1 for nJ, 1e-9 for J
+    etx = {(i, j): (50 + 0.01 * math.dist(pos[i], pos[j]) ** 2) * unit for i, j in A}
     prob = pulp.LpProblem("min_max", pulp.LpMinimize)
-    f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0, cat=cat) for a in d}
-    Emax = pulp.LpVariable("E", lowBound=0)
+    f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}
+    Emax = pulp.LpVariable("E")
     prob += Emax
-    for v in nodes:
-        inn = pulp.lpSum(f[a] for a in d if a[1] == v)
-        prob += pulp.lpSum(f[a] for a in d if a[0] == v) - inn == 1
-        send = pulp.lpSum((5 + 10 * d[a] ** 2) * f[a] for a in d if a[0] == v)
-        prob += send + 5 * inn <= Emax
-    prob.solve(pulp.HiGHS(msg=False, threads=1))
-    return round(Emax.value(), 6)
+    for v in range(2, 20):
+        inn = pulp.lpSum(f[a] for a in A if a[1] == v)
+        prob += pulp.lpSum(f[a] for a in A if a[0] == v) - inn == 1
+        prob += pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v) + 50 * unit * inn <= Emax
+    solver = pulp.HiGHS(msg=False, threads=1)
+    solver.optionsDict = {} if rescale else {"simplex_scale_strategy": 0}  # 0: no rescaling
+    prob.solve(solver)
+    return f"{pulp.LpStatus[prob.status]} {Emax.value() / unit:.4f} nJ"
 
-print("split packets: E* =", f"{minmax('Continuous'):g}")
-print("one route each: E* =", f"{minmax('Integer'):g}")`},
+for unit, name in [(1, "nJ"), (1e-9, "J")]:
+    print(f"in {name}: rescaled {peak(unit, True)}, not rescaled {peak(unit, False)}")`},
 
 'pr-time': {
   title:'A time limit and the solution status',
-  what:'Solves the one-route min-max model on the two rings with a time limit of $10$ s. It prints the status and the solution status: only Optimal Solution Found means the optimum is proved.',
-  try:'Set the time limit to $0.001$ s. Predict which line can change.',
-  out:"status: Optimal\nsolution: Optimal Solution Found\nE* = 35",
-  py:`import pulp
+  what:'Solves min-max energy with whole flows, so each packet follows one route, under a time limit of $10$ s. Only the solution status Optimal Solution Found means the optimum is proved.',
+  try:'Make the flows continuous. Predict $E^{*}$.',
+  out:"status: Optimal\nsolution: Optimal Solution Found\nE* = 250.0432 nJ",
+  py:`import math, pulp
 
-inner, outer = ["A", "B", "C"], ["D", "E", "F"]
-d = {}
-for a, o in zip(inner, outer):
-    d[(a, "S")], d[(o, a)], d[(o, "S")] = 1, 1, 2
-nodes = inner + outer
-
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
 prob = pulp.LpProblem("min_max_one_route", pulp.LpMinimize)
-f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0, cat="Integer") for a in d}
-Emax = pulp.LpVariable("E", lowBound=0)
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0, cat="Integer") for a in A}
+Emax = pulp.LpVariable("E")
 prob += Emax
-for v in nodes:
-    inn = pulp.lpSum(f[a] for a in d if a[1] == v)
-    prob += pulp.lpSum(f[a] for a in d if a[0] == v) - inn == 1
-    send = pulp.lpSum((5 + 10 * d[a] ** 2) * f[a] for a in d if a[0] == v)
-    prob += send + 5 * inn <= Emax
+for v in range(2, 20):  # every packet on one route: whole flows
+    inn = pulp.lpSum(f[a] for a in A if a[1] == v)
+    prob += pulp.lpSum(f[a] for a in A if a[0] == v) - inn == 1
+    prob += pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v) + 50 * inn <= Emax
 
 solver = pulp.HiGHS(msg=False, threads=1)
-solver.timeLimit = 10                                        # seconds
+solver.timeLimit = 10  # seconds
 prob.solve(solver)
 print("status:", pulp.LpStatus[prob.status])
 # 'Solution Found' means a feasible point that is not proved optimal
 print("solution:", pulp.LpSolution[prob.sol_status])
-print(f"E* = {round(Emax.value(), 6):g}")`},
+print(f"E* = {Emax.value():.4f} nJ")`},
 
 /* ------------------------------------------------------------ m8-code-reproduce ---- */
 'rp-table': {
   title:'From the extraction table to code',
-  what:'Writes the extraction table as Python data, builds the lifetime model from it, and compares $T^{*}$ with the reported value $10$.',
-  try:'Change the unit of $E_0$ to mJ by writing $0.27$. Predict the printed gap.',
-  out:"T* = 10\nreported = 10, gap = 0",
-  py:`import pulp
+  what:'Writes the extraction table as Python data and builds the lifetime model from it. Then it compares $T^{*}$ with the reported value $3999.309$.',
+  try:'Write $E_0$ in mJ, as $1$. Predict the gap.',
+  out:"T* = 3999.309 rounds\nreported = 3999.309, gap = 0.000",
+  py:`import math, pulp
 
-table = {"arcs": {("D", "A"): 1, ("A", "S"): 1, ("D", "S"): 2},   # sets and d_ij
-         "nodes": ["A", "D"], "eel": 5, "eps": 10, "alpha": 2,     # uJ, uJ/d^a, -
-         "E0": 270, "reported_T": 10}                              # battery, uJ
-d, t = table["arcs"], table
-
+table = {"rings": [(1.2, 0), (2.2, 30), (3.2, 15)], "R_max": 1.5,  # radius, first angle
+         "e_el": 50, "eps": 0.01, "alpha": 2, "E0": 10 ** 6,  # energy model and battery, nJ
+         "reported_T": 3999.309}  # the number to reproduce, rounds
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six nodes
+    r, k = divmod(v - 2, 6)
+    rad, a0 = table["rings"][r]
+    pos[v] = (rad * math.cos(math.radians(a0 + 60 * k)), rad * math.sin(math.radians(a0 + 60 * k)))
+d = {(i, j): math.dist(pos[i], pos[j]) for i in pos for j in pos if i != j}
+A = [a for a in d if d[a] <= table["R_max"]]
+etx = {a: table["e_el"] + table["eps"] * d[a] ** table["alpha"] for a in A}
 prob = pulp.LpProblem("lifetime", pulp.LpMaximize)
-f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in d}
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}
 T = pulp.LpVariable("T", lowBound=0)
 prob += T
-for v in t["nodes"]:
-    inn = pulp.lpSum(f[a] for a in d if a[1] == v)
-    prob += pulp.lpSum(f[a] for a in d if a[0] == v) - inn == T
-    e = {a: t["eel"] + t["eps"] * d[a] ** t["alpha"] for a in d}  # e_tx
-    send = pulp.lpSum(e[a] * f[a] for a in d if a[0] == v)
-    prob += send + t["eel"] * inn <= t["E0"]
-
+for v in range(2, 20):
+    inn = pulp.lpSum(f[a] for a in A if a[1] == v)
+    prob += pulp.lpSum(f[a] for a in A if a[0] == v) - inn == T
+    prob += pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v) + table["e_el"] * inn <= table["E0"]
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-T_star = round(T.value(), 6)
-print("T* =", f"{T_star:g}")
-print(f"reported = {t['reported_T']}, gap = {abs(T_star - t['reported_T']):g}")`},
+print(f"T* = {T.value():.3f} rounds")
+print(f"reported = {table['reported_T']}, gap = {abs(T.value() - table['reported_T']):.3f}")`},
+
+'rp-small': {
+  title:'A small case and a row check',
+  what:'Compares the min-max energy with the bound from ring $1$, worked by hand. Then it substitutes the solution into every row of the model.',
+  try:'Change the receive cost in the energy rows to $40$ nJ, but not in the hand bound. Predict which number changes.',
+  out:"by hand: 250.0432 nJ  solver: 250.0432 nJ\nlargest balance error: 0.000000  every E_i <= E: True",
+  py:`import math, pulp
+
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
+prob = pulp.LpProblem("min_max", pulp.LpMinimize)
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}
+Emax = pulp.LpVariable("E")
+prob += Emax
+for v in range(2, 20):
+    inn = pulp.lpSum(f[a] for a in A if a[1] == v)
+    prob += pulp.lpSum(f[a] for a in A if a[0] == v) - inn == 1
+    prob += pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v) + 50 * inn <= Emax
+prob.solve(pulp.HiGHS(msg=False, threads=1))
+hand = (18 * etx[(2, 1)] + 12 * 50) / 6  # ring 1 sends 18 packets, receives 12
+print(f"by hand: {hand:.4f} nJ  solver: {Emax.value():.4f} nJ")
+rows = prob.constraints.values()  # substitute the solution into every row
+bal = max(abs(c.value()) for c in rows if c.sense == pulp.LpConstraintEQ)
+ok = all(c.value() <= 1e-6 for c in rows if c.sense == pulp.LpConstraintLE)
+print(f"largest balance error: {bal:.6f}  every E_i <= E: {ok}")`},
 
 'rp-sweep': {
   title:'Vary one parameter: the battery',
-  what:'Solves the lifetime model for three batteries $E_0$. The lifetime grows in proportion, as $T^{*}=E_0/E^{*}$ says.',
-  try:'Add a bandwidth limit $f_{DS}\\le0.25\\,T$. Predict whether $T^{*}$ is still proportional to $E_0$.',
-  out:"E0 = 135: T* = 5\nE0 = 270: T* = 10\nE0 = 540: T* = 20",
-  py:`import pulp
+  what:'Solves the lifetime model for three batteries. The lifetime grows in proportion, as $T^{*}=E_0/E^{*}$ says.',
+  try:'Add $E_0=4$ mJ to the list. Predict $T^{*}$ before you run it.',
+  out:"E0 = 0.5 mJ: T* = 1999.654 rounds\nE0 = 1 mJ: T* = 3999.309 rounds\nE0 = 2 mJ: T* = 7998.618 rounds",
+  py:`import math, pulp
 
-d = {("D", "A"): 1, ("A", "S"): 1, ("D", "S"): 2}
-nodes = ["A", "D"]
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
+etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** 2 for i, j in A}  # send, nJ
 
 def lifetime(E0):
-    """Maximum lifetime of the spoke for a battery of E0 uJ."""
+    """Maximum lifetime T* in rounds for a battery of E0 nJ."""
     prob = pulp.LpProblem("lifetime", pulp.LpMaximize)
-    f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in d}
+    f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}
     T = pulp.LpVariable("T", lowBound=0)
     prob += T
-    for v in nodes:
-        inn = pulp.lpSum(f[a] for a in d if a[1] == v)
-        prob += pulp.lpSum(f[a] for a in d if a[0] == v) - inn == T
-        send = pulp.lpSum((5 + 10 * d[a] ** 2) * f[a] for a in d if a[0] == v)
-        prob += send + 5 * inn <= E0
+    for v in range(2, 20):
+        inn = pulp.lpSum(f[a] for a in A if a[1] == v)
+        prob += pulp.lpSum(f[a] for a in A if a[0] == v) - inn == T
+        prob += pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v) + 50 * inn <= E0
     prob.solve(pulp.HiGHS(msg=False, threads=1))
-    return round(T.value(), 6)
+    return T.value()
 
-for E0 in [135, 270, 540]:
-    print(f"E0 = {E0}: T* = {lifetime(E0):g}")`},
+for mJ in [0.5, 1, 2]:
+    print(f"E0 = {mJ} mJ: T* = {lifetime(mJ * 10 ** 6):.3f} rounds")`},
 
 'rp-alpha': {
   title:'Vary one parameter: the path-loss exponent',
-  what:'Solves the lifetime model for $\\alpha=2,3,4$. A larger $\\alpha$ makes the long hop dearer, so more traffic goes through $A$ and the lifetime falls.',
-  try:'Predict the share of the packet of $D$ that goes through $A$ when $\\alpha=2$.',
-  out:"alpha = 2: T* = 10.000  share via A = 0.600\nalpha = 3: T* = 8.836  share via A = 0.778\nalpha = 4: T* = 8.270  share via A = 0.882",
-  py:`import pulp
+  what:'Solves the lifetime model for $\\alpha=2,3,4$. The lifetime falls only a little: every hop is at most $1.307$ long, so the $50$ nJ of the electronics dominates each send.',
+  try:'Raise $\\varepsilon$ from $0.01$ to $1$. Predict whether $\\alpha$ then matters more.',
+  out:"alpha = 2: T* = 3999.309 rounds\nalpha = 3: T* = 3999.171 rounds\nalpha = 4: T* = 3999.005 rounds",
+  py:`import math, pulp
 
-d = {("D", "A"): 1, ("A", "S"): 1, ("D", "S"): 2}
-nodes, E0 = ["A", "D"], 270
+pos = {1: (0.0, 0.0)}  # the sink 1 at the centre
+for v in range(2, 20):  # rings of six: nodes 2-7, 8-13, 14-19
+    r, k = divmod(v - 2, 6)  # ring index and place on the ring
+    rad, t = [1.2, 2.2, 3.2][r], math.radians([0, 30, 15][r] + 60 * k)
+    pos[v] = (rad * math.cos(t), rad * math.sin(t))
+A = [(i, j) for i in pos for j in pos if i != j and math.dist(pos[i], pos[j]) <= 1.5]
 
-def lifetime(alpha):
-    """Maximum lifetime of the spoke, and the share of D's packets via A."""
+def lifetime(alpha, E0=10 ** 6):
+    """Maximum lifetime T* in rounds for a path-loss exponent alpha."""
+    etx = {(i, j): 50 + 0.01 * math.dist(pos[i], pos[j]) ** alpha for i, j in A}
     prob = pulp.LpProblem("lifetime", pulp.LpMaximize)
-    f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in d}
+    f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in A}
     T = pulp.LpVariable("T", lowBound=0)
     prob += T
-    for v in nodes:
-        inn = pulp.lpSum(f[a] for a in d if a[1] == v)
-        prob += pulp.lpSum(f[a] for a in d if a[0] == v) - inn == T
-        send = pulp.lpSum((5 + 10 * d[a] ** alpha) * f[a] for a in d if a[0] == v)
-        prob += send + 5 * inn <= E0
+    for v in range(2, 20):
+        inn = pulp.lpSum(f[a] for a in A if a[1] == v)
+        prob += pulp.lpSum(f[a] for a in A if a[0] == v) - inn == T
+        prob += pulp.lpSum(etx[a] * f[a] for a in A if a[0] == v) + 50 * inn <= E0
     prob.solve(pulp.HiGHS(msg=False, threads=1))
-    return T.value(), f[("D", "A")].value() / T.value()
+    return T.value()
 
 for alpha in [2, 3, 4]:
-    T, share = lifetime(alpha)
-    print(f"alpha = {alpha}: T* = {T:.3f}  share via A = {share:.3f}")`}
+    print(f"alpha = {alpha}: T* = {lifetime(alpha):.3f} rounds")`}
 
 };
 
@@ -12809,7 +13140,7 @@ const SC = [
   {t:'title', text:'Using the Course Artifact'},
   {t:'grid', cols:3, gap:'30px 28px', style:'flex:1;min-height:0;grid-auto-rows:1fr;', items:[
     [{t:'note', kind:'def', head:'Navigation', html:'<kbd>→</kbd> or <kbd>space</kbd> gives the next state, and <kbd>←</kbd> goes back one. <kbd>↑</kbd> and <kbd>↓</kbd> move a whole scene, and <kbd>Home</kbd> returns to the title.'}],
-    [{t:'note', kind:'def', head:'Keys', html:'<kbd>M</kbd> map, <kbd>/</kbd> search, <kbd>G</kbd> glossary, <kbd>?</kbd> help. <kbd>P</kbd> laser, <kbd>W</kbd> board, <kbd>D</kbd> light or dark.'}],
+    [{t:'note', kind:'def', head:'Keys', html:'<kbd>M</kbd> map, <kbd>/</kbd> search, <kbd>G</kbd> glossary, <kbd>?</kbd> help. <kbd>P</kbd> laser, <kbd>A</kbd> pen on the slide, <kbd>W</kbd> board, <kbd>D</kbd> light or dark.'}],
     [{t:'note', kind:'def', head:'Laboratories', html:'Each laboratory solves its problem live, in the page. Every control has a keyboard alternative.'}],
     [{t:'note', kind:'def', head:'Solutions', html:'Every solution stays hidden until you ask for it.'}],
     [{t:'note', kind:'warn', head:'Book anchors', html:'An open book and a chapter number give the matching chapter in Chinneck, <em>Practical Optimization: A Gentle Introduction</em>, free at <a href="https://www.optimization101.org/">optimization101.org</a>.'}],
@@ -19942,48 +20273,44 @@ window.SCENES_M7 = SC;
    count, 8.4 solvers and modelling languages, and 8.5 the term-project
    workflow: reading a paper's model and reproducing it.
 
-   Every worked example runs on one spoke (NET8.SPOKE: sink S, relay A at
-   distance 1, far node D at distance 2), with the energy model
-   e_tx(d) = 5 + 10 d^2 and e_rx = 5, in uJ per packet (eps in uJ per
-   packet per unit distance^alpha; alpha has no unit). The laboratory network
-   (NET8.RING) is three such spokes on two rings. All data and every stated
-   optimum live in build/src/77_labs_m8.js; verify/verify_m8.py rebuilds each
-   model from the raw data and solves it with SciPy (HiGHS).
+   Every teaching scene runs on the lecture network NET8.W19: the sink 1 and
+   three rings of six nodes, an arc between every pair within range 1.5, and
+   the energy model e_tx = 50 + 0.01 d^2, e_rx = 50, in nJ per packet. The
+   symmetry of the rings makes every optimum derivable by hand: a lower
+   bound from the ring-1 nodes, which alone reach the sink, and a routing
+   that meets it. All data and every stated optimum live in
+   build/src/77_labs_m8.js; verify/verify_m8.py rebuilds each model from the
+   raw data and solves it with SciPy (HiGHS). The laboratory keeps its own
+   small network (NET8.RING) inside the size limits of the teaching solver.
 
    Every teaching scene is a slide (DESIGN.md): one figure on the left, two
    to four cards on the right, one prediction card headed Given. Colour
-   follows the optimization roles: a used arc in the flow role, thick and
-   labelled with its amount; an unused arc muted and dashed; the node or arc
-   a slide talks about in the iterate role; a budget line in the constraint
-   role.
+   follows the optimization roles: an arc that carries flow in the flow
+   role, thick and labelled with its amount; a link without flow muted; the
+   node or arc a slide talks about in the iterate role; a capacity or a
+   budget in the constraint role.
    ========================================================================== */
 (function(){
-const P = PLOT, W = window.NET8, SP = W.SPOKE, RG = W.RING, O = SP.opt, N = W.N;
+const P = PLOT, W = window.NET8, G = W.W19, O = G.OPT, N = W.N;
 
 /* ---- the machine-readable side of a scene: verify/verify_m8.py ---------- */
-const WSN = (G, obj, ans, o = {}) => ({label:o.label || `spoke, ${obj}`,
-  model:Object.assign({kind:'wsn', sink:G.sink, nodes:Object.keys(G.nodes).filter(v => v !== G.sink), arcs:G.arcs,
-    eel:W.EM.eel, eps:W.EM.eps, alpha:W.EM.alpha, obj}, o.E0 != null ? {E0:o.E0} : {}),
-  ans, text:o.text || {}});
+/* a bandwidth table keyed as wirelesscheck.py reads it: tail and head joined */
+const BK = tab => { const o = {}; Object.keys(tab).forEach(k => { o[k.replace('-', '')] = tab[k]; }); return o; };
+const WSN = (obj, z, o = {}) => ({label:o.label || `19-node network, ${obj}`,
+  model:Object.assign({kind:'wsn', sink:'1', nodes:G.V.filter(v => v !== 1).map(String),
+    arcs:G.ARCS.map(a => [String(a[0]), String(a[1]), a[2]]), eel:G.EM.eel, eps:G.EM.eps, alpha:G.EM.alpha, obj,
+    B:BK(o.B || G.B1)}, o.E0 != null ? {E0:o.E0} : {}),
+  ans:{z}, text:o.text || {}});
 
 /* ---- figures ---------------------------------------------------------------- */
-/* the spoke with each arc labelled by its transmit energy */
-const etxLab = a => `e^{\\text{tx}}=${W.etx(a[2])}`;
-/* energy tags under the two non-sink nodes, and a tag under the sink */
-const eTags = (E, hi) => ['D','A'].map(v => ({node:v, label:`E_${v}=${N(E[v])}`, dx:0, dy:62, color:(hi || []).includes(v) ? P.COL.iterate : P.COL.ink}))
-  .concat([{node:'S', label:'\\text{sink}', dx:0, dy:62}]);
-/* the spoke: o.mode 'd' distances, 'e' transmit energies, or a flow f */
-function figSpoke(o = {}){
-  const f = o.f, lab = o.mode === 'e' ? etxLab : o.mode === 'd' ? (a => `d=${a[2]}`) : null;
-  return W.fig(SP, {f, lab:lab || undefined, hi:o.hi, peak:o.peak, fmax:2,
-    tags:o.E ? eTags(o.E, o.peak) : [{node:'S', label:'\\text{sink}', dx:0, dy:62}],
-    aria:o.aria || 'One spoke: node D, relay A and the sink S on one line'});
-}
-/* the laboratory network, arcs labelled with their distance or a flow */
-const figRing = (o = {}) => W.fig(RG, Object.assign({aria:'Two rings of nodes around the sink S'}, o));
-/* the energy of the six nodes of the ring network under one routing */
-const T3 = f => ({AS:f.AS, BS:f.AS, CS:f.AS, DA:f.DA, EB:f.DA, FC:f.DA, DS:f.DS, ES:f.DS, FS:f.DS});
-const ringE = key => W.energy(RG, T3(O[key].f));
+const net = o => W.fig19(o);
+/* flows scaled by a factor (the lifetime flows are the balanced flows times T) */
+const scale = (f, t) => { const o = {}; Object.keys(f).forEach(k => { o[k] = f[k]*t; }); return o; };
+/* a label on one arc of each kind only: the caption says the rest carry the same */
+const only = (keys, txt) => k => keys.includes(k) ? txt(k) : null;
+const RING1 = [2, 3, 4, 5, 6, 7];
+/* energies over the lifetime, in mJ */
+const lifeE = () => { const E = G.energy(G.BAL), o = {}; Object.keys(E).forEach(k => { o[k] = E[k]*O.life/1e6; }); return o; };
 
 /* a block diagram: a row of boxes joined by arrows */
 function chain(labels, o = {}){
@@ -20021,140 +20348,152 @@ const SC = [
   {t:'eyebrow', text:'Module 8 · Optimization in Wireless Networks'},
   {t:'title', level:1, text:'Optimization in Wireless Networks'},
   {t:'lede', text:'A radio spends energy to send and to receive. A flow model with an energy row at every node chooses routes for the least energy, the longest lifetime or the highest throughput.'},
-  {t:'grid', cols:3, gap:'24px 28px', items:[
-    [{t:'note', kind:'def', head:'8.1 · Energy model', html:'Range, transmit and receive energy, and the energy of a node.'}],
-    [{t:'note', kind:'def', head:'8.2 · Total and min-max', html:'Least total energy, and the least energy of the busiest node.'}],
-    [{t:'note', kind:'def', head:'8.3 · Lifetime and more', html:'Maximum lifetime, maximum throughput and minimum hop count.'}],
-    [{t:'note', kind:'def', head:'8.4 · Solvers in practice', html:'Modelling languages, solvers, and how to read their answer.'}],
-    [{t:'note', kind:'def', head:'8.5 · A paper’s model', html:'Extract a model from a paper, code it and reproduce one number.'}],
-    [{t:'note', kind:'def', head:'Laboratory', html:'Choose the objective and watch the routes and the energy bars change.'}]
+  /* the section cards on the left; on the right a figure of the module,
+     which playOpener() in 90_app.js draws in on arrival */
+  {t:'cols', ratio:'c-6-6', vcenter:true, left:[
+    {t:'grid', cols:2, gap:'22px 26px', items:[
+      [{t:'note', kind:'def', head:'8.1 · Energy model', html:'Range, transmit and receive energy, and the energy of a node.'}],
+      [{t:'note', kind:'def', head:'8.2 · Total and min-max', html:'Least total energy, and the least energy of the busiest node.'}],
+      [{t:'note', kind:'def', head:'8.3 · Lifetime and more', html:'Maximum lifetime, maximum throughput and minimum hop count.'}],
+      [{t:'note', kind:'def', head:'8.4 · Solvers in practice', html:'Modelling languages, solvers, and how to read their answer.'}],
+      [{t:'note', kind:'def', head:'8.5 · A paper’s model', html:'Extract a model from a paper, code it and reproduce one number.'}],
+      [{t:'note', kind:'def', head:'Laboratory', html:'Choose the objective and watch the routes and the energy bars change.'}]
+    ]}
+  ], right:[
+    {t:'fig', svg:()=>net({f:G.BAL, aria:'One routing of least total energy on the 19-node network'})}
   ]}
 ]},
 
 /* ---------------------------------------------------------------- 8.1 ---- */
 { id:'m8-wsn', module:'M8', nav:'A multi-hop wireless network', title:'A multi-hop wireless network',
   objective:'Describe the network the module optimizes: nodes that generate packets and a sink that collects them.',
-  keywords:'wireless sensor network sink base station packet multi-hop relay round',
+  keywords:'wireless sensor network sink base station packet multi-hop relay round three rings 19 nodes',
   src:'CH6 s.92', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Energy model'},
   {t:'title', text:'A multi-hop wireless network'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figRing({lab:()=>null, aria:'The sink S, an inner ring A, B, C and an outer ring D, E, F'}),
-      caption:'Six nodes on two rings around the sink $S$. Each arc is a link a node may use to send toward the sink.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({aria:'The sink 1 at the centre. Ring 1 holds nodes 2 to 7, ring 2 nodes 8 to 13, ring 3 nodes 14 to 19'}),
+      caption:'The sink $1$ sits at the centre. Rings $1$, $2$ and $3$ hold nodes $2$–$7$, $8$–$13$ and $14$–$19$. A line joins two nodes in range of each other.'}
   ], right:[
-    {t:'note', kind:'def', head:'The network', html:'Every node except the sink makes one packet each round. The packets must reach the sink $S$.'},
+    {t:'note', kind:'def', head:'The network', html:'Every node except the sink makes one packet each round. The packets must reach the sink $1$.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Multi-hop', html:'A node may send its packet straight to the sink, or hand it to a relay nearer the sink. The relay then sends it on.'}]},
+      {t:'note', kind:'warn', head:'Multi-hop', html:'Only the ring-1 nodes reach the sink. A node farther out hands its packet to a relay nearer the sink, which sends it on.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The network has seven nodes, one of them the sink.<div class="nsep"></div>How many packets reach the sink each round?',
-        ask:{key:'m8-wsn', choices:['$6$','$7$','$13$'], answer:0,
-          why:'Each of the $7-1=6$ other nodes makes one packet.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The network has $19$ nodes, one of them the sink.<div class="nsep"></div>How many packets reach the sink each round?',
+        ask:{key:'m8-wsn', choices:['$18$','$19$','$36$'], answer:0,
+          why:'Each of the $19-1=18$ other nodes makes one packet.'}}]}
   ]}
 ]},
 
 { id:'m8-range', module:'M8', nav:'Arcs within range', title:'Arcs within range',
   objective:'Build the arc set of a wireless network from the node positions and the maximum range.',
-  keywords:'maximum range transmission range arc set distance directed arc nearer sink',
-  src:'CH6 s.93', slide:true, steps:2, blocks:[
+  keywords:'maximum range transmission range arc set distance directed arc two-way link 60 arcs',
+  src:'CH6 s.92', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Energy model'},
   {t:'title', text:'Arcs within range'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figRing({lab:a => String(a[2]), aria:'Every arc labelled with its length'}),
-      caption:'Each arc carries its length $d_{ij}$. The rings have radius $1$ and $2$, and the range is $R=2$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({links:{'1-2':'1.2', '2-3':'1.2', '2-8':'1.307', '8-14':'1.216'},
+      aria:'One link of each length is labelled. Links to the sink and within ring 1 are 1.2 long. Ring 1 to ring 2 is 1.307, ring 2 to ring 3 is 1.216'}),
+      caption:'The rings have radius $1.2$, $2.2$ and $3.2$. Only three link lengths occur, labelled once each: $1.2$, $1.307$ and $1.216$.'}
   ], right:[
-    {t:'eq', label:'Arc set', tex:'\\mathcal A=\\{(i,j):\\ d_{ij}\\le R,\\ \\ j\\ \\text{nearer the sink than}\\ i\\}',
-      note:'A radio reaches only nodes within its range $R$. The model also assumes each hop ends nearer the sink. This simplification can cut off a feasible or a cheaper route.'},
+    {t:'eq', label:'Arc set', tex:'\\mathcal A=\\{(i,j):\\ i\\ne j,\\ \\ d_{ij}\\le R_{\\max}\\},\\qquad R_{\\max}=1.5',
+      note:'A radio reaches only the nodes within its range $R_{\\max}$. Every other pair of nodes is more than $1.5$ apart.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Directed arcs', html:'Packets flow toward the sink, so every link is an arc $(i,j)$. The sink only receives.'}]},
+      {t:'note', kind:'warn', head:'Two arcs a link', html:'A link in range gives two arcs, $(i,j)$ and $(j,i)$. The $30$ links give $60$ arcs.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Node $D$ lies at radius $2$ behind $A$. Node $B$ is on the inner ring, $120^\\circ$ away, at distance $\\sqrt7$.<div class="nsep"></div>Is $(D,B)$ an arc?',
+      {t:'note', kind:'def', head:'Given', html:'Node $9$ on ring $2$ is $2.2$ from the sink $1$.<div class="nsep"></div>Is $(9,1)$ an arc?',
         ask:{key:'m8-range', choices:['Yes','No'], answer:1,
-          why:'$\\sqrt7\\approx2.65$ is larger than the range $R=2$.'}}]}
+          why:'$2.2$ is larger than the range $R_{\\max}=1.5$.'}}]}
   ]}
 ]},
 
 { id:'m8-energy', module:'M8', nav:'Transmit and receive energy', title:'Transmit and receive energy',
   objective:'State the energy a radio spends to send a packet over a distance and to receive one.',
-  keywords:'energy model transmit energy receive energy electronics amplifier path loss exponent alpha distance',
-  src:'CH6 s.93', slide:true, steps:2, blocks:[
+  keywords:'energy model transmit energy receive energy electronics amplifier path loss exponent distance nJ',
+  src:'CH6 s.92', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Energy model'},
   {t:'title', text:'Transmit and receive energy'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({mode:'e', aria:'One spoke, each arc labelled with the energy of one packet'}),
-      caption:'One spoke of the network. Each arc carries the energy, in $\\mu$J, of sending one packet along it.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({f:{'14-8':1, '8-2':1, '2-1':1}, hi:['14-8', '8-2', '2-1'],
+      lab:k => ({'14-8':'50.0148', '8-2':'50.0171', '2-1':'50.0144'})[k],
+      aria:'The route 14, 8, 2, 1, each arc labelled with the energy of sending one packet along it'}),
+      caption:'The route $14\\to8\\to2\\to1$. Each arc carries $e^{\\text{tx}}_{ij}$, the energy in nJ of sending one packet along it.'}
   ], right:[
-    {t:'eq', label:'Energy of one packet', tex:'e^{\\text{tx}}(d)=e_{\\text{el}}+\\varepsilon\\,d^{\\alpha},\\qquad e^{\\text{rx}}=e_{\\text{el}}',
+    {t:'eq', label:'Energy of one packet', tex:'e^{\\text{tx}}_{ij}=e_{\\text{el}}+\\varepsilon\\,d_{ij}^{\\alpha},\\qquad e^{\\text{rx}}=e_{\\text{el}}',
       note:'$e_{\\text{el}}$ runs the electronics. The amplifier term $\\varepsilon\\,d^{\\alpha}$ grows with distance. The exponent $\\alpha$ is the path-loss exponent.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Course values', html:'$e_{\\text{el}}=5\\ \\mu$J per packet, $\\varepsilon=10\\ \\mu$J per packet per unit distance$^{\\alpha}$, and $\\alpha=2$, which has no unit. So $e^{\\text{tx}}(1)=15$, $e^{\\text{tx}}(2)=45$ and $e^{\\text{rx}}=5$.'}]},
+      {t:'note', kind:'def', head:'Values', html:'$e_{\\text{el}}=50$ nJ, $\\varepsilon=0.01$ nJ per unit distance squared, and $\\alpha=2$. Over $d=1.2$, $e^{\\text{tx}}=50+0.01\\cdot1.44=50.0144$ nJ.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'With $\\alpha=2$, a hop of length $2$ costs $45$.<div class="nsep"></div>What do two hops of length $1$ cost the two senders together?',
-        ask:{key:'m8-energy', choices:['$30$','$45$','$90$'], answer:0,
-          why:'$2\\cdot e^{\\text{tx}}(1)=2\\cdot15=30$. The relay also pays $e^{\\text{rx}}=5$ to receive.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'A hop of length $d=1.2$ with $\\varepsilon=0.01$ nJ and $\\alpha=2$.<div class="nsep"></div>What is its amplifier term $\\varepsilon d^{2}$?',
+        ask:{key:'m8-energy', choices:['$0.0144$ nJ','$1.44$ nJ','$50$ nJ'], answer:0,
+          why:'$0.01\\cdot1.2^{2}=0.0144$ nJ, far below the $50$ nJ of the electronics.'}}]}
   ]}
 ]},
 
 { id:'m8-node-energy', module:'M8', nav:'The energy of a node', title:'The energy of a node',
   objective:'Write the energy one node spends in a round as a linear function of the flows.',
   keywords:'node energy E_i transmit receive flows linear energy row battery',
-  src:'CH6 s.94', slide:true, steps:2, blocks:[
+  src:'CH6 s.93', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Energy model'},
   {t:'title', text:'The energy of a node'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({f:O.total.f, E:O.total.E, peak:['A'], aria:'D relays its packet through A, and A sends two packets to the sink'}),
-      caption:'$D$ hands its packet to $A$. Node $A$ receives one packet and sends two, its own and the one from $D$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({f:G.BAL, hi:['8-2', '13-2', '2-1'], peak:[2],
+      aria:'One routing: node 2 receives one packet from node 8 and one from node 13, and sends three to the sink'}),
+      caption:'In this routing node $2$ receives one packet from $8$ and one from $13$. It sends three to the sink: its own and the two it relays.'}
   ], right:[
     {t:'eq', label:'Energy of node $i$', tex:'E_i=\\sum_{j:\\,(i,j)}e^{\\text{tx}}_{ij}\\,f_{ij}\\;+\\;e^{\\text{rx}}\\sum_{k:\\,(k,i)}f_{ki}',
       note:'Send cost on every arc out, receive cost on every arc in. $E_i$ is linear in the flows.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'The sink', html:'The sink is mains-powered. It has no energy row.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'$f_{AS}=2$ with $e^{\\text{tx}}_{AS}=15$, and $f_{DA}=1$ with $e^{\\text{rx}}=5$.<div class="nsep"></div>What is $E_A$?',
-        ask:{key:'m8-node-energy', choices:['$30$','$35$','$45$'], answer:1,
-          why:'$E_A=15\\cdot2+5\\cdot1=35$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'$f_{2,1}=3$ with $e^{\\text{tx}}_{2,1}=50.0144$, and $f_{8,2}=f_{13,2}=1$ with $e^{\\text{rx}}=50$.<div class="nsep"></div>What is $E_2$ in nJ?',
+        ask:{key:'m8-node-energy', choices:['$150.0432$','$250.0432$','$350.0432$'], answer:1,
+          why:'$E_2=3\\cdot50.0144+2\\cdot50=150.0432+100=250.0432$.'}}]}
   ]}
 ]},
 
 { id:'m8-balance', module:'M8', nav:'Flow balance with packet sources', title:'Flow balance with packet sources',
   objective:'Write the balance row of a packet-making node and of the sink.',
   keywords:'flow balance conservation packet source sink minus n minus one supply',
-  src:'CH6 s.94', slide:true, steps:2, blocks:[
+  src:'CH6 s.93', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Energy model'},
   {t:'title', text:'Flow balance with packet sources'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({f:O.total.f, hi:['DA'], aria:'The packet of D enters A and leaves A again'}),
-      caption:'What leaves $A$ is what enters it plus its own packet: $f_{AS}-f_{DA}=2-1=1$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({f:G.BAL, hi:['8-2', '13-2', '2-1'], aria:'Two packets enter node 2 and three leave it'}),
+      caption:'What leaves node $2$ is what enters it plus its own packet: $f_{2,1}-(f_{8,2}+f_{13,2})=3-2=1$.'}
   ], right:[
     {t:'eq', label:'Balance at node $i$', tex:'\\sum_{j:\\,(i,j)}f_{ij}-\\sum_{k:\\,(k,i)}f_{ki}=\\begin{cases}1&i\\ne s\\\\-(|V|-1)&i=s\\end{cases}',
-      note:'Outflow minus inflow, as in Module 7. A node is a source of one packet a round, and the sink collects all of them.'},
+      note:'Outflow minus inflow, as in Module 7. A node is a source of one packet a round, and the sink $s$ collects all of them.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'One row too many', html:'The rows add to zero, so the sink row follows from the others. A model may keep it or drop it.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The ring network has $|V|=7$ nodes.<div class="nsep"></div>What is the right side of the sink row?',
-        ask:{key:'m8-balance', choices:['$-6$','$-7$','$6$'], answer:0,
-          why:'$-(|V|-1)=-(7-1)=-6$: six packets arrive and none leave.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The network has $|V|=19$ nodes.<div class="nsep"></div>What is the right side of the sink row?',
+        ask:{key:'m8-balance', choices:['$-18$','$-19$','$18$'], answer:0,
+          why:'$-(|V|-1)=-(19-1)=-18$: eighteen packets arrive, in net.'}}]}
   ]}
 ]},
 
-{ id:'m8-ex-energy', module:'M8', nav:'Worked example · direct or relay', title:'Worked example: direct or relay',
-  objective:'Compare the energy of sending one packet straight to the sink and through a relay.',
-  keywords:'worked example direct hop relay energy per packet comparison path loss',
-  src:'CH6 s.93–94', slide:true, steps:3, blocks:[
+{ id:'m8-ex-energy', module:'M8', nav:'Worked example · the energy of one packet', title:'Worked example: the energy of one packet',
+  objective:'Add up the energy the network spends to carry one packet from ring 3 to the sink.',
+  keywords:'worked example energy per packet route three hops electronics amplifier receive cost',
+  src:'CH6 s.92–93', slide:true, steps:3, blocks:[
   {t:'eyebrow', text:'Module 8 · Worked example'},
-  {t:'title', text:'Worked example: direct or relay'},
+  {t:'title', text:'Worked example: the energy of one packet'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({mode:'e', hi:['DS'], aria:'The long hop from D to the sink, and the two short hops through A'}),
-      caption:'The long hop $(D,S)$ against the two short hops $(D,A)$ and $(A,S)$. The arcs carry $e^{\\text{tx}}$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({f:{'14-8':1, '8-2':1, '2-1':1}, hi:['14-8', '8-2', '2-1'], peak:[8, 2],
+      lab:k => ({'14-8':'50.0148', '8-2':'50.0171', '2-1':'50.0144'})[k],
+      aria:'The packet of node 14 crosses three arcs. The relays 8 and 2 each receive it once'}),
+      caption:'The packet of node $14$ crosses three arcs. The relays $8$ and $2$, ringed, each receive it once.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'$e^{\\text{tx}}(d)=5+10d^{2}$, $e^{\\text{rx}}=5$, $d_{DS}=2$, $d_{DA}=d_{AS}=1$.<div class="nsep"></div>Find the network energy of one packet from $D$ on each route.',
-      ask:{key:'m8-ex-energy', q:'Which route uses less energy in total?', choices:['Direct','Through $A$'], answer:1,
-        why:'The amplifier term grows with $d^{2}$, so two short hops cost less than one long one.'}},
+    {t:'note', kind:'def', head:'Given', html:'$d_{14,8}^{2}=1.4798$, $d_{8,2}^{2}=1.7074$, $d_{2,1}^{2}=1.44$, $e_{\\text{el}}=50$ nJ, $\\varepsilon=0.01$ nJ.<div class="nsep"></div>Find the network energy of the packet.',
+      ask:{key:'m8-ex-energy', q:'Which term makes up most of it?', choices:['The electronics','The amplifier'], answer:0,
+        why:'Each hop pays $50$ nJ to the electronics and less than $0.02$ nJ to the amplifier.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution · both routes', tex:'\\begin{aligned}\\text{direct}&:\\ e^{\\text{tx}}(2)=5+10\\cdot4=45\\\\\\text{relay}&:\\ e^{\\text{tx}}(1)+e^{\\text{rx}}+e^{\\text{tx}}(1)=15+5+15=35\\end{aligned}'}]},
+      {t:'eq', label:'Method · three sends, two receives', tex:'\\begin{aligned}\\text{electronics}&=3\\cdot50+2\\cdot50=250\\\\\\text{amplifier}&=0.01\\,(1.4798+1.7074+1.44)=0.0463\\end{aligned}'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Result', html:'The relay saves $45-35=10$ for the network. But $A$ now pays $20$ more, and $D$ pays $30$ less.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'The packet costs $250+0.0463=250.0463$ nJ. A packet that crosses $k$ arcs costs about $100k-50$ nJ: the sink pays nothing to receive.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Forgetting the receive cost at the relay. Without it the relay route seems to cost $30$.'}]}
+      {t:'note', kind:'err', head:'Common error', html:'Forgetting the receive cost at the relays. The three sends alone give only $150.0463$ nJ.'}]}
   ]}
 ]},
 
@@ -20162,109 +20501,112 @@ const SC = [
 { id:'m8-total', module:'M8', nav:'Minimum total energy', title:'Minimum total energy',
   objective:'Write the routing that spends the least energy over the whole network as a linear program.',
   keywords:'minimum total energy objective linear program flow balance energy rows bandwidth',
-  src:'CH6 s.94', slide:true, steps:2, blocks:[
+  src:'CH6 s.93', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Total and min-max energy'},
   {t:'title', text:'Minimum total energy'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({mode:'d', aria:'The spoke with the length of each arc'}),
-      caption:'The spoke: three arcs and two nodes that spend energy. Each arc carries its length.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({aria:'The network of 19 nodes and 30 two-way links'}),
+      caption:'The network: $60$ arcs and $18$ nodes that spend energy. The sink spends nothing.'}
   ], right:[
     {t:'eq', label:'Model', tex:'\\begin{aligned}\\min\\ &\\textstyle\\sum_{i\\ne s}E_i\\\\\\text{balance}&:\\ \\text{out}_i-\\text{in}_i=1\\quad i\\ne s\\\\\\text{energy}&:\\ E_i=\\textstyle\\sum_j e^{\\text{tx}}_{ij}f_{ij}+e^{\\text{rx}}\\sum_k f_{ki}\\\\&\\ \\ f_{ij}\\le B_{ij},\\quad f_{ij}\\ge0\\end{aligned}',
       note:'$B_{ij}$ is the bandwidth of the arc, in packets a round.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'A minimum-cost flow', html:'Substitute each $E_i$ into the objective. Each arc gets the cost $e^{\\text{tx}}_{ij}+e^{\\text{rx}}$, or $e^{\\text{tx}}_{ij}$ into the sink.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The spoke has three arcs and two nodes that spend energy.<div class="nsep"></div>How many variables does the model have?',
-        ask:{key:'m8-total', choices:['$3$','$5$','$6$'], answer:1,
-          why:'Three flows $f_{DA}$, $f_{DS}$, $f_{AS}$ and two energies $E_A$, $E_D$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The network has $60$ arcs and $18$ nodes that spend energy.<div class="nsep"></div>How many variables does the model have?',
+        ask:{key:'m8-total', choices:['$60$','$78$','$79$'], answer:1,
+          why:'$60$ flows $f_{ij}$ and $18$ energies $E_i$: $60+18=78$.'}}]}
   ]}
 ]},
 
 { id:'m8-ex-total', module:'M8', nav:'Worked example · least total energy', title:'Worked example: least total energy',
-  objective:'Solve the minimum-total-energy routing of the spoke by hand.',
-  keywords:'worked example minimum total energy spoke relay fraction x hotspot',
-  src:'CH6 s.94–96', slide:true, steps:3, checks:[WSN(SP, 'total', {z:O.total.z, f:O.total.f, E:O.total.E}, {text:{f:false}})],
+  objective:'Find the least total energy of the network by sending every packet on its cheapest route.',
+  keywords:'worked example minimum total energy shortest route fewest hops electronics amplifier 2700.553',
+  src:'CH6 s.93–95', slide:true, steps:3, checks:[WSN('total', O.total)],
   blocks:[
   {t:'eyebrow', text:'Module 8 · Worked example'},
   {t:'title', text:'Worked example: least total energy'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({f:O.total.f, E:O.total.E, peak:['A'], aria:'The optimal routing: D relays through A, and A spends the most'}),
-      caption:'The optimum sends the packet of $D$ through $A$. Node $A$ is ringed: it spends the most.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({f:G.BAL, aria:'One routing of least total energy: every packet takes a route with the fewest hops'}),
+      caption:'One routing of least total energy. A packet from ring $k$ crosses $k$ arcs. Each arc carries its flow in packets.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'The spoke, each node making one packet.<div class="nsep"></div>Find the routing of least total energy.',
-      ask:{key:'m8-ex-total', q:'Which node spends more at the optimum?', choices:['$A$','$D$'], answer:0,
-        why:'$A$ sends its own packet and the one from $D$, and pays to receive.'}},
+    {t:'note', kind:'def', head:'Given', html:'One packet per node, and every $B_{ij}$ at least $11$ packets a round.<div class="nsep"></div>Find the least total energy.',
+      ask:{key:'m8-ex-total', q:'Does a bandwidth limit change the answer?', choices:['Yes','No'], answer:1,
+        why:'No arc needs more than $5$ packets a round, below every $B_{ij}$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Method · one unknown', tex:'\\begin{aligned}f_{DA}&=x,\\quad f_{DS}=1-x,\\quad f_{AS}=1+x\\\\E_D&=45(1-x)+15x=45-30x\\\\E_A&=15(1+x)+5x=15+20x\\end{aligned}'}]},
+      {t:'eq', label:'Method · cheapest route of each packet', tex:'\\begin{aligned}\\text{electronics}&=6\\,(50+150+250)=2700\\\\\\text{amplifier}&=0.06\\,(1.44+3.1474+4.6272)=0.553\\end{aligned}',
+        note:'With no binding bandwidth, a minimum-cost flow sends each packet on its cheapest route. A route from ring $k$ has $k$ sends and $k-1$ receives.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$E_A+E_D=60-10x$ falls as $x$ grows, so $x=1$. Then $E_A=35$, $E_D=15$ and $z^{*}=50$.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'$z^{*}=2700+0.553=2700.553$ nJ, about $2.701\\ \\mu$J. The amplifier adds only $0.02\\%$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Reading a low total as a fair routing. Here $A$ spends $35$, more than twice the $15$ of $D$.'}]}
+      {t:'note', kind:'err', head:'Common error', html:'Charging the sink a receive cost. It adds $18\\cdot50=900$ nJ that no node spends.'}]}
   ]}
 ]},
 
 { id:'m8-hotspot', module:'M8', nav:'Energy hotspots', title:'Energy hotspots',
-  objective:'See why the least-total routing drains the relays next to the sink first.',
-  keywords:'hotspot energy imbalance relay near sink battery first node dies total energy',
-  src:'CH6 s.96', slide:true, steps:2, checks:[WSN(RG, 'total', {z:150}, {label:'ring network, total'})],
-  blocks:[
+  objective:'See that least total energy does not control how much a single relay spends.',
+  keywords:'hotspot energy imbalance relay near sink battery first node dies total energy many optima',
+  src:'CH6 s.95', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Total and min-max energy'},
   {t:'title', text:'Energy hotspots'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>{ const E = ringE('total'); return W.bars(E, {peak:['A','B','C'], aria:'Energy of each node under the least-total routing'}); },
-      caption:'Least-total routing on the two-ring network. The inner nodes $A$, $B$, $C$ each spend $35$, the outer nodes $15$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>W.bars19(G.energy(G.HOT), {peak:[2, 4, 6], ystep:100,
+      aria:'Energy of each node under one routing of least total energy. Nodes 2, 4 and 6 spend 450 nJ, and nodes 3, 5 and 7 spend 50 nJ'}),
+      caption:'Another routing of least total energy. Each ring-2 node sends both its packets through node $2$, $4$ or $6$. Values in nJ, rounded.'}
   ], right:[
-    {t:'note', kind:'def', head:'Hotspot', html:'A hotspot is a node that spends far more than the others. Near the sink, every relay carries the traffic of the nodes behind it.'},
+    {t:'note', kind:'def', head:'Hotspot', html:'A hotspot is a node that spends far more than the others. Here nodes $2$, $4$ and $6$ spend $450.072$ nJ a round, and nodes $3$, $5$ and $7$ spend $50.0144$.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Battery failure', html:'A node with an empty battery stops relaying. The nodes behind it then lose their route to the sink.'}]},
+      {t:'note', kind:'warn', head:'Many optima', html:'A ring-2 node may split its packets between its two ring-1 neighbours at no extra cost. The total ignores the split, so a solver may return any of these routings.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Every node starts with the same battery. The total energy is $150$ a round.<div class="nsep"></div>Which nodes run out first?',
-        ask:{key:'m8-hotspot', choices:['The inner ring','The outer ring','All at once'], answer:0,
-          why:'They spend $35$ a round against $15$ on the outer ring.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Every node starts with the same battery, and this routing repeats each round.<div class="nsep"></div>Which nodes run out first?',
+        ask:{key:'m8-hotspot', choices:['Nodes $2,4,6$','Nodes $3,5,7$','The ring-3 nodes'], answer:0,
+          why:'They spend $450.072$ nJ a round, the most of any node.'}}]}
   ]}
 ]},
 
 { id:'m8-minmax', module:'M8', nav:'Min-max energy', title:'Min-max energy',
   objective:'Turn the minimum of the largest node energy into a linear program with one added variable.',
   keywords:'min max bottleneck energy epigraph form auxiliary variable linear program transformation',
-  src:'CH6 s.97', slide:true, steps:2, blocks:[
+  src:'CH6 s.96', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Total and min-max energy'},
   {t:'title', text:'Min-max energy'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>W.bars(ringE('minmax'), {peak:['A','B','C','D','E','F'], aria:'Energy of each node under min-max routing: all equal'}),
-      caption:'Min-max routing on the two-ring network. Every node spends $27$, so no node is a hotspot.'}
+    {t:'fig', frame:true, grow:true, svg:()=>W.bars19(G.energy(G.BAL), {peak:RING1, ystep:100,
+      aria:'Energy of each node under the balanced routing: every ring-1 node spends 250 nJ'}),
+      caption:'The balanced routing: each ring-2 node sends one packet to each ring-1 neighbour. Every ring-1 node spends the same.'}
   ], right:[
     {t:'note', kind:'def', head:'The goal', html:'Make the busiest node as idle as possible: $\\min\\ \\max_i E_i$. The function $\\max_i E_i$ is not linear.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Epigraph form', tex:'\\min\\ \\max_i E_i\\quad\\Longleftrightarrow\\quad\\begin{aligned}\\min\\ &E\\\\E_i&\\le E\\quad i\\ne s\\end{aligned}',
         note:'$E$ is a new variable, an upper bound on every $E_i$. At the optimum it sits on the largest $E_i$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'At a feasible point $E_A=30$, $E_D=20$ and $E=40$.<div class="nsep"></div>Can the solver lower $E$?',
-        ask:{key:'m8-minmax', choices:['Yes, to $30$','No'], answer:0,
-          why:'Both rows $E_A\\le E$ and $E_D\\le E$ still hold at $E=30$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'In the hotspot routing the largest $E_i$ is $450.072$. The solver holds $E=500$.<div class="nsep"></div>Can it lower $E$ without changing the flows?',
+        ask:{key:'m8-minmax', choices:['Yes, to $450.072$','No'], answer:0,
+          why:'Every row $E_i\\le E$ still holds at $E=450.072$.'}}]}
   ]}
 ]},
 
 { id:'m8-ex-minmax', module:'M8', nav:'Worked example · min-max energy', title:'Worked example: min-max energy',
-  objective:'Solve the min-max routing of the spoke and compare it with the least-total routing.',
-  keywords:'worked example min max energy split fraction 0.6 equal energy bottleneck 27',
-  src:'CH6 s.97–99', slide:true, steps:3, checks:[WSN(SP, 'minmax', {z:O.minmax.z, f:O.minmax.f, E:O.minmax.E}, {text:{f:false}})],
+  objective:'Find the min-max energy of the network from a lower bound on the ring-1 nodes and a routing that meets it.',
+  keywords:'worked example min max energy lower bound ring 1 relays balanced routing 250.0432',
+  src:'CH6 s.96–98', slide:true, steps:3, checks:[WSN('minmax', O.minmax)],
   blocks:[
   {t:'eyebrow', text:'Module 8 · Worked example'},
   {t:'title', text:'Worked example: min-max energy'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({f:O.minmax.f, E:O.minmax.E, peak:['A','D'], aria:'D splits its packet: 0.6 through A and 0.4 direct; both nodes spend 27'}),
-      caption:'$D$ splits its packet: $0.6$ through $A$ and $0.4$ straight to the sink. Both nodes spend $27$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({f:G.BAL, peak:RING1, aria:'The balanced routing, with the six ring-1 nodes ringed'}),
+      caption:'The balanced routing. The six ring-1 nodes, ringed, are the only nodes that reach the sink.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'The spoke, with $E_D=45-30x$ and $E_A=15+20x$ from the last example.<div class="nsep"></div>Find the routing that minimizes $\\max(E_A,E_D)$.',
-      ask:{key:'m8-ex-minmax', q:'At the optimum, how do $E_A$ and $E_D$ compare?', choices:['Equal','$E_A$ larger'], answer:0,
-        why:'$E_D$ falls and $E_A$ rises with $x$, so the maximum is least where they meet.'}},
+    {t:'note', kind:'def', head:'Given', html:'The network, with every $B_{ij}$ at least $11$.<div class="nsep"></div>Find the least possible $\\max_i E_i$.',
+      ask:{key:'m8-ex-minmax', q:'Which nodes set the peak?', choices:['The ring-1 nodes','The ring-3 nodes'], answer:0,
+        why:'They alone send to the sink, so they carry every packet.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution · the two rows meet', tex:'\\begin{aligned}45-30x&=15+20x\\\\30&=50x\\\\x&=0.6\\end{aligned}'}]},
+      {t:'eq', label:'Method · a lower bound from ring 1', tex:'\\begin{aligned}\\textstyle\\sum_{i=2}^{7}E_i&\\ge18\\cdot50.0144+12\\cdot50=1500.2592\\\\\\max_i E_i&\\ge1500.2592/6=250.0432\\end{aligned}',
+        note:'Ring $1$ sends all $18$ packets to the sink, each send costing at least $50.0144$. It receives the $12$ packets of rings $2$ and $3$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$E^{*}=15+20\\cdot0.6=27$. The total is $54$, up from $50$, while the peak falls from $35$ to $27$.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'The balanced routing meets the bound: $E_i=3\\cdot50.0144+2\\cdot50=250.0432$ at each ring-1 node. So $E^{*}=250.0432$ nJ, about $0.250\\ \\mu$J. Its total is still $2700.553$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Rounding the split to a whole route. Either $x=0$ or $x=1$ gives a peak of $45$ or $35$.'}]}
+      {t:'note', kind:'err', head:'Common error', html:'Dividing by all $18$ nodes. Only the six ring-1 nodes share the relaying, so the bound divides the sum by six.'}]}
   ]}
 ]},
 
@@ -20272,33 +20614,34 @@ const SC = [
 { id:'m8-life', module:'M8', nav:'Maximum lifetime', title:'Maximum lifetime',
   objective:'Write the routing that keeps every battery alive for the most rounds.',
   keywords:'maximum lifetime rounds battery E0 first node dies flow over lifetime T variable',
-  src:'CH6 s.100', slide:true, steps:2, blocks:[
+  src:'CH6 s.99', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Lifetime, throughput, hop count'},
   {t:'title', text:'Maximum lifetime'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({f:O.life.f, aria:'Packets sent over the whole lifetime on each arc'}),
-      caption:'The flows now count packets over the whole lifetime, not in one round. With $E_0=270$, the spoke lasts $10$ rounds.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({f:scale(G.BAL, O.life), lab:only(['14-8', '8-2', '2-1'], k => String(Math.round(G.BAL[k]*O.life))),
+      aria:'Packets sent over the whole lifetime: 3999 on a ring-3 arc and on a ring-2 arc, 11998 on a sink arc'}),
+      caption:'The flows now count packets over the whole lifetime of $3999.309$ rounds. One arc of each kind is labelled: arcs of a kind carry the same.'}
   ], right:[
     {t:'note', kind:'def', head:'Lifetime', html:'The lifetime $T$ is the number of rounds until the first node empties its battery $E_0$.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Model', tex:'\\begin{aligned}\\max\\ &T\\\\\\text{out}_i-\\text{in}_i&=T\\quad i\\ne s\\\\E_i&\\le E_0\\quad i\\ne s\\\\f_{ij}&\\le T\\,B_{ij}\\end{aligned}',
         note:'Over $T$ rounds a node makes $T$ packets. $T$ multiplies only variables by constants, so the model stays linear.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The flow $f_{DA}=6$ in the figure.<div class="nsep"></div>What does it count?',
+      {t:'note', kind:'def', head:'Given', html:'The flow $f_{2,1}=11998$ in the figure.<div class="nsep"></div>What does it count?',
         ask:{key:'m8-life', choices:['Packets in one round','Packets over the lifetime'], answer:1,
-          why:'The balance row gives each node $T$ packets in all, here $T=10$.'}}]}
+          why:'Node $2$ sends $3$ packets a round for about $3999$ rounds.'}}]}
   ]}
 ]},
 
 { id:'m8-life-lp', module:'M8', nav:'Lifetime and min-max', title:'Lifetime and min-max',
   objective:'Show by the substitution g = f/T that the maximum lifetime equals the battery divided by the min-max energy.',
   keywords:'substitution one over T per round flow g tau equivalence lifetime min max E0 over E star',
-  src:'CH6 s.100–102', slide:true, steps:2, blocks:[
+  src:'CH6 s.99–101', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Lifetime, throughput, hop count'},
   {t:'title', text:'Lifetime and min-max'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({f:O.minmax.f, E:O.minmax.E, peak:['A','D'], aria:'The per-round flows of the lifetime optimum are the min-max flows'}),
-      caption:'Divide the lifetime flows $6$, $4$, $16$ by $T=10$. The result is the min-max routing of one round.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({f:G.BAL, peak:RING1, aria:'The per-round flows of the lifetime optimum are the balanced min-max flows'}),
+      caption:'Divide the lifetime flows by $T$. The result is the min-max routing of one round.'}
   ], right:[
     {t:'eq', label:'Step 1 · per-round flows', tex:'g_{ij}=\\frac{f_{ij}}{T},\\qquad \\text{out}_i(g)-\\text{in}_i(g)=1',
       note:'Dividing the balance rows by $T$ gives the rows of one round.'},
@@ -20306,137 +20649,142 @@ const SC = [
       {t:'eq', label:'Step 2 · put $\\tau=1/T$', tex:'T\\,E_i(g)\\le E_0\\ \\Longleftrightarrow\\ E_i(g)\\le E_0\\,\\tau',
         note:'Maximizing $T$ is minimizing $\\tau$, and $E=E_0\\tau$ is the min-max bound. So $T^{*}=E_0/E^{*}$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The min-max energy of the spoke is $E^{*}=27$ and each battery holds $E_0=270$.<div class="nsep"></div>What is the lifetime?',
-        ask:{key:'m8-life-lp', choices:['$10$ rounds','$27$ rounds','$270$ rounds'], answer:0,
-          why:'$T^{*}=E_0/E^{*}=270/27=10$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The min-max energy is $E^{*}=250.0432$ nJ, and each battery holds $E_0=1$ mJ $=10^{6}$ nJ.<div class="nsep"></div>How many full rounds does the network complete?',
+        ask:{key:'m8-life-lp', choices:['$250$','$3999$','$4000$'], answer:1,
+          why:'$T^{*}=10^{6}/250.0432=3999.309$, so the batteries run out during round $4000$.'}}]}
   ]}
 ]},
 
 { id:'m8-ex-life', module:'M8', nav:'Worked example · lifetime', title:'Worked example: lifetime',
-  objective:'Solve the maximum-lifetime model of the spoke and check every battery.',
-  keywords:'worked example maximum lifetime T 10 rounds battery 270 flows check',
-  src:'CH6 s.100–102', slide:true, steps:3, checks:[WSN(SP, 'life', {z:O.life.z, f:O.life.f, E:O.life.E}, {E0:O.life.E0})],
+  objective:'Solve the maximum-lifetime model of the network and check every battery.',
+  keywords:'worked example maximum lifetime T 3999 rounds battery 1 mJ flows check units',
+  src:'CH6 s.99–101', slide:true, steps:3, checks:[WSN('life', O.life, {E0:O.E0life})],
   blocks:[
   {t:'eyebrow', text:'Module 8 · Worked example'},
   {t:'title', text:'Worked example: lifetime'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({f:O.life.f, E:O.life.E, peak:['A','D'], aria:'Lifetime flows: 6 through A, 4 direct, 16 from A to the sink; both batteries empty together'}),
-      caption:'Over the lifetime $D$ sends $6$ packets through $A$ and $4$ direct. Both batteries empty in the same round.'}
+    {t:'fig', frame:true, grow:true, svg:()=>W.bars19(lifeE(), {peak:RING1, E0:1, E0lab:'1', unit:'\\text{mJ}', ystep:0.2, dec:1,
+      aria:'Energy over the lifetime: the ring-1 nodes reach the battery 1 mJ, ring 2 about 0.6 mJ, ring 3 about 0.2 mJ'}),
+      caption:'Energy over the lifetime, in mJ. The ring-1 nodes empty their batteries together. Values rounded.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'The spoke, $E_0=270$ for $A$ and $D$, no bandwidth limit.<div class="nsep"></div>Find $T^{*}$ and the lifetime flows.',
-      ask:{key:'m8-ex-life', q:'Which rows are tight at the optimum?', choices:['Only $E_A\\le E_0$','Both battery rows'], answer:1,
-        why:'With one battery slack, $T$ could still grow by shifting load.'}},
+    {t:'note', kind:'def', head:'Given', html:'$E_0=1$ mJ for every node, and $f_{ij}\\le T\\,B_{ij}$ with every $B_{ij}$ at least $11$.<div class="nsep"></div>Find $T^{*}$ and the lifetime flows.',
+      ask:{key:'m8-ex-life', q:'Which battery rows are tight in every optimal routing?', choices:['The six ring-1 rows','All $18$ rows'], answer:0,
+        why:'The ring-1 nodes carry all the relaying. The others can stay below $E_0$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$T^{*}=270/27=10$. Scale the min-max flows by $10$: $f_{DA}=6$, $f_{DS}=4$, $f_{AS}=16$.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'$T^{*}=E_0/E^{*}=10^{6}/250.0432=3999.309$ rounds. The lifetime flows are the balanced flows times $T^{*}$, so $f_{2,1}=3T^{*}\\approx11998$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'eq', label:'Check · both batteries', tex:'\\begin{aligned}E_A&=15\\cdot16+5\\cdot6=240+30=270\\\\E_D&=15\\cdot6+45\\cdot4=90+180=270\\end{aligned}'}]},
+      {t:'eq', label:'Check · a ring-1 battery and a bandwidth', tex:'\\begin{aligned}E_2&=T^{*}\\cdot250.0432=10^{6}\\ \\text{nJ}\\\\f_{2,1}&=3T^{*}\\le11\\,T^{*}\\le T^{*}B_{2,1}\\end{aligned}'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Writing $\\text{out}_i-\\text{in}_i=1$ in the lifetime model. Over $T$ rounds each node makes $T$ packets, so the right side is $T$.'}]}
+      {t:'note', kind:'err', head:'Common error', html:'Mixing units. A battery of $1$ mJ against energies in nJ gives $T^{*}=0.004$, not $3999.309$.'}]}
   ]}
 ]},
 
 { id:'m8-thr', module:'M8', nav:'Maximum throughput', title:'Maximum throughput',
   objective:'Write the model that finds the largest common packet rate every node can deliver within its energy budget.',
-  keywords:'maximum throughput common rate lambda energy budget per round fairness delivered packets',
-  src:'CH6 s.103', slide:true, steps:2, blocks:[
+  keywords:'maximum throughput common rate lambda energy budget per round fairness delivered packets bandwidth',
+  src:'CH6 s.102', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Lifetime, throughput, hop count'},
   {t:'title', text:'Maximum throughput'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({f:O.thr.f, aria:'The throughput optimum: each node delivers half a packet a round'}),
-      caption:'With a budget of $13.5$ a round, each node can deliver $\\lambda=0.5$ packet a round.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({cap:{'2-1':'1', '3-1':'2', '4-1':'2', '5-1':'2', '6-1':'1', '7-1':'1'},
+      aria:'The six arcs into the sink, each labelled with its bandwidth: 1 from nodes 2, 6, 7 and 2 from nodes 3, 4, 5'}),
+      caption:'In the throughput example $B_{ij}$ is $1$ or $2$ packets a round. The six arcs into the sink carry their bandwidth.'}
   ], right:[
     {t:'note', kind:'def', head:'Common rate', html:'Every node sends at the same rate $\\lambda$, in packets a round. One common rate keeps any node from being starved.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Model', tex:'\\begin{aligned}\\max\\ &\\lambda\\\\\\text{out}_i-\\text{in}_i&=\\lambda\\quad i\\ne s\\\\E_i&\\le E_0,\\quad f_{ij}\\le B_{ij}\\\\0\\le\\lambda&\\le1\\end{aligned}',
         note:'$E_0$ is now a budget for one round. The sink receives $(|V|-1)\\lambda$ packets a round.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The spoke delivers $\\lambda=0.5$ from each of its two nodes.<div class="nsep"></div>How many packets reach the sink a round?',
-        ask:{key:'m8-thr', choices:['$0.5$','$1$','$2$'], answer:1,
-          why:'$(|V|-1)\\lambda=2\\cdot0.5=1$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Each of the $18$ nodes sends $\\lambda=0.5$ packet a round.<div class="nsep"></div>How many packets reach the sink a round?',
+        ask:{key:'m8-thr', choices:['$0.5$','$9$','$18$'], answer:1,
+          why:'$(|V|-1)\\lambda=18\\cdot0.5=9$.'}}]}
   ]}
 ]},
 
 { id:'m8-ex-thr', module:'M8', nav:'Worked example · throughput', title:'Worked example: throughput',
-  objective:'Solve the maximum-throughput model of the spoke with an energy budget of 13.5 a round.',
-  keywords:'worked example maximum throughput lambda 0.5 budget 13.5 scaling min max',
-  src:'CH6 s.103–105', slide:true, steps:3, checks:[WSN(SP, 'thr', {z:O.thr.z, f:O.thr.f, E:O.thr.E}, {E0:O.thr.E0})],
+  objective:'Bound the common rate of the network by its sink bandwidth and its energy budget, and compare with the solver.',
+  keywords:'worked example maximum throughput lambda 0.4545 budget 150 bandwidth bound 5/11 8.181',
+  src:'CH6 s.102–104', slide:true, steps:3, checks:[WSN('thr', O.thr, {E0:O.E0thr, B:G.B2})],
   blocks:[
   {t:'eyebrow', text:'Module 8 · Worked example'},
   {t:'title', text:'Worked example: throughput'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({f:O.thr.f, E:O.thr.E, peak:['A','D'], aria:'Throughput flows 0.3, 0.2 and 0.8, with both nodes at the budget'}),
-      caption:'At $\\lambda=0.5$ both nodes reach the budget $13.5$. The flows are the min-max flows times $0.5$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({cap:{'2-1':'1', '3-1':'2', '4-1':'2', '5-1':'2', '6-1':'1', '7-1':'1'}, peak:[3, 4, 5],
+      aria:'The sink arcs with their bandwidth. Nodes 3, 4 and 5 are ringed because they reach the energy budget'}),
+      caption:'Nodes $2$, $6$, $7$ deliver at most $1$ packet a round. Nodes $3$, $4$, $5$, ringed, are held by the budget instead.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'The spoke, a budget $E_0=13.5$ a round for $A$ and $D$, no bandwidth limit.<div class="nsep"></div>Find $\\lambda^{*}$ and the flows.',
+    {t:'note', kind:'def', head:'Given', html:'$E_0=150$ nJ a round, and $B_{ij}$ is $1$ or $2$.<div class="nsep"></div>Find an upper bound on $\\lambda$.',
       ask:{key:'m8-ex-thr', q:'Is the cap $\\lambda\\le1$ tight?', choices:['Yes','No'], answer:1,
-        why:'A rate of $1$ needs $27$ a round, above the budget.'}},
+        why:'The six sink arcs take at most $9$ packets a round, so $18\\lambda\\le9$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'At rate $\\lambda$ the least peak is $27\\lambda$. So $27\\lambda\\le13.5$ gives $\\lambda^{*}=0.5$, with $f_{DA}=0.3$, $f_{DS}=0.2$, $f_{AS}=0.8$.'}]},
+      {t:'eq', label:'Method · bandwidth and budget together', tex:'\\begin{aligned}E_k&\\ge50\\,\\text{out}_k+50\\,\\text{in}_k=100\\,\\text{out}_k-50\\lambda\\\\\\text{out}_k&\\le1.5+0.5\\lambda\\quad k=3,4,5\\\\18\\lambda&\\le3+3\\,(1.5+0.5\\lambda)\\ \\Rightarrow\\ \\lambda\\le5/11\\end{aligned}',
+        note:'Every send costs at least $50$ nJ, and $\\text{in}_k=\\text{out}_k-\\lambda$. With $E_k\\le150$ this gives the second line. Nodes $2$, $6$, $7$ add at most $1$ each.'}]},
     {t:'reveal', at:2, items:[
-      {t:'eq', label:'Check · both budgets', tex:'\\begin{aligned}E_A&=15\\cdot0.8+5\\cdot0.3=12+1.5=13.5\\\\E_D&=15\\cdot0.3+45\\cdot0.2=4.5+9=13.5\\end{aligned}'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'$5/11\\approx0.4545$. The solver gives $\\lambda^{*}=0.4545$, slightly lower because of the amplifier. The sink receives $(|V|-1)\\lambda^{*}=8.181$ packets a round.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Leaving out the cap $\\lambda\\le1$. With a large budget the rate would exceed the one packet a node makes.'}]}
+      {t:'note', kind:'err', head:'Common error', html:'Trusting one limit alone. Bandwidth alone allows $\\lambda=0.5$, and the budget alone about $0.6$. Together they give less than either.'}]}
   ]}
 ]},
 
 { id:'m8-hop', module:'M8', nav:'Minimum hop count', title:'Minimum hop count',
   objective:'Write the minimum hop count as a flow model and relate it to the shortest route.',
   keywords:'minimum hop count delay sum of flows shortest route unit weight integral',
-  src:'CH6 s.106', slide:true, steps:2, checks:[WSN(SP, 'hop', {z:O.hop0.z, f:O.hop0.f}, {E0:100, label:'spoke, hop count, no binding budget', text:{f:false}})],
-  blocks:[
+  src:'CH6 s.105', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Lifetime, throughput, hop count'},
   {t:'title', text:'Minimum hop count'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({f:O.hop0.f, E:O.hop0.E, peak:['D'], aria:'Fewest hops: each node sends straight to the sink'}),
-      caption:'With no binding budget, each node sends straight to the sink: $2$ hops in all. $D$ spends $45$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({f:G.BAL, aria:'A routing with the fewest hops: a ring-k packet crosses k arcs'}),
+      caption:'Fewest hops: a packet from ring $k$ crosses $k$ arcs. Each arc carries its flow in packets.'}
   ], right:[
     {t:'eq', label:'Model', tex:'\\begin{aligned}\\min\\ &\\textstyle\\sum_{(i,j)}f_{ij}\\\\\\text{out}_i-\\text{in}_i&=1\\quad i\\ne s\\\\E_i&\\le E_0,\\quad f_{ij}\\le B_{ij}\\end{aligned}',
       note:'A packet that crosses $k$ arcs adds $k$ to $\\sum f_{ij}$. The objective is the total hop count, a measure of delay.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Shortest route', html:'Without the energy rows this is a shortest-route LP with every arc weight $1$. With integral supplies and integral bandwidths, the optimum is integral, as in Module 7.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'In the spoke, $D$ sends direct and $A$ sends direct.<div class="nsep"></div>What is the hop count?',
-        ask:{key:'m8-hop', choices:['$2$','$3$'], answer:0,
-          why:'$f_{DS}+f_{AS}=1+1=2$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Six nodes on each ring, each packet on a fewest-hop route.<div class="nsep"></div>What is the hop count?',
+        ask:{key:'m8-hop', choices:['$18$','$36$','$54$'], answer:1,
+          why:'$6\\cdot1+6\\cdot2+6\\cdot3=36$.'}}]}
   ]}
 ]},
 
 { id:'m8-ex-hop', module:'M8', nav:'Worked example · hop count with a budget', title:'Worked example: hop count with a budget',
-  objective:'Solve the minimum hop count of the spoke when an energy budget forces part of the traffic through the relay.',
-  keywords:'worked example minimum hop count energy budget 30 fractional flow 2.5 hops side constraint',
-  src:'CH6 s.106–108', slide:true, steps:3, checks:[WSN(SP, 'hop', {z:O.hop.z, f:O.hop.f, E:O.hop.E}, {E0:O.hop.E0, text:{f:false}})],
+  objective:'Solve the minimum hop count of the network under an energy budget and see that the budget does not fix the load.',
+  keywords:'worked example minimum hop count energy budget 350 hotspot 36 hops average 2',
+  src:'CH6 s.105–107', slide:true, steps:3, checks:[WSN('hop', O.hop, {E0:O.E0hop, B:G.B3})],
   blocks:[
   {t:'eyebrow', text:'Module 8 · Worked example'},
   {t:'title', text:'Worked example: hop count with a budget'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({f:O.hop.f, E:O.hop.E, peak:['D'], aria:'Under the budget 30, D sends half its packet through A'}),
-      caption:'Under the budget $E_0=30$, $D$ sends half its packet through $A$. $D$ sits at the budget.'}
+    {t:'fig', frame:true, grow:true, svg:()=>W.bars19(G.energy(G.BAL), {E0:O.E0hop, ystep:100,
+      aria:'Energy of each node under the balanced routing, all below the budget 350 nJ'}),
+      caption:'The balanced routing has the fewest hops. Every node stays below the budget $E_0=350$ nJ. Values in nJ, rounded.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'The spoke, a budget $E_0=30$ a round, with $f_{DA}=x$.<div class="nsep"></div>Find the least hop count.',
-      ask:{key:'m8-ex-hop', q:'Can $D$ still send all its packet direct?', choices:['Yes','No'], answer:1,
-        why:'The direct hop costs $D$ $45$, above the budget $30$.'}},
+    {t:'note', kind:'def', head:'Given', html:'$E_0=350$ nJ a round, and every $B_{ij}$ at least $3$.<div class="nsep"></div>Find the least hop count.',
+      ask:{key:'m8-ex-hop', q:'Does the budget raise the hop count?', choices:['Yes','No'], answer:1,
+        why:'A routing with the fewest hops already keeps every node at or below $250.0432$ nJ.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Method · the two budget rows', tex:'\\begin{aligned}E_D=45-30x\\le30&\\ \\Rightarrow\\ x\\ge0.5\\\\E_A=15+20x\\le30&\\ \\Rightarrow\\ x\\le0.75\\end{aligned}'}]},
+      {t:'eq', label:'Method · bound, then meet it', tex:'\\begin{aligned}H&\\ge6\\cdot1+6\\cdot2+6\\cdot3=36\\\\E_i&\\le250.0432\\le350,\\quad f_{ij}\\le3\\le B_{ij}\\end{aligned}',
+        note:'A packet from ring $k$ needs at least $k$ hops. The balanced routing meets that bound and every row.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'The hop count is $x+(1-x)+(1+x)=2+x$, least at $x=0.5$. So $H^{*}=2.5$, with $E_D=30$ and $E_A=25$.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'$H^{*}=36$ hops, an average of $36/18=2$ hops per packet.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Expecting whole routes because the model looks like a shortest route. The budget row is a side constraint, and the optimum is fractional.'}]}
+      {t:'note', kind:'err', head:'Common error', html:'Reading the load from the hop count. Another routing with $36$ hops puts node $6$ at the budget $350$ nJ.'}]}
   ]}
 ]},
 
 { id:'m8-side', module:'M8', nav:'Side constraints', title:'Side constraints in wireless models',
   objective:'List the side constraints of wireless routing models and say what each does to integrality.',
   keywords:'side constraints range bandwidth energy budget unsplittable binary MIP integrality unimodular',
-  src:'CH6 s.94, s.109', slide:true, steps:2, blocks:[
+  src:'CH6 s.93, s.108', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Lifetime, throughput, hop count'},
   {t:'title', text:'Side constraints in wireless models'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>chain(['flow balance', '+ energy rows: not TU', '+ bandwidth', '+ unsplittable: a MIP'], {rows:true, bw:320, bh:58, vgap:30, w:560}),
-      caption:'A wireless model starts as a flow program and adds rows. Energy rows break total unimodularity; unsplittable packets need integers.'}
+      caption:'A wireless model starts as a flow program and adds rows. Energy rows break total unimodularity. Unsplittable packets need integers.'}
   ], right:[
     {t:'note', kind:'def', head:'Rows a model adds', html:'Range decides the arcs. Bandwidth bounds each flow. Energy rows bound each node’s energy.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Integrality', html:'An energy row has coefficients such as $15$ and $45$, so the matrix is not TU. Integral data no longer give integral flows.'}]},
+      {t:'note', kind:'warn', head:'Integrality', html:'An energy row has coefficients such as $50.0144$ and $50$, so the matrix is not TU. Integral data no longer guarantee integral flows.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Each packet must follow one route, so $f_{ij}$ must be whole.<div class="nsep"></div>Which kind of model is it now?',
         ask:{key:'m8-side', choices:['A linear program','A mixed-integer program'], answer:1,
@@ -20479,7 +20827,7 @@ const SC = [
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Model and data', html:'One indexed row, such as a balance row for each node, covers any network. A new network changes the data, not the model.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The spoke model is run on the two-ring network.<div class="nsep"></div>What must change in the code?',
+      {t:'note', kind:'def', head:'Given', html:'The model of the $19$-node network is run on a network of $37$ nodes.<div class="nsep"></div>What must change in the code?',
         ask:{key:'m8-modelling', choices:['The sets and parameters','The rows of the model'], answer:0,
           why:'The rows are written once over the sets. Only the nodes, arcs and distances change.'}}]}
   ]}
@@ -20497,11 +20845,11 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Status', html:'Optimal, infeasible or unbounded, as in Modules 3 and 4. Under a time limit a MIP solver may stop with a feasible point that is not proved optimal.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Tolerances', html:'A solver works in floating point with tolerances near $10^{-9}$. It may print $0.6000000001$ for $0.6$, or $-10^{-12}$ for $0$.'}]},
+      {t:'note', kind:'warn', head:'Tolerances', html:'A solver works in floating point with tolerances near $10^{-7}$. A send costs about $5\\cdot10^{-8}$ J, the same size. Some solvers then stop at a routing that is not optimal, so write energies in nJ.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The budget $E_0=20$ is below the min-max energy $27$ of the spoke.<div class="nsep"></div>What status does the throughput model return?',
+      {t:'note', kind:'def', head:'Given', html:'The budget $E_0=100$ nJ is below the min-max energy $250.0432$ nJ.<div class="nsep"></div>What status does the throughput model return?',
         ask:{key:'m8-status', choices:['Infeasible','Optimal'], answer:1,
-          why:'$\\lambda=0$ is always feasible, and $\\lambda^{*}=20/27$. The hop-count model with $E_0=20$ is infeasible.'}}]}
+          why:'$\\lambda=0$ with no flow is always feasible. The hop-count model with $E_0=100$ is infeasible.'}}]}
   ]}
 ]},
 
@@ -20533,18 +20881,19 @@ const SC = [
   {t:'eyebrow', text:'Module 8 · Worked example'},
   {t:'title', text:'Worked example: an extraction table'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({mode:'d', aria:'The spoke, as the network of the model being read'}),
-      caption:'Read the lifetime model of Section 8.3 as if it came from a paper. The spoke is its network.'}
+    {t:'fig', frame:true, grow:true, svg:()=>net({aria:'The 19-node network, as the network of the model being read'}),
+      caption:'Read the lifetime model of Section 8.3 as if it came from a paper. The $19$-node network is its network.'}
   ], right:[
     {t:'note', kind:'def', head:'Given', html:'The lifetime model: $\\max T$, balance rows equal to $T$, $E_i\\le E_0$.<div class="nsep"></div>Fill the extraction table.',
       ask:{key:'m8-ex-paper', q:'What kind of symbol is $T$?', choices:['A parameter','A variable'], answer:1,
         why:'The solver chooses $T$, and it is the objective.'}},
     {t:'reveal', at:1, items:[
       {t:'body', html:'<div class="tab-scroll"><table class="tableau sm"><thead><tr><th>Symbol</th><th>Kind</th><th>Meaning</th><th>Value</th></tr></thead><tbody>'
-        + '<tr><th>$V,\\ \\mathcal A$</th><td>sets</td><td>nodes, arcs</td><td>$3$, $3$</td></tr>'
-        + '<tr><th>$d_{ij}$</th><td>parameter</td><td>arc length</td><td>$1$, $1$, $2$</td></tr>'
-        + '<tr><th>$e_{\\text{el}},\\ \\varepsilon,\\ \\alpha$</th><td>parameters</td><td>energy model</td><td>$5$, $10$, $2$</td></tr>'
-        + '<tr><th>$E_0$</th><td>parameter</td><td>battery, $\\mu$J</td><td>$270$</td></tr>'
+        + '<tr><th>$V,\\ \\mathcal A$</th><td>sets</td><td>nodes, arcs</td><td>$19$, $60$</td></tr>'
+        + '<tr><th>$d_{ij},\\ R_{\\max}$</th><td>parameters</td><td>arc length, range</td><td>$1.2$ to $1.307$, $1.5$</td></tr>'
+        + '<tr><th>$e_{\\text{el}},\\ \\varepsilon$</th><td>parameters</td><td>nJ a packet, nJ per unit distance squared</td><td>$50$, $0.01$</td></tr>'
+        + '<tr><th>$\\alpha$</th><td>parameter</td><td>path-loss exponent, no unit</td><td>$2$</td></tr>'
+        + '<tr><th>$E_0,\\ B_{ij}$</th><td>parameters</td><td>battery in nJ, bandwidth</td><td>$10^{6}$, $11$ to $25$</td></tr>'
         + '<tr><th>$f_{ij},\\ T$</th><td>variables</td><td>packets, rounds</td><td>solver</td></tr>'
         + '</tbody></table></div>'}]},
     {t:'reveal', at:2, items:[
@@ -20566,8 +20915,8 @@ const SC = [
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Then extend', html:'Change one parameter, such as $E_0$ or $\\alpha$, and solve again. Report the trend, and say why the model gives it.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Your code gives $T^{*}=9.6$ where the paper reports $10$.<div class="nsep"></div>What comes next?',
-        ask:{key:'m8-reproduce', choices:['Report $9.6$ as a new result','Find the difference first'], answer:1,
+      {t:'note', kind:'def', head:'Given', html:'Your code gives $T^{*}=3155$ rounds where the paper reports $3999$.<div class="nsep"></div>What comes next?',
+        ask:{key:'m8-reproduce', choices:['Report $3155$ as a new result','Find the difference first'], answer:1,
           why:'A gap means the code and the paper differ in a row, a value or a unit.'}}]}
   ]}
 ]},
@@ -20579,16 +20928,16 @@ const SC = [
   {t:'eyebrow', text:'Module 8 · A paper’s model'},
   {t:'title', text:'Checks before you report'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSpoke({f:O.life.f, E:O.life.E, peak:['A','D'], aria:'A small case with a known answer: the spoke lasts 10 rounds'}),
-      caption:'A small case you can solve by hand. The code must return $T^{*}=10$ here before it runs on the paper’s network.'}
+    {t:'fig', frame:true, grow:true, svg:()=>W.bars19(G.energy(G.BAL), {peak:RING1, ystep:100, aria:'A case with a known answer: the balanced routing puts every ring-1 node at 250 nJ'}),
+      caption:'A case you can solve by hand: every ring-1 node at $250.0432$ nJ. The code must return this before you trust its other numbers.'}
   ], right:[
-    {t:'note', kind:'def', head:'Small case first', html:'Run the code on a network you can solve by hand, such as the spoke. Its answer is known, so an error shows at once.'},
+    {t:'note', kind:'def', head:'Small case first', html:'Run the code on a case you can solve by hand, such as the min-max energy of the rings. Its answer is known, so an error shows at once.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Units and rows', html:'Convert every value to one set of units. Then substitute the solution into every row, as a Check step does.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The code gives $T^{*}=10$ on the spoke with $E_0=270$, but the paper states $E_0=0.27$ mJ.<div class="nsep"></div>What is $E_0$ in $\\mu$J?',
-        ask:{key:'m8-reproduce-b', choices:['$0.27$','$270$'], answer:1,
-          why:'$1\\ \\text{mJ}=1000\\ \\mu\\text{J}$, so $0.27\\ \\text{mJ}=270\\ \\mu\\text{J}$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The paper states $E_0=1$ mJ, and your code counts energy in nJ.<div class="nsep"></div>What value of $E_0$ goes into the code?',
+        ask:{key:'m8-reproduce-b', choices:['$1$','$10^{3}$','$10^{6}$'], answer:2,
+          why:'$1\\ \\text{mJ}=10^{3}\\ \\mu\\text{J}=10^{6}\\ \\text{nJ}$.'}}]}
   ]}
 ]},
 
@@ -20604,9 +20953,9 @@ const SC = [
     [{t:'note', kind:'def', head:'Path loss', html:'With $\\alpha=2$, doubling a hop’s length multiplies its amplifier term by',
       ask:{key:'m8-qc0', choices:['$2$','$4$'], answer:1,
         why:'$\\varepsilon(2d)^{2}=4\\,\\varepsilon d^{2}$.'}}],
-    [{t:'note', kind:'def', head:'Relay', html:'A relay that forwards one packet over a hop of length $1$ spends',
-      ask:{key:'m8-qc1', choices:['$15$','$20$'], answer:1,
-        why:'$e^{\\text{rx}}+e^{\\text{tx}}(1)=5+15=20$.'}}],
+    [{t:'note', kind:'def', head:'Relay', html:'A ring-1 node that receives one packet and sends it to the sink spends, in nJ,',
+      ask:{key:'m8-qc1', choices:['$50.0144$','$100.0144$'], answer:1,
+        why:'$e^{\\text{rx}}+e^{\\text{tx}}_{i,1}=50+50.0144=100.0144$.'}}],
     [{t:'note', kind:'def', head:'Min-max', html:'The rows $E_i\\le E$ with $\\min E$ make min-max',
       ask:{key:'m8-qc2', choices:['a linear program','a nonlinear program'], answer:0,
         why:'Every row and the objective are linear in $f$, $E_i$ and $E$.'}}],
@@ -20630,23 +20979,23 @@ const SC = [
   {t:'title', text:'Module 8 summary'},
   {t:'raw', html:()=>RECALL.deck('m8', [
     {q:'What does a packet cost to send and to receive?', glyph:GL.spoke,
-     a:'$e^{\\text{tx}}(d)=e_{\\text{el}}+\\varepsilon d^{\\alpha}$ to send over distance $d$, and $e^{\\text{rx}}=e_{\\text{el}}$ to receive. Here $15$ over $d=1$, $45$ over $d=2$, and $5$.'},
+     a:'$e^{\\text{tx}}_{ij}=e_{\\text{el}}+\\varepsilon d_{ij}^{\\alpha}$ to send, and $e^{\\text{rx}}=e_{\\text{el}}$ to receive. Here $50.0144$ nJ over $d=1.2$, and $50$ nJ: the electronics dominate.'},
     {q:'What is the energy of a node?', glyph:GL.spoke,
      a:'$E_i=\\sum_j e^{\\text{tx}}_{ij}f_{ij}+e^{\\text{rx}}\\sum_k f_{ki}$: linear in the flows. The sink has no energy row.'},
     {q:'What does the balance row say?', glyph:GL.spoke,
      a:'Outflow minus inflow is $1$ at each node and $-(|V|-1)$ at the sink, or $T$ and $\\lambda$ in the lifetime and throughput models.'},
     {q:'What does least total energy do to the relays?', glyph:GL.bars,
-     a:'It routes outer traffic through the relays near the sink. They become hotspots: $35$ against $15$ on the spoke.'},
+     a:'It sends each packet on its cheapest route, $2700.553$ nJ in all. It ignores the load of a relay: $450.072$ against $50.0144$ nJ is still optimal.'},
     {q:'How is min-max energy made linear?', glyph:GL.flat,
-     a:'Add a variable $E$ with $E_i\\le E$ for every node and minimize $E$. On the spoke $E^{*}=27$, at the split $x=0.6$.'},
+     a:'Add a variable $E$ with $E_i\\le E$ for every node and minimize $E$. On the rings $E^{*}=1500.2592/6=250.0432$ nJ.'},
     {q:'How are lifetime and min-max related?', glyph:GL.flat,
-     a:'With $g=f/T$ and $\\tau=1/T$ the lifetime model becomes min-max, so $T^{*}=E_0/E^{*}$. On the spoke $270/27=10$ rounds.'},
+     a:'With $g=f/T$ and $\\tau=1/T$ the lifetime model becomes min-max, so $T^{*}=E_0/E^{*}$. On the rings $10^{6}/250.0432=3999.309$ rounds.'},
     {q:'What is the throughput model?', glyph:GL.bars,
-     a:'Maximize a common rate $\\lambda\\le1$ with $E_i\\le E_0$ a round. Without bandwidth limits $\\lambda^{*}=\\min(1,E_0/E^{*})$.'},
+     a:'Maximize a common rate $\\lambda\\le1$ with $E_i\\le E_0$ a round. Bandwidth and budget together give $\\lambda^{*}=0.4545$ on the rings.'},
     {q:'When is a minimum hop count fractional?', glyph:GL.bars,
-     a:'With no energy rows and integral bandwidths it is a shortest route, and its optimum is integral. A budget row is a side constraint: on the spoke $E_0=30$ gives $H^{*}=2.5$.'},
+     a:'With no energy rows and integral bandwidths it is a shortest route, and its optimum is integral. A budget row is a side constraint that can make it fractional.'},
     {q:'What does a solver return?', glyph:GL.model,
-     a:'A status and values. Use the values only when the status is optimal, and allow for round-off near $10^{-9}$.'},
+     a:'A status and values. Use the values only when the status is optimal. Keep costs well above the tolerance, for example energies in nJ.'},
     {q:'How is a paper’s model reproduced?', glyph:GL.model,
      a:'Extract the table of sets, parameters, variables, objective and constraints. Code it, test a small case, reproduce one number, then vary one parameter.'}
   ], {cols:2})}
@@ -24988,6 +25337,7 @@ window.DRILL_M8 = [
     ['T','While the ink is on: let it fade on its own, or hold it until it is cleared'],
     ['C','Clear the ink now; a change of scene clears it too'],
     ['W','A board over the whole screen to write on, on blank, squared or ruled paper, with a laser of its own; there C clears it, Z undoes, Select circles strokes to cut, copy, paste or move them, W or Esc closes it'],
+    ['A','Write on the slide itself; the writing stays with that scene until it is cleared or the page reloads. The arrow keys still move the slides, C clears the scene\'s writing, Z undoes, A or Esc closes it'],
     ['D','Light ⇄ dark'],
     ['Esc','Close any overlay']
   ].map(([k,d])=>`<div class="gitem"><div class="gs"><kbd>${k}</kbd></div><div class="gd">${d}</div></div>`).join('');
