@@ -1114,6 +1114,18 @@ svg.sincpick.pick .sp-note{ display:none; }
 /* the highlight is the one purely visual motion here: it stops entirely when
    motion is reduced, and never appears on paper */
 @media (prefers-reduced-motion:reduce){ .mtf-sparkwrap{ display:none; } }
+/* module opening: playOpener() in 90_app.js tags the figure's pieces with a
+   delay that follows their left edge; strokes draw, marks pop, labels fade,
+   then the cards fade in. Each ends on the printed state. */
+.op-draw{ stroke-dasharray:1 1; animation:op-draw .7s var(--ease) var(--op-d,0s) both; }
+@keyframes op-draw{ from{ stroke-dashoffset:1 } to{ stroke-dashoffset:0 } }
+.op-pop{ transform-box:fill-box; transform-origin:center;
+  animation:op-pop .45s var(--ease) var(--op-d,0s) both; }
+@keyframes op-pop{ from{ opacity:0; transform:scale(.4) } to{ opacity:1; transform:scale(1) } }
+.op-fade{ animation:mtf-fade .5s var(--ease) var(--op-d,0s) both; }
+.op-rise{ animation:op-rise .6s var(--ease) var(--op-d,0s) both; }
+@keyframes op-rise{ from{ opacity:0 } to{ opacity:1 } }
+@media (prefers-reduced-motion:reduce){ .op-draw,.op-pop,.op-fade,.op-rise{ animation:none; } }
 /* title chain: each wire's stream slides right by one period per cycle */
 .tsig-flow{ animation:tsig-flow 4s linear infinite; }
 @keyframes tsig-flow{ from{ transform:translateX(0) } to{ transform:translateX(240px) } }
@@ -1843,7 +1855,7 @@ body[data-layout=phone] #counter{ font-size:10px; white-space:nowrap; }
   .reveal{ opacity:1 !important; transform:none !important; }
   .mtf-sparkwrap{ display:none !important; }
   .mtf-trace,.mtf-fade,.mtf-stem,.mtf-box,.mtf-stem-dot,.mtf-tip,
-  .mtf-wire-in,.mtf-wire-out,.tsig-flow{ animation:none !important; opacity:1 !important; }
+  .mtf-wire-in,.mtf-wire-out,.tsig-flow,.op-draw,.op-pop,.op-fade,.op-rise{ animation:none !important; opacity:1 !important; }
 }
 
 /* ==========================================================================
@@ -6628,7 +6640,8 @@ def _ss_figs():
        a scene not yet converted keeps the scale it was fitted at. */
     const sc = APP.scenes()[S.i];
     if(typeof PLOT!=='undefined' && PLOT.setTheme)
-      PLOT.setTheme({ dark: S.theme==='dark',
+      /* a navy scene draws its figures in the dark palette in either theme */
+      PLOT.setTheme({ dark: S.theme==='dark' || !!(sc && sc.dark),
         scale: S.layout==='phone' ? 1.36 : 1,
         emphasis:!!(sc && sc.slide) });
     const host = document.getElementById('scene-host');
@@ -6660,7 +6673,53 @@ def _ss_figs():
     mountCourseMap(host);
     if(sc.slide) toneCards(host);
     fitScene();
+    playOpener(host, sc);
     chrome(sc);
+  }
+
+  /* A module opening builds itself once on arrival: the figure is laid down
+     from left to right, strokes drawn and labels faded in, then the result
+     cards fade in turn. Redrawing the same scene (a theme switch) does not
+     replay it, and every animation ends on the printed figure. */
+  let OPENED = null;
+  function playOpener(host, sc){
+    // only module openings, once per visit
+    if(!/^m\d+-open$/.test(sc.id)){ OPENED = null; return; }
+    if(OPENED === sc.id) return;
+    OPENED = sc.id;
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const SEL = 'line,path,polyline,polygon,rect,circle,ellipse,text,foreignObject,image,use';
+    const SKIP = 'defs,clipPath,mask,marker,pattern,symbol';
+    host.querySelectorAll('figure.fig > svg').forEach(svg => {
+      const box = svg.getBoundingClientRect();
+      if(!box.width) return;
+      // a figure that already carries its own motion keeps it
+      if(Array.from(svg.querySelectorAll('*')).some(e => getComputedStyle(e).animationName !== 'none')) return;
+      // leaf shapes only: a text inside a text, or a shape inside a definition, is left alone
+      const els = Array.from(svg.querySelectorAll(SEL)).filter(el =>
+        !el.parentElement.closest(SEL + ',' + SKIP) && !/\bmtf-/.test(el.getAttribute('class')||''));
+      els.forEach(el => {
+        const r = el.getBoundingClientRect();
+        // a background panel as wide as the figure stays put
+        if(r.width > box.width * .9 && r.height > box.height * .5) return;
+        // the delay follows the element's left edge: the figure builds left to right
+        const t = .25 + 1.7 * Math.max(0, Math.min(1, (r.left - box.left) / box.width));
+        const cs = getComputedStyle(el), tag = el.tagName.toLowerCase();
+        // a label is not a mark: it fades, a little after the stroke it names
+        const mark = /^(line|path|polyline|polygon|rect|circle|ellipse)$/.test(tag);
+        el.style.setProperty('--op-d', (t + (mark ? 0 : .3)).toFixed(2) + 's');
+        const stroked = cs.stroke && cs.stroke !== 'none' && parseFloat(cs.strokeWidth) > 0;
+        const dashed = cs.strokeDasharray && cs.strokeDasharray !== 'none';
+        const open = (tag==='line' || tag==='polyline' || tag==='path') && (cs.fill==='none' || tag==='line');
+        if(stroked && open && !dashed){ el.setAttribute('pathLength','1'); el.classList.add('op-draw'); }
+        else el.classList.add(mark ? 'op-pop' : 'op-fade');
+      });
+    });
+    // the cards beside the figure fade in one after another once the figure is down
+    host.querySelectorAll('.scene-inner .note').forEach((n, i) => {
+      n.style.setProperty('--op-d', (.5 + i * .35).toFixed(2) + 's');
+      n.classList.add('op-rise');
+    });
   }
 
   /* No two cards on a slide share a colour (DESIGN.md, Information card). A
@@ -13093,13 +13152,19 @@ const SC = [
   {t:'eyebrow', text:'Module 1 · Introduction to Optimization'},
   {t:'title', level:1, text:'Introduction to Optimization'},
   {t:'lede', text:'An optimization model states a choice, a goal and the limits on the choice. This module builds such a model, checks it and names the families of models the course solves.'},
-  {t:'grid', cols:3, gap:'24px 28px', items:[
-    [{t:'note', kind:'def', head:'1.1 · Optimization and its models', html:'What optimization is, where it came from, and a first model.'}],
-    [{t:'note', kind:'def', head:'1.2 · The optimization cycle', html:'Analysis, data, numerical methods, and why the process loops.'}],
-    [{t:'note', kind:'def', head:'1.3 · Checking a model', html:'Verification, validation and sensitivity analysis.'}],
-    [{t:'note', kind:'def', head:'1.4 · Model families', html:'Linear, network, integer and dynamic programs.'}],
-    [{t:'note', kind:'def', head:'1.5 · Summary', html:'A quick check and the results the module carries forward.'}],
-    [{t:'note', kind:'def', head:'Running example', html:'A ground station that downloads images and telemetry during one satellite pass.'}]
+  /* the section cards on the left; on the right a figure of the module,
+     which playOpener() in 90_app.js draws in on arrival */
+  {t:'cols', ratio:'c-6-6', vcenter:true, left:[
+    {t:'grid', cols:2, gap:'22px 26px', items:[
+      [{t:'note', kind:'def', head:'1.1 · Optimization and its models', html:'What optimization is, where it came from, and a first model.'}],
+      [{t:'note', kind:'def', head:'1.2 · The optimization cycle', html:'Analysis, data, numerical methods, and why the process loops.'}],
+      [{t:'note', kind:'def', head:'1.3 · Checking a model', html:'Verification, validation and sensitivity analysis.'}],
+      [{t:'note', kind:'def', head:'1.4 · Model families', html:'Linear, network, integer and dynamic programs.'}],
+      [{t:'note', kind:'def', head:'1.5 · Summary', html:'A quick check and the results the module carries forward.'}],
+      [{t:'note', kind:'def', head:'Running example', html:'A ground station that downloads images and telemetry during one satellite pass.'}]
+    ]}
+  ], right:[
+    {t:'fig', svg:()=>figCycle(4)}
   ]}
 ]},
 
@@ -14005,13 +14070,19 @@ const SC = [
   {t:'eyebrow', text:'Module 2 · Linear Programming and the Graphical Method'},
   {t:'title', level:1, text:'Linear Programming and the Graphical Method'},
   {t:'lede', text:'A linear program has a linear objective and linear constraints. With two variables its feasible region can be drawn, and an optimum sits at a corner.'},
-  {t:'grid', cols:3, gap:'24px 28px', items:[
-    [{t:'note', kind:'def', head:'2.1 · Elements', html:'Decision variables, objective and constraints of a linear program.'}],
-    [{t:'note', kind:'def', head:'2.2 · Graphical method', html:'The feasible region and the iso-profit lines.'}],
-    [{t:'note', kind:'def', head:'2.3 · Corner points', html:'The corner-point principle, multiple optima, unbounded and infeasible programs.'}],
-    [{t:'note', kind:'def', head:'2.4 · Assumptions', html:'Proportionality, additivity, divisibility and certainty.'}],
-    [{t:'note', kind:'def', head:'2.5 · Standard form', html:'One form for every linear program, and why the origin is a starting corner.'}],
-    [{t:'note', kind:'def', head:'Running example', html:'An access link that carries video and data traffic for the best revenue.'}]
+  /* the section cards on the left; on the right a figure of the module,
+     which playOpener() in 90_app.js draws in on arrival */
+  {t:'cols', ratio:'c-6-6', vcenter:true, left:[
+    {t:'grid', cols:2, gap:'22px 26px', items:[
+      [{t:'note', kind:'def', head:'2.1 · Elements', html:'Decision variables, objective and constraints of a linear program.'}],
+      [{t:'note', kind:'def', head:'2.2 · Graphical method', html:'The feasible region and the iso-profit lines.'}],
+      [{t:'note', kind:'def', head:'2.3 · Corner points', html:'The corner-point principle, multiple optima, unbounded and infeasible programs.'}],
+      [{t:'note', kind:'def', head:'2.4 · Assumptions', html:'Proportionality, additivity, divisibility and certainty.'}],
+      [{t:'note', kind:'def', head:'2.5 · Standard form', html:'One form for every linear program, and why the origin is a starting corner.'}],
+      [{t:'note', kind:'def', head:'Running example', html:'An access link that carries video and data traffic for the best revenue.'}]
+    ]}
+  ], right:[
+    {t:'fig', svg:()=>figCorners()}
   ]}
 ]},
 
@@ -15034,13 +15105,19 @@ const SC = [
   {t:'eyebrow', text:'Module 3 · The Simplex Method'},
   {t:'title', level:1, text:'The Simplex Method'},
   {t:'lede', text:'The simplex method starts at a corner of the feasible region and moves to a better neighbouring corner until no neighbour is better.'},
-  {t:'grid', cols:3, gap:'24px 28px', items:[
-    [{t:'note', kind:'def', head:'3.1 · Basic solutions', html:'Slack variables, basic and nonbasic variables, and basic feasible solutions.'}],
-    [{t:'note', kind:'def', head:'3.2 · One move', html:'The entering variable and the minimum-ratio test.'}],
-    [{t:'note', kind:'def', head:'3.3 · The tableau', html:'The simplex tableau, the pivot and the optimal tableau.'}],
-    [{t:'note', kind:'def', head:'3.4 · Special cases', html:'Ties, degeneracy, unboundedness and multiple optima.'}],
-    [{t:'note', kind:'def', head:'Running example', html:'The traffic-mix model: $\\max z=15x_1+10x_2$ with optimum $(2,2)$.'}],
-    [{t:'note', kind:'def', head:'Convention', html:'A maximization. Row $0$ holds the reduced costs. The tableau is optimal when no entry of row $0$ is negative.'}]
+  /* the section cards on the left; on the right a figure of the module,
+     which playOpener() in 90_app.js draws in on arrival */
+  {t:'cols', ratio:'c-6-6', vcenter:true, left:[
+    {t:'grid', cols:2, gap:'22px 26px', items:[
+      [{t:'note', kind:'def', head:'3.1 · Basic solutions', html:'Slack variables, basic and nonbasic variables, and basic feasible solutions.'}],
+      [{t:'note', kind:'def', head:'3.2 · One move', html:'The entering variable and the minimum-ratio test.'}],
+      [{t:'note', kind:'def', head:'3.3 · The tableau', html:'The simplex tableau, the pivot and the optimal tableau.'}],
+      [{t:'note', kind:'def', head:'3.4 · Special cases', html:'Ties, degeneracy, unboundedness and multiple optima.'}],
+      [{t:'note', kind:'def', head:'Running example', html:'The traffic-mix model: $\\max z=15x_1+10x_2$ with optimum $(2,2)$.'}],
+      [{t:'note', kind:'def', head:'Convention', html:'A maximization. Row $0$ holds the reduced costs. The tableau is optimal when no entry of row $0$ is negative.'}]
+    ]}
+  ], right:[
+    {t:'fig', svg:()=>figIter(2, true)}
   ]}
 ]},
 
@@ -15932,13 +16009,19 @@ const SC = [
   {t:'eyebrow', text:'Module 4 · Solving General Linear Programs'},
   {t:'title', level:1, text:'Solving General Linear Programs'},
   {t:'lede', text:'Minimization, equality and greater-than constraints take away the starting corner at the origin. Phase I or the Big-M method finds a feasible corner, or shows that none exists.'},
-  {t:'grid', cols:3, gap:'24px 28px', items:[
-    [{t:'note', kind:'def', head:'4.1 · Conversions', html:'Minimization, equality rows, $\\ge$ rows and negative right-hand sides.'}],
-    [{t:'note', kind:'def', head:'4.2 · Phase I', html:'Artificial variables and the problem of driving them to zero.'}],
-    [{t:'note', kind:'def', head:'4.3 · Phase II', html:'From the first feasible corner to the optimum, and how infeasibility shows.'}],
-    [{t:'note', kind:'def', head:'4.4 · Big-M', html:'One run with a penalty $M$ kept as a symbol.'}],
-    [{t:'note', kind:'def', head:'4.5 · In practice', html:'Sensitivity ranges and the algorithms solvers use.'}],
-    [{t:'note', kind:'def', head:'Running example', html:'$\\max z=15x_1+10x_2$ with $x_1\\le2$, $x_2\\le3$ and the link used to its capacity, $x_1+x_2=4$.'}]
+  /* the section cards on the left; on the right a figure of the module,
+     which playOpener() in 90_app.js draws in on arrival */
+  {t:'cols', ratio:'c-6-6', vcenter:true, left:[
+    {t:'grid', cols:2, gap:'22px 26px', items:[
+      [{t:'note', kind:'def', head:'4.1 · Conversions', html:'Minimization, equality rows, $\\ge$ rows and negative right-hand sides.'}],
+      [{t:'note', kind:'def', head:'4.2 · Phase I', html:'Artificial variables and the problem of driving them to zero.'}],
+      [{t:'note', kind:'def', head:'4.3 · Phase II', html:'From the first feasible corner to the optimum, and how infeasibility shows.'}],
+      [{t:'note', kind:'def', head:'4.4 · Big-M', html:'One run with a penalty $M$ kept as a symbol.'}],
+      [{t:'note', kind:'def', head:'4.5 · In practice', html:'Sensitivity ranges and the algorithms solvers use.'}],
+      [{t:'note', kind:'def', head:'Running example', html:'$\\max z=15x_1+10x_2$ with $x_1\\le2$, $x_2\\le3$ and the link used to its capacity, $x_1+x_2=4$.'}]
+    ]}
+  ], right:[
+    {t:'fig', svg:()=>figRun(3, 'z')}
   ]}
 ]},
 
@@ -16928,13 +17011,19 @@ const SC = [
   {t:'eyebrow', text:'Module 5 · Integer, Binary and Mixed-Integer Programming'},
   {t:'title', level:1, text:'Integer, Binary and Mixed-Integer Programming'},
   {t:'lede', text:'Some decisions are whole numbers or yes-or-no choices. Rounding an LP answer can fail, so branch and bound searches a tree of smaller problems.'},
-  {t:'grid', cols:3, gap:'24px 28px', items:[
-    [{t:'note', kind:'def', head:'5.1 · Rounding', html:'Integer variables, the LP relaxation and why rounding its optimum fails.'}],
-    [{t:'note', kind:'def', head:'5.2 · Branch and bound', html:'Branching, bounding, node selection, pruning and fathoming.'}],
-    [{t:'note', kind:'def', head:'5.3 · Balas', html:'Implicit enumeration of a binary program.'}],
-    [{t:'note', kind:'def', head:'5.4 · Dakin', html:'Branch and bound with an LP relaxation at every node.'}],
-    [{t:'note', kind:'def', head:'5.5 · MIP modeling', html:'Either-or, $k$ out of $N$, discrete values, fixed charge, AND and OR.'}],
-    [{t:'note', kind:'def', head:'Running examples', html:'A radio-to-channel assignment and a base-station link plan.'}]
+  /* the section cards on the left; on the right a figure of the module,
+     which playOpener() in 90_app.js draws in on arrival */
+  {t:'cols', ratio:'c-6-6', vcenter:true, left:[
+    {t:'grid', cols:2, gap:'22px 26px', items:[
+      [{t:'note', kind:'def', head:'5.1 · Rounding', html:'Integer variables, the LP relaxation and why rounding its optimum fails.'}],
+      [{t:'note', kind:'def', head:'5.2 · Branch and bound', html:'Branching, bounding, node selection, pruning and fathoming.'}],
+      [{t:'note', kind:'def', head:'5.3 · Balas', html:'Implicit enumeration of a binary program.'}],
+      [{t:'note', kind:'def', head:'5.4 · Dakin', html:'Branch and bound with an LP relaxation at every node.'}],
+      [{t:'note', kind:'def', head:'5.5 · MIP modeling', html:'Either-or, $k$ out of $N$, discrete values, fixed charge, AND and OR.'}],
+      [{t:'note', kind:'def', head:'Running examples', html:'A radio-to-channel assignment and a base-station link plan.'}]
+    ]}
+  ], right:[
+    {t:'fig', svg:()=>figAsg()}
   ]}
 ]},
 
@@ -18250,13 +18339,19 @@ const SC = [
   {t:'eyebrow', text:'Module 6 · Graphs and Network Algorithms'},
   {t:'title', level:1, text:'Graphs and Network Algorithms'},
   {t:'lede', text:'A graph models nodes and the links between them. Fast algorithms find shortest routes, cheapest spanning trees and maximum flows on it.'},
-  {t:'grid', cols:3, gap:'24px 28px', items:[
-    [{t:'note', kind:'def', head:'6.1 · Graph terms', html:'Edges and arcs, chains and paths, cycles, trees, capacities.'}],
-    [{t:'note', kind:'def', head:'6.2 · Shortest route', html:'Dijkstra’s algorithm with labels and a permanent set.'}],
-    [{t:'note', kind:'def', head:'6.3 · Spanning tree', html:'The greedy algorithm in the forms of Prim and Kruskal.'}],
-    [{t:'note', kind:'def', head:'6.4 · Maximum flow', html:'Residual capacities and the Ford–Fulkerson method.'}],
-    [{t:'note', kind:'def', head:'6.5 · Minimum cut', html:'Cuts, their capacity, and the max-flow min-cut theorem.'}],
-    [{t:'note', kind:'def', head:'Running examples', html:'A small backbone with link delays, and a network with link capacities.'}]
+  /* the section cards on the left; on the right a figure of the module,
+     which playOpener() in 90_app.js draws in on arrival */
+  {t:'cols', ratio:'c-6-6', vcenter:true, left:[
+    {t:'grid', cols:2, gap:'22px 26px', items:[
+      [{t:'note', kind:'def', head:'6.1 · Graph terms', html:'Edges and arcs, chains and paths, cycles, trees, capacities.'}],
+      [{t:'note', kind:'def', head:'6.2 · Shortest route', html:'Dijkstra’s algorithm with labels and a permanent set.'}],
+      [{t:'note', kind:'def', head:'6.3 · Spanning tree', html:'The greedy algorithm in the forms of Prim and Kruskal.'}],
+      [{t:'note', kind:'def', head:'6.4 · Maximum flow', html:'Residual capacities and the Ford–Fulkerson method.'}],
+      [{t:'note', kind:'def', head:'6.5 · Minimum cut', html:'Cuts, their capacity, and the max-flow min-cut theorem.'}],
+      [{t:'note', kind:'def', head:'Running examples', html:'A small backbone with link delays, and a network with link capacities.'}]
+    ]}
+  ], right:[
+    {t:'fig', svg:()=>figDijk(R8, DJ, DJ.length - 1, {t:'H', noring:true})}
   ]}
 ]},
 
@@ -19232,13 +19327,19 @@ const SC = [
   {t:'eyebrow', text:'Module 7 · Network Flow Programming'},
   {t:'title', level:1, text:'Network Flow Programming'},
   {t:'lede', text:'A network problem becomes a linear program with one flow variable on each arc. With integral data, its optimal corner is integral.'},
-  {t:'grid', cols:3, gap:'24px 28px', items:[
-    [{t:'note', kind:'def', head:'7.1 · Flow programs', html:'Arc flows, unit costs, bounds and a balance equation at every node.'}],
-    [{t:'note', kind:'def', head:'7.2 · Unimodularity', html:'Why a network LP returns whole numbers, and when it does not.'}],
-    [{t:'note', kind:'def', head:'7.3 · Three classics', html:'Transportation, assignment and transshipment problems.'}],
-    [{t:'note', kind:'def', head:'7.4 · Module 6 as LPs', html:'Shortest route, maximum flow, minimum cut and spanning tree as programs.'}],
-    [{t:'note', kind:'def', head:'Laboratory', html:'Edit supplies, demands and costs and watch the optimum stay integral.'}],
-    [{t:'note', kind:'def', head:'Running network', html:'Two gateways feed two cells through a hub, with costs and capacities on the links.'}]
+  /* the section cards on the left; on the right a figure of the module,
+     which playOpener() in 90_app.js draws in on arrival */
+  {t:'cols', ratio:'c-6-6', vcenter:true, left:[
+    {t:'grid', cols:2, gap:'22px 26px', items:[
+      [{t:'note', kind:'def', head:'7.1 · Flow programs', html:'Arc flows, unit costs, bounds and a balance equation at every node.'}],
+      [{t:'note', kind:'def', head:'7.2 · Unimodularity', html:'Why a network LP returns whole numbers, and when it does not.'}],
+      [{t:'note', kind:'def', head:'7.3 · Three classics', html:'Transportation, assignment and transshipment problems.'}],
+      [{t:'note', kind:'def', head:'7.4 · Module 6 as LPs', html:'Shortest route, maximum flow, minimum cut and spanning tree as programs.'}],
+      [{t:'note', kind:'def', head:'Laboratory', html:'Edit supplies, demands and costs and watch the optimum stay integral.'}],
+      [{t:'note', kind:'def', head:'Running network', html:'Two gateways feed two cells through a hub, with costs and capacities on the links.'}]
+    ]}
+  ], right:[
+    {t:'fig', svg:()=>figFlowF(N6, FN6, {cut:cutN6, aria:'The minimum cut of a network of six nodes'})}
   ]}
 ]},
 

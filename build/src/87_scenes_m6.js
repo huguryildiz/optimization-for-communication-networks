@@ -285,13 +285,19 @@ const SC = [
   {t:'eyebrow', text:'Module 6 · Graphs and Network Algorithms'},
   {t:'title', level:1, text:'Graphs and Network Algorithms'},
   {t:'lede', text:'A graph models nodes and the links between them. Fast algorithms find shortest routes, cheapest spanning trees and maximum flows on it.'},
-  {t:'grid', cols:3, gap:'24px 28px', items:[
-    [{t:'note', kind:'def', head:'6.1 · Graph terms', html:'Edges and arcs, chains and paths, cycles, trees, capacities.'}],
-    [{t:'note', kind:'def', head:'6.2 · Shortest route', html:'Dijkstra’s algorithm with labels and a permanent set.'}],
-    [{t:'note', kind:'def', head:'6.3 · Spanning tree', html:'The greedy algorithm in the forms of Prim and Kruskal.'}],
-    [{t:'note', kind:'def', head:'6.4 · Maximum flow', html:'Residual capacities and the Ford–Fulkerson method.'}],
-    [{t:'note', kind:'def', head:'6.5 · Minimum cut', html:'Cuts, their capacity, and the max-flow min-cut theorem.'}],
-    [{t:'note', kind:'def', head:'Running examples', html:'A small backbone with link delays, and a network with link capacities.'}]
+  /* the section cards on the left; on the right a figure of the module,
+     which playOpener() in 90_app.js draws in on arrival */
+  {t:'cols', ratio:'c-6-6', vcenter:true, left:[
+    {t:'grid', cols:2, gap:'22px 26px', items:[
+      [{t:'note', kind:'def', head:'6.1 · Graph terms', html:'Edges and arcs, chains and paths, cycles, trees, capacities.'}],
+      [{t:'note', kind:'def', head:'6.2 · Shortest route', html:'Dijkstra’s algorithm with labels and a permanent set.'}],
+      [{t:'note', kind:'def', head:'6.3 · Spanning tree', html:'The greedy algorithm in the forms of Prim and Kruskal.'}],
+      [{t:'note', kind:'def', head:'6.4 · Maximum flow', html:'Residual capacities and the Ford–Fulkerson method.'}],
+      [{t:'note', kind:'def', head:'6.5 · Minimum cut', html:'Cuts, their capacity, and the max-flow min-cut theorem.'}],
+      [{t:'note', kind:'def', head:'Running examples', html:'A small backbone with link delays, and a network with link capacities.'}]
+    ]}
+  ], right:[
+    {t:'fig', svg:()=>figDijk(R8, DJ, DJ.length - 1, {t:'H', noring:true})}
   ]}
 ]},
 

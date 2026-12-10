@@ -100,13 +100,19 @@ const SC = [
   {t:'eyebrow', text:'Module 7 · Network Flow Programming'},
   {t:'title', level:1, text:'Network Flow Programming'},
   {t:'lede', text:'A network problem becomes a linear program with one flow variable on each arc. With integral data, its optimal corner is integral.'},
-  {t:'grid', cols:3, gap:'24px 28px', items:[
-    [{t:'note', kind:'def', head:'7.1 · Flow programs', html:'Arc flows, unit costs, bounds and a balance equation at every node.'}],
-    [{t:'note', kind:'def', head:'7.2 · Unimodularity', html:'Why a network LP returns whole numbers, and when it does not.'}],
-    [{t:'note', kind:'def', head:'7.3 · Three classics', html:'Transportation, assignment and transshipment problems.'}],
-    [{t:'note', kind:'def', head:'7.4 · Module 6 as LPs', html:'Shortest route, maximum flow, minimum cut and spanning tree as programs.'}],
-    [{t:'note', kind:'def', head:'Laboratory', html:'Edit supplies, demands and costs and watch the optimum stay integral.'}],
-    [{t:'note', kind:'def', head:'Running network', html:'Two gateways feed two cells through a hub, with costs and capacities on the links.'}]
+  /* the section cards on the left; on the right a figure of the module,
+     which playOpener() in 90_app.js draws in on arrival */
+  {t:'cols', ratio:'c-6-6', vcenter:true, left:[
+    {t:'grid', cols:2, gap:'22px 26px', items:[
+      [{t:'note', kind:'def', head:'7.1 · Flow programs', html:'Arc flows, unit costs, bounds and a balance equation at every node.'}],
+      [{t:'note', kind:'def', head:'7.2 · Unimodularity', html:'Why a network LP returns whole numbers, and when it does not.'}],
+      [{t:'note', kind:'def', head:'7.3 · Three classics', html:'Transportation, assignment and transshipment problems.'}],
+      [{t:'note', kind:'def', head:'7.4 · Module 6 as LPs', html:'Shortest route, maximum flow, minimum cut and spanning tree as programs.'}],
+      [{t:'note', kind:'def', head:'Laboratory', html:'Edit supplies, demands and costs and watch the optimum stay integral.'}],
+      [{t:'note', kind:'def', head:'Running network', html:'Two gateways feed two cells through a hub, with costs and capacities on the links.'}]
+    ]}
+  ], right:[
+    {t:'fig', svg:()=>figFlowF(N6, FN6, {cut:cutN6, aria:'The minimum cut of a network of six nodes'})}
   ]}
 ]},
 

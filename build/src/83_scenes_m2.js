@@ -313,13 +313,19 @@ const SC = [
   {t:'eyebrow', text:'Module 2 · Linear Programming and the Graphical Method'},
   {t:'title', level:1, text:'Linear Programming and the Graphical Method'},
   {t:'lede', text:'A linear program has a linear objective and linear constraints. With two variables its feasible region can be drawn, and an optimum sits at a corner.'},
-  {t:'grid', cols:3, gap:'24px 28px', items:[
-    [{t:'note', kind:'def', head:'2.1 · Elements', html:'Decision variables, objective and constraints of a linear program.'}],
-    [{t:'note', kind:'def', head:'2.2 · Graphical method', html:'The feasible region and the iso-profit lines.'}],
-    [{t:'note', kind:'def', head:'2.3 · Corner points', html:'The corner-point principle, multiple optima, unbounded and infeasible programs.'}],
-    [{t:'note', kind:'def', head:'2.4 · Assumptions', html:'Proportionality, additivity, divisibility and certainty.'}],
-    [{t:'note', kind:'def', head:'2.5 · Standard form', html:'One form for every linear program, and why the origin is a starting corner.'}],
-    [{t:'note', kind:'def', head:'Running example', html:'An access link that carries video and data traffic for the best revenue.'}]
+  /* the section cards on the left; on the right a figure of the module,
+     which playOpener() in 90_app.js draws in on arrival */
+  {t:'cols', ratio:'c-6-6', vcenter:true, left:[
+    {t:'grid', cols:2, gap:'22px 26px', items:[
+      [{t:'note', kind:'def', head:'2.1 · Elements', html:'Decision variables, objective and constraints of a linear program.'}],
+      [{t:'note', kind:'def', head:'2.2 · Graphical method', html:'The feasible region and the iso-profit lines.'}],
+      [{t:'note', kind:'def', head:'2.3 · Corner points', html:'The corner-point principle, multiple optima, unbounded and infeasible programs.'}],
+      [{t:'note', kind:'def', head:'2.4 · Assumptions', html:'Proportionality, additivity, divisibility and certainty.'}],
+      [{t:'note', kind:'def', head:'2.5 · Standard form', html:'One form for every linear program, and why the origin is a starting corner.'}],
+      [{t:'note', kind:'def', head:'Running example', html:'An access link that carries video and data traffic for the best revenue.'}]
+    ]}
+  ], right:[
+    {t:'fig', svg:()=>figCorners()}
   ]}
 ]},
 

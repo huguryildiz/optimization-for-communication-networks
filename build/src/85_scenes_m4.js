@@ -182,13 +182,19 @@ const SC = [
   {t:'eyebrow', text:'Module 4 · Solving General Linear Programs'},
   {t:'title', level:1, text:'Solving General Linear Programs'},
   {t:'lede', text:'Minimization, equality and greater-than constraints take away the starting corner at the origin. Phase I or the Big-M method finds a feasible corner, or shows that none exists.'},
-  {t:'grid', cols:3, gap:'24px 28px', items:[
-    [{t:'note', kind:'def', head:'4.1 · Conversions', html:'Minimization, equality rows, $\\ge$ rows and negative right-hand sides.'}],
-    [{t:'note', kind:'def', head:'4.2 · Phase I', html:'Artificial variables and the problem of driving them to zero.'}],
-    [{t:'note', kind:'def', head:'4.3 · Phase II', html:'From the first feasible corner to the optimum, and how infeasibility shows.'}],
-    [{t:'note', kind:'def', head:'4.4 · Big-M', html:'One run with a penalty $M$ kept as a symbol.'}],
-    [{t:'note', kind:'def', head:'4.5 · In practice', html:'Sensitivity ranges and the algorithms solvers use.'}],
-    [{t:'note', kind:'def', head:'Running example', html:'$\\max z=15x_1+10x_2$ with $x_1\\le2$, $x_2\\le3$ and the link used to its capacity, $x_1+x_2=4$.'}]
+  /* the section cards on the left; on the right a figure of the module,
+     which playOpener() in 90_app.js draws in on arrival */
+  {t:'cols', ratio:'c-6-6', vcenter:true, left:[
+    {t:'grid', cols:2, gap:'22px 26px', items:[
+      [{t:'note', kind:'def', head:'4.1 · Conversions', html:'Minimization, equality rows, $\\ge$ rows and negative right-hand sides.'}],
+      [{t:'note', kind:'def', head:'4.2 · Phase I', html:'Artificial variables and the problem of driving them to zero.'}],
+      [{t:'note', kind:'def', head:'4.3 · Phase II', html:'From the first feasible corner to the optimum, and how infeasibility shows.'}],
+      [{t:'note', kind:'def', head:'4.4 · Big-M', html:'One run with a penalty $M$ kept as a symbol.'}],
+      [{t:'note', kind:'def', head:'4.5 · In practice', html:'Sensitivity ranges and the algorithms solvers use.'}],
+      [{t:'note', kind:'def', head:'Running example', html:'$\\max z=15x_1+10x_2$ with $x_1\\le2$, $x_2\\le3$ and the link used to its capacity, $x_1+x_2=4$.'}]
+    ]}
+  ], right:[
+    {t:'fig', svg:()=>figRun(3, 'z')}
   ]}
 ]},
 

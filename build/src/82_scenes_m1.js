@@ -324,13 +324,19 @@ const SC = [
   {t:'eyebrow', text:'Module 1 · Introduction to Optimization'},
   {t:'title', level:1, text:'Introduction to Optimization'},
   {t:'lede', text:'An optimization model states a choice, a goal and the limits on the choice. This module builds such a model, checks it and names the families of models the course solves.'},
-  {t:'grid', cols:3, gap:'24px 28px', items:[
-    [{t:'note', kind:'def', head:'1.1 · Optimization and its models', html:'What optimization is, where it came from, and a first model.'}],
-    [{t:'note', kind:'def', head:'1.2 · The optimization cycle', html:'Analysis, data, numerical methods, and why the process loops.'}],
-    [{t:'note', kind:'def', head:'1.3 · Checking a model', html:'Verification, validation and sensitivity analysis.'}],
-    [{t:'note', kind:'def', head:'1.4 · Model families', html:'Linear, network, integer and dynamic programs.'}],
-    [{t:'note', kind:'def', head:'1.5 · Summary', html:'A quick check and the results the module carries forward.'}],
-    [{t:'note', kind:'def', head:'Running example', html:'A ground station that downloads images and telemetry during one satellite pass.'}]
+  /* the section cards on the left; on the right a figure of the module,
+     which playOpener() in 90_app.js draws in on arrival */
+  {t:'cols', ratio:'c-6-6', vcenter:true, left:[
+    {t:'grid', cols:2, gap:'22px 26px', items:[
+      [{t:'note', kind:'def', head:'1.1 · Optimization and its models', html:'What optimization is, where it came from, and a first model.'}],
+      [{t:'note', kind:'def', head:'1.2 · The optimization cycle', html:'Analysis, data, numerical methods, and why the process loops.'}],
+      [{t:'note', kind:'def', head:'1.3 · Checking a model', html:'Verification, validation and sensitivity analysis.'}],
+      [{t:'note', kind:'def', head:'1.4 · Model families', html:'Linear, network, integer and dynamic programs.'}],
+      [{t:'note', kind:'def', head:'1.5 · Summary', html:'A quick check and the results the module carries forward.'}],
+      [{t:'note', kind:'def', head:'Running example', html:'A ground station that downloads images and telemetry during one satellite pass.'}]
+    ]}
+  ], right:[
+    {t:'fig', svg:()=>figCycle(4)}
   ]}
 ]},
 
