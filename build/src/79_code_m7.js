@@ -263,12 +263,12 @@ print("cost:", pulp.value(prob.objective))`},
 /* ------------------------------------------------------------ m7-code-classic ---- */
 'cl-sp': {
   title:'The shortest route as a flow',
-  what:'Sends one unit from $A$ to $F$ on the directed network of Module 6. The arcs that carry it are the route.',
+  what:'Sends one unit from $A$ to $F$ on a directed network of six nodes. The arcs that carry it are the route.',
   try:'Change the delay of $(D,F)$ to $9$. Predict the new route and its length.',
   out:"arcs with flow 1: AB BC CD DF\nflows are 0 or 1: True\nlength: 13.0",
   py:`import pulp
 
-# the directed network of Module 6, delays in ms
+# a directed network of six nodes, delays in ms
 w = {("A","B"): 3, ("A","C"): 6, ("B","C"): 2, ("B","D"): 7, ("C","D"): 3,
      ("C","E"): 8, ("D","E"): 4, ("D","F"): 5, ("E","F"): 3}
 b = {"A": 1, "B": 0, "C": 0, "D": 0, "E": 0, "F": -1}   # one unit from A to F

@@ -519,7 +519,7 @@ const SC = [
   ], right:[
     {t:'eq', label:'Model', tex:'\\begin{aligned}\\min\\ z&=\\sum_{(i,j)}w_{ij}f_{ij}\\\\\\sum_{j}f_{vj}-\\sum_{i}f_{iv}&=\\begin{cases}1&v=A\\\\-1&v=F\\\\0&\\text{otherwise}\\end{cases}\\end{aligned}'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:`$f=1$ on $A\\to B\\to C\\to D\\to F$, $z^{*}=3+2+3+5=13$. Dijkstra found the same route in ${go('m6-ex-sp-b', 'Section 6.2')}.`}]},
+      {t:'note', kind:'ok', head:'Solution', html:`$f=1$ on $A\\to B\\to C\\to D\\to F$, $z^{*}=3+2+3+5=13$. Dijkstra’s algorithm finds the same route.`}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The constraint matrix is an incidence matrix, and the right side holds $1$, $-1$ and $0$.<div class="nsep"></div>Can an optimal corner send $1/2$ on two routes?',
         ask:{key:'m7-sp-lp', choices:['Yes','No'], answer:1,
@@ -535,12 +535,12 @@ const SC = [
   {t:'eyebrow', text:'Module 7 · Module 6 as LPs'},
   {t:'title', text:'The maximum flow as an LP'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figFlowF(N6, FN6, {aria:'An optimal flow of value 11 on the running network of Module 6'}),
-      caption:'An optimal flow on the network of Module 6. Each arc reads $f/u$; thick arcs are saturated.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figFlowF(N6, FN6, {aria:'An optimal flow of value 11 on a network of six nodes'}),
+      caption:'An optimal flow on a network of six nodes. Each arc reads $f/u$; thick arcs are saturated.'}
   ], right:[
     {t:'eq', label:'Model', tex:'\\begin{aligned}\\max\\ &F\\\\\\sum_{j}f_{vj}-\\sum_{i}f_{iv}&=\\begin{cases}F&v=s\\\\-F&v=t\\\\0&\\text{otherwise}\\end{cases}\\\\0\\le f_{ij}&\\le u_{ij}\\end{aligned}'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:`$F^{*}=11$, the value Ford–Fulkerson reached in ${go('m6-ff-final', 'Section 6.4')}. The LP may return another flow of the same value.`}]},
+      {t:'note', kind:'ok', head:'Solution', html:`$F^{*}=11$, the value Ford–Fulkerson reaches on this network. The LP may return another flow of the same value.`}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'$F$ is a variable, and it moves to the left side of the balance rows.<div class="nsep"></div>What is the column of $F$?',
         ask:{key:'m7-mf-lp', choices:['$-1$ at $s$, $+1$ at $t$','$+1$ at $s$ and at $t$'], answer:0,
@@ -579,13 +579,13 @@ const SC = [
   {t:'eyebrow', text:'Module 7 · Module 6 as LPs'},
   {t:'title', text:'The minimum cut as a program'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figFlowF(N6, FN6, {cut:cutN6, aria:'The minimum cut of the running network of Module 6'}),
-      caption:'The minimum cut $X=\\{s,a,b\\}$ of the network of Module 6. Its three arcs out add to $4+3+4=11$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figFlowF(N6, FN6, {cut:cutN6, aria:'The minimum cut of a network of six nodes'}),
+      caption:'The minimum cut $X=\\{s,a,b\\}$ of the same network. Its three arcs out add to $4+3+4=11$.'}
   ], right:[
     {t:'eq', label:'Model', tex:'\\begin{aligned}\\min\\ z&=\\sum_{(i,j)}u_{ij}x_{ij}\\\\x_{ij}&\\ge y_i-y_j\\\\y_s=1,\\ y_t&=0,\\quad x,y\\in\\{0,1\\}\\end{aligned}',
       note:'$y_v=1$ puts node $v$ on the side of $s$. An arc from that side to the other must have $x_{ij}=1$.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:`$y_s=y_a=y_b=1$, and $x=1$ on $(a,c)$, $(a,d)$, $(b,d)$. $z^{*}=11$, as found in ${go('m6-mincut', 'Section 6.5')}. The relaxed LP gives the same answer.`}]},
+      {t:'note', kind:'ok', head:'Solution', html:`$y_s=y_a=y_b=1$, and $x=1$ on $(a,c)$, $(a,d)$, $(b,d)$. $z^{*}=11$, equal to the maximum flow. The relaxed LP gives the same answer.`}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'$y_c=1$ and $y_t=0$.<div class="nsep"></div>What must $x_{ct}$ be?',
         ask:{key:'m7-cut-lp', choices:['$0$','$1$'], answer:1,
@@ -602,10 +602,10 @@ const SC = [
   {t:'title', text:'The spanning tree as a MILP'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figMST,
-      caption:'The tree the program chooses on the running graph of Module 6, rooted at $A$. Its weight is $17$.'}
+      caption:'The tree the program chooses on a graph of seven sites, rooted at $A$. Its weight is $17$.'}
   ], right:[
     {t:'note', kind:'def', head:'Variables', html:'Each edge $\\{i,j\\}$ gives two arcs. $x_{ij}=1$ makes $i$ the parent of $j$. An order number $o_i$ is given to each node.'},
-    {t:'note', kind:'warn', head:'A slower route to the tree', html:`Prim’s algorithm finds the same tree directly, as run in ${go('m6-prim-run', 'Section 6.3')}. The program shows how a tree is modelled.`},
+    {t:'note', kind:'warn', head:'A slower route to the tree', html:`Prim’s algorithm finds the same tree directly. The program shows how a tree is modelled.`},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Constraints, root $r$, $n$ nodes', tex:'\\begin{aligned}\\textstyle\\sum_{i}x_{iv}&=1\\quad v\\ne r,\\qquad \\textstyle\\sum_{i}x_{ir}=0\\\\o_i-o_j+n\\,x_{ij}&\\le n-1\\quad i,j\\ne r\\\\2\\le o_i&\\le n,\\quad x_{ij}\\in\\{0,1\\}\\end{aligned}',
         note:'Each node but the root has one parent, and the root has none. The order rule forbids a cycle among the other nodes.'}]},

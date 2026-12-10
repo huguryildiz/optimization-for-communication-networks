@@ -162,31 +162,36 @@ eq("m7-cut-lp: cut arcs 4+3+4", 4 + 3 + 4, 11)
 E7 = {("A","B"): 4, ("A","C"): 2, ("B","C"): 1, ("B","D"): 5, ("C","D"): 8,
       ("C","F"): 10, ("D","E"): 2, ("D","F"): 6, ("E","G"): 4, ("F","G"): 3}
 V7, n7 = "ABCDEFG", 7
-arcs = list(E7) + [(j, i) for i, j in E7]
-w = [E7.get(a, E7.get((a[1], a[0]))) for a in arcs]
-nx_, no = len(arcs), n7 - 1
-def mtz(parents=True, root_in=True, order=True):
+def mtz(parents=True, root_in=True, order=True, E=E7, V=V7):
     """The tree program as the slide, the notes and the code state it; flags drop a row family."""
+    n = len(V)
+    arcs = list(E) + [(j, i) for i, j in E]
+    w = [E.get(a, E.get((a[1], a[0]))) for a in arcs]
+    nx_, no = len(arcs), n - 1
     rows, lb, ub = [], [], []
-    for v in V7:
+    for v in V:
         if (v == "A" and root_in) or (v != "A" and parents):   # no parent for A, one for every other node
             rows.append([int(a[1] == v) for a in arcs] + [0] * no); lb.append(0 if v == "A" else 1); ub.append(lb[-1])
-    oi = {v: k for k, v in enumerate(V7[1:])}
+    oi = {v: k for k, v in enumerate(V[1:])}
     for k, (i, j) in enumerate(arcs):
         if order and i != "A" and j != "A":                       # o_i - o_j + n x_ij <= n - 1
-            r_ = [0] * (nx_ + no); r_[k] = n7; r_[nx_ + oi[i]] += 1; r_[nx_ + oi[j]] -= 1
-            rows.append(r_); lb.append(-np.inf); ub.append(n7 - 1)
+            r_ = [0] * (nx_ + no); r_[k] = n; r_[nx_ + oi[i]] += 1; r_[nx_ + oi[j]] -= 1
+            rows.append(r_); lb.append(-np.inf); ub.append(n - 1)
     res = milp(w + [0] * no, constraints=[LinearConstraint(rows, lb, ub)],
-               bounds=Bounds([0] * nx_ + [2] * no, [1] * nx_ + [n7] * no), integrality=[1] * nx_ + [0] * no)
+               bounds=Bounds([0] * nx_ + [2] * no, [1] * nx_ + [n] * no), integrality=[1] * nx_ + [0] * no)
     return round(res.fun), sorted(''.join(sorted(a)) for k, a in enumerate(arcs) if res.x[k] > 0.5)
-eq("m7-mst-milp / notes 7.4: MTZ program value and tree (6 arcs)", mtz(), (17, ["AC", "BC", "BD", "DE", "EG", "FG"]))
+eq("m7-mst-milp: MTZ program value and tree (6 arcs)", mtz(), (17, ["AC", "BC", "BD", "DE", "EG", "FG"]))
 # guards: each row family is needed; a model missing one must not reproduce the stated tree
 chk("MTZ without the parent rows does not give the tree (it gives cost 0, no arc)", mtz(parents=False) == (0, []), mtz(parents=False))
 chk("MTZ without the order rows does not give the tree", mtz(order=False) != (17, ["AC", "BC", "BD", "DE", "EG", "FG"]), mtz(order=False))
+# the notes run the program on the running graph of Chapter 6 (8 nodes, 14 edges)
+E8 = {("A","B"): 3, ("A","C"): 2, ("A","D"): 5, ("B","D"): 2, ("B","F"): 13, ("C","D"): 2, ("C","E"): 5,
+      ("D","E"): 4, ("D","F"): 6, ("D","G"): 3, ("E","G"): 6, ("F","G"): 2, ("F","H"): 3, ("G","H"): 6}
+eq("notes 7.4: MTZ program on the running graph (7 arcs)", mtz(E=E8, V="ABCDEFGH"), (18, ["AC", "BD", "CD", "DE", "DG", "FG", "FH"]))
 # the notes state every row family the program needs
 import os
 NOTES = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'notes', 'src', 'c7.js')).read().replace(' ', '')
-for frag in ['\\\\sum_{i}x_{iv}&=1', '\\\\sum_{i}x_{ir}&=0', 'o_i-o_j+n\\\\,x_{ij}&\\\\len-1', '2\\\\leo_i&\\\\len', 'weight$17$', '$6$arcs']:
+for frag in ['\\\\sum_{i}x_{iv}&=1', '\\\\sum_{i}x_{ir}&=0', 'o_i-o_j+n\\\\,x_{ij}&\\\\len-1', '2\\\\leo_i&\\\\len', 'weight$18$', '$7$arcs', '$v^{*}=14$', 'capacity$14$', '2+1+5+2+3+1=14']:
     chk(f"notes 7.4 state {frag}", frag in NOTES)
 eq("m7-mst-milp: order coefficient n", n7, 7)
 # 7.5 quick check

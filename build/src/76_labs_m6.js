@@ -79,7 +79,66 @@ window.NET6 = (function(){
     N4: { w:640, h:440,
       nodes:{s:[70,220], a:[320,90], b:[320,350], t:[570,220]},
       arcs:[['s','a',3],['s','b',3],['a','b',2],['a','t',2],['b','t',3]],
-      lab:{sa:[0.5,-18], sb:[0.5,18], ab:[0.5,24], at:[0.5,-18], bt:[0.5,18]} }
+      lab:{sa:[0.5,-18], sb:[0.5,18], ab:[0.5,24], at:[0.5,-18], bt:[0.5,18]} },
+
+    /* ---- the examples of the teaching slides --------------------------------
+       The graphs above stay with the laboratories and the practice
+       questions; the slides of the module use the graphs below. A lab entry
+       is [fraction along the link, signed label offset, bend in px]. */
+    /* section 6.1: a graph and a digraph on five nodes */
+    K5G: { w:640, h:440,
+      nodes:{A:[60,190], B:[290,60], C:[480,180], D:[250,380], E:[580,360]},
+      edges:[['A','B',0],['A','C',0],['A','D',0],['B','C',0],['C','D',0],['C','E',0],['D','E',0]] },
+    K5D: { w:640, h:440,
+      nodes:{A:[70,90], B:[320,90], C:[570,90], D:[170,350], E:[460,350]},
+      arcs:[['A','B',0],['C','B',0],['B','D',0],['B','E',0],['D','A',0],['D','E',0],['E','C',0]] },
+    /* section 6.1: a grid of six sites and two of its spanning trees */
+    GRID: { w:640, h:440,
+      nodes:{A:[110,110], B:[320,110], C:[530,110], D:[110,330], E:[320,330], F:[530,330]},
+      edges:[['A','B',0],['B','C',0],['A','D',0],['B','E',0],['C','F',0],['D','E',0],['E','F',0]] },
+    /* section 6.2 and 6.3: the running graph, delays in ms */
+    R8: { w:640, h:440,
+      nodes:{A:[50,220], B:[180,85], C:[190,360], D:[310,220], E:[350,385], F:[450,85], G:[480,300], H:[600,200]},
+      edges:[['A','B',3],['A','C',2],['A','D',5],['B','D',2],['B','F',13],['C','D',2],['C','E',5],['D','E',4],
+             ['D','F',6],['D','G',3],['E','G',6],['F','G',2],['F','H',3],['G','H',6]],
+      lab:{AB:[0.5,-16], AC:[0.5,16], AD:[0.45,-14], BD:[0.5,-16], BF:[0.5,-16], CD:[0.5,-16], CE:[0.5,16], DE:[0.5,-16],
+           DF:[0.5,-16], DG:[0.5,-16], EG:[0.5,16], FG:[0.5,-16], FH:[0.5,-16], GH:[0.5,16]},
+      tag:{A:[0,-42], B:[0,-40], C:[0,58], D:[0,-48], E:[64,10], F:[0,-40], G:[30,60], H:[0,-40]} },
+    /* section 6.2: the worked shortest-route example, delays in ms */
+    R7: { w:640, h:440,
+      nodes:{A:[50,200], B:[200,70], C:[210,370], D:[370,95], E:[400,330], F:[560,150], G:[590,330]},
+      edges:[['A','B',4],['A','C',2],['B','C',1],['B','D',5],['C','D',8],['C','E',10],['D','E',2],
+             ['D','F',6],['E','F',3],['E','G',5],['F','G',1]],
+      lab:{AB:[0.5,-16], AC:[0.5,16], BC:[0.5,-16], BD:[0.5,-16], CD:[0.4,-16], CE:[0.5,16], DE:[0.5,16],
+           DF:[0.5,-16], EF:[0.5,16], EG:[0.5,16], FG:[0.5,-16]},
+      tag:{A:[0,-42], B:[0,-40], C:[0,58], D:[0,-40], E:[0,58], F:[0,-40], G:[0,58]} },
+    /* section 6.3: the worked spanning-tree example, costs of links */
+    T8: { w:640, h:440,
+      nodes:{A:[50,220], B:[180,80], C:[190,370], D:[330,80], E:[350,290], F:[480,100], G:[500,300], H:[600,190]},
+      edges:[['A','B',4],['A','C',7],['B','C',3],['B','D',6],['C','E',5],['D','E',2],['D','F',8],['E','F',4],
+             ['E','G',9],['F','G',3],['F','H',7],['G','H',2]],
+      lab:{AB:[0.5,-16], AC:[0.5,16], BC:[0.5,-16], BD:[0.5,-16], CE:[0.5,16], DE:[0.5,-16], DF:[0.5,-16],
+           EF:[0.5,-16], EG:[0.5,16], FG:[0.5,-16], FH:[0.5,-16], GH:[0.5,16]} },
+    /* sections 6.4 and 6.5: the running network, capacities in Gb/s.
+       The links B-E, E-F and F-G carry an arc each way, drawn bent. */
+    F7: { w:640, h:440,
+      nodes:{A:[50,220], B:[190,80], C:[190,370], D:[330,220], E:[470,80], F:[470,370], G:[600,220]},
+      arcs:[['A','B',5],['A','C',4],['A','D',8],['B','D',1],['B','E',3],['E','B',2],['D','C',3],['C','F',5],
+            ['D','E',4],['D','F',6],['E','F',1],['F','E',1],['E','G',10],['F','G',6],['G','F',1]],
+      lab:{AB:[0.5,-18], AC:[0.5,18], AD:[0.4,-16], BD:[0.5,18], BE:[0.5,20,16], EB:[0.5,20,16], DC:[0.5,-18],
+           CF:[0.5,18], DE:[0.5,-18], DF:[0.5,18], EF:[0.5,20,16], FE:[0.5,20,16], EG:[0.5,-18], FG:[0.4,20,14], GF:[0.5,20,14]} },
+    /* section 6.4: a unit-capacity link joining two routes; every link
+       carries one unit in either direction */
+    U4: { w:640, h:440,
+      nodes:{A:[70,220], C:[320,80], D:[320,360], B:[570,220]},
+      edges:[['A','C',1],['A','D',1],['C','D',1],['C','B',1],['D','B',1]] },
+    /* sections 6.4 and 6.5: the worked example, a diamond of nine nodes */
+    F9: { w:640, h:440,
+      nodes:{A:[50,220], B:[185,130], C:[185,310], D:[320,40], E:[320,220], F:[320,400], G:[455,130], H:[455,310], T:[590,220]},
+      arcs:[['A','B',6],['A','C',7],['B','D',4],['B','E',5],['C','E',3],['C','F',4],['D','G',3],['E','G',5],
+            ['E','H',4],['F','H',3],['G','T',4],['H','T',5]],
+      lab:{AB:[0.5,-18], AC:[0.5,18], BD:[0.5,-18], BE:[0.5,18], CE:[0.5,-18], CF:[0.5,18], DG:[0.5,-18], EG:[0.5,18],
+           EH:[0.5,-18], FH:[0.5,18], GT:[0.5,-18], HT:[0.5,18]} }
   };
 
   /* neighbours of each node, in alphabetical order */
@@ -119,13 +178,15 @@ window.NET6 = (function(){
 
   /* ---- Prim -----------------------------------------------------------------
      Step 0 holds the start node alone; each step adds the cheapest edge with
-     exactly one end in the tree. */
-  function prim(nodes, E, s){
+     exactly one end in the tree. A tie goes to the edge whose name comes
+     first, or to the earlier edge of o.prefer (edge names) when given. */
+  function prim(nodes, E, s, o = {}){
     const tree = [s], edges = [];
+    const pref = o.prefer || [], rank = e => { const i = pref.indexOf(ename(e[0], e[1])); return i < 0 ? pref.length : i; };
     const steps = [{tree:tree.slice(), edges:[], add:null, cand:[]}];
     while(tree.length < nodes.length){
       const cand = E.filter(([u, v]) => tree.includes(u) !== tree.includes(v))
-        .sort((a, b) => a[2] - b[2] || byName(ename(a[0], a[1]), ename(b[0], b[1])));
+        .sort((a, b) => a[2] - b[2] || rank(a) - rank(b) || byName(ename(a[0], a[1]), ename(b[0], b[1])));
       if(!cand.length) break;
       const e = cand[0], nu = tree.includes(e[0]) ? e[1] : e[0];
       tree.push(nu); edges.push(e);

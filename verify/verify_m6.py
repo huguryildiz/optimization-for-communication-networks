@@ -33,96 +33,242 @@ labs = [l for l in DATA['labs'] if l['lab'] in ('D6', 'P6', 'F6')]
 n2 = modelcheck.run_all(labs, chk)
 chk(f"scene models checked: {n1}, laboratory cases: {n2}", n1 >= 15 and n2 == 4)
 
+
 # ---- part 2: the numbers each slide states on its own ----------------------
 # the data, written out here from the statements, not read from the artifact
-G7 = [("A","B",4), ("A","C",2), ("B","C",1), ("B","D",5), ("C","D",8),
-      ("C","F",10), ("D","E",2), ("D","F",6), ("E","G",4), ("F","G",3)]
-N6 = [("s","a",8), ("s","b",5), ("a","c",4), ("a","d",3),
-      ("b","d",4), ("d","c",2), ("c","t",5), ("d","t",8)]
-X4 = [("s","a",6), ("s","b",8), ("a","b",3), ("a","c",5),
-      ("b","c",3), ("b","t",4), ("c","t",9)]
-W6 = [("A","B",3), ("A","C",6), ("B","C",2), ("B","D",7), ("C","D",3),
-      ("C","E",8), ("D","E",4), ("D","F",5), ("E","F",3)]
-PATHS = ["sadct", "sact", "sbdt", "sacdt", "sadt"]
-w7 = {frozenset(e[:2]): e[2] for e in G7}
-G = nx.Graph(); G.add_weighted_edges_from(G7)
-def length(route):
+R8 = [("A","B",3), ("A","C",2), ("A","D",5), ("B","D",2), ("B","F",13), ("C","D",2), ("C","E",5),
+      ("D","E",4), ("D","F",6), ("D","G",3), ("E","G",6), ("F","G",2), ("F","H",3), ("G","H",6)]
+R7 = [("A","B",4), ("A","C",2), ("B","C",1), ("B","D",5), ("C","D",8), ("C","E",10), ("D","E",2),
+      ("D","F",6), ("E","F",3), ("E","G",5), ("F","G",1)]
+T8 = [("A","B",4), ("A","C",7), ("B","C",3), ("B","D",6), ("C","E",5), ("D","E",2), ("D","F",8),
+      ("E","F",4), ("E","G",9), ("F","G",3), ("F","H",7), ("G","H",2)]
+F7 = [("A","B",5), ("A","C",4), ("A","D",8), ("B","D",1), ("B","E",3), ("E","B",2), ("D","C",3), ("C","F",5),
+      ("D","E",4), ("D","F",6), ("E","F",1), ("F","E",1), ("E","G",10), ("F","G",6), ("G","F",1)]
+F9 = [("A","B",6), ("A","C",7), ("B","D",4), ("B","E",5), ("C","E",3), ("C","F",4), ("D","G",3), ("E","G",5),
+      ("E","H",4), ("F","H",3), ("G","T",4), ("H","T",5)]
+K5G = ["AB", "AC", "AD", "BC", "CD", "CE", "DE"]                 # the graph of section 6.1
+K5D = ["AB", "CB", "BD", "BE", "DA", "DE", "EC"]                 # the digraph of section 6.1
+GRID = ["AB", "BC", "AD", "BE", "CF", "DE", "EF"]
+PATHS = ["ADEG", "ABEG", "ACFG", "ADFG", "ADFEG"]
+PATHS9 = ["ABDGT", "ABEGT", "ABEHT", "ACEHT", "ACFHT"]
+
+def wmap(E):
+    """Weight of each undirected edge, keyed by its two ends."""
+    return {frozenset(e[:2]): e[2] for e in E}
+w8, w7, wt = wmap(R8), wmap(R7), wmap(T8)
+def length(w, route):
     """Total weight of a route written as a string of node names."""
-    return sum(w7[frozenset(p)] for p in zip(route, route[1:]))
+    return sum(w[frozenset(p)] for p in zip(route, route[1:]))
+def graph(E):
+    """An undirected NetworkX graph of a weighted edge list."""
+    G = nx.Graph(); G.add_weighted_edges_from(E); return G
+G8 = graph(R8)
 def says(sid, s):
     """Does the scene text contain s (TeX, spacing removed)?"""
     chk(f"{sid} states {s}", s.replace(' ', '') in TEXT[sid])
 
 def run(arcs, paths):
-    """Flows after augmenting along the given paths, by residual capacity."""
+    """Flows after augmenting along the given paths, by residual capacity:
+    a forward arc with room first, else cancel flow on the reverse arc."""
     u = {(i, j): c for i, j, c in arcs}; f = {a: 0 for a in u}; out = []
     for p in paths:
         hops = []
         for a, b in zip(p, p[1:]):
-            hops.append(((a, b), u[(a, b)] - f[(a, b)], 1) if (a, b) in u else ((b, a), f[(b, a)], -1))
+            if (a, b) in u and u[(a, b)] - f[(a, b)] > 0:
+                hops.append(((a, b), u[(a, b)] - f[(a, b)], 1))
+            else:
+                hops.append(((b, a), f[(b, a)], -1))
         d = min(r for _, r, _ in hops)
         for e, _, sg in hops: f[e] += sg * d
         out.append(([r for _, r, _ in hops], d))
     return f, out
+cap = lambda arcs, X: sum(c for i, j, c in arcs if i in X and j not in X)
+def residual_reach(arcs, f, s):
+    """Nodes reachable from s along positive residual capacity."""
+    R = nx.DiGraph()
+    for i, j, c in arcs:
+        if c - f[(i, j)] > 0: R.add_edge(i, j)
+        if f[(i, j)] > 0: R.add_edge(j, i)
+    return nx.descendants(R, s) | {s}
 
 # 6.1 terms
-eq("m6-tree: edges of a spanning tree on 7 nodes", 7 - 1, 6)
-f3, _ = run(N6, PATHS[:3])
-eq("m6-capacity: f(a,d), f(b,d), f(d,c) after path 3", (f3[("a","d")], f3[("b","d")], f3[("d","c")]), (2, 4, 2))
-eq("m6-capacity: f(d,t) by conservation at d", f3[("a","d")] + f3[("b","d")] - f3[("d","c")], 4)
-eq("m6-capacity: f(d,t) in the run", f3[("d","t")], 4)
+links = lambda L: {frozenset(x) for x in L}
+eq("m6-graph: links in the graph and in the digraph", (len(K5G), len(K5D)), (7, 7))
+def kind(seq, dirs, und):
+    """path, chain, cycle or not a cycle, read link by link."""
+    st = list(zip(seq, seq[1:])); L = [frozenset(x) for x in st]
+    if not all(l in und for l in L): return "not a chain"
+    if seq[0] == seq[-1]: return "cycle" if len(set(L)) == len(L) else "not a cycle"
+    return "path" if all(a + b in dirs for a, b in st) else "chain"
+eq("m6-chain: A,B,D,E on the digraph", kind("ABDE", K5D, links(K5D)), "path")
+eq("m6-chain: A,B,C,E on the digraph", kind("ABCE", K5D, links(K5D)), "chain")
+eq("m6-chain: C,E,D on the digraph", kind("CED", K5D, links(K5D)), "chain")
+eq("m6-cycle: A,B,C,E,D,A on the graph", kind("ABCEDA", K5G, links(K5G)), "cycle")
+eq("m6-cycle: A,B,C,D,E,C,B,A on the graph", kind("ABCDECBA", K5G, links(K5G)), "not a cycle")
+eq("m6-cycle: A,D,C,B,A on the graph", kind("ADCBA", K5G, links(K5G)), "cycle")
+eq("m6-ex-terms: A,B,C,E,D,A on the digraph", kind("ABCEDA", K5D, links(K5D)), "cycle")
+eq("m6-ex-terms: (A,B),(B,D),(B,E),(E,C) is a spanning tree",
+   nx.is_tree(nx.Graph([tuple(x) for x in ["AB", "BD", "BE", "EC"]])), True)
+Gg = nx.Graph([tuple(x) for x in GRID])
+eq("m6-tree: the grid has 6 nodes and 7 edges", (Gg.number_of_nodes(), Gg.number_of_edges()), (6, 7))
+for k, T in enumerate([["AB","BC","BE","DE","EF"], ["AB","BC","AD","CF","EF"]], 1):
+    eq(f"m6-tree: spanning tree {k} of the grid", nx.is_tree(nx.Graph([tuple(x) for x in T])) and set(T) <= set(GRID), True)
+eq("m6-tree: edges of a spanning tree on 6 nodes", 6 - 1, 5)
+f3, _ = run(F7, PATHS[:3])
+eq("m6-capacity: value after three paths", 4 + 3 + 4, sum(f3[a] for a in f3 if a[0] == "A"))
+eq("m6-capacity: f(B,E), f(D,E), f(E,G) after path 3", (f3[("B","E")], f3[("D","E")], f3[("E","G")]), (3, 4, 7))
+eq("m6-capacity: f(E,B), f(E,F), f(F,E) after path 3", (f3[("E","B")], f3[("E","F")], f3[("F","E")]), (0, 0, 0))
 # 6.2 shortest route
-eq("m6-sp: length of A,B,D,E,G", length("ABDEG"), 15)
+eq("m6-sp: length of A,D,F,H", length(w8, "ADFH"), 14)
+d8 = nx.single_source_dijkstra_path_length(G8, "A")
+eq("m6-dijkstra: labels of B, C, D after step 1", (w8[frozenset("AB")], w8[frozenset("AC")], w8[frozenset("AD")]), (3, 2, 5))
+eq("m6-dijk-run: D falls to min(5, 2+2)", min(5, 2 + 2), d8["D"])
+eq("m6-dijk-run: E via C and G via D after step 4", (d8["C"] + 5, d8["D"] + 3, d8["D"] + 6), (7, 7, 10))
+eq("m6-dijk-run: E via D is not better", d8["D"] + 4, 8)
+eq("m6-dijk-route: route A-C-D-G-F-H", length(w8, "ACDGFH"), 12)
 eq("m6-dijk-neg: A->C->B with C->B = -2", 3 + (-2), 1)
 eq("m6-dijk-cost: doubling n multiplies n^2 by", (2 * 7) ** 2 // 7 ** 2, 4)
-d6 = nx.single_source_dijkstra_path_length(nx.DiGraph([(u, v, {"weight": w}) for u, v, w in W6]), "A")
-eq("m6-ex-sp: d_B and the direct arc A->C", (d6["B"], 6), (3, 6))
-eq("m6-ex-sp-b: through E with D->F = 9", (d6["E"] + 3, d6["D"] + 9), (15, 17))
+d7 = nx.single_source_dijkstra_path_length(graph(R7), "A")
+eq("m6-ex-sp: labels of B and C after A", (w7[frozenset("AB")], w7[frozenset("AC")]), (4, 2))
+eq("m6-ex-sp-b: route A-C-B-D-E-F-G", length(w7, "ACBDEFG"), 14)
+eq("m6-ex-sp-b: through E, and the direct edge to B", (d7["E"] + 5, w7[frozenset("AB")], d7["B"]), (15, 4, 3))
+eq("m6-ex-sp-b: first label of E, then through D", (d7["C"] + 10, d7["D"] + 2), (12, 10))
+eq("m6-ex-sp-b: with {F,G} = 3, through E and through F", (d7["E"] + 5, d7["F"] + 3), (15, 16))
 # 6.3 spanning tree
-eq("m6-prim-run: edges leaving {A,B,C,D}", sorted(w for e, w in w7.items() if len(e & set("ABCD")) == 1), [2, 6, 10])
-eq("m6-mst-cut: edges between {A,B,C} and the rest", sorted(w for e, w in w7.items() if len(e & set("ABC")) == 1), [5, 8, 10])
-spt = nx.single_source_dijkstra(G, "A")[1]                   # shortest-path tree from A
-eq("m6-mst-sp: shortest-path tree weight", sum(w7[frozenset(p[-2:])] for v, p in spt.items() if v != "A"), 24)
-eq("m6-mst-sp: route A to F inside the spanning tree", length("ACBDEGF"), 17)
-eq("m6-mst-sp: shortest route A to F", nx.dijkstra_path_length(G, "A", "F"), 12)
+eq("m6-mst: edges of a spanning tree on 8 nodes", 8 - 1, 7)
+eq("m6-prim: edges of E", sorted((w for e, w in w8.items() if "E" in e)), [4, 5, 6])
+eq("m6-prim-run: edges leaving {A,B,C,D,E}", sorted(w for e, w in w8.items() if len(e & set("ABCDE")) == 1), [3, 6, 6, 13])
+eq("m6-prim-run: total of the seven edges", 4 + 2 + 2 + 2 + 3 + 2 + 3, nx.minimum_spanning_tree(G8).size(weight="weight"))
+eq("m6-kruskal: weight of {A,B}", w8[frozenset("AB")], 3)
+eq("m6-mst-cut: edges between {A,B,C,D} and the rest", sorted(w for e, w in w8.items() if len(e & set("ABCD")) == 1), [3, 4, 5, 6, 13])
+spt = nx.single_source_dijkstra(G8, "A")[1]                   # shortest-path tree from A
+eq("m6-mst-sp: shortest-path tree weight", sum(w8[frozenset(p[-2:])] for v, p in spt.items() if v != "A"), 20)
+eq("m6-mst-sp: route A to E inside the spanning tree", length(w8, "ACDE"), 8)
+eq("m6-mst-sp: shortest route A to E", d8["E"], 7)
+Gt = graph(T8)
+eq("m6-ex-mst-b: Prim's tree from A", 4 + 3 + 5 + 2 + 4 + 3 + 2, nx.minimum_spanning_tree(Gt).size(weight="weight"))
+eq("m6-ex-mst-b: Kruskal keeps the same edges", sorted("".join(sorted(e)) for e in nx.minimum_spanning_tree(Gt, algorithm="kruskal").edges()),
+   sorted(["DE", "GH", "BC", "FG", "AB", "EF", "CE"]))
+Gt2 = graph([(a, b, 3 if a + b == "DF" else w) for a, b, w in T8])
+eq("m6-ex-mst-b: with {D,F} = 3", nx.minimum_spanning_tree(Gt2).size(weight="weight"), 23 - 4 + 3)
 # 6.4 maximum flow
-eq("m6-maxflow: capacity out of s", 8 + 5, 13)
-f2, out = run(N6, PATHS)
+eq("m6-maxflow: capacity out of A", 5 + 4 + 8, cap(F7, {"A"}))
+f2, out = run(F7, PATHS)
 eq("m6-ff-run: residuals and bottleneck of every path",
-   out, [([8, 3, 2, 5], 2), ([6, 4, 3], 3), ([5, 4, 8], 4), ([3, 1, 2, 4], 1), ([2, 1, 3], 1)])
-fr, _ = run(N6, PATHS[:2])
-eq("m6-residual: r(a,c) and r(c,a) after path 2", (4 - fr[("a","c")], fr[("a","c")]), (1, 3))
-eq("m6-ff-back: f(d,c) before and after path 4", (run(N6, PATHS[:3])[0][("d","c")], run(N6, PATHS[:4])[0][("d","c")]), (2, 1))
-eq("m6-ff-final: flow out of s", (f2[("s","a")], f2[("s","b")]), (7, 4))
-for v in "abcd":
-    fin = sum(f2[(i, j)] for i, j, _ in N6 if j == v); fout = sum(f2[(i, j)] for i, j, _ in N6 if i == v)
+   out, [([8, 4, 10], 4), ([5, 3, 6], 3), ([4, 5, 6], 4), ([4, 6, 2], 2), ([2, 4, 1, 3], 1)])
+eq("m6-residual: r(A,D) and r(D,A) at the end", (8 - f2[("A","D")], f2[("A","D")]), (1, 7))
+eq("m6-ff-final: flow out of A", (f2[("A","B")], f2[("A","C")], f2[("A","D")]), (3, 4, 7))
+eq("m6-ff-final: flow into G", (f2[("E","G")], f2[("F","G")]), (8, 6))
+for v in "BCDEF":
+    fin = sum(f2[(i, j)] for i, j, _ in F7 if j == v); fout = sum(f2[(i, j)] for i, j, _ in F7 if i == v)
     chk(f"m6-ff-final: conservation at {v} ({fin} = {fout})", fin == fout)
-# forward arcs only, after paths 1 to 3: the extra flow on u - f, no backward arcs
-R = nx.DiGraph([(i, j, {"capacity": c - f3[(i, j)]}) for i, j, c in N6])
-eq("m6-ff-back: forward-only value after paths 1-3", 9 + nx.maximum_flow_value(R, "s", "t"), 10)
-says("m6-ff-back", "reach$10$")
+eq("m6-ff-final: value against network flow", sum(f2[a] for a in f2 if a[0] == "A"),
+   nx.maximum_flow_value(nx.DiGraph([(i, j, {"capacity": c}) for i, j, c in F7]), "A", "G"))
+# the unit network: residual of each end after each path, net flow on each link
+U = ["AC", "AD", "CD", "CB", "DB"]
+def unet(paths):
+    """Net flow on each link, in its listed direction, after the given paths."""
+    g = {l: 0 for l in U}
+    for p in paths:
+        for a, b in zip(p, p[1:]):
+            if a + b in g: g[a + b] += 1
+            else: g[b + a] -= 1
+    return g
+g1, g2 = unet(["ACDB"]), unet(["ACDB", "ADCB"])
+eq("m6-ff-back: r(C,D), r(D,C) at start, after path 1, after path 2",
+   [(1 - g["CD"], 1 + g["CD"]) for g in ({l: 0 for l in U}, g1, g2)], [(1, 1), (0, 2), (1, 1)])
+eq("m6-ff-back: final flow on each link", g2, {"AC": 1, "AD": 1, "CD": 0, "CB": 1, "DB": 1})
+UA = [(a, b, 1) for l in U for a, b in (l, l[::-1])]
+eq("m6-ff-back: maximum flow with one unit each way", nx.maximum_flow_value(nx.DiGraph([(i, j, {"capacity": c}) for i, j, c in UA]), "A", "B"), 2)
+UD = [(l[0], l[1], 1) for l in U]                                # every link one way only
+fd = run(UD, ["ACDB"])[0]
+RD = nx.DiGraph(); RD.add_nodes_from("ABCD"); RD.add_edges_from((i, j) for i, j, c in UD if c - fd[(i, j)] > 0)
+eq("notes: one-way links, forward arcs only, after path 1: a path is left", nx.has_path(RD, "A", "B"), False)
+f9, out9 = run(F9, PATHS9)
+eq("m6-ex-flow: residuals and bottleneck of every path",
+   out9, [([6, 4, 3, 4], 3), ([3, 5, 5, 1], 1), ([2, 4, 4, 5], 2), ([7, 3, 2, 3], 2), ([5, 4, 3, 1], 1)])
+eq("m6-ex-flow-b: value out of A and into T", (f9[("A","B")] + f9[("A","C")], f9[("G","T")] + f9[("H","T")]), (9, 9))
+for v in "BCDEFGH":
+    fin = sum(f9[(i, j)] for i, j, _ in F9 if j == v); fout = sum(f9[(i, j)] for i, j, _ in F9 if i == v)
+    chk(f"m6-ex-flow-b: conservation at {v} ({fin} = {fout})", fin == fout)
+F9h = [(i, j, 5 if (i, j) == ("E","H") else c) for i, j, c in F9]
+eq("m6-ex-flow-b: cut through (G,T),(H,T) with u(E,H) = 5", cap(F9h, set("ABCDEFGH")), 9)
+F9t = [(i, j, 6 if (i, j) == ("H","T") else c) for i, j, c in F9]
+eq("notes: max flow with u(H,T) = 6", nx.maximum_flow_value(nx.DiGraph([(i, j, {"capacity": c}) for i, j, c in F9t]), "A", "T"), 10)
+eq("notes: residuals of A-C-F-H-T on the flow of 9, u(H,T) = 6",
+   [7 - f9[("A","C")], 4 - f9[("C","F")], 3 - f9[("F","H")], 6 - f9[("H","T")]], [4, 3, 2, 1])
 # 6.5 cuts
-cap = lambda arcs, X: sum(c for i, j, c in arcs if i in X and j not in X)
-eq("m6-cut: u({s,a}) on the running network", cap(N6, {"s", "a"}), 12)
-X4b = [(i, j, 6 if (i, j) == ("b", "t") else c) for i, j, c in X4]
-eq("m6-ex-flow-b: u({s,a,b}) with u(b,t) = 6", cap(X4b, {"s", "a", "b"}), 14)
-eq("m6-ex-flow-b: capacity out of s", cap(X4b, {"s"}), 14)
-fx, _ = run(X4, ["sbt", "sact", "sbct"])
-eq("m6-ex-cut: r(s,a), r(s,b), r(a,b) at the end", (6 - fx[("s","a")], 8 - fx[("s","b")], 3 - fx[("a","b")]), (1, 1, 3))
+eq("m6-cut: the three cuts", [cap(F7, set(X)) for X in ("AB", "ABCD", "ABCDE")], [16, 18, 22])
+eq("m6-cut: arcs leaving {A,B}", sorted((i + j, c) for i, j, c in F7 if i in "AB" and j not in "AB"),
+   [("AC", 4), ("AD", 8), ("BD", 1), ("BE", 3)])
+eq("m6-mincut: reachable set at the end", sorted(residual_reach(F7, f2, "A")), list("ABCDF"))
+eq("m6-mincut: arcs leaving it", sorted((i + j, c) for i, j, c in F7 if i in "ABCDF" and j not in "ABCDF"),
+   [("BE", 3), ("DE", 4), ("FE", 1), ("FG", 6)])
+eq("m6-ex-cut: reachable set at the end", sorted(residual_reach(F9, f9, "A")), list("ABCDEFGH"))
+eq("m6-ex-cut: r(A,C) at the end", 7 - f9[("A","C")], 4)
+eq("m6-ex-cut: X = {A}", cap(F9, {"A"}), 13)
+eq("m6-ex-cut: saturated arcs off the cut", sorted(i + j for i, j, c in F9 if f9[(i, j)] == c and j != "T"), ["AB", "DG", "EH"])
 # 6.6 quick check
 eq("m6-quick: edges of a tree on 10 nodes", 10 - 1, 9)
 eq("m6-quick: bottleneck of residuals 5, 2, 7", min(5, 2, 7), 2)
 
+# ---- every label of the two Dijkstra tables and the two path tables ---------
+def dijkstra_steps(E, s):
+    """Labels [d, p] after each step; the tentative node of least label, then
+    of first name, is made permanent."""
+    adj = {}
+    for a, b, w in E:
+        adj.setdefault(a, []).append((b, w)); adj.setdefault(b, []).append((a, w))
+    d, p, perm, steps = {s: 0}, {s: None}, [], []
+    while len(perm) < len(adj):
+        cur = min((v for v in d if v not in perm), key=lambda v: (d[v], v))
+        perm.append(cur)
+        for v, w in adj[cur]:
+            if v not in perm and d[cur] + w < d.get(v, float("inf")):
+                d[v], p[v] = d[cur] + w, cur
+        steps.append((cur, dict(d), dict(p)))
+    return steps
+lab = lambda d, p, v: f"{d[v]},{p[v]}" if p[v] else f"{d[v]}"
+for sid, E in (("m6-dijk-run", R8), ("m6-ex-sp", R7)):
+    st = dijkstra_steps(E, "A")
+    for k, (cur, d, p) in enumerate(st, 1):
+        says(sid, "\\boxed{" + lab(d, p, cur) + "}")              # the node made permanent at step k
+        for v in d:
+            if v not in [c for c, _, _ in st[:k]]:
+                says(sid, "[" + lab(d, p, v) + "]")              # a tentative label after step k
+for sid, rows in (("m6-ff-run", out), ("m6-ex-flow", out9)):
+    for r, dl in rows:
+        says(sid, ",".join(map(str, r)))
+
+# ---- the notes of Chapter 6: each sum they state, tied to the data -----------
+import os
+NOTES = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'notes', 'src', 'c6.js')).read().replace(' ', '')
+for frag, ok in [("2+1+5+2+3+1=14", length(w7, "ACBDEFG") == 14), ("9+3=12", d8["F"] + 3 == 12),
+                 ("3+2+2+5+3+2+3=20", sum(w8[frozenset(p[-2:])] for v, p in spt.items() if v != "A") == 20), ("4+3+5+2+4+3+2=23", nx.minimum_spanning_tree(Gt).size(weight="weight") == 23),
+                 ("23-4+3=22", nx.minimum_spanning_tree(Gt2).size(weight="weight") == 22),
+                 ("3+4+7=14", f2[("A","B")] + f2[("A","C")] + f2[("A","D")] == 14), ("8+6=14", f2[("E","G")] + f2[("F","G")] == 14),
+                 ("5+4+8=17", cap(F7, {"A"}) == 17), ("3+1+2+2+1=9", [x for _, x in out9] == [3, 1, 2, 2, 1]),
+                 ("4+5=9", cap(F9, set("ABCDEFGH")) == 9), ("7+6=13", cap(F9, {"A"}) == 13), ("2+2+4=8", length(w8, "ACDE") == 8),
+                 ("1-1+0=0", 1 - g1["CD"] == 0), ("1-0+1=2", 1 + g1["CD"] == 2),
+                 ("10+5=15", d7["E"] + 5 == 15), ("13+3=16", d7["F"] + 3 == 16)]:
+    chk(f"notes c6 state {frag}, true for the data", ok and frag in NOTES)
+
 # ---- every number checked above, found on its own page ---------------------
 for sid, texs in {
-    'm6-tree': ['n-1=7-1=6'], 'm6-capacity': ['2+4=6', '6-2=4'], 'm6-sp': ['4+5+2+4=15'],
-    'm6-dijk-neg': ['3+(-2)=1'], 'm6-dijk-cost': ['2^2=4'], 'm6-ex-sp': ['haslabel$3$', 'has$6$'],
-    'm6-ex-sp-b': ['d_E+3=12+3=15', 'd_D+9=8+9=17'], 'm6-prim-run': ['weigh$10$,$2$and$6$'],
-    'm6-mst-cut': ['5<8<10'], 'm6-mst-sp': ['2+1+5+2+10+4=24', '2+1+5+2+4+3=17', 'length$12$'],
-    'm6-maxflow': ['8+5=13'], 'm6-ff-run': ['8,3,2,5', '6,4,3', '5,4,8', '3,1,2,4', '2,1,3'],
-    'm6-residual': ['r_{ac}=4-3=1', 'r_{ca}=f_{ac}=3'], 'm6-ff-back': ['from$2$to$1$'],
-    'm6-ff-final': ['7+4=11', 'a:7=4+3', 'c:4+1=5', 'd:3+4=1+6'], 'm6-cut': ['5+4+3=12'],
-    'm6-ex-flow-b': ['5+3+6=14', '6+8=14'], 'm6-ex-cut': ['r_{sa}=1', 'r_{sb}=1', 'r_{ab}=3'],
+    'm6-tree': ['n-1=6-1=5', '$6$nodesand$7$edges'], 'm6-capacity': ['value$11$', '3+4=7'], 'm6-sp': ['5+6+3=14'],
+    'm6-dijkstra': ['[3,A]', '[2,A]', '[5,A]', '2<3<5'], 'm6-dijk-run': ['2+2)=4', '[7,C]', '[7,D]', '[10,D]'],
+    'm6-dijk-route': ['2+2+3+2+3=12', '[12,F]', '[7,D]'],
+    'm6-dijk-neg': ['3+(-2)=1'], 'm6-dijk-cost': ['2^2=4'], 'm6-ex-sp': ['haslabel$2$', 'has$4$'],
+    'm6-ex-sp-b': ['2+1+5+2+3+1=14', 'd_E+5=10+5=15', '4>3=d_B', '8+2=10', 'd_F+3=13+3=16'],
+    'm6-mst': ['8-1=7'], 'm6-prim': ['4<5<6'], 'm6-prim-run': ['4+2+2+2+3+2+3=18', 'weigh$3$,$6$,$6$and$13$'],
+    'm6-mst-cut': ['3<4<5<6<13'], 'm6-mst-sp': ['3+2+2+5+3+2+3=20', '4+2+2+2+3+2+3=18', '2+2+4=8', 'length$7$'],
+    'm6-ex-mst': ['4<7', '8-1=7'], 'm6-ex-mst-b': ['4+3+5+2+4+3+2=23', '23-4+3=22'],
+    'm6-maxflow': ['5+4+8=17', 'f_{tj}'], 'm6-ff': ['8,4,10', 'r_{DE}=4'], 'm6-ff-run': ['5,3,6', '\\min(5,3,6)=3'],
+    'm6-residual': ['r_{AD}=8-7=1', 'r_{DA}=f_{AD}=7'], 'm6-ff-back': ['1+1=2', '2-1=1', '1-1=0'],
+    'm6-ff-final': ['3+4+7=14', '5+4+8=17', 'D:7=4+3', 'E:3+4+1=8', 'F:4+3=6+1'],
+    'm6-ex-flow': ['6,4,3,4'], 'm6-ex-flow-b': ['v=6+3=4+5=9', '6=3+3', '3=2+1', '3+2=1+4', '3+1=4', '4+1=5', '4+5=9'],
+    'm6-cut': ['4+8+1+3=16'], 'm6-mincut': ['3+4+1+6=14'],
+    'm6-ex-cut': ['room$4$', '4+5=9', '6+7=13'],
     'm6-quick': ['$10$nodes', '$9$edges', '$5$,$2$and$7$', '$15$']}.items():
     for t in texs:
         says(sid, t)

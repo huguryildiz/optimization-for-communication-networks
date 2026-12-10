@@ -23,14 +23,15 @@ const CODE_M6 = {
 'terms-build': {
   title:'Nodes, edges and degrees',
   what:'Builds the running graph in NetworkX and prints its size, the degree of every node and the degree sum.',
-  try:'Add an edge $\\{A,G\\}$. Predict the new degree sum before you run it.',
-  out:"nodes: 7  edges: 10\ndegrees: A2 B3 C4 D4 E2 F3 G2\nsum of degrees: 20 = 2 x 10\nconnected: True",
+  try:'Add an edge $\\{A,H\\}$. Predict the new degree sum before you run it.',
+  out:"nodes: 8  edges: 14\ndegrees: A3 B3 C3 D6 E3 F4 G4 H2\nsum of degrees: 28 = 2 x 14\nconnected: True",
   py:`import networkx as nx
 
-# the running graph: undirected edges with weights
+# the running graph: undirected edges with delays in ms
 G = nx.Graph()
-G.add_weighted_edges_from([("A","B",4), ("A","C",2), ("B","C",1), ("B","D",5),
-    ("C","D",8), ("C","F",10), ("D","E",2), ("D","F",6), ("E","G",4), ("F","G",3)])
+G.add_weighted_edges_from([("A","B",3), ("A","C",2), ("A","D",5), ("B","D",2),
+    ("B","F",13), ("C","D",2), ("C","E",5), ("D","E",4), ("D","F",6), ("D","G",3),
+    ("E","G",6), ("F","G",2), ("F","H",3), ("G","H",6)])
 
 # count nodes and edges
 print("nodes:", G.number_of_nodes(), " edges:", G.number_of_edges())
@@ -45,42 +46,44 @@ print("connected:", nx.is_connected(G))`},
 
 'terms-path': {
   title:'Chain, path or cycle',
-  what:'Tests a sequence of nodes in the running digraph: is every step a link, and does it follow each arc forwards?',
-  try:'Test $A\\to C\\to D\\to F\\to G$. Predict the answer first.',
-  out:"A -> B -> D -> E -> G : path\nA -> C -> B -> D : chain\nA -> B -> C -> A : cycle\nA -> D -> E -> G : not a chain",
+  what:'Tests node sequences on a five-node graph and a five-node digraph. It checks that every step is a link, that every arc is followed forwards, and that no link repeats.',
+  try:'Test $D\\to A\\to B\\to E$ on the digraph. Predict the answer first.',
+  out:"digraph A-B-D-E : path\ndigraph A-B-C-E : chain, not a path\ngraph   A-D-C-E : chain\ngraph   A-B-C-E-D-A : cycle\ngraph   A-B-C-D-E-C-B-A : not a cycle: a link is used twice",
   py:`import networkx as nx
 
-# the running graph with every link directed as listed
-G = nx.DiGraph([("A","B"), ("A","C"), ("B","C"), ("B","D"), ("C","D"),
-    ("C","F"), ("D","E"), ("D","F"), ("E","G"), ("F","G")])
+# the same five nodes, as a graph and as a digraph
+G = nx.Graph([("A","B"), ("A","C"), ("A","D"), ("B","C"), ("C","D"), ("C","E"), ("D","E")])
+D = nx.DiGraph([("A","B"), ("C","B"), ("B","D"), ("B","E"), ("D","A"), ("D","E"), ("E","C")])
 
-def kind(seq):
+def kind(H, seq):
     steps = list(zip(seq, seq[1:]))
     # a chain needs a link at every step, in either direction
-    if not all(G.has_edge(u, v) or G.has_edge(v, u) for u, v in steps):
+    if not all(H.has_edge(u, v) or H.has_edge(v, u) for u, v in steps):
         return "not a chain"
     links = [frozenset(st) for st in steps]
-    if seq[0] == seq[-1] and len(set(links)) == len(links):
-        return "cycle"            # back to the start, no link used twice
-    if all(G.has_edge(u, v) for u, v in steps):
-        return "path"             # every arc followed forwards
-    return "chain"                # some arc crossed against its direction
+    if seq[0] == seq[-1]:             # back at the start
+        return "cycle" if len(set(links)) == len(links) else "not a cycle: a link is used twice"
+    if H.is_directed():
+        # a path follows every arc forwards
+        return "path" if all(H.has_edge(u, v) for u, v in steps) else "chain, not a path"
+    return "chain"
 
-for s in ["ABDEG", "ACBD", "ABCA", "ADEG"]:
-    print(" -> ".join(s), ":", kind(s))`},
+for name, H, s in [("digraph", D, "ABDE"), ("digraph", D, "ABCE"), ("graph  ", G, "ADCE"),
+                   ("graph  ", G, "ABCEDA"), ("graph  ", G, "ABCDECBA")]:
+    print(name, "-".join(s), ":", kind(H, s))`},
 
 'terms-tree': {
   title:'Testing for a spanning tree',
-  what:'Tests three edge sets on seven nodes: connected, free of cycles, and a spanning tree.',
-  try:'Add the edge $\\{D,F\\}$ to $T_3$. Predict whether it becomes a spanning tree.',
-  out:"T1 edges: 6  connected: True  cycle-free: True  spanning tree: True\nT2 edges: 6  connected: False  cycle-free: False  spanning tree: False\nT3 edges: 5  connected: False  cycle-free: True  spanning tree: False",
+  what:'Tests three edge sets on a grid of six sites: connected, free of cycles, and a spanning tree.',
+  try:'Replace $\\{A,D\\}$ in $S_3$ by $\\{C,F\\}$. Predict whether it becomes a spanning tree.',
+  out:"T1 edges: 5  connected: True  cycle-free: True  spanning tree: True\nT2 edges: 5  connected: True  cycle-free: True  spanning tree: True\nS3 edges: 5  connected: False  cycle-free: False  spanning tree: False",
   py:`import networkx as nx
 
-nodes = "ABCDEFG"
-# three candidate edge sets on the same seven nodes
-sets = {"T1": ["AC", "BC", "BD", "DE", "EG", "FG"],
-        "T2": ["AB", "AC", "BC", "DE", "EG", "FG"],
-        "T3": ["AC", "BC", "BD", "DE", "EG"]}
+nodes = "ABCDEF"                      # top row A B C, bottom row D E F
+# the grid has the links AB BC AD BE CF DE EF; three subsets of it
+sets = {"T1": ["AB", "BC", "BE", "DE", "EF"],
+        "T2": ["AB", "BC", "AD", "CF", "EF"],
+        "S3": ["AB", "BC", "AD", "BE", "DE"]}
 
 for name, edges in sets.items():
     T = nx.Graph()
@@ -94,41 +97,40 @@ for name, edges in sets.items():
 
 'terms-flow': {
   title:'Checking a flow',
-  what:'Checks capacity on every arc and conservation at every inner node, then prints the flow value.',
-  try:'Raise $f_{dc}$ from $1$ to $2$. Predict which nodes fail conservation.',
-  out:"within capacity: True\nnode a: in 7, out 7\nnode b: in 4, out 4\nnode c: in 5, out 5\nnode d: in 7, out 7\nvalue: 11",
-  py:`import networkx as nx
+  what:'Checks capacity on every arc and conservation at every inner node of the running network, then prints the flow value.',
+  try:'Raise $f_{DF}$ from $3$ to $4$. Predict which nodes fail conservation.',
+  out:"within capacity: True\nnode B: in 3, out 3\nnode C: in 4, out 4\nnode D: in 7, out 7\nnode E: in 8, out 8\nnode F: in 7, out 7\nvalue: 14",
+  py:`# the running network: arc (i, j) with capacity u in Gb/s
+u = {("A","B"):5, ("A","C"):4, ("A","D"):8, ("B","D"):1, ("B","E"):3, ("E","B"):2,
+     ("D","C"):3, ("C","F"):5, ("D","E"):4, ("D","F"):6, ("E","F"):1, ("F","E"):1,
+     ("E","G"):10, ("F","G"):6, ("G","F"):1}
 
-# the running network: arc (i, j) with capacity u
-N = nx.DiGraph()
-for i, j, u in [("s","a",8), ("s","b",5), ("a","c",4), ("a","d",3),
-                ("b","d",4), ("d","c",2), ("c","t",5), ("d","t",8)]:
-    N.add_edge(i, j, u=u)
-
-# a flow that the max-flow run will reach
-f = {("s","a"):7, ("s","b"):4, ("a","c"):4, ("a","d"):3,
-     ("b","d"):4, ("d","c"):1, ("c","t"):5, ("d","t"):6}
+# a flow that the maximum-flow run reaches; arcs not listed carry 0
+f = {a: 0 for a in u}
+f.update({("A","B"):3, ("A","C"):4, ("A","D"):7, ("B","E"):3, ("D","E"):4,
+          ("D","F"):3, ("C","F"):4, ("F","E"):1, ("F","G"):6, ("E","G"):8})
 
 # capacity: 0 <= f <= u on every arc
-print("within capacity:", all(0 <= f[e] <= N.edges[e]["u"] for e in N.edges))
-# conservation: inflow = outflow at every node except s and t
-for v in "abcd":
-    fin = sum(f[(i, v)] for i in N.predecessors(v))
-    fout = sum(f[(v, j)] for j in N.successors(v))
+print("within capacity:", all(0 <= f[a] <= u[a] for a in u))
+# conservation: inflow = outflow at every node except A and G
+for v in "BCDEF":
+    fin = sum(f[a] for a in u if a[1] == v)
+    fout = sum(f[a] for a in u if a[0] == v)
     print(f"node {v}: in {fin}, out {fout}")
-print("value:", sum(f[("s", j)] for j in N.successors("s")))`},
+print("value:", sum(f[a] for a in u if a[0] == "A"))`},
 
 /* ------------------------------------------------------------ m6-code-sp ---- */
 'sp-dijkstra': {
   title:'Dijkstra by hand',
-  what:'Runs Dijkstra from $A$ with a heap, then follows the predecessors back from $G$.',
-  try:'Change the weight of $\\{B,C\\}$ from $1$ to $3$. Predict the new route to $G$ and its length.',
-  out:"order: ACBDEFG\nlabels: A0 B3 C2 D8 E10 F12 G14\nroute: A-C-B-D-E-G  length: 14",
+  what:'Runs Dijkstra from $A$ with a heap, then follows the predecessors back from $H$. A tie between two labels goes to the first name.',
+  try:'Change the delay of $\\{D,G\\}$ from $3$ to $5$. Predict the new route to $H$ and its length.',
+  out:"order: ACBDEGFH\nlabels: A0 B3 C2 D4 E7 F9 G7 H12\nroute: A-C-D-G-F-H  length: 12",
   py:`import heapq
 
-# undirected edges with non-negative weights
-E = [("A","B",4), ("A","C",2), ("B","C",1), ("B","D",5), ("C","D",8),
-     ("C","F",10), ("D","E",2), ("D","F",6), ("E","G",4), ("F","G",3)]
+# the running graph: undirected edges with delays in ms
+E = [("A","B",3), ("A","C",2), ("A","D",5), ("B","D",2), ("B","F",13), ("C","D",2),
+     ("C","E",5), ("D","E",4), ("D","F",6), ("D","G",3), ("E","G",6), ("F","G",2),
+     ("F","H",3), ("G","H",6)]
 adj = {}
 for u, v, w in E:
     adj.setdefault(u, []).append((v, w)); adj.setdefault(v, []).append((u, w))
@@ -143,61 +145,64 @@ while heap:
         if v not in done and du + w < d.get(v, float("inf")):
             d[v], pred[v] = du + w, u     # a shorter label for v
             heapq.heappush(heap, (d[v], v))
-
-path, v = ["G"], "G"
+path, v = ["H"], "H"                  # walk the predecessors back from H
 while v != "A": v = pred[v]; path.append(v)
 print("order:", "".join(order))
 print("labels:", " ".join(f"{v}{d[v]}" for v in sorted(d)))
-print("route:", "-".join(reversed(path)), " length:", d["G"])`},
+print("route:", "-".join(reversed(path)), " length:", d["H"])`},
 
 'sp-nx': {
   title:'Dijkstra in NetworkX',
-  what:'Finds the shortest route in a directed network, then again with a heavier arc $D\\to F$.',
-  try:'Set $D\\to F$ to $7$. Predict whether the route changes.',
-  out:"labels: A0 B3 C5 D8 E12 F13\nroute: A-B-C-D-F  length: 13\nwith D->F = 9: A-B-C-D-E-F  length: 15",
+  what:'Finds the shortest route from $A$ to $G$ in a seven-node graph, then again with a slower link $\\{F,G\\}$.',
+  try:'In the first graph, set $\\{E,G\\}$ to $3$. Predict the new route and its length.',
+  out:"labels: A0 B3 C2 D8 E10 F13 G14\nroute: A-C-B-D-E-F-G  length: 14\nwith F-G = 3: A-C-B-D-E-G  length: 15",
   py:`import networkx as nx
 
-# a directed network: each arc has a non-negative weight
-W = nx.DiGraph()
-W.add_weighted_edges_from([("A","B",3), ("A","C",6), ("B","C",2), ("B","D",7),
-    ("C","D",3), ("C","E",8), ("D","E",4), ("D","F",5), ("E","F",3)])
+# undirected edges with delays in ms
+W = nx.Graph()
+W.add_weighted_edges_from([("A","B",4), ("A","C",2), ("B","C",1), ("B","D",5),
+    ("C","D",8), ("C","E",10), ("D","E",2), ("D","F",6), ("E","F",3), ("E","G",5),
+    ("F","G",1)])
 
 d = nx.single_source_dijkstra_path_length(W, "A")
 print("labels:", " ".join(f"{v}{d[v]}" for v in sorted(d)))
-print("route:", "-".join(nx.dijkstra_path(W, "A", "F")),
-      " length:", nx.dijkstra_path_length(W, "A", "F"))
+print("route:", "-".join(nx.dijkstra_path(W, "A", "G")),
+      " length:", nx.dijkstra_path_length(W, "A", "G"))
 
-# a heavier arc D -> F changes the answer
-W["D"]["F"]["weight"] = 9
-print("with D->F = 9:", "-".join(nx.dijkstra_path(W, "A", "F")),
-      " length:", nx.dijkstra_path_length(W, "A", "F"))`},
+# a slower link F-G changes the answer
+W["F"]["G"]["weight"] = 3
+print("with F-G = 3:", "-".join(nx.dijkstra_path(W, "A", "G")),
+      " length:", nx.dijkstra_path_length(W, "A", "G"))`},
 
 'sp-lp': {
   title:'The shortest route as a linear program',
-  what:'Sends one unit from $A$ to $G$ at least cost. The arcs that carry the unit form the shortest route.',
-  try:'Remove the edge $\\{D,E\\}$. Predict the new length.',
-  out:"status: Optimal\narcs used: AC BD CB DE EG\nlength: 14",
+  what:'Turns each edge into two arcs and sends one unit from $A$ to $H$ at least cost. The arcs that carry the unit form the shortest route.',
+  try:'Remove the edge $\\{F,G\\}$. Predict the new length.',
+  out:"status: Optimal\nroute: A-C-D-G-F-H\nlength: 12",
   py:`import pulp
 
-E = [("A","B",4), ("A","C",2), ("B","C",1), ("B","D",5), ("C","D",8),
-     ("C","F",10), ("D","E",2), ("D","F",6), ("E","G",4), ("F","G",3)]
+E = [("A","B",3), ("A","C",2), ("A","D",5), ("B","D",2), ("B","F",13), ("C","D",2),
+     ("C","E",5), ("D","E",4), ("D","F",6), ("D","G",3), ("E","G",6), ("F","G",2),
+     ("F","H",3), ("G","H",6)]
 arcs = {(u, v): w for u, v, w in E} | {(v, u): w for u, v, w in E}
 nodes = sorted({u for u, v in arcs})
 
-# send one unit from A to G at least cost
+# send one unit from A to H at least cost
 prob = pulp.LpProblem("shortest_route", pulp.LpMinimize)
 x = {a: pulp.LpVariable(f"x_{a[0]}{a[1]}", lowBound=0) for a in arcs}
 prob += pulp.lpSum(arcs[a] * x[a] for a in arcs)
 for v in nodes:
     out = pulp.lpSum(x[a] for a in arcs if a[0] == v)
     inn = pulp.lpSum(x[a] for a in arcs if a[1] == v)
-    prob += out - inn == (1 if v == "A" else -1 if v == "G" else 0)
+    prob += out - inn == (1 if v == "A" else -1 if v == "H" else 0)
 
 prob.solve(pulp.HiGHS(msg=False, threads=1))
+route = ["A"]                          # follow the arcs that carry the unit
+while route[-1] != "H":
+    route.append(next(j for (i, j) in arcs if i == route[-1] and x[(i, j)].value() > 0.5))
 print("status:", pulp.LpStatus[prob.status])
-print("arcs used:", " ".join(f"{i}{j}" for (i, j) in sorted(arcs) if x[(i, j)].value() > 0.5))
+print("route:", "-".join(route))
 print("length:", round(pulp.value(prob.objective)))`},
-
 'sp-neg': {
   title:'A negative weight',
   what:'Runs Dijkstra on a network with one negative arc and compares it with Bellman–Ford.',
@@ -226,14 +231,15 @@ print("true distance to B:", bf["B"], " via", "-".join(nx.bellman_ford_path(N, "
 /* ------------------------------------------------------------ m6-code-mst ---- */
 'mst-kruskal': {
   title:'Kruskal by hand',
-  what:'Takes the edges cheapest first and keeps an edge only when it joins two components.',
-  try:'Lower $\\{C,F\\}$ from $10$ to $2$. Predict which edge it replaces.',
-  out:"add  BC (1)\nadd  AC (2)\nadd  DE (2)\nadd  FG (3)\nskip AB (4): it would close a cycle\nadd  EG (4)\nadd  BD (5)\nskip DF (6): it would close a cycle\nskip CD (8): it would close a cycle\nskip CF (10): it would close a cycle\ntree weight: 17  edges: 6",
-  py:`E = [("A","B",4), ("A","C",2), ("B","C",1), ("B","D",5), ("C","D",8),
-     ("C","F",10), ("D","E",2), ("D","F",6), ("E","G",4), ("F","G",3)]
+  what:'Takes the edges cheapest first, ties by name, and keeps an edge only when it joins two components. It stops at $n-1$ edges.',
+  try:'Lower $\\{E,G\\}$ from $6$ to $1$. Predict which edge leaves the tree and the new weight.',
+  out:"add  AC (2)\nadd  BD (2)\nadd  CD (2)\nadd  FG (2)\nskip AB (3): it would close a cycle\nadd  DG (3)\nadd  FH (3)\nadd  DE (4)\ntree weight: 18  edges: 7",
+  py:`E = [("A","B",3), ("A","C",2), ("A","D",5), ("B","D",2), ("B","F",13), ("C","D",2),
+     ("C","E",5), ("D","E",4), ("D","F",6), ("D","G",3), ("E","G",6), ("F","G",2),
+     ("F","H",3), ("G","H",6)]
 
 # union-find: each node starts in its own component
-comp = {v: v for v in "ABCDEFG"}
+comp = {v: v for v in "ABCDEFGH"}
 def find(v):
     while comp[v] != v: v = comp[v]
     return v
@@ -247,22 +253,28 @@ for u, v, w in sorted(E, key=lambda e: (e[2], e[0] + e[1])):
     comp[ru] = rv                     # join the two components
     tree.append((u, v, w))
     print(f"add  {u}{v} ({w})")
+    if len(tree) == len(comp) - 1: break   # n - 1 edges: the tree is complete
 print("tree weight:", sum(w for _, _, w in tree), " edges:", len(tree))`},
 
 'mst-prim': {
   title:'Prim by hand',
-  what:'Grows one tree from $A$, adding the cheapest edge that leaves it.',
-  try:'Start the tree at $G$ instead. Predict the tree weight.',
-  out:"add AC (2)  tree: AC\nadd BC (1)  tree: ABC\nadd BD (5)  tree: ABCD\nadd DE (2)  tree: ABCDE\nadd EG (4)  tree: ABCDEG\nadd FG (3)  tree: ABCDEFG\ntree weight: 17",
-  py:`E = [("A","B",4), ("A","C",2), ("B","C",1), ("B","D",5), ("C","D",8),
-     ("C","F",10), ("D","E",2), ("D","F",6), ("E","G",4), ("F","G",3)]
+  what:'Grows one tree from $E$ with the cheapest edge that leaves it, settling two ties at weight $2$ by the list prefer. Any other tie choice gives the same tree.',
+  try:'Start the tree at $A$ instead. Predict the tree weight.',
+  out:"add DE (4)  tree: DE\nadd CD (2)  tree: CDE\nadd BD (2)  tree: BCDE\nadd AC (2)  tree: ABCDE\nadd DG (3)  tree: ABCDEG\nadd FG (2)  tree: ABCDEFG\nadd FH (3)  tree: ABCDEFGH\ntree weight: 18",
+  py:`E = [("A","B",3), ("A","C",2), ("A","D",5), ("B","D",2), ("B","F",13), ("C","D",2),
+     ("C","E",5), ("D","E",4), ("D","F",6), ("D","G",3), ("E","G",6), ("F","G",2),
+     ("F","H",3), ("G","H",6)]
 w = {frozenset((u, v)): c for u, v, c in E}
+prefer = ["CD", "BD"]                 # on a tie, the earlier edge of this list
 
-tree, inside = [], {"A"}             # grow the tree from A
-while len(inside) < 7:
+def rank(name):
+    return prefer.index(name) if name in prefer else len(prefer)
+
+tree, inside = [], {"E"}             # grow the tree from E
+while len(inside) < 8:
     # every edge with one end inside the tree and one outside
     cand = [(c, "".join(sorted(e))) for e, c in w.items() if len(e & inside) == 1]
-    c, name = min(cand)               # cheapest, ties by name
+    c, name = min(cand, key=lambda t: (t[0], rank(t[1]), t[1]))
     tree.append((name, c))
     inside |= set(name)
     print(f"add {name} ({c})  tree: {''.join(sorted(inside))}")
@@ -270,36 +282,39 @@ print("tree weight:", sum(c for _, c in tree))`},
 
 'mst-nx': {
   title:'Minimum spanning tree in NetworkX',
-  what:'Runs Prim and Kruskal in NetworkX, then raises the weight of $\\{B,D\\}$ to $9$.',
-  try:'Set $\\{B,D\\}$ to $8$. Predict the tree weight.',
-  out:"prim     AC BC BD DE EG FG  weight: 17\nkruskal  AC BC BD DE EG FG  weight: 17\nB-D = 9:  AC BC CD DE EG FG  weight: 20",
+  what:'Runs Prim and Kruskal in NetworkX on an eight-site design with link costs, then lowers the cost of $\\{D,F\\}$ to $3$.',
+  try:'Set $\\{D,F\\}$ to $4$. Predict the tree weight.',
+  out:"prim     AB BC CE DE EF FG GH  weight: 23\nkruskal  AB BC CE DE EF FG GH  weight: 23\nD-F = 3:  AB BC CE DE DF FG GH  weight: 22",
   py:`import networkx as nx
 
+# undirected links with their costs
 G = nx.Graph()
-G.add_weighted_edges_from([("A","B",4), ("A","C",2), ("B","C",1), ("B","D",5),
-    ("C","D",8), ("C","F",10), ("D","E",2), ("D","F",6), ("E","G",4), ("F","G",3)])
+G.add_weighted_edges_from([("A","B",4), ("A","C",7), ("B","C",3), ("B","D",6),
+    ("C","E",5), ("D","E",2), ("D","F",8), ("E","F",4), ("E","G",9), ("F","G",3),
+    ("F","H",7), ("G","H",2)])
 
 for alg in ["prim", "kruskal"]:
     T = nx.minimum_spanning_tree(G, algorithm=alg)
     edges = sorted("".join(sorted(e)) for e in T.edges)
     print(f"{alg:8s}", " ".join(edges), " weight:", int(T.size(weight="weight")))
 
-# raising a tree edge above the cheapest swap changes the tree
-G["B"]["D"]["weight"] = 9
+# a cheaper link D-F replaces the dearest tree edge on its cycle
+G["D"]["F"]["weight"] = 3
 T = nx.minimum_spanning_tree(G)
-print("B-D = 9: ", " ".join(sorted("".join(sorted(e)) for e in T.edges)),
+print("D-F = 3: ", " ".join(sorted("".join(sorted(e)) for e in T.edges)),
       " weight:", int(T.size(weight="weight")))`},
 
 'mst-lp': {
   title:'The spanning tree as an integer program',
   what:'Chooses $n-1$ edges so that every cut around $A$ is crossed. HiGHS returns the minimum spanning tree.',
   try:'Delete the line with $n-1$ edges. Predict whether the answer changes.',
-  out:"status: Optimal\ntree: AC BC BD DE EG FG\nweight: 17",
+  out:"status: Optimal\ntree: AC BD CD DE DG FG FH\nweight: 18",
   py:`import itertools, pulp
 
-E = [("A","B",4), ("A","C",2), ("B","C",1), ("B","D",5), ("C","D",8),
-     ("C","F",10), ("D","E",2), ("D","F",6), ("E","G",4), ("F","G",3)]
-V = "ABCDEFG"
+E = [("A","B",3), ("A","C",2), ("A","D",5), ("B","D",2), ("B","F",13), ("C","D",2),
+     ("C","E",5), ("D","E",4), ("D","F",6), ("D","G",3), ("E","G",6), ("F","G",2),
+     ("F","H",3), ("G","H",6)]
+V = "ABCDEFGH"
 
 prob = pulp.LpProblem("mst", pulp.LpMinimize)
 y = {(u, v): pulp.LpVariable(f"y_{u}{v}", cat="Binary") for u, v, _ in E}
@@ -319,64 +334,60 @@ print("weight:", round(pulp.value(prob.objective)))`},
 /* ------------------------------------------------------------ m6-code-flow ---- */
 'flow-ff': {
   title:'Augmenting paths by hand',
-  what:'Ford–Fulkerson with the path of fewest arcs, on residual capacities, printing each path and its bottleneck.',
-  try:'Raise $u_{ad}$ from $3$ to $5$. Predict the new maximum flow.',
-  out:"sact  delta 4  value 4\nsadt  delta 3  value 7\nsbdt  delta 4  value 11",
-  py:`from collections import deque
+  what:'Ford–Fulkerson on the running network, along five given paths. Each push uses the residual capacities and prints the bottleneck.',
+  try:'Raise $u_{AB}$ from $5$ to $7$. Predict the bottleneck of the second path.',
+  out:"A-D-E-G    residuals [8, 4, 10]  delta 4  value 4\nA-B-E-G    residuals [5, 3, 6]  delta 3  value 7\nA-C-F-G    residuals [4, 5, 6]  delta 4  value 11\nA-D-F-G    residuals [4, 6, 2]  delta 2  value 13\nA-D-F-E-G  residuals [2, 4, 1, 3]  delta 1  value 14",
+  py:`u = {("A","B"):5, ("A","C"):4, ("A","D"):8, ("B","D"):1, ("B","E"):3, ("E","B"):2,
+     ("D","C"):3, ("C","F"):5, ("D","E"):4, ("D","F"):6, ("E","F"):1, ("F","E"):1,
+     ("E","G"):10, ("F","G"):6, ("G","F"):1}
+# residual capacity: a reverse direction with no arc starts at 0
+r = {(j, i): 0 for (i, j) in u}
+r.update(u)
 
-u = {("s","a"):8, ("s","b"):5, ("a","c"):4, ("a","d"):3,
-     ("b","d"):4, ("d","c"):2, ("c","t"):5, ("d","t"):8}
-r = dict(u) | {(j, i): 0 for (i, j) in u}       # residual capacities
-
-def bfs():
-    # fewest arcs from s to t on arcs with r > 0, neighbours by name
-    pred, q = {"s": None}, deque(["s"])
-    while q:
-        i = q.popleft()
-        for (a, j) in sorted(r):
-            if a == i and r[(a, j)] > 0 and j not in pred:
-                pred[j] = i; q.append(j)
-    return pred
-
+paths = ["ADEG", "ABEG", "ACFG", "ADFG", "ADFEG"]
 value = 0
-while "t" in (pred := bfs()):
-    path, j = ["t"], "t"
-    while pred[j]: j = pred[j]; path.append(j)
-    hops = list(zip(path[::-1], path[::-1][1:]))
-    delta = min(r[h] for h in hops)               # the bottleneck
-    for i, j in hops: r[(i, j)] -= delta; r[(j, i)] += delta
+for p in paths:
+    hops = list(zip(p, p[1:]))
+    res = [r[h] for h in hops]
+    delta = min(res)                  # the bottleneck
+    for i, j in hops:
+        r[(i, j)] -= delta            # less room forwards
+        r[(j, i)] += delta            # the pushed flow can be sent back
     value += delta
-    print("".join(path[::-1]), " delta", delta, " value", value)`},
+    print(f"{'-'.join(p):10s} residuals {res}  delta {delta}  value {value}")`},
 
 'flow-lp': {
   title:'Maximum flow as a linear program',
-  what:'States capacity bounds and conservation in PuLP and maximizes the flow out of $s$.',
-  try:'Raise $u_{ct}$ from $5$ to $9$. Predict whether the value changes.',
-  out:"status: Optimal\nmax flow: 11\nf(s,a) = 7  f(s,b) = 4",
+  what:'States capacity bounds and conservation in PuLP and maximizes the flow out of $A$. It prints only flows that every maximum flow shares.',
+  try:'Raise $u_{BE}$ from $3$ to $5$. Predict whether the value changes.',
+  out:"status: Optimal\nmax flow: 14\nf(B,E) = 3  f(D,E) = 4  f(F,E) = 1  f(F,G) = 6  f(E,G) = 8",
   py:`import pulp
 
-u = {("s","a"):8, ("s","b"):5, ("a","c"):4, ("a","d"):3,
-     ("b","d"):4, ("d","c"):2, ("c","t"):5, ("d","t"):8}
+u = {("A","B"):5, ("A","C"):4, ("A","D"):8, ("B","D"):1, ("B","E"):3, ("E","B"):2,
+     ("D","C"):3, ("C","F"):5, ("D","E"):4, ("D","F"):6, ("E","F"):1, ("F","E"):1,
+     ("E","G"):10, ("F","G"):6, ("G","F"):1}
 
 prob = pulp.LpProblem("max_flow", pulp.LpMaximize)
 f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0, upBound=u[a]) for a in u}
-# the value: everything that leaves s
-prob += f[("s","a")] + f[("s","b")]
-# conservation at every node except s and t
-for v in "abcd":
+# the value: everything that leaves A
+prob += pulp.lpSum(f[a] for a in u if a[0] == "A")
+# conservation at every node except A and G
+for v in "BCDEF":
     prob += (pulp.lpSum(f[a] for a in u if a[1] == v)
              == pulp.lpSum(f[a] for a in u if a[0] == v)), f"node_{v}"
 
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print("status:", pulp.LpStatus[prob.status])
 print("max flow:", round(pulp.value(prob.objective)))
-print("f(s,a) =", round(f[("s","a")].value()), " f(s,b) =", round(f[("s","b")].value()))`},
+# these five flows are the same in every maximum flow
+print("  ".join(f"f({i},{j}) = {round(f[(i, j)].value())}"
+      for i, j in [("B","E"), ("D","E"), ("F","E"), ("F","G"), ("E","G")]))`},
 
 'flow-nx': {
   title:'Maximum flow in NetworkX',
-  what:'Computes the maximum flow of two networks, then widens one arc.',
-  try:'Set $u_{bt}=8$. Predict the value first.',
-  out:"running network: 11\nexample network: 12\nwith u(b,t) = 6: 14",
+  what:'Computes the maximum flow of two networks, then widens one arc of the second.',
+  try:'Set $u_{EH}=5$ instead. Predict the value first.',
+  out:"running network: 14\nnine-node network: 9\nwith u(H,T) = 6: 10",
   py:`import networkx as nx
 
 def net(arcs):
@@ -385,38 +396,40 @@ def net(arcs):
         N.add_edge(i, j, capacity=c)
     return N
 
-N6 = net([("s","a",8), ("s","b",5), ("a","c",4), ("a","d",3),
-          ("b","d",4), ("d","c",2), ("c","t",5), ("d","t",8)])
-X4 = net([("s","a",6), ("s","b",8), ("a","b",3), ("a","c",5),
-          ("b","c",3), ("b","t",4), ("c","t",9)])
+F7 = net([("A","B",5), ("A","C",4), ("A","D",8), ("B","D",1), ("B","E",3), ("E","B",2),
+          ("D","C",3), ("C","F",5), ("D","E",4), ("D","F",6), ("E","F",1), ("F","E",1),
+          ("E","G",10), ("F","G",6), ("G","F",1)])
+F9 = net([("A","B",6), ("A","C",7), ("B","D",4), ("B","E",5), ("C","E",3), ("C","F",4),
+          ("D","G",3), ("E","G",5), ("E","H",4), ("F","H",3), ("G","T",4), ("H","T",5)])
 
-print("running network:", nx.maximum_flow_value(N6, "s", "t"))
-print("example network:", nx.maximum_flow_value(X4, "s", "t"))
-# a wider arc b -> t
-X4["b"]["t"]["capacity"] = 6
-print("with u(b,t) = 6:", nx.maximum_flow_value(X4, "s", "t"))`},
+print("running network:", nx.maximum_flow_value(F7, "A", "G"))
+print("nine-node network:", nx.maximum_flow_value(F9, "A", "T"))
+# a wider arc H -> T
+F9["H"]["T"]["capacity"] = 6
+print("with u(H,T) = 6:", nx.maximum_flow_value(F9, "A", "T"))`},
 
 /* ------------------------------------------------------------ m6-code-cut ---- */
 'cut-reach': {
   title:'The cut from the residual graph',
-  what:'Solves the maximum flow, builds the residual graph and collects the nodes $s$ can still reach.',
-  try:'Raise $u_{bd}$ from $4$ to $6$. Predict the new set $X$.',
-  out:"max flow: 11\nX = ['a', 'b', 's']\ncut arcs: ac ad bd  capacity: 11",
+  what:'Solves the maximum flow, builds the residual graph and collects the nodes $A$ can still reach.',
+  try:'Raise $u_{FG}$ from $6$ to $8$. Predict the new set $X$.',
+  out:"max flow: 14\nX = ['A', 'B', 'C', 'D', 'F']\ncut arcs: BE DE FE FG  capacity: 14",
   py:`import networkx as nx
 
 N = nx.DiGraph()
-for i, j, c in [("s","a",8), ("s","b",5), ("a","c",4), ("a","d",3),
-                ("b","d",4), ("d","c",2), ("c","t",5), ("d","t",8)]:
+for i, j, c in [("A","B",5), ("A","C",4), ("A","D",8), ("B","D",1), ("B","E",3), ("E","B",2),
+                ("D","C",3), ("C","F",5), ("D","E",4), ("D","F",6), ("E","F",1), ("F","E",1),
+                ("E","G",10), ("F","G",6), ("G","F",1)]:
     N.add_edge(i, j, capacity=c)
 
-value, F = nx.maximum_flow(N, "s", "t")
+value, F = nx.maximum_flow(N, "A", "G")
 # residual graph: forward room u - f, backward room f
 R = nx.DiGraph()
 for i, j in N.edges:
     if N[i][j]["capacity"] - F[i][j] > 0: R.add_edge(i, j)
     if F[i][j] > 0: R.add_edge(j, i)
 
-X = nx.descendants(R, "s") | {"s"}    # nodes s can still reach
+X = nx.descendants(R, "A") | {"A"}    # nodes A can still reach
 cut = [(i, j) for i, j in N.edges if i in X and j not in X]
 print("max flow:", value)
 print("X =", sorted(X))
@@ -425,20 +438,21 @@ print("cut arcs:", " ".join(i + j for i, j in sorted(cut)),
 
 'cut-enum': {
   title:'Every cut, listed',
-  what:'Lists all $16$ cuts that separate $s$ from $t$, and sorts them by capacity.',
-  try:'Raise $u_{ac}$ to $5$. Predict the minimum and how many cuts reach it.',
-  out:"cuts: 16\nX = {a,b,s}  capacity 11\nX = {a,b,c,s}  capacity 12\nX = {a,s}  capacity 12\nminimum: 11  reached by 1 cut",
+  what:'Lists all $32$ cuts that separate $A$ from $G$, and sorts them by capacity.',
+  try:'Raise $u_{BE}$ to $5$. Predict the minimum and how many cuts reach it.',
+  out:"cuts: 32\nX = {A,B,C,D,F}  capacity 14\nX = {A,B}  capacity 16\nX = {A,B,C,D,E,F}  capacity 16\nminimum: 14  reached by 1 cut",
   py:`import itertools
 
-u = {("s","a"):8, ("s","b"):5, ("a","c"):4, ("a","d"):3,
-     ("b","d"):4, ("d","c"):2, ("c","t"):5, ("d","t"):8}
-inner = "abcd"
+u = {("A","B"):5, ("A","C"):4, ("A","D"):8, ("B","D"):1, ("B","E"):3, ("E","B"):2,
+     ("D","C"):3, ("C","F"):5, ("D","E"):4, ("D","F"):6, ("E","F"):1, ("F","E"):1,
+     ("E","G"):10, ("F","G"):6, ("G","F"):1}
+inner = "BCDEF"
 
 cuts = []
-# X holds s and any subset of the inner nodes; t stays outside
+# X holds A and any subset of the inner nodes; G stays outside
 for k in range(len(inner) + 1):
     for S in itertools.combinations(inner, k):
-        X = {"s", *S}
+        X = {"A", *S}
         cap = sum(c for (i, j), c in u.items() if i in X and j not in X)
         cuts.append((cap, "".join(sorted(X))))
 
@@ -450,27 +464,28 @@ print("minimum:", cuts[0][0], " reached by", sum(c == cuts[0][0] for c, _ in cut
 
 'cut-lp': {
   title:'The minimum cut as a linear program',
-  what:'Puts $p_v=1$ on the $s$ side and pays $u_{ij}$ on every arc that leaves it.',
-  try:'Remove the bound $p_t=0$. Predict the new optimum.',
-  out:"status: Optimal\nmin cut: 11\ncut arcs: ac ad bd",
+  what:'Puts $p_v=1$ on the side of $A$ and pays $u_{ij}$ on every arc that leaves it.',
+  try:'Remove the bound $p_G=0$. Predict the new optimum.',
+  out:"status: Optimal\nmin cut: 14\ncut arcs: BE DE FE FG",
   py:`import pulp
 
-u = {("s","a"):8, ("s","b"):5, ("a","c"):4, ("a","d"):3,
-     ("b","d"):4, ("d","c"):2, ("c","t"):5, ("d","t"):8}
+u = {("A","B"):5, ("A","C"):4, ("A","D"):8, ("B","D"):1, ("B","E"):3, ("E","B"):2,
+     ("D","C"):3, ("C","F"):5, ("D","E"):4, ("D","F"):6, ("E","F"):1, ("F","E"):1,
+     ("E","G"):10, ("F","G"):6, ("G","F"):1}
 
-# p_v = 1 puts v on the s side; d_ij = 1 marks a cut arc
+# p_v = 1 puts v on the side of A; d_ij = 1 marks a cut arc
 prob = pulp.LpProblem("min_cut", pulp.LpMinimize)
-p = {v: pulp.LpVariable(f"p_{v}", 0, 1) for v in "sabcdt"}
+p = {v: pulp.LpVariable(f"p_{v}", 0, 1) for v in "ABCDEFG"}
 d = {a: pulp.LpVariable(f"d_{a[0]}{a[1]}", lowBound=0) for a in u}
 prob += pulp.lpSum(u[a] * d[a] for a in u)
 for (i, j) in u:
     prob += d[(i, j)] >= p[i] - p[j]      # i inside and j outside: pay u_ij
-prob += p["s"] == 1
-prob += p["t"] == 0
+prob += p["A"] == 1
+prob += p["G"] == 0
 
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print("status:", pulp.LpStatus[prob.status])
 print("min cut:", round(pulp.value(prob.objective)))
-print("cut arcs:", " ".join(i + j for (i, j) in u if d[(i, j)].value() > 0.5))`}
+print("cut arcs:", " ".join(i + j for (i, j) in sorted(u) if d[(i, j)].value() > 0.5))`}
 
 };

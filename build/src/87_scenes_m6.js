@@ -1,15 +1,15 @@
 /* ==========================================================================
    Module 6 — Graphs and Network Algorithms.
 
-   Two running examples carry the module. The running graph G7 (7 nodes,
-   10 edges, weights are link delays in ms) is used for Dijkstra's algorithm
+   Two running examples carry the module. The running graph R8 (8 nodes,
+   14 edges, weights are link delays in ms) is used for Dijkstra's algorithm
    and for the minimum spanning tree, so the shortest-path tree and the
-   spanning tree can be compared on one drawing. The running network N6
-   (6 nodes, 8 arcs, capacities in Gb/s) is used for Ford–Fulkerson and for
-   the minimum cut; its fixed path order makes one step undo flow on a
-   backward residual arc. Every graph, its layout and the algorithms live in
-   NET6 (build/src/76_labs_m6.js), so the slides, tables, laboratories and
-   practice questions all read one source.
+   spanning tree can be compared on one drawing. The running network F7
+   (7 nodes, 15 arcs, capacities in Gb/s) is used for Ford–Fulkerson and for
+   the minimum cut. The worked examples use R7, T8 and F9, and the backward
+   step is shown on the unit network U4. Every graph, its layout and the
+   algorithms live in NET6 (build/src/76_labs_m6.js); the laboratories and
+   practice questions keep their own smaller graphs there.
 
    Every teaching scene is a slide (DESIGN.md): one figure on the left, two to
    four cards on the right, a prediction card headed Given on each slide.
@@ -35,7 +35,7 @@ function draw(G, o = {}){
   const E = o.E || G.edges || G.arcs, col = P.COL;
   const edges = E.map(([u, v, w], i) => { const L = (G.lab || {})[key(u, v)] || [0.5, 16];
     return Object.assign({u, v, dir:!!o.dir, label:o.nolab ? null : o.lab ? o.lab(u, v, w, i) : String(w),
-      at:L[0], off:L[1], lcolor:col.ink}, o.st ? o.st(u, v, w, i) || {} : {}); });
+      at:L[0], off:L[1], bend:L[2] || 0, lcolor:col.ink}, o.st ? o.st(u, v, w, i) || {} : {}); });
   return P.graph({w:o.w || G.w, h:o.h || G.h, nodes:G.nodes, names:o.names, edges:edges.concat(o.more || []),
     tags:o.tags, ring:o.ring, dim:o.dim, cut:o.cut, aria:o.aria});
 }
@@ -89,12 +89,19 @@ function primTable(steps){
     steps.slice(1).map((S, k) => `<tr><th>$${k+1}$</th><td>$${steps[k].tree.join(',')}$</td><td>$${S.cand.map(e => e[0] + e[1] + '\\,' + e[2]).join(',\\ ')}$</td><td>$\\{${S.add[0]},${S.add[1]}\\}$</td><td>$${total(S.edges)}$</td></tr>`).join('')
   }</tbody></table></div>`;
 }
+/* a table whose rows run on in a second group of columns when there are
+   more than eight; head holds the cells of one group */
+function pairTable(head, rows){
+  const n = rows.length > 8 ? Math.ceil(rows.length / 2) : rows.length, two = n < rows.length;
+  const H = head.map(h => `<th>${h}</th>`).join('');
+  return `<div class="tab-scroll"><table class="tableau sm g6-tab"><thead><tr>${H}${two ? H : ''}</tr></thead><tbody>${
+    rows.slice(0, n).map((r, i) => `<tr>${r}${two ? rows[n + i] || head.map(() => '<td></td>').join('') : ''}</tr>`).join('')
+  }</tbody></table></div>`;
+}
 function kruskalTable(steps){
   const last = steps[steps.length - 1];
-  return `<div class="tab-scroll"><table class="tableau sm g6-tab"><thead><tr><th>Order</th><th>Edge</th><th>Weight</th><th>Decision</th></tr></thead><tbody>${
-    last.order.map((e, i) => `<tr><th>$${i+1}$</th><td>$\\{${e[0]},${e[1]}\\}$</td><td>$${e[2]}$</td><td>${
-      i >= last.k ? 'not needed' : last.edges.some(x => same(x, e[0], e[1])) ? 'kept' : 'skipped: cycle'}</td></tr>`).join('')
-  }</tbody></table></div>`;
+  return pairTable(['Order', 'Edge', 'Weight', 'Decision'], last.order.map((e, i) => `<th>$${i+1}$</th><td>$\\{${e[0]},${e[1]}\\}$</td><td>$${e[2]}$</td><td>${
+      i >= last.k ? 'not needed' : last.edges.some(x => same(x, e[0], e[1])) ? 'kept' : 'skipped: cycle'}</td>`));
 }
 
 /* ---- flows ---------------------------------------------------------------- */
@@ -106,13 +113,6 @@ function cutOf(G, X, cap, o = {}){
   const pts = NET.outline(G.nodes, X, o.pad || 46), top = pts.reduce((a, p) => p[1] < a[1] ? p : a, pts[0]);
   return {closed:true, pts, label:o.label || `u(X,\\bar X)=${cap}`, at:o.at || [top[0] + 12, top[1] - 8], anchor:'start'};
 }
-/* the cuts of the running network and of the worked example, as curves */
-const CUTP = {
-  s:[[140,14],[118,220],[140,430]],
-  sa:[[345,14],[330,170],[200,240],[120,340],[100,432]],
-  sab:[[362,14],[362,140],[300,235],[385,330],[385,432]],
-  x4:[[388,14],[388,220],[388,432]]
-};
 /* the flow after step k: f/u on each arc, saturated arcs thick, the path of
    step k in the iterate role (dashed where it runs against an arc) */
 function figFlow(G, run, k, o = {}){
@@ -128,11 +128,11 @@ function figFlow(G, run, k, o = {}){
 function figRes(G, run, k, o = {}){
   const col = P.COL, f = run.steps[k].f, arcs = G.arcs, H = o.hi != null ? run.steps[o.hi].hops : [];
   const edges = [];
-  arcs.forEach(([u, v, c], i) => { const L = G.lab[key(u, v)], both = f[i] > 0 && f[i] < c;
+  arcs.forEach(([u, v, c], i) => { const L = G.lab[key(u, v)], both = f[i] > 0 && f[i] < c, gap = Math.abs(L[1]) - 2;
     const hf = H.some(h => h.i === i && h.fwd), hb = H.some(h => h.i === i && !h.fwd), sg = Math.sign(L[1] || 1);
-    if(c - f[i] > 0) edges.push({u, v, dir:true, label:String(c - f[i]), at:L[0], off:both ? -sg*(Math.abs(L[1]) + 16) : L[1], bend:both ? -18*sg : 0,
+    if(c - f[i] > 0) edges.push({u, v, dir:true, label:String(c - f[i]), at:L[0], off:both ? -sg*gap : L[1], bend:both ? -24*sg : 0,
       color:hf ? col.iterate : col.constraint, lcolor:hf ? col.iterate : col.constraint, width:hf ? 3.4 : 1.8});
-    if(f[i] > 0) edges.push({u:v, v:u, dir:true, label:String(f[i]), at:1 - L[0], off:both ? -sg*(Math.abs(L[1]) + 16) : -L[1], bend:both ? -18*sg : 0,
+    if(f[i] > 0) edges.push({u:v, v:u, dir:true, label:String(f[i]), at:1 - L[0], off:both ? -sg*gap : -L[1], bend:both ? -24*sg : 0,
       color:hb ? col.iterate : col.constraint, lcolor:hb ? col.iterate : col.constraint, width:hb ? 3.4 : 1.8, dash:'8 5'}); });
   return P.graph({w:G.w, h:G.h, nodes:G.nodes, edges, cut:o.cut, aria:o.aria || 'Residual graph after step ' + k});
 }
@@ -145,62 +145,113 @@ function ffTable(G, run){
   }</tbody></table></div>`;
 }
 function arcTable(G, f){
-  return `<div class="tab-scroll"><table class="tableau sm g6-tab"><thead><tr><th>Arc</th><th>$u$</th><th>$f$</th><th>State</th></tr></thead><tbody>${
-    G.arcs.map(([u, v, c], i) => `<tr><th>$(${u},${v})$</th><td>$${c}$</td><td>$${f[i]}$</td><td>${f[i] === c ? 'saturated' : f[i] ? 'used' : 'empty'}</td></tr>`).join('')
-  }</tbody></table></div>`;
+  return pairTable(['Arc', '$f/u$', 'State'], G.arcs.map(([u, v, c], i) =>
+    `<th>$(${u},${v})$</th><td>$${f[i]}/${c}$</td><td>${f[i] === c ? 'saturated' : f[i] ? 'used' : 'empty'}</td>`));
 }
 
 /* ---- the runs of this module, computed once -------------------------------- */
-const G7 = D.G7, N6 = D.N6, W6 = D.W6, M6 = D.M6, X4 = D.X4, H5 = D.H5, NEG = D.NEG;
-const DJ = NET.dijkstra(nodesOf(G7), G7.edges, 'A');
-const DJW = NET.dijkstra(nodesOf(W6), W6.arcs, 'A', {directed:true});
+const R8 = D.R8, R7 = D.R7, T8 = D.T8, F7 = D.F7, F9 = D.F9, U4 = D.U4, GRID = D.GRID, K5G = D.K5G, K5D = D.K5D, NEG = D.NEG;
+const DJ = NET.dijkstra(nodesOf(R8), R8.edges, 'A');
+const DJW = NET.dijkstra(nodesOf(R7), R7.edges, 'A');
 const DJN = NET.dijkstra(nodesOf(NEG), NEG.arcs, 'A', {directed:true});
-const PR = NET.prim(nodesOf(G7), G7.edges, 'A');
-const KR = NET.kruskal(nodesOf(G7), G7.edges);
-const KM = NET.kruskal(nodesOf(M6), M6.edges);
-const PATHS = [['s','a','d','c','t'], ['s','a','c','t'], ['s','b','d','t'], ['s','a','c','d','t'], ['s','a','d','t']];
-const FF = NET.fordFulkerson(nodesOf(N6), N6.arcs, 's', 't', {paths:PATHS});
-const FX = NET.fordFulkerson(nodesOf(X4), X4.arcs, 's', 't', {rule:'bfs'});
-/* a feasible flow of value 9: the running network after three paths */
+/* Prim from E. Two ties in weight occur: the run takes {C,D} before {B,D},
+   then {B,D} before {A,C} */
+const PR = NET.prim(nodesOf(R8), R8.edges, 'E', {prefer:['CD','BD']});
+const KR = NET.kruskal(nodesOf(R8), R8.edges);
+const PT = NET.prim(nodesOf(T8), T8.edges, 'A');
+const seq = s => s.split('');
+/* the augmenting paths of the running network and of the worked example */
+const PATHS = ['ADEG', 'ABEG', 'ACFG', 'ADFG', 'ADFEG'].map(seq);
+const FF = NET.fordFulkerson(nodesOf(F7), F7.arcs, 'A', 'G', {paths:PATHS});
+const PATHS9 = ['ABDGT', 'ABEGT', 'ABEHT', 'ACEHT', 'ACFHT'].map(seq);
+const FX = NET.fordFulkerson(nodesOf(F9), F9.arcs, 'A', 'T', {paths:PATHS9});
+/* a feasible flow of value 11: the running network after three paths */
 const F3 = FF.steps[3].f;
+const arcAt = (G, u, v) => G.arcs.findIndex(a => a[0] === u && a[1] === v);
 
 /* the machine-readable side of a scene: verify/verify_m6.py re-runs each
    model with NetworkX and hand-written Python and checks the stated answer */
 const SP = (G, s, t, ans, text, dir) => ({label:'shortest route', model:{kind:'sp', nodes:nodesOf(G), arcs:G.edges || G.arcs, s, t, directed:!!dir}, ans, text:text || {}});
 const MST = (G, ans, text) => ({label:'spanning tree', model:{kind:'mst', nodes:nodesOf(G), arcs:G.edges}, ans, text:text || {}});
-const FLOW = (G, ans, text, rule) => ({label:'maximum flow', model:{kind:'flow', nodes:nodesOf(G), arcs:G.arcs, s:'s', t:'t', rule}, ans, text:text || {}});
-const DJANS = {dist:{A:0, B:3, C:2, D:8, E:10, F:12, G:14}, path:['A','C','B','D','E','G'], len:14, order:['A','C','B','D','E','F','G']};
-const WANS = {dist:{A:0, B:3, C:5, D:8, E:12, F:13}, path:['A','B','C','D','F'], len:13, order:['A','B','C','D','E','F']};
-const FFANS = {value:11, reach:['a','b','s'], cap:11, paths:PATHS.map((p, i) => [p, [2,3,4,1,1][i]])};
-const FXANS = {value:12, reach:['a','b','s'], cap:12, paths:[[['s','b','t'],4],[['s','a','c','t'],5],[['s','b','c','t'],3]]};
+const FLOW = (G, s, t, ans, text, rule) => ({label:'maximum flow', model:{kind:'flow', nodes:nodesOf(G), arcs:G.arcs, s, t, rule}, ans, text:text || {}});
+const DJANS = {dist:{A:0, B:3, C:2, D:4, E:7, F:9, G:7, H:12}, path:['A','C','D','G','F','H'], len:12, order:['A','C','B','D','E','G','F','H']};
+const WANS = {dist:{A:0, B:3, C:2, D:8, E:10, F:13, G:14}, path:['A','C','B','D','E','F','G'], len:14, order:['A','C','B','D','E','F','G']};
+const FFANS = {value:14, reach:['A','B','C','D','F'], cap:14, paths:PATHS.map((p, i) => [p, [4,3,4,2,1][i]])};
+const FXANS = {value:9, reach:['A','B','C','D','E','F','G','H'], cap:9, paths:PATHS9.map((p, i) => [p, [3,1,2,2,1][i]])};
 
 /* an edge or arc list as the slides write it: (A,B) 3, ... */
 const list = (E, dir) => E.map(([u, v, w]) => dir ? `$(${u},${v})\\,${w}$` : `$\\{${u},${v}\\}\\,${w}$`).join(', ');
 
 /* ---- figures of section 6.1 ------------------------------------------------ */
-/* one graph and one digraph side by side */
+/* the graph and the digraph of the section side by side, each squeezed
+   into half the frame */
 function figKinds(){
-  const L = {A:[40,230], B:[150,105], C:[150,355], D:[275,105], E:[275,355]};
   const nodes = {}, names = {};
-  Object.entries(L).forEach(([k, p]) => { nodes[k+'1'] = p; nodes[k+'2'] = [p[0] + 325, p[1]]; names[k+'1'] = k; names[k+'2'] = k; });
-  const A = H5.arcs;
-  const edges = A.map(([u, v]) => ({u:u+'1', v:v+'1'})).concat(A.map(([u, v]) => ({u:u+'2', v:v+'2', dir:true})));
+  [[K5G, '1', 25], [K5D, '2', 340]].forEach(([G, k, x0]) => Object.entries(G.nodes).forEach(([id, p]) => {
+    nodes[id+k] = [x0 + p[0]*0.46, 70 + p[1]*0.75]; names[id+k] = id; }));
+  const edges = K5G.edges.map(([u, v]) => ({u:u+'1', v:v+'1'})).concat(K5D.arcs.map(([u, v]) => ({u:u+'2', v:v+'2', dir:true})));
   return P.graph({w:640, h:440, nodes, names, edges,
-    tags:[{node:'A1', label:'\\text{graph: edges}', dx:118, dy:-170}, {node:'A2', label:'\\text{digraph: arcs}', dx:118, dy:-170}],
-    aria:'A graph with edges and a digraph with arcs on the same five nodes'});
+    tags:[{node:'B1', label:'\\text{graph: edges}', dx:0, dy:-70}, {node:'B2', label:'\\text{digraph: arcs}', dx:0, dy:-92}],
+    aria:'A graph with seven edges and a digraph with seven arcs on five nodes'});
 }
-/* a path, a chain and a cycle on the digraph H5 */
-const SEQS = [['A','B','D','E'], ['A','B','C','E'], ['C','A','B','C']];
-function figSeq(k){
-  const col = P.COL, q = SEQS[k];
-  const hop = (u, v) => q.some((x, i) => i && ((q[i-1] === u && x === v) || (q[i-1] === v && x === u)));
-  const back = (u, v) => q.some((x, i) => i && q[i-1] === v && x === u);
-  return draw(H5, {dir:true, nolab:true, st:(u, v) => hop(u, v) ? {color:back(u, v) ? col.iterate : col.flow, width:5, dash:back(u, v) ? '8 5' : null} : {},
-    ring:[q[0]], aria:'The sequence ' + q.join(', ') + ' on the digraph'});
+/* the links a sequence of nodes uses; o.twice marks a link used twice */
+function figWalk(G, q, o = {}){
+  const col = P.COL;
+  const uses = (u, v) => q.filter((x, i) => i && ((q[i-1] === u && x === v) || (q[i-1] === v && x === u))).length;
+  const back = (u, v) => o.dir && q.some((x, i) => i && q[i-1] === v && x === u);
+  return draw(G, {dir:o.dir, nolab:true, st:(u, v) => { const n = uses(u, v);
+      return !n ? {} : n > 1 || back(u, v) ? {color:col.iterate, width:5, dash:'8 5'} : {color:col.flow, width:5}; },
+    ring:[q[0]], aria:'The sequence ' + q.join(', ') + (o.dir ? ' on the digraph' : ' on the graph')});
 }
-/* a spanning tree of the running graph that is not the cheapest one */
-const SPAN = [['A','B'],['A','C'],['B','D'],['D','E'],['D','F'],['E','G']];
-const figSpan = () => draw(G7, {st:(u, v) => SPAN.some(e => same(e, u, v)) ? {width:5} : {color:P.COL.muted, dash:'6 6'}, aria:'A spanning tree of the running graph'});
+/* a path and a chain on the digraph; a cycle and a sequence that is not one
+   on the graph */
+const SEQS = [['A','B','D','E'], ['A','B','C','E']];
+const CYCS = [['A','B','C','E','D','A'], ['A','B','C','D','E','C','B','A']];
+const figSeq = k => figWalk(K5D, SEQS[k], {dir:true});
+const figCyc = k => figWalk(K5G, CYCS[k]);
+/* two trees, then two spanning trees of the grid */
+const ST = [['AB','BC','BE','DE','EF'], ['AB','BC','AD','CF','EF']];
+function figTrees(k){
+  if(!k){
+    const nodes = {s0:[160,220], s1:[75,120], s2:[245,120], s3:[75,320], s4:[245,320],
+                   t0:[400,90], t1:[560,90], t2:[400,220], t3:[560,220], t4:[400,350], t5:[560,350]}, names = {};
+    Object.keys(nodes).forEach(id => { names[id] = '\\,'; });
+    const pairs = [['s0','s1'],['s0','s2'],['s0','s3'],['s0','s4'],['t0','t1'],['t1','t3'],['t2','t3'],['t2','t4'],['t3','t5']];
+    return P.graph({w:640, h:440, nodes, names, r:18, edges:pairs.map(([u, v]) => ({u, v})), aria:'Two trees: a star on five nodes and a tree on six nodes'});
+  }
+  const T = ST[k-1];
+  return draw(GRID, {nolab:true, st:(u, v) => T.includes(NET.ename(u, v)) ? {width:5} : {color:P.COL.muted, dash:'6 6'},
+    aria:'A spanning tree of the grid of six sites'});
+}
+
+/* ---- the unit network of the backward step -------------------------------
+   Every link of U4 carries one unit in either direction. g is the net flow
+   on each link in its listed direction; the residual from u to v is c-g and
+   from v to u is c+g. */
+const UPATHS = [['A','C','D','B'], ['A','D','C','B']];
+function u4Flow(k){
+  const g = U4.edges.map(() => 0);
+  UPATHS.slice(0, k).forEach(p => p.slice(1).forEach((y, i) => { const x = p[i];
+    U4.edges.forEach(([u, v], j) => { if(u === x && v === y) g[j] += 1; if(u === y && v === x) g[j] -= 1; }); }));
+  return g;
+}
+/* frames 0 to 2: the residual at each end of a link, the path of the frame
+   in the iterate role; frame 3: the final flow */
+function figU4(k){
+  const col = P.COL, g = u4Flow(Math.min(k, 2)), edges = [];
+  if(k < 3){
+    const p = k ? UPATHS[k-1] : [];
+    const on = (u, v) => p.some((x, i) => i && ((p[i-1] === u && x === v) || (p[i-1] === v && x === u)));
+    U4.edges.forEach(([u, v, c], j) => {
+      edges.push({u, v, color:on(u, v) ? col.iterate : col.ink, width:on(u, v) ? 3.4 : 1.8});
+      edges.push({u, v, label:String(c - g[j]), at:0.2, off:-14, color:'none', lcolor:col.constraint});
+      edges.push({u, v, label:String(c + g[j]), at:0.8, off:-14, color:'none', lcolor:col.constraint}); });
+  } else U4.edges.forEach(([u, v], j) => { const f = g[j];
+    edges.push(f ? {u:f > 0 ? u : v, v:f > 0 ? v : u, dir:true, label:String(Math.abs(f)), off:-16, color:col.flow, lcolor:col.flow, width:3.4}
+                 : {u, v, label:'0', off:16, color:col.muted, dash:'7 6'}); });
+  return P.graph({w:U4.w, h:U4.h, nodes:U4.nodes, edges,
+    aria:k < 3 ? 'Residual capacities at both ends of each link after ' + k + ' paths' : 'The final flow of value 2. The middle link carries nothing'});
+}
 
 /* ---- figures of section 6.4 ------------------------------------------------ */
 /* one arc with its flow, and the two residual arcs it gives */
@@ -253,7 +304,7 @@ const SC = [
   {t:'title', text:'Graphs and networks'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figKinds,
-      caption:'The same five nodes joined by edges, which have no direction, and by arcs, which point from one node to another.'}
+      caption:'Five nodes joined by seven edges, which have no direction, and five nodes joined by seven arcs, which point from one node to another.'}
   ], right:[
     {t:'note', kind:'def', head:'Graph', html:'A graph $G=(V,E)$ is a set of nodes $V$ and a set of links $E$. An edge $\\{i,j\\}$ has no direction. An arc $(i,j)$ runs from $i$ to $j$.'},
     {t:'reveal', at:1, items:[
@@ -274,7 +325,7 @@ const SC = [
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['$A,B,D,E$: a path','$A,B,C,E$: a chain']},
       svg:v=>figSeq(Math.round(v ? v.frame : 0)),
-      caption:'A path follows every arc forwards. The chain $A,B,C,E$ crosses the arc $(E,C)$ against its direction, drawn dashed.'}
+      caption:'A path follows every arc forwards. The chain $A,B,C,E$ crosses the arcs $(C,B)$ and $(E,C)$ against their direction, drawn dashed.'}
   ], right:[
     {t:'note', kind:'def', head:'Chain', html:'A sequence of nodes in which each neighbouring pair is joined by a link. The direction of an arc does not matter.'},
     {t:'reveal', at:1, items:[
@@ -293,37 +344,39 @@ const SC = [
   {t:'eyebrow', text:'Module 6 · Graph terms'},
   {t:'title', text:'Cycles and connectivity'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figSeq(2),
-      caption:'The cycle $C,A,B,C$ returns to its first node and uses each link once. It is also a directed cycle.'}
+    {t:'fig', frame:true, grow:true, frames:{labels:['$A,B,C,E,D,A$: a cycle','$A,B,C,D,E,C,B,A$: not a cycle']},
+      svg:v=>figCyc(Math.round(v ? v.frame : 0)),
+      caption:'The cycle $A,B,C,E,D,A$ returns to $A$ and uses each link once. The second sequence uses $\\{A,B\\}$ and $\\{B,C\\}$ twice, drawn dashed.'}
   ], right:[
     {t:'note', kind:'def', head:'Cycle', html:'A chain that returns to its first node and uses no link twice. A cycle gives a second route between its nodes.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'def', head:'Connected graph', html:'A graph is connected when a chain joins every pair of nodes. A network that must survive a link failure needs cycles.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The sequence $A,B,C,B,A$.<div class="nsep"></div>Is it a cycle?',
-        ask:{key:'m6-cycle', choices:['Yes','No'], answer:1,
-          why:'It uses the links $\\{A,B\\}$ and $\\{B,C\\}$ twice.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The sequence $A,D,C,B,A$ on this graph.<div class="nsep"></div>Is it a cycle?',
+        ask:{key:'m6-cycle', choices:['Yes','No'], answer:0,
+          why:'It returns to $A$ and uses $\\{A,D\\}$, $\\{D,C\\}$, $\\{C,B\\}$ and $\\{B,A\\}$ once each.'}}]}
   ]}
 ]},
 
 { id:'m6-tree', module:'M6', nav:'Trees and spanning trees', title:'Trees and spanning trees',
   objective:'Define a tree and a spanning tree and count its edges.',
-  keywords:'tree spanning tree acyclic connected n-1 edges unique chain',
-  src:'CH6 s.8–11', slide:true, steps:2, blocks:[
+  keywords:'tree spanning tree acyclic connected n-1 edges unique chain grid',
+  src:'CH6 s.8–9', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 6 · Graph terms'},
   {t:'title', text:'Trees and spanning trees'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:figSpan,
-      caption:'The thick edges form a spanning tree of the running graph: six edges reach all seven nodes and close no cycle.'}
+    {t:'fig', frame:true, grow:true, frames:{labels:['two trees','a spanning tree of the grid','a second spanning tree']},
+      svg:v=>figTrees(Math.round(v ? v.frame : 0)),
+      caption:'Two trees, then two spanning trees of one grid of six sites. Each spanning tree keeps five of the seven links, drawn thick.'}
   ], right:[
     {t:'note', kind:'def', head:'Tree', html:'A connected graph with no cycle. Exactly one chain joins any two of its nodes.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Spanning tree', tex:'n\\ \\text{nodes}\\;\\Rightarrow\\;n-1\\ \\text{edges}',
         note:'A spanning tree uses links of the graph and reaches all its nodes. One edge fewer would disconnect it, one more would close a cycle.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The running graph has $7$ nodes and $10$ edges.<div class="nsep"></div>How many edges does a spanning tree keep?',
-        ask:{key:'m6-tree', choices:['$6$','$7$','$10$'], answer:0,
-          why:'$n-1=7-1=6$. A seventh edge would close a cycle.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The grid has $6$ nodes and $7$ edges.<div class="nsep"></div>How many edges does a spanning tree keep?',
+        ask:{key:'m6-tree', choices:['$5$','$6$','$7$'], answer:0,
+          why:'$n-1=6-1=5$. A sixth edge would close a cycle.'}}]}
   ]}
 ]},
 
@@ -334,17 +387,17 @@ const SC = [
   {t:'eyebrow', text:'Module 6 · Graph terms'},
   {t:'title', text:'Capacities, sources and sinks'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figFlow(N6, FF, 3, {path:false, aria:'A feasible flow of value 9'}),
-      caption:'A feasible flow of value $9$ from $s$ to $t$. Each arc reads $f/u$. A thick arc is saturated: $f=u$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figFlow(F7, FF, 3, {path:false, aria:'A feasible flow of value 11'}),
+      caption:'A feasible flow of value $11$ from $A$ to $G$. Each arc reads $f/u$. A thick arc is saturated: $f=u$.'}
   ], right:[
-    {t:'note', kind:'def', head:'Capacity', html:'Arc $(i,j)$ carries a flow $f_{ij}$ with $0\\le f_{ij}\\le u_{ij}$. The source $s$ puts flow in and the sink $t$ takes it out.'},
+    {t:'note', kind:'def', head:'Capacity', html:'Arc $(i,j)$ carries a flow $f_{ij}$ with $0\\le f_{ij}\\le u_{ij}$. The source, here $A$, puts flow in. The sink, here $G$, takes it out.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Conservation at an inner node $j$', tex:'\\sum_{i:\\,(i,j)\\in E}f_{ij}=\\sum_{k:\\,(j,k)\\in E}f_{jk}',
         note:'What flows into an inner node flows out of it.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:`At node $d$, arc $(a,d)$ brings $${F3[3]}$ and arc $(b,d)$ brings $${F3[4]}$. Arc $(d,c)$ carries $${F3[5]}$.<div class="nsep"></div>What does arc $(d,t)$ carry?`,
-        ask:{key:'m6-capacity', choices:['$2$','$4$','$6$'], answer:1,
-          why:'Inflow $2+4=6$ must equal outflow, so $(d,t)$ carries $6-2=4$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:`At node $E$, arc $(B,E)$ brings $${F3[arcAt(F7, 'B', 'E')]}$ and arc $(D,E)$ brings $${F3[arcAt(F7, 'D', 'E')]}$. Arcs $(E,B)$, $(E,F)$ and $(F,E)$ carry nothing.<div class="nsep"></div>What does arc $(E,G)$ carry?`,
+        ask:{key:'m6-capacity', choices:['$4$','$7$','$10$'], answer:1,
+          why:'Inflow $3+4=7$ must equal outflow, so $(E,G)$ carries $7$.'}}]}
   ]}
 ]},
 
@@ -355,16 +408,16 @@ const SC = [
   {t:'eyebrow', text:'Module 6 · Worked example'},
   {t:'title', text:'Worked example: reading a digraph'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>draw(H5, {dir:true, nolab:true, aria:'A digraph with six arcs on five nodes'}),
+    {t:'fig', frame:true, grow:true, svg:()=>draw(K5D, {dir:true, nolab:true, aria:'A digraph with seven arcs on five nodes'}),
       caption:'The digraph of the example. Read each sequence one link at a time against the arcs.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'Arcs $(A,B)$, $(B,C)$, $(C,A)$, $(B,D)$, $(D,E)$, $(E,C)$.<div class="nsep"></div>Classify $A,B,D,E$ and $A,B,C,E$ and $C,A,B,C$.',
-      ask:{key:'m6-ex-terms', q:'Which one is a cycle?', choices:['$A,B,D,E$','$A,B,C,E$','$C,A,B,C$'], answer:2,
-        why:'It returns to $C$ along $(C,A)$, $(A,B)$ and $(B,C)$, each used once.'}},
+    {t:'note', kind:'def', head:'Given', html:'Arcs $(A,B)$, $(C,B)$, $(B,D)$, $(B,E)$, $(D,A)$, $(D,E)$, $(E,C)$.<div class="nsep"></div>Classify $A,B,D,E$ and $A,B,C,E$ and $A,B,C,E,D,A$.',
+      ask:{key:'m6-ex-terms', q:'Which one is a path?', choices:['$A,B,D,E$','$A,B,C,E$','$A,B,C,E,D,A$'], answer:0,
+        why:'It follows $(A,B)$, $(B,D)$ and $(D,E)$, each in its own direction.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$A,B,D,E$ is a path: each arc points forwards. $A,B,C,E$ is a chain only: $(E,C)$ is crossed backwards. $C,A,B,C$ is a cycle.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'$A,B,D,E$ is a path. $A,B,C,E$ is a chain only: it crosses $(C,B)$ and $(E,C)$ backwards. $A,B,C,E,D,A$ is a cycle: it returns to $A$ and uses five different links.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Check', html:'The digraph is connected. A spanning tree needs $5-1=4$ links, for example $(A,B)$, $(B,C)$, $(B,D)$, $(D,E)$.'}]},
+      {t:'note', kind:'def', head:'Check', html:'The digraph is connected. A spanning tree needs $5-1=4$ links, for example $(A,B)$, $(B,D)$, $(B,E)$, $(E,C)$.'}]},
     {t:'reveal', at:3, items:[
       {t:'note', kind:'err', head:'Common error', html:'Calling $A,B,C,E$ a path because every link exists. A path must follow each arc in its direction.'}]}
   ]}
@@ -378,16 +431,16 @@ const SC = [
   {t:'eyebrow', text:'Module 6 · Shortest route'},
   {t:'title', text:'The shortest-route problem'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>draw(G7, {aria:'The running graph with link delays'}),
-      caption:'The running graph. Each edge carries its delay in ms. Find the fastest route from $A$ to $G$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>draw(R8, {aria:'The running graph with link delays'}),
+      caption:'The running graph. Each edge carries its delay in ms. Find the fastest route from $A$ to $H$.'}
   ], right:[
     {t:'note', kind:'def', head:'Shortest route', html:'Each edge has a weight $w_{ij}\\ge 0$, here a delay. The length of a route is the sum of its weights. Find a route of least length from the origin to the destination.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Too many routes', html:'The number of routes grows very fast with the size of a network. Listing them all is not practical, so a method must avoid it.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The route $A,B,D,E,G$.<div class="nsep"></div>What is its length?',
-        ask:{key:'m6-sp', choices:['$13$','$15$','$17$'], answer:1,
-          why:'$4+5+2+4=15$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The route $A,D,F,H$.<div class="nsep"></div>What is its length?',
+        ask:{key:'m6-sp', choices:['$12$','$14$','$16$'], answer:1,
+          why:'$5+6+3=14$.'}}]}
   ]}
 ]},
 
@@ -398,62 +451,62 @@ const SC = [
   {t:'eyebrow', text:'Module 6 · Shortest route'},
   {t:'title', text:'Dijkstra’s algorithm'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figDijk(G7, DJ, 1),
-      caption:'After step 1: $A$ is permanent with label $0$. Its neighbours $B$ and $C$ hold tentative labels $[4,A]$ and $[2,A]$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figDijk(R8, DJ, 1),
+      caption:'After step 1: $A$ is permanent with label $0$. Its neighbours $B$, $C$ and $D$ hold tentative labels $[3,A]$, $[2,A]$ and $[5,A]$.'}
   ], right:[
     {t:'note', kind:'def', head:'Method', html:'<ol class="steps"><li>Give the origin the label $0$ and every other node $\\infty$.</li><li>Make the tentative node with the smallest label permanent.</li><li>Update every neighbour of that node.</li><li>Repeat until the destination is permanent.</li></ol>'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Update of a neighbour $j$ of $i$', tex:'d_j\\leftarrow\\min\\big(d_j,\\;d_i+w_{ij}\\big)',
         note:'A label $[d_j,\\,p]$ is a distance and the node $p$ it came from. A permanent label is final and drawn boxed.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'After step 1, $B$ has label $4$ and $C$ has label $2$.<div class="nsep"></div>Which node becomes permanent next?',
-        ask:{key:'m6-dijkstra', choices:['$B$','$C$'], answer:1,
-          why:'$C$ has the smaller tentative label: $2<4$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'After step 1, $B$ has label $3$, $C$ has $2$ and $D$ has $5$.<div class="nsep"></div>Which node becomes permanent next?',
+        ask:{key:'m6-dijkstra', choices:['$B$','$C$','$D$'], answer:1,
+          why:'$C$ has the smallest tentative label: $2<3<5$.'}}]}
   ]}
 ]},
 
 { id:'m6-dijk-run', module:'M6', nav:'Dijkstra on the running graph', title:'Dijkstra on the running graph',
   objective:'Run Dijkstra’s algorithm from A, one permanent node a step.',
-  keywords:'dijkstra run table labels permanent set step update running graph 14',
-  src:'CH6 s.17–22', slide:true, steps:2, checks:[SP(G7, 'A', 'G', DJANS, {path:false})],
+  keywords:'dijkstra run table labels permanent set step update tie running graph 12',
+  src:'CH6 s.17–22', slide:true, steps:2, checks:[SP(R8, 'A', 'H', DJANS, {path:false})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Shortest route'},
   {t:'title', text:'Dijkstra on the running graph'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:DJ.map((S, k) => k ? `step $${k}$: $${S.cur}$ permanent` : 'start')},
-      svg:v=>figDijk(G7, DJ, Math.round(v ? v.frame : 0), {t:'G'}),
-      caption:'Each step makes one node permanent (boxed, ringed) and updates its neighbours. A tie would go to the node first in the alphabet.'}
+      svg:v=>figDijk(R8, DJ, Math.round(v ? v.frame : 0), {t:'H'}),
+      caption:'Each step makes one node permanent (boxed, ringed) and updates its neighbours. At step 5, $E$ and $G$ tie at $7$ and the tie goes to $E$.'}
   ], right:[
-    {t:'body', html:dijTable(DJ, nodesOf(G7))},
+    {t:'body', html:dijTable(DJ, nodesOf(R8))},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'A label can fall', html:'At step 2, $C$ is permanent and $B$ drops from $4$ to $\\min(4,\\,2+1)=3$. The route through $C$ is shorter than the direct edge.'}]},
+      {t:'note', kind:'warn', head:'A label can fall', html:'At step 2, $C$ is permanent and $D$ drops from $5$ to $\\min(5,\\,2+2)=4$. The route through $C$ is shorter than the direct edge.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'After step 3, $D$ has label $[8,B]$ and $F$ has $[12,C]$. $E$ and $G$ are still $\\infty$.<div class="nsep"></div>Which node becomes permanent at step 4?',
-        ask:{key:'m6-dijk-run', choices:['$D$','$E$','$F$'], answer:0,
-          why:'$D$ holds the smallest tentative label, $8$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'After step 4, $E$ has $[7,C]$, $G$ has $[7,D]$ and $F$ has $[10,D]$.<div class="nsep"></div>Which node becomes permanent at step 5?',
+        ask:{key:'m6-dijk-run', choices:['$E$','$F$','$G$'], answer:0,
+          why:'$E$ and $G$ tie at $7$, below $F$. The tie goes to $E$, and taking $G$ first gives the same final labels.'}}]}
   ]}
 ]},
 
 { id:'m6-dijk-route', module:'M6', nav:'Recovering the route', title:'Recovering the route',
   objective:'Read the shortest route backwards along the predecessors.',
-  keywords:'backtrack predecessor route recover shortest path tree length 14',
-  src:'CH6 s.23', slide:true, steps:3, checks:[SP(G7, 'A', 'G', DJANS)],
+  keywords:'backtrack predecessor route recover shortest path tree length 12',
+  src:'CH6 s.22–23', slide:true, steps:3, checks:[SP(R8, 'A', 'H', DJANS)],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Shortest route'},
   {t:'title', text:'Recovering the route'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figDijk(G7, DJ, DJ.length - 1, {t:'G', noring:true}),
-      caption:'All labels are permanent. The thick edges join each node to its predecessor. The shortest route to $G$ is drawn in the flow colour.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figDijk(R8, DJ, DJ.length - 1, {t:'H', noring:true}),
+      caption:'All labels are permanent. The thick edges join each node to its predecessor. The shortest route to $H$ is drawn in the flow colour.'}
   ], right:[
-    {t:'note', kind:'def', head:'Backtracking', html:'Start at the destination and follow the predecessors back to the origin. The route is $A\\to C\\to B\\to D\\to E\\to G$.'},
+    {t:'note', kind:'def', head:'Backtracking', html:'Start at the destination and follow the predecessors back to the origin. The route is $A\\to C\\to D\\to G\\to F\\to H$.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution · route and length', tex:'\\begin{aligned}G&\\leftarrow E\\leftarrow D\\leftarrow B\\leftarrow C\\leftarrow A\\\\d_G&=2+1+5+2+4=14\\end{aligned}'}]},
+      {t:'eq', label:'Solution · route and length', tex:'\\begin{aligned}H&\\leftarrow F\\leftarrow G\\leftarrow D\\leftarrow C\\leftarrow A\\\\d_H&=2+2+3+2+3=12\\end{aligned}'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Reading the route from the order in which nodes became permanent. That order is $A,C,B,D,E,F,G$, and $F$ is not on the route.'}]},
+      {t:'note', kind:'err', head:'Common error', html:'Reading the route from the order in which nodes became permanent. That order is $A,C,B,D,E,G,F,H$, and neither $B$ nor $E$ is on the route.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Given', html:'$G$ has the permanent label $[14,E]$.<div class="nsep"></div>What is the predecessor of $D$?',
-        ask:{key:'m6-dijk-route', choices:['$B$','$C$','$E$'], answer:0,
-          why:'$D$ was made permanent with the label $[8,B]$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'$H$ has the permanent label $[12,F]$.<div class="nsep"></div>What is the predecessor of $G$?',
+        ask:{key:'m6-dijk-route', choices:['$D$','$E$','$F$'], answer:0,
+          why:'$G$ was made permanent with the label $[7,D]$.'}}]}
   ]}
 ]},
 
@@ -505,49 +558,49 @@ const SC = [
 ]},
 
 { id:'m6-ex-sp', module:'M6', nav:'Worked example · a shortest route', title:'Worked example: a shortest route',
-  objective:'Run Dijkstra’s algorithm by hand on a directed graph.',
-  keywords:'worked example dijkstra directed arcs delay table labels',
-  src:'CH6 s.24–25', slide:true, steps:2, checks:[SP(W6, 'A', 'F', WANS, {path:false}, true)],
+  objective:'Run Dijkstra’s algorithm by hand on a second graph.',
+  keywords:'worked example dijkstra edges delay table labels 14',
+  src:'CH6 s.24–25', slide:true, steps:2, checks:[SP(R7, 'A', 'G', WANS, {path:false})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
   {t:'title', text:'Worked example: a shortest route'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:DJW.map((S, k) => k ? `step $${k}$: $${S.cur}$ permanent` : 'start')},
-      svg:v=>figDijk(W6, DJW, Math.round(v ? v.frame : 0), {dir:true}),
-      caption:'Links are one-way arcs, so a node updates only the heads of its outgoing arcs.'}
+      svg:v=>figDijk(R7, DJW, Math.round(v ? v.frame : 0)),
+      caption:'Each step makes one node permanent and updates its neighbours that are not yet permanent.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:`Arcs with delays in ms: ${list(W6.arcs, true)}.<div class="nsep"></div>Find the shortest route from $A$ to $F$.`,
-      ask:{key:'m6-ex-sp', q:'Which node is permanent right after $A$?', choices:['$B$','$C$'], answer:0,
-        why:'$B$ has label $3$ and $C$ has $6$.'}},
+    {t:'note', kind:'def', head:'Given', html:`Edges with delays in ms: ${list(R7.edges)}.<div class="nsep"></div>Find the shortest route from $A$ to $G$.`,
+      ask:{key:'m6-ex-sp', q:'Which node is permanent right after $A$?', choices:['$B$','$C$'], answer:1,
+        why:'$C$ has label $2$ and $B$ has $4$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Method', html:'Every delay is non-negative, so Dijkstra applies. A label is $[d,\\,p]$. A node updates only along its outgoing arcs.'}]},
+      {t:'note', kind:'def', head:'Method', html:'Every delay is non-negative, so Dijkstra applies. A label is $[d,\\,p]$. A tie goes to the node first in the alphabet.'}]},
     {t:'reveal', at:2, items:[
-      {t:'body', html:dijTable(DJW, nodesOf(W6))}]}
+      {t:'body', html:dijTable(DJW, nodesOf(R7))}]}
   ]}
 ]},
 
 { id:'m6-ex-sp-b', module:'M6', nav:'Worked example · the route and its check', title:'Worked example: the route and its check',
   objective:'Recover the route, check it and see the effect of a slower link.',
-  keywords:'worked example backtrack check route 13 delay change',
-  src:'CH6 s.24–25', slide:true, steps:3, checks:[SP(W6, 'A', 'F', WANS, {}, true),
-    {label:'slower (D,F)', model:{kind:'sp', nodes:nodesOf(W6), arcs:W6.arcs.map(a => a[0]==='D' && a[1]==='F' ? ['D','F',9] : a), s:'A', t:'F', directed:true},
-     ans:{len:15, path:['A','B','C','D','E','F']}, text:{path:false}}],
+  keywords:'worked example backtrack check route 14 delay change',
+  src:'CH6 s.24–25', slide:true, steps:3, checks:[SP(R7, 'A', 'G', WANS),
+    {label:'slower {F,G}', model:{kind:'sp', nodes:nodesOf(R7), arcs:R7.edges.map(a => a[0]==='F' && a[1]==='G' ? ['F','G',3] : a), s:'A', t:'G', directed:false},
+     ans:{len:15, path:['A','C','B','D','E','G']}, text:{path:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
   {t:'title', text:'Worked example: the route and its check'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figDijk(W6, DJW, DJW.length - 1, {dir:true, t:'F', noring:true}),
-      caption:'The route $A\\to B\\to C\\to D\\to F$ in the flow colour. It uses the arc $(B,C)$, not the direct arc $(A,C)$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figDijk(R7, DJW, DJW.length - 1, {t:'G', noring:true}),
+      caption:'The route $A\\to C\\to B\\to D\\to E\\to F\\to G$ in the flow colour. It reaches $B$ through $C$, not by the direct edge $\\{A,B\\}$.'}
   ], right:[
-    {t:'eq', label:'Solution · backtracking from $F$', tex:'\\begin{aligned}F&\\leftarrow D\\leftarrow C\\leftarrow B\\leftarrow A\\\\d_F&=3+2+3+5=13\\end{aligned}'},
+    {t:'eq', label:'Solution · backtracking from $G$', tex:'\\begin{aligned}G&\\leftarrow F\\leftarrow E\\leftarrow D\\leftarrow B\\leftarrow C\\leftarrow A\\\\d_G&=2+1+5+2+3+1=14\\end{aligned}'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Check', html:'The only other arc into $F$ comes from $E$: $d_E+3=12+3=15>13$. Into $C$, the direct arc gives $6>5=d_C$.'}]},
+      {t:'note', kind:'def', head:'Check', html:'The other neighbour of $G$ is $E$: $d_E+5=10+5=15>14$. Into $B$, the direct edge gives $4>3=d_B$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Freezing the first label of $C$, $6$. A tentative label can still fall: $B$ lowers it to $3+2=5$.'}]},
+      {t:'note', kind:'err', head:'Common error', html:'Freezing the first label of $E$, $12$. A tentative label can still fall: $D$ lowers it to $8+2=10$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Given', html:'The delay of arc $(D,F)$ rises from $5$ to $9$.<div class="nsep"></div>What is the new shortest delay to $F$?',
-        ask:{key:'m6-ex-sp-b', choices:['$13$','$15$','$17$'], answer:1,
-          why:'Through $E$: $d_E+3=12+3=15$, less than $d_D+9=8+9=17$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The delay of edge $\\{F,G\\}$ rises from $1$ to $3$.<div class="nsep"></div>What is the new shortest delay to $G$?',
+        ask:{key:'m6-ex-sp-b', choices:['$14$','$15$','$16$'], answer:1,
+          why:'Through $E$: $d_E+5=10+5=15$, less than $d_F+3=13+3=16$.'}}]}
   ]}
 ]},
 
@@ -559,16 +612,16 @@ const SC = [
   {t:'eyebrow', text:'Module 6 · Spanning tree'},
   {t:'title', text:'The minimum spanning tree problem'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>draw(G7, {aria:'The running graph with edge costs'}),
+    {t:'fig', frame:true, grow:true, svg:()=>draw(R8, {aria:'The running graph with edge costs'}),
       caption:'The running graph again. Now each weight is the cost of building that link. Every site must be reached.'}
   ], right:[
     {t:'note', kind:'def', head:'Minimum spanning tree', html:'Choose $n-1$ edges that join all $n$ nodes with the least total weight. The edges chosen form a tree.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Not a shortest route', html:'The tree has the least total weight. It does not give the shortest route between two chosen nodes.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'A backbone must link $7$ sites. Each link costs its weight, and every weight is positive.<div class="nsep"></div>How many links does the cheapest design use?',
-        ask:{key:'m6-mst', choices:['$6$','$7$'], answer:0,
-          why:'A cheapest design keeps no cycle, so it is a spanning tree with $7-1=6$ edges.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'A backbone must link $8$ sites. Each link costs its weight, and every weight is positive.<div class="nsep"></div>How many links does the cheapest design use?',
+        ask:{key:'m6-mst', choices:['$7$','$8$'], answer:0,
+          why:'A cheapest design keeps no cycle, so it is a spanning tree with $8-1=7$ edges.'}}]}
   ]}
 ]},
 
@@ -579,150 +632,151 @@ const SC = [
   {t:'eyebrow', text:'Module 6 · Spanning tree'},
   {t:'title', text:'The greedy algorithm'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figTree(G7, PR[1], {prim:true}),
-      caption:'Step 1 from $A$: the cheapest edge leaving the tree is $\\{A,C\\}$, weight $2$. Dashed nodes are not yet in the tree.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figTree(R8, PR[1], {prim:true}),
+      caption:'Step 1 from $E$: the cheapest edge leaving the tree is $\\{D,E\\}$, weight $4$. Dashed nodes are not yet in the tree.'}
   ], right:[
     {t:'note', kind:'def', head:'Prim’s algorithm', html:'<ol class="steps"><li>Start with any one node as the tree.</li><li>Find the cheapest edge with one end in the tree and one outside.</li><li>Add that edge and its outside node.</li><li>Stop when all $n$ nodes are in the tree.</li></ol>'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Greedy', html:'Each step takes the best choice at hand and never undoes it. For this problem that is enough to reach a minimum spanning tree.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The tree holds $A$ alone. Its edges are $\\{A,B\\}$ of weight $4$ and $\\{A,C\\}$ of weight $2$.<div class="nsep"></div>Which edge is added first?',
-        ask:{key:'m6-prim', choices:['$\\{A,B\\}$','$\\{A,C\\}$'], answer:1,
-          why:'$\\{A,C\\}$ is cheaper: $2<4$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The tree holds $E$ alone. Its edges are $\\{C,E\\}$ of weight $5$, $\\{D,E\\}$ of weight $4$ and $\\{E,G\\}$ of weight $6$.<div class="nsep"></div>Which edge is added first?',
+        ask:{key:'m6-prim', choices:['$\\{C,E\\}$','$\\{D,E\\}$','$\\{E,G\\}$'], answer:1,
+          why:'$\\{D,E\\}$ is the cheapest: $4<5<6$.'}}]}
   ]}
 ]},
 
 { id:'m6-prim-run', module:'M6', nav:'Prim on the running graph', title:'Prim on the running graph',
-  objective:'Grow a minimum spanning tree from A, one edge a step.',
-  keywords:'prim run greedy table tree nodes candidate edges total weight 17',
-  src:'CH6 s.30–36', slide:true, steps:2, checks:[MST(G7, {weight:17, edges:[['A','C'],['B','C'],['B','D'],['D','E'],['E','G'],['F','G']], count:1})],
+  objective:'Grow a minimum spanning tree from E, one edge a step.',
+  keywords:'prim run greedy table tree nodes candidate edges tie total weight 18',
+  src:'CH6 s.30–36', slide:true, steps:2, checks:[MST(R8, {weight:18, edges:[['D','E'],['C','D'],['B','D'],['A','C'],['D','G'],['F','G'],['F','H']], count:1})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Spanning tree'},
   {t:'title', text:'Prim on the running graph'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:PR.map((S, k) => k ? `step $${k}$: $\\{${S.add[0]},${S.add[1]}\\}$` : 'start at $A$')},
-      svg:v=>figTree(G7, PR[Math.round(v ? v.frame : 0)], {prim:true}),
-      caption:'Each step adds the cheapest edge leaving the tree, drawn in the iterate colour. On a tie, the edge whose name comes first is taken.'}
+    {t:'fig', frame:true, grow:true, frames:{labels:PR.map((S, k) => k ? `step $${k}$: $\\{${S.add[0]},${S.add[1]}\\}$` : 'start at $E$')},
+      svg:v=>figTree(R8, PR[Math.round(v ? v.frame : 0)], {prim:true}),
+      caption:'Each step adds the cheapest edge leaving the tree, drawn in the iterate colour. At steps 2 and 3 two edges tie at $2$, and either may be taken.'}
   ], right:[
     {t:'body', html:primTable(PR)},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution · total weight', tex:'2+1+5+2+4+3=17'}]},
+      {t:'eq', label:'Solution · total weight', tex:'4+2+2+2+3+2+3=18'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The tree holds $A,C,B,D$.<div class="nsep"></div>Which edge is added next?',
-        ask:{key:'m6-prim-run', choices:['$\\{D,E\\}$','$\\{D,F\\}$','$\\{C,F\\}$'], answer:0,
-          why:'The edges leaving the tree weigh $10$, $2$ and $6$. The cheapest is $\\{D,E\\}$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The tree holds $E,D,C,B,A$.<div class="nsep"></div>Which edge is added next?',
+        ask:{key:'m6-prim-run', choices:['$\\{D,G\\}$','$\\{D,F\\}$','$\\{E,G\\}$'], answer:0,
+          why:'The edges leaving the tree weigh $3$, $6$, $6$ and $13$. The cheapest is $\\{D,G\\}$.'}}]}
   ]}
 ]},
 
 { id:'m6-kruskal', module:'M6', nav:'Kruskal’s algorithm', title:'Kruskal’s algorithm',
   objective:'Build the same tree by taking edges in order of weight.',
-  keywords:'kruskal sorted edges cycle skip forest greedy same tree 17',
-  src:'CH6 s.29', slide:true, steps:2, checks:[MST(G7, {weight:17, edges:[['A','C'],['B','C'],['B','D'],['D','E'],['E','G'],['F','G']]}, {weight:false})],
+  keywords:'kruskal sorted edges cycle skip forest greedy same tree 18',
+  src:'CH6 s.29', slide:true, steps:2, checks:[MST(R8, {weight:18, edges:[['A','C'],['B','D'],['C','D'],['F','G'],['D','G'],['F','H'],['D','E']]}, {weight:false})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Spanning tree'},
   {t:'title', text:'Kruskal’s algorithm'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:KR.map((S, k) => k ? `edge $${k}$: $\\{${S.add[0]},${S.add[1]}\\}$ ${S.ok ? 'kept' : 'skipped'}` : 'sorted, none kept')},
-      svg:v=>figTree(G7, KR[Math.round(v ? v.frame : 0)]),
-      caption:'Edges are taken in order of weight. $\\{A,B\\}$ is skipped, drawn dashed, because $A$ and $B$ are already joined through $C$.'}
+      svg:v=>figTree(R8, KR[Math.round(v ? v.frame : 0)]),
+      caption:'Edges are taken in order of weight. $\\{A,B\\}$ is skipped, drawn dashed, because $A$ and $B$ are already joined through $C$ and $D$.'}
   ], right:[
     {t:'note', kind:'def', head:'Kruskal’s algorithm', html:'<ol class="steps"><li>Sort the edges by weight.</li><li>Take the next edge. Keep it unless it closes a cycle with the edges kept.</li><li>Stop when $n-1$ edges are kept.</li></ol>'},
     {t:'reveal', at:1, items:[
       {t:'body', html:kruskalTable(KR)}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Kept so far: $\\{B,C\\}$, $\\{A,C\\}$, $\\{D,E\\}$, $\\{F,G\\}$. Next is $\\{A,B\\}$, weight $4$.<div class="nsep"></div>Is it kept?',
+      {t:'note', kind:'def', head:'Given', html:'Kept so far: $\\{A,C\\}$, $\\{B,D\\}$, $\\{C,D\\}$, $\\{F,G\\}$. Next is $\\{A,B\\}$, weight $3$.<div class="nsep"></div>Is it kept?',
         ask:{key:'m6-kruskal', choices:['Yes','No'], answer:1,
-          why:'$A$ and $B$ are already joined through $C$, so $\\{A,B\\}$ would close a cycle.'}}]}
+          why:'$A$ and $B$ are already joined through $C$ and $D$, so $\\{A,B\\}$ would close a cycle.'}}]}
   ]}
 ]},
 
 { id:'m6-mst-cut', module:'M6', nav:'The cut property', title:'The cut property',
   objective:'See why the greedy choice is safe, and what a tie does.',
-  keywords:'cut property greedy correct cheapest crossing edge tie several trees',
+  keywords:'cut property greedy correct cheapest crossing edge tie unique tree',
   src:'CH6 s.31, s.36', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 6 · Spanning tree'},
   {t:'title', text:'The cut property'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>{ const col = P.COL, X = ['A','B','C'];
+    {t:'fig', frame:true, grow:true, svg:()=>{ const col = P.COL, X = ['A','B','C','D'];
       const cross = (u, v) => X.includes(u) !== X.includes(v);
-      return draw(G7, {st:(u, v) => same(['B','D'], u, v) ? {color:col.iterate, width:5} : cross(u, v) ? {width:3} : {color:col.muted},
-        cut:cutOf(G7, X, 0, {label:'\\{A,B,C\\}', pad:44}), aria:'The nodes A, B, C split from the rest. The edges crossing the split'}); },
-      caption:'The nodes split into $\\{A,B,C\\}$ and the rest. Three edges cross the split. The cheapest, $\\{B,D\\}$, is in the iterate colour.'}
+      return draw(R8, {st:(u, v) => same(['D','G'], u, v) ? {color:col.iterate, width:5} : cross(u, v) ? {width:3} : {color:col.muted},
+        cut:cutOf(R8, X, 0, {label:'\\{A,B,C,D\\}', pad:40}), aria:'The nodes A, B, C, D split from the rest. The edges crossing the split'}); },
+      caption:'The nodes split into $\\{A,B,C,D\\}$ and the rest. Five edges cross the split. The cheapest, $\\{D,G\\}$, is in the iterate colour.'}
   ], right:[
     {t:'note', kind:'def', head:'Cut property', html:'Split the nodes into two groups. A cheapest edge between the groups belongs to some minimum spanning tree. Prim adds exactly such an edge at every step.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Ties', html:'When two edges tie for cheapest, either can be taken. The trees can differ, but their total weight is the same.'}]},
+      {t:'note', kind:'warn', head:'Ties', html:'When two edges tie for cheapest, either can be taken first. Trees can then differ, but their total weight is the same. Here $\\{B,D\\}$ and $\\{C,D\\}$ tie at $2$, and both end in the tree. This graph has only one minimum spanning tree.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The groups $\\{A,B,C\\}$ and $\\{D,E,F,G\\}$.<div class="nsep"></div>Which edge must a minimum spanning tree use?',
-        ask:{key:'m6-mst-cut', choices:['$\\{B,D\\}$','$\\{C,D\\}$','$\\{C,F\\}$'], answer:0,
-          why:'It is the cheapest edge between the groups: $5<8<10$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The groups $\\{A,B,C,D\\}$ and $\\{E,F,G,H\\}$.<div class="nsep"></div>Which crossing edge does the cut property put in the tree?',
+        ask:{key:'m6-mst-cut', choices:['$\\{D,G\\}$','$\\{C,E\\}$','$\\{D,F\\}$'], answer:0,
+          why:'It is the cheapest edge between the groups: $3<4<5<6<13$.'}}]}
   ]}
 ]},
 
 { id:'m6-mst-sp', module:'M6', nav:'Spanning tree or shortest routes', title:'Spanning tree or shortest routes',
   objective:'Compare the shortest-path tree and the minimum spanning tree of one graph.',
-  keywords:'shortest path tree minimum spanning tree compare total weight 24 17 route',
+  keywords:'shortest path tree minimum spanning tree compare total weight 20 18 route',
   src:'CH6 s.28', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 6 · Spanning tree'},
   {t:'title', text:'Spanning tree or shortest routes'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['shortest-path tree from $A$','minimum spanning tree']},
-      svg:v=>Math.round(v ? v.frame : 0) ? figTree(G7, PR[PR.length - 1], {prim:true, nodim:true})
-        : figDijk(G7, DJ, DJ.length - 1, {noring:true}),
+      svg:v=>Math.round(v ? v.frame : 0) ? figTree(R8, PR[PR.length - 1], {prim:true, nodim:true})
+        : figDijk(R8, DJ, DJ.length - 1, {noring:true}),
       caption:'Two trees on one graph. The first holds a shortest route from $A$ to every node. The second has the least total weight.'}
   ], right:[
-    {t:'eq', label:'Total weight', tex:'\\begin{aligned}\\text{shortest-path tree}&:\\ 2+1+5+2+10+4=24\\\\\\text{spanning tree}&:\\ 2+1+5+2+4+3=17\\end{aligned}'},
+    {t:'eq', label:'Total weight', tex:'\\begin{aligned}\\text{shortest-path tree}&:\\ 3+2+2+5+3+2+3=20\\\\\\text{spanning tree}&:\\ 4+2+2+2+3+2+3=18\\end{aligned}'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Different goals', html:'The shortest-path tree serves one origin. The spanning tree serves the cost of the whole design.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'In the minimum spanning tree, the route from $A$ to $F$ is $A,C,B,D,E,G,F$.<div class="nsep"></div>How long is it?',
-        ask:{key:'m6-mst-sp', choices:['$12$','$17$'], answer:1,
-          why:'$2+1+5+2+4+3=17$, against the shortest route of length $12$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'In the minimum spanning tree, the route from $A$ to $E$ is $A,C,D,E$.<div class="nsep"></div>How long is it?',
+        ask:{key:'m6-mst-sp', choices:['$7$','$8$'], answer:1,
+          why:'$2+2+4=8$, against the shortest route of length $7$.'}}]}
   ]}
 ]},
 
 { id:'m6-ex-mst', module:'M6', nav:'Worked example · a spanning tree', title:'Worked example: a spanning tree',
-  objective:'Find a minimum spanning tree with Kruskal’s algorithm.',
-  keywords:'worked example kruskal sorted edges cycle total weight 11',
-  src:'CH6 s.37–38', slide:true, steps:2, checks:[MST(M6, {weight:11, edges:[['A','C'],['C','D'],['E','F'],['A','B'],['D','E']], count:2}, {weight:false})],
+  objective:'Find a minimum spanning tree with Prim’s algorithm.',
+  keywords:'worked example prim cheapest edge leaving tree total weight 23',
+  src:'CH6 s.37–38', slide:true, steps:2, checks:[MST(T8, {weight:23, edges:[['A','B'],['B','C'],['C','E'],['D','E'],['E','F'],['F','G'],['G','H']], count:1}, {weight:false})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
   {t:'title', text:'Worked example: a spanning tree'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:KM.map((S, k) => k ? `edge $${k}$: $\\{${S.add[0]},${S.add[1]}\\}$ ${S.ok ? 'kept' : 'skipped'}` : 'sorted, none kept')},
-      svg:v=>figTree(M6, KM[Math.round(v ? v.frame : 0)]),
-      caption:'Kruskal on six sites. Each frame examines the next edge in order of weight.'}
+    {t:'fig', frame:true, grow:true, frames:{labels:PT.map((S, k) => k ? `step $${k}$: $\\{${S.add[0]},${S.add[1]}\\}$` : 'start at $A$')},
+      svg:v=>figTree(T8, PT[Math.round(v ? v.frame : 0)], {prim:true}),
+      caption:'Prim from $A$ on eight sites. Each frame adds the cheapest link leaving the tree.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:`Links and their costs: ${list(M6.edges)}.<div class="nsep"></div>Find a cheapest set of links that reaches all six sites.`,
-      ask:{key:'m6-ex-mst', q:'Which edge is examined first?', choices:['$\\{A,C\\}$','$\\{C,D\\}$','$\\{E,F\\}$'], answer:0,
-        why:'It has the smallest weight, $1$.'}},
+    {t:'note', kind:'def', head:'Given', html:`Links and their costs: ${list(T8.edges)}.<div class="nsep"></div>Find a cheapest set of links that reaches all eight sites.`,
+      ask:{key:'m6-ex-mst', q:'Which edge is added first?', choices:['$\\{A,B\\}$','$\\{A,C\\}$'], answer:0,
+        why:'$\\{A,B\\}$ is cheaper: $4<7$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Method', html:'Kruskal: sort the edges, keep each one that closes no cycle, stop at $6-1=5$ edges. A tie in weight is taken in name order.'}]},
+      {t:'note', kind:'def', head:'Method', html:'Prim from $A$: add the cheapest edge with one end in the tree, and stop at $8-1=7$ edges.'}]},
     {t:'reveal', at:2, items:[
-      {t:'body', html:kruskalTable(KM)}]}
+      {t:'body', html:primTable(PT)}]}
   ]}
 ]},
 
-{ id:'m6-ex-mst-b', module:'M6', nav:'Worked example · the tree and its tie', title:'Worked example: the tree and its tie',
-  objective:'Total the tree, check it with Prim and find the second optimal tree.',
-  keywords:'worked example tie two minimum spanning trees same weight 11 prim check',
-  src:'CH6 s.37–38', slide:true, steps:3, checks:[MST(M6, {weight:11, count:2})],
+{ id:'m6-ex-mst-b', module:'M6', nav:'Worked example · the tree and its check', title:'Worked example: the tree and its check',
+  objective:'Total the tree, check it with Kruskal and see the effect of a cheaper link.',
+  keywords:'worked example kruskal check same tree 23 cheaper link 22',
+  src:'CH6 s.37–38', slide:true, steps:3, checks:[MST(T8, {weight:23, count:1}),
+    {label:'cheaper {D,F}', model:{kind:'mst', nodes:nodesOf(T8), arcs:T8.edges.map(a => a[0]==='D' && a[1]==='F' ? ['D','F',3] : a)}, ans:{weight:22}, text:{}}],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
-  {t:'title', text:'Worked example: the tree and its tie'},
+  {t:'title', text:'Worked example: the tree and its check'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figTree(M6, KM[KM.length - 1], {nodim:true}),
-      caption:'The tree found by Kruskal: five thick edges, total weight $11$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figTree(T8, PT[PT.length - 1], {prim:true, nodim:true}),
+      caption:'The tree found by Prim: seven thick edges, total weight $23$.'}
   ], right:[
-    {t:'eq', label:'Solution · total weight', tex:'1+2+2+3+3=11'},
+    {t:'eq', label:'Solution · total weight', tex:'4+3+5+2+4+3+2=23'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Check', html:'Prim from $A$ adds $\\{A,C\\}$, $\\{C,D\\}$, $\\{A,B\\}$, $\\{D,E\\}$, $\\{E,F\\}$: the same five edges and the same weight $11$.'}]},
+      {t:'note', kind:'def', head:'Check', html:'Kruskal keeps $\\{D,E\\}$, $\\{G,H\\}$, $\\{B,C\\}$, $\\{F,G\\}$, $\\{A,B\\}$, $\\{E,F\\}$ and $\\{C,E\\}$ in that order. These are the same seven edges, of weight $23$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'warn', head:'Tie', html:'$\\{B,C\\}$ also weighs $3$. Keeping it instead of $\\{A,B\\}$ gives a second minimum spanning tree of weight $11$.'}]},
+      {t:'note', kind:'err', head:'Common error', html:'Adding $\\{A,C\\}$ because it touches $A$. Once $A$, $B$ and $C$ are in the tree, $\\{A,C\\}$ joins two tree nodes and would close a cycle.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Given', html:'Prim is run again, starting from $F$.<div class="nsep"></div>What total weight does it find?',
-        ask:{key:'m6-ex-mst-b', choices:['$11$','$12$'], answer:0,
-          why:'Every minimum spanning tree has the same total weight.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The cost of $\\{D,F\\}$ falls from $8$ to $3$.<div class="nsep"></div>What is the new total weight?',
+        ask:{key:'m6-ex-mst-b', choices:['$21$','$22$','$23$'], answer:1,
+          why:'$\\{D,F\\}$ now closes the cycle $D,E,F$ with $\\{E,F\\}$ of weight $4$. Swapping them gives $23-4+3=22$.'}}]}
   ]}
 ]},
 
@@ -734,16 +788,16 @@ const SC = [
   {t:'eyebrow', text:'Module 6 · Maximum flow'},
   {t:'title', text:'The maximum-flow problem'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figFlow(N6, FF, 0, {caps:true, path:false, aria:'The running network with arc capacities'}),
-      caption:'The running network. Each arc carries its capacity in Gb/s. How much traffic can go from $s$ to $t$?'}
+    {t:'fig', frame:true, grow:true, svg:()=>figFlow(F7, FF, 0, {caps:true, path:false, aria:'The running network with arc capacities'}),
+      caption:'The running network. Each arc carries its capacity in Gb/s, and a link used both ways has two arcs. How much traffic can go from $A$ to $G$?'}
   ], right:[
-    {t:'note', kind:'def', head:'Maximum flow', html:'Send as much flow as possible from $s$ to $t$. Every arc keeps $0\\le f_{ij}\\le u_{ij}$, and every inner node conserves flow.'},
+    {t:'note', kind:'def', head:'Maximum flow', html:'Send as much flow as possible from the source $A$ to the sink $G$. Every arc keeps $0\\le f_{ij}\\le u_{ij}$, and every inner node conserves flow.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Value of a flow', tex:'v=\\sum_{j}f_{sj}=\\sum_{i}f_{it}', note:'Everything that leaves $s$ arrives at $t$.'}]},
+      {t:'eq', label:'Value of a flow', tex:'v=\\sum_{j}f_{sj}-\\sum_{i}f_{is}=\\sum_{i}f_{it}-\\sum_{j}f_{tj}', note:'The net flow out of the source $s$ equals the net flow into the sink $t$. Here the arc $(G,F)$ leaves the sink.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The arcs out of $s$ have capacities $8$ and $5$.<div class="nsep"></div>Which number is an upper bound on the flow?',
-        ask:{key:'m6-maxflow', choices:['$5$','$8$','$13$'], answer:2,
-          why:'All flow leaves $s$ on these two arcs, so $v\\le 8+5=13$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The arcs out of $A$ have capacities $5$, $4$ and $8$. No arc enters $A$.<div class="nsep"></div>What upper bound on the flow do these three arcs give?',
+        ask:{key:'m6-maxflow', choices:['$8$','$14$','$17$'], answer:2,
+          why:'All flow leaves $A$ on these three arcs, so $v\\le 5+4+8=17$.'}}]}
   ]}
 ]},
 
@@ -762,9 +816,9 @@ const SC = [
       {t:'eq', label:'Arc $(i,j)$ with flow $f_{ij}$', tex:'\\begin{aligned}r_{ij}&=u_{ij}-f_{ij}\\\\r_{ji}&=f_{ij}\\end{aligned}',
         note:'Sending flow along the backward arc $(j,i)$ cancels part of $f_{ij}$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Arc $(a,c)$ has $u=4$ and carries $f=3$.<div class="nsep"></div>What are $r_{ac}$ and $r_{ca}$?',
-        ask:{key:'m6-residual', choices:['$1$ and $3$','$3$ and $1$','$1$ and $0$'], answer:0,
-          why:'$r_{ac}=4-3=1$ and $r_{ca}=f_{ac}=3$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Arc $(A,D)$ has $u=8$ and carries $f=7$.<div class="nsep"></div>What are $r_{AD}$ and $r_{DA}$?',
+        ask:{key:'m6-residual', choices:['$1$ and $7$','$7$ and $1$','$1$ and $0$'], answer:0,
+          why:'$r_{AD}=8-7=1$ and $r_{DA}=f_{AD}=7$.'}}]}
   ]}
 ]},
 
@@ -775,128 +829,131 @@ const SC = [
   {t:'eyebrow', text:'Module 6 · Maximum flow'},
   {t:'title', text:'The Ford–Fulkerson method'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figFlow(N6, FF, 1),
-      caption:'Path 1, $s\\to a\\to d\\to c\\to t$, in the iterate colour. Its bottleneck is the arc $(d,c)$, now saturated.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figFlow(F7, FF, 1),
+      caption:'Path 1, $A\\to D\\to E\\to G$, in the iterate colour. Its bottleneck is the arc $(D,E)$, now saturated at $4$ of $4$.'}
   ], right:[
-    {t:'note', kind:'def', head:'Method', html:'<ol class="steps"><li>Start with $f=0$ on every arc.</li><li>Find an augmenting path: an $s$–$t$ path with every residual positive.</li><li>Push its bottleneck $\\delta$ along it.</li><li>Update the residuals. Stop when no augmenting path is left.</li></ol>'},
+    {t:'note', kind:'def', head:'Method', html:'<ol class="steps"><li>Start with $f=0$ on every arc.</li><li>Find an augmenting path: a source-to-sink path with every residual positive.</li><li>Push its bottleneck $\\delta$ along it.</li><li>Update the residuals. Stop when no augmenting path is left.</li></ol>'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Bottleneck', tex:'\\delta=\\min_{(i,j)\\ \\text{on the path}}r_{ij}'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The first path is $s\\to a\\to d\\to c\\to t$ with residuals $8,3,2,5$.<div class="nsep"></div>What is $\\delta$?',
-        ask:{key:'m6-ff', choices:['$2$','$3$','$5$'], answer:0,
-          why:'The smallest residual on the path is $r_{dc}=2$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The first path is $A\\to D\\to E\\to G$ with residuals $8,4,10$.<div class="nsep"></div>What is $\\delta$?',
+        ask:{key:'m6-ff', choices:['$4$','$8$','$10$'], answer:0,
+          why:'The smallest residual on the path is $r_{DE}=4$. After the push, $(D,E)$ carries $4$ of $4$.'}}]}
   ]}
 ]},
 
 { id:'m6-ff-run', module:'M6', nav:'Ford–Fulkerson on the running network', title:'Ford–Fulkerson on the running network',
   objective:'Run Ford–Fulkerson path by path to the maximum flow.',
-  keywords:'ford fulkerson run augmenting paths table bottleneck value 11',
-  src:'CH6 s.42–48', slide:true, steps:1, checks:[FLOW(N6, FFANS, {cut:false})],
+  keywords:'ford fulkerson run augmenting paths table bottleneck value 14',
+  src:'CH6 s.42–48', slide:true, steps:1, checks:[FLOW(F7, 'A', 'G', FFANS, {cut:false})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Maximum flow'},
   {t:'title', text:'Ford–Fulkerson on the running network'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:FF.steps.map((S, k) => k ? `path $${k}$, $\\delta=${S.delta}$` : 'start, $f=0$')},
-      svg:v=>figFlow(N6, FF, Math.round(v ? v.frame : 0)),
-      caption:'Each frame pushes one augmenting path. Path 4 runs against the arc $(d,c)$, drawn dashed. A thick arc is saturated.'}
+      svg:v=>figFlow(F7, FF, Math.round(v ? v.frame : 0)),
+      caption:'Each frame pushes one augmenting path. A thick arc is saturated. After path 5 no augmenting path is left.'}
   ], right:[
-    {t:'body', html:ffTable(N6, FF)},
-    {t:'note', kind:'warn', head:'Path order', html:'Any augmenting path may be taken. This order shows every case, including a backward step.'},
+    {t:'body', html:ffTable(F7, FF)},
+    {t:'note', kind:'warn', head:'Path order', html:'Any augmenting path may be taken. Path 5 runs $D\\to F\\to E$: the arc $(F,E)$ carries the last unit to $G$.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Given', html:'Path 2 is $s\\to a\\to c\\to t$. After path 1 its residuals are $6$, $4$ and $3$.<div class="nsep"></div>How much does path 2 add?',
-        ask:{key:'m6-ff-run', choices:['$3$','$4$','$6$'], answer:0,
-          why:'$\\delta=\\min(6,4,3)=3$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Path 2 is $A\\to B\\to E\\to G$. After path 1 its residuals are $5$, $3$ and $6$.<div class="nsep"></div>How much does path 2 add?',
+        ask:{key:'m6-ff-run', choices:['$3$','$5$','$6$'], answer:0,
+          why:'$\\delta=\\min(5,3,6)=3$.'}}]}
   ]}
 ]},
 
 { id:'m6-ff-back', module:'M6', nav:'Undoing flow on a backward arc', title:'Undoing flow on a backward arc',
-  objective:'See how a backward residual arc reroutes flow.',
-  keywords:'backward arc residual undo cancel flow reroute stuck forward only 10',
-  src:'CH6 s.49', slide:true, steps:3, blocks:[
+  objective:'See how a backward residual cancels earlier flow.',
+  keywords:'backward arc residual undo cancel flow reroute unit capacity link 2',
+  src:'CH6 s.49', slide:true, steps:3,
+  checks:[{label:'unit links', model:{kind:'flow', nodes:nodesOf(U4), arcs:U4.edges.flatMap(([u, v, c]) => [[u, v, c], [v, u, c]]), s:'A', t:'B'}, ans:{value:2}, text:{}}],
+  blocks:[
   {t:'eyebrow', text:'Module 6 · Maximum flow'},
   {t:'title', text:'Undoing flow on a backward arc'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figRes(N6, FF, 3, {hi:4, aria:'Residual graph before path 4'}),
-      caption:'The residual graph before path 4. Solid arcs are forward residuals, dashed arcs backward ones. Path 4 is in the iterate colour.'}
+    {t:'fig', frame:true, grow:true, frames:{labels:['start: one unit each way','after path 1','after path 2','the final flow']},
+      svg:v=>figU4(Math.round(v ? v.frame : 0)),
+      caption:'Each link carries one unit either way. A number sits at the end where its residual starts. The path of the frame is in the iterate colour.'}
   ], right:[
-    {t:'note', kind:'def', head:'Backward step', html:'Path 4, $s\\to a\\to c\\to d\\to t$, uses the residual arc $(c,d)$. It exists because arc $(d,c)$ carries $2$.'},
+    {t:'note', kind:'def', head:'Backward step', html:'Path 1 is $A\\to C\\to D\\to B$. Path 2, $A\\to D\\to C\\to B$, crosses the link $\\{C,D\\}$ the other way and cancels that unit.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Effect of $\\delta=1$', tex:'\\begin{aligned}f_{ac}&:\\ 3\\to 4\\\\f_{dc}&:\\ 2\\to 1\\\\f_{dt}&:\\ 4\\to 5\\end{aligned}',
-        note:'One unit that went $d\\to c$ now goes $a\\to c$, and frees room at $d$ for $d\\to t$.'}]},
+      {t:'eq', label:'Residuals of the link $\\{C,D\\}$', tex:'\\begin{aligned}\\text{start}&:\\ r_{CD}=1,\\ r_{DC}=1\\\\\\text{path 1}&:\\ r_{CD}=0,\\ r_{DC}=1+1=2\\\\\\text{path 2}&:\\ r_{CD}=1,\\ r_{DC}=2-1=1\\end{aligned}',
+        note:'After path 1, $r_{DC}$ holds the link’s own unit plus the unit that path 1 can give back.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Searching only forward arcs. After paths 1 to 3, forward arcs alone reach $10$ and stop, one short of the maximum.'}]},
+      {t:'note', kind:'err', head:'Common error', html:'Leaving one unit on the middle link in each direction. The two crossings cancel, so the link carries $0$ and the flow is $2$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Given', html:'One unit is pushed along the residual arc $(c,d)$.<div class="nsep"></div>What happens to the flow on arc $(d,c)$?',
-        ask:{key:'m6-ff-back', choices:['It rises by $1$','It falls by $1$'], answer:1,
-          why:'A backward step cancels flow: $f_{dc}$ falls from $2$ to $1$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Path 2 sends one unit from $D$ to $C$ over the link that path 1 crossed from $C$ to $D$.<div class="nsep"></div>What does the link carry at the end?',
+        ask:{key:'m6-ff-back', choices:['$0$','$1$','$2$'], answer:0,
+          why:'The second crossing cancels the first: $1-1=0$.'}}]}
   ]}
 ]},
 
 { id:'m6-ff-final', module:'M6', nav:'The maximum flow', title:'The maximum flow',
   objective:'Read the final flow and check conservation at every node.',
-  keywords:'final flow conservation saturated value 11 check node balance',
-  src:'CH6 s.47–48', slide:true, steps:2, checks:[FLOW(N6, {value:11}, {})],
+  keywords:'final flow conservation saturated value 14 check node balance',
+  src:'CH6 s.47–48', slide:true, steps:2, checks:[FLOW(F7, 'A', 'G', {value:14}, {})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Maximum flow'},
   {t:'title', text:'The maximum flow'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figFlow(N6, FF, FF.steps.length - 1, {path:false, aria:'The maximum flow of value 11'}),
+    {t:'fig', frame:true, grow:true, svg:()=>figFlow(F7, FF, FF.steps.length - 1, {path:false, aria:'The maximum flow of value 14'}),
       caption:'No augmenting path is left. Each arc reads $f/u$, and thick arcs are saturated.'}
   ], right:[
-    {t:'body', html:arcTable(N6, FF.f)},
-    {t:'eq', label:'Check · conservation', tex:'\\begin{aligned}a&:\\ 7=4+3 &\\quad b&:\\ 4=4\\\\c&:\\ 4+1=5 &\\quad d&:\\ 3+4=1+6\\end{aligned}'},
+    {t:'body', html:arcTable(F7, FF.f)},
+    {t:'eq', label:'Check · conservation', tex:'\\begin{aligned}B&:\\ 3=3 &\\quad C&:\\ 4=4 &\\quad D&:\\ 7=4+3\\\\E&:\\ 3+4+1=8 &\\quad F&:\\ 4+3=6+1\\end{aligned}'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'The maximum flow is $11$. It leaves $s$ as $7+4$ and reaches $t$ as $5+6$.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'The maximum flow is $14$. It leaves $A$ as $3+4+7$ and reaches $G$ as $8+6$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The flow leaves $s$ with $7$ on $(s,a)$ and $4$ on $(s,b)$.<div class="nsep"></div>What is its value?',
-        ask:{key:'m6-ff-final', choices:['$11$','$13$'], answer:0,
-          why:'$7+4=11$. The capacity $8+5=13$ is not reached.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The flow leaves $A$ with $3$ on $(A,B)$, $4$ on $(A,C)$ and $7$ on $(A,D)$.<div class="nsep"></div>What is its value?',
+        ask:{key:'m6-ff-final', choices:['$14$','$17$'], answer:0,
+          why:'$3+4+7=14$. The capacity $5+4+8=17$ is not reached.'}}]}
   ]}
 ]},
 
 { id:'m6-ex-flow', module:'M6', nav:'Worked example · a maximum flow', title:'Worked example: a maximum flow',
-  objective:'Find a maximum flow by hand, taking the path with fewest arcs first.',
-  keywords:'worked example maximum flow augmenting path fewest arcs breadth first 12',
-  src:'CH6 s.50–51', slide:true, steps:2, checks:[FLOW(X4, FXANS, {cut:false}, 'bfs')],
+  objective:'Find a maximum flow by hand, path by path.',
+  keywords:'worked example maximum flow augmenting path bottleneck diamond 9',
+  src:'CH6 s.50–51', slide:true, steps:2, checks:[FLOW(F9, 'A', 'T', FXANS, {cut:false})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
   {t:'title', text:'Worked example: a maximum flow'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:FX.steps.map((S, k) => k ? `path $${k}$, $\\delta=${S.delta}$` : 'start, $f=0$')},
-      svg:v=>figFlow(X4, FX, Math.round(v ? v.frame : 0)),
-      caption:'Each frame pushes the augmenting path with the fewest arcs.'}
+      svg:v=>figFlow(F9, FX, Math.round(v ? v.frame : 0)),
+      caption:'Each frame pushes one augmenting path from $A$ to $T$. Every path here has four arcs.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:`Arcs with capacities: ${list(X4.arcs, true)}.<div class="nsep"></div>Find a maximum flow from $s$ to $t$.`,
-      ask:{key:'m6-ex-flow', q:'Which path has the fewest arcs?', choices:['$s\\to b\\to t$','$s\\to a\\to c\\to t$'], answer:0,
-        why:'It has two arcs. Every other path from $s$ to $t$ has three or more.'}},
+    {t:'note', kind:'def', head:'Given', html:`Arcs with capacities: ${list(F9.arcs, true)}.<div class="nsep"></div>Find a maximum flow from $A$ to $T$.`,
+      ask:{key:'m6-ex-flow', q:'How much does the first path, $A\\to B\\to D\\to G\\to T$, carry?', choices:['$3$','$4$','$6$'], answer:0,
+        why:'Its residuals are $6,4,3,4$, so $\\delta=3$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Method', html:'Ford–Fulkerson. Take the augmenting path with the fewest arcs, and break a tie in alphabetical order.'}]},
+      {t:'note', kind:'def', head:'Method', html:'Ford–Fulkerson. The run takes the paths from the top of the drawing down, and stops when no augmenting path is left.'}]},
     {t:'reveal', at:2, items:[
-      {t:'body', html:ffTable(X4, FX)}]}
+      {t:'body', html:ffTable(F9, FX)}]}
   ]}
 ]},
 
 { id:'m6-ex-flow-b', module:'M6', nav:'Worked example · the flow and its check', title:'Worked example: the flow and its check',
   objective:'Check the final flow and see the effect of a larger capacity.',
-  keywords:'worked example final flow check conservation 12 capacity change 14',
-  src:'CH6 s.50–51', slide:true, steps:3, checks:[FLOW(X4, {value:12}),
-    {label:'larger (b,t)', model:{kind:'flow', nodes:nodesOf(X4), arcs:X4.arcs.map(a => a[0]==='b' && a[1]==='t' ? ['b','t',6] : a), s:'s', t:'t'}, ans:{value:14}, text:{}}],
+  keywords:'worked example final flow check conservation 9 capacity change cut',
+  src:'CH6 s.50–51, s.55', slide:true, steps:3, checks:[FLOW(F9, 'A', 'T', {value:9}),
+    {label:'larger (E,H)', model:{kind:'flow', nodes:nodesOf(F9), arcs:F9.arcs.map(a => a[0]==='E' && a[1]==='H' ? ['E','H',5] : a), s:'A', t:'T'}, ans:{value:9}, text:{}}],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
   {t:'title', text:'Worked example: the flow and its check'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figFlow(X4, FX, FX.steps.length - 1, {path:false, aria:'The maximum flow of value 12'}),
-      caption:'The final flow. Arc $(a,b)$ is not used.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figFlow(F9, FX, FX.steps.length - 1, {path:false, aria:'The maximum flow of value 9'}),
+      caption:'The final flow. Thick arcs are saturated: $(A,B)$, $(D,G)$, $(E,H)$, $(G,T)$ and $(H,T)$.'}
   ], right:[
-    {t:'eq', label:'Solution · value', tex:'v=4+5+3=12'},
+    {t:'eq', label:'Solution · value', tex:'v=6+3=4+5=9'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Check', html:'Conservation: at $a$, $5=5$. At $b$, $7=3+4$. At $c$, $5+3=8$. The outflow of $s$ is $5+7=12$, the inflow of $t$ is $4+8=12$.'}]},
+      {t:'note', kind:'def', head:'Check', html:'Conservation: at $B$, $6=3+3$. At $C$, $3=2+1$. At $E$, $3+2=1+4$. At $G$, $3+1=4$. At $H$, $4+1=5$. $D$ and $F$ pass on $3$ and $1$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'err', head:'Common error', html:'Adding the capacities along a path instead of taking its bottleneck. A path carries only its smallest residual.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Given', html:'The capacity of $(b,t)$ rises from $4$ to $6$.<div class="nsep"></div>What is the new maximum flow?',
-        ask:{key:'m6-ex-flow-b', choices:['$12$','$14$','$16$'], answer:1,
-          why:'The arcs out of $\\{s,a,b\\}$ now hold $5+3+6=14$, and the arcs out of $s$ hold $6+8=14$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The capacity of $(E,H)$ rises from $4$ to $5$.<div class="nsep"></div>What is the new maximum flow?',
+        ask:{key:'m6-ex-flow-b', choices:['$9$','$10$','$13$'], answer:0,
+          why:'The cut through $(G,T)$ and $(H,T)$ still holds $4+5=9$.'}}]}
   ]}
 ]},
 
@@ -908,38 +965,38 @@ const SC = [
   {t:'eyebrow', text:'Module 6 · Minimum cut'},
   {t:'title', text:'Cuts and their capacity'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['$X=\\{s\\}$','$X=\\{s,a\\}$','$X=\\{s,a,b\\}$']},
-      svg:v=>{ const k = Math.round(v ? v.frame : 0), X = [['s'], ['s','a'], ['s','a','b']][k], cap = [13, 12, 11][k];
-        return figFlow(N6, FF, 0, {caps:true, path:false, cut:cutOf(N6, X, cap, {pts:[CUTP.s, CUTP.sa, CUTP.sab][k]}), aria:'A cut of the running network'}); },
-      caption:'Three cuts of the running network. The dashed curve separates $X$, on its left, from $\\bar X$. Its capacity counts the arcs that leave $X$.'}
+    {t:'fig', frame:true, grow:true, frames:{labels:['$X=\\{A,B\\}$','$X=\\{A,B,C,D\\}$','$X=\\{A,B,C,D,E\\}$']},
+      svg:v=>{ const k = Math.round(v ? v.frame : 0), X = [['A','B'], ['A','B','C','D'], ['A','B','C','D','E']][k], cap = [16, 18, 22][k];
+        return figFlow(F7, FF, 0, {caps:true, path:false, cut:cutOf(F7, X, cap, {pad:40}), aria:'A cut of the running network'}); },
+      caption:'Three cuts of the running network. The dashed outline holds $X$. Its capacity counts the arcs that leave $X$.'}
   ], right:[
-    {t:'note', kind:'def', head:'Cut', html:'A cut splits the nodes into a set $X$ that holds $s$ and the rest $\\bar X$ that holds $t$. Every path from $s$ to $t$ crosses it.'},
+    {t:'note', kind:'def', head:'Cut', html:'A cut splits the nodes into a set $X$ that holds the source and the rest $\\bar X$ that holds the sink. Every source-to-sink path crosses it.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Capacity of a cut', tex:'u(X,\\bar X)=\\sum_{i\\in X,\\;j\\in\\bar X}u_{ij}'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Counting an arc that runs from $\\bar X$ back into $X$. It cannot carry flow towards $t$ across the cut.'}]},
+      {t:'note', kind:'err', head:'Common error', html:'Counting an arc that runs from $\\bar X$ back into $X$. For $X=\\{A,B\\}$, the arc $(E,B)$ points into $X$ and is not counted.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Given', html:'Take $X=\\{s,a\\}$.<div class="nsep"></div>What is its capacity?',
-        ask:{key:'m6-cut', choices:['$12$','$13$','$15$'], answer:0,
-          why:'Arcs $(s,b)$, $(a,c)$ and $(a,d)$ leave $X$: $5+4+3=12$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Take $X=\\{A,B\\}$.<div class="nsep"></div>What is its capacity?',
+        ask:{key:'m6-cut', choices:['$14$','$16$','$18$'], answer:1,
+          why:'Arcs $(A,C)$, $(A,D)$, $(B,D)$ and $(B,E)$ leave $X$: $4+8+1+3=16$.'}}]}
   ]}
 ]},
 
 { id:'m6-mincut', module:'M6', nav:'The max-flow min-cut theorem', title:'The max-flow min-cut theorem',
   objective:'State the theorem and find a minimum cut from the final residual graph.',
-  keywords:'max flow min cut theorem reachable residual saturated 11 duality',
-  src:'CH6 s.52, s.54', slide:true, steps:2, checks:[FLOW(N6, {value:11, reach:['a','b','s'], cap:11, cutcount:1})],
+  keywords:'max flow min cut theorem reachable residual saturated 14 duality',
+  src:'CH6 s.52, s.54', slide:true, steps:2, checks:[FLOW(F7, 'A', 'G', {value:14, reach:['A','B','C','D','F'], cap:14, cutcount:1})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Minimum cut'},
   {t:'title', text:'The max-flow min-cut theorem'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figFlow(N6, FF, FF.steps.length - 1, {path:false, cut:cutOf(N6, FF.reach, FF.cap, {pts:CUTP.sab}), aria:'The maximum flow and the minimum cut'}),
-      caption:'The maximum flow with the minimum cut. The three arcs leaving $X$ are saturated, and their capacities add to the flow value.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figFlow(F7, FF, FF.steps.length - 1, {path:false, cut:cutOf(F7, FF.reach, FF.cap, {pts:[[400,14],[445,105],[490,140],[540,200],[580,260],[600,432]], at:[416,32]}), aria:'The maximum flow and the minimum cut'}),
+      caption:'The maximum flow with the minimum cut. The four arcs leaving $X$ are saturated, and their capacities add to the flow value.'}
   ], right:[
     {t:'eq', key:true, result:true, label:'Key result · max-flow min-cut', tex:'\\max\\ v=\\min\\ u(X,\\bar X)',
       note:'Every unit of flow crosses every cut, so no flow exceeds any cut. At the end of Ford–Fulkerson the two are equal.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Finding the minimum cut', html:'<ol class="steps"><li>Run Ford–Fulkerson to the end.</li><li>Mark every node reachable from $s$ along positive residuals: $X=\\{s,a,b\\}$.</li><li>Add the capacities of the arcs leaving $X$: $4+3+4=11$.</li></ol>'}]},
+      {t:'note', kind:'def', head:'Finding the minimum cut', html:'<ol class="steps"><li>Run Ford–Fulkerson to the end.</li><li>Mark every node reachable from $A$ along positive residuals: $X=\\{A,B,C,D,F\\}$.</li><li>Add the capacities of the arcs leaving $X$: $3+4+1+6=14$.</li></ol>'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'A network has a cut of capacity $9$.<div class="nsep"></div>Can its maximum flow be $10$?',
         ask:{key:'m6-mincut', choices:['Yes','No'], answer:1,
@@ -949,24 +1006,24 @@ const SC = [
 
 { id:'m6-ex-cut', module:'M6', nav:'Worked example · a minimum cut', title:'Worked example: a minimum cut',
   objective:'Find a minimum cut from a final residual graph and confirm the theorem.',
-  keywords:'worked example minimum cut reachable set residual 12 theorem check',
-  src:'CH6 s.53–55', slide:true, steps:3, checks:[FLOW(X4, {value:12, reach:['a','b','s'], cap:12, cutcount:1}, {}, 'bfs')],
+  keywords:'worked example minimum cut reachable set residual 9 theorem check',
+  src:'CH6 s.53–55', slide:true, steps:3, checks:[FLOW(F9, 'A', 'T', {value:9, reach:['A','B','C','D','E','F','G','H'], cap:9, cutcount:1}, {})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
   {t:'title', text:'Worked example: a minimum cut'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figRes(X4, FX, FX.steps.length - 1, {cut:cutOf(X4, FX.reach, FX.cap, {pts:CUTP.x4}), aria:'Final residual graph with the minimum cut'}),
-      caption:'The final residual graph of the worked example. From $s$ only $a$ and $b$ can be reached. The dashed curve is the minimum cut.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figRes(F9, FX, FX.steps.length - 1, {cut:cutOf(F9, FX.reach, FX.cap, {pad:36, at:[505,60]}), aria:'Final residual graph with the minimum cut'}),
+      caption:'The final residual graph of the worked example. From $A$ every node but $T$ can be reached. The dashed outline is the minimum cut.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'The flow of value $12$ found by Ford–Fulkerson.<div class="nsep"></div>Find a minimum cut and confirm the theorem.',
-      ask:{key:'m6-ex-cut', q:'Which nodes are reachable from $s$ in the final residual graph?', choices:['$\\{s\\}$','$\\{s,a,b\\}$','$\\{s,a,b,c\\}$'], answer:1,
-        why:'$r_{sa}=1$, $r_{sb}=1$ and $r_{ab}=3$, but every residual arc out of $a$ or $b$ towards $c$ or $t$ is $0$.'}},
+    {t:'note', kind:'def', head:'Given', html:'The flow of value $9$ found by Ford–Fulkerson.<div class="nsep"></div>Find a minimum cut and confirm the theorem.',
+      ask:{key:'m6-ex-cut', q:'Which nodes are reachable from $A$ in the final residual graph?', choices:['$\\{A\\}$','$\\{A,C,E,F\\}$','all but $T$'], answer:2,
+        why:'The arc $(A,C)$ still has room $4$. From $C$ the residual graph reaches $E$ and $F$, then $G$ and $H$. Backward arcs reach $B$ and $D$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$X=\\{s,a,b\\}$. The arcs $(a,c)$, $(b,c)$ and $(b,t)$ leave it, all saturated: $u(X,\\bar X)=5+3+4=12$.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'$X=\\{A,B,C,D,E,F,G,H\\}$. Only the arcs $(G,T)$ and $(H,T)$ leave it, both saturated: $u(X,\\bar X)=4+5=9$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Check', html:'The cut equals the flow value $12$, so both are optimal. A larger cut, $X=\\{s\\}$, holds $6+8=14$.'}]},
+      {t:'note', kind:'def', head:'Check', html:'The cut equals the flow value $9$, so both are optimal. A larger cut, $X=\\{A\\}$, holds $6+7=13$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Taking every saturated arc as the cut. Arc $(s,a)$ is not saturated, and a set of saturated arcs need not separate $s$ from $t$.'}]}
+      {t:'note', kind:'err', head:'Common error', html:'Taking every saturated arc as the cut. The arcs $(A,B)$, $(D,G)$ and $(E,H)$ are saturated but do not cross the minimum cut.'}]}
   ]}
 ]},
 
