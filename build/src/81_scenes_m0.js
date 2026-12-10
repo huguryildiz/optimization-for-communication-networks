@@ -193,7 +193,7 @@ const SC = [
   {t:'title', text:'Using the Course Artifact'},
   {t:'grid', cols:3, gap:'30px 28px', style:'flex:1;min-height:0;grid-auto-rows:1fr;', items:[
     [{t:'note', kind:'def', head:'Navigation', html:'<kbd>→</kbd> or <kbd>space</kbd> gives the next state, and <kbd>←</kbd> goes back one. <kbd>↑</kbd> and <kbd>↓</kbd> move a whole scene, and <kbd>Home</kbd> returns to the title.'}],
-    [{t:'note', kind:'def', head:'Keys', html:'<kbd>M</kbd> map, <kbd>/</kbd> search, <kbd>G</kbd> glossary, <kbd>?</kbd> help. <kbd>P</kbd> laser, <kbd>W</kbd> board, <kbd>D</kbd> light or dark.'}],
+    [{t:'note', kind:'def', head:'Keys', html:'<kbd>M</kbd> map, <kbd>/</kbd> search, <kbd>G</kbd> glossary, <kbd>?</kbd> help. <kbd>P</kbd> laser, <kbd>A</kbd> pen on the slide, <kbd>W</kbd> board, <kbd>D</kbd> light or dark.'}],
     [{t:'note', kind:'def', head:'Laboratories', html:'Each laboratory solves its problem live, in the page. Every control has a keyboard alternative.'}],
     [{t:'note', kind:'def', head:'Solutions', html:'Every solution stays hidden until you ask for it.'}],
     [{t:'note', kind:'warn', head:'Book anchors', html:'An open book and a chapter number give the matching chapter in Chinneck, <em>Practical Optimization: A Gentle Introduction</em>, free at <a href="https://www.optimization101.org/">optimization101.org</a>.'}],
