@@ -191,8 +191,21 @@ taken from it.
 
 If you use this material in teaching or research, please cite it. The citation metadata is in
 [`CITATION.cff`](CITATION.cff), and GitHub's **Cite this repository** button in the repository sidebar
-gives it in APA and BibTeX. Please cite the version you used. When a new version is released, the
-version number in `CITATION.cff` changes with it.
+gives it in APA and BibTeX. In BibTeX:
+
+```bibtex
+@misc{yildiz_optimization_communication_networks,
+  author       = {Y{\i}ld{\i}z, H{\"u}seyin U{\u{g}}ur},
+  title        = {Optimization for Communication Networks: An Interactive Lecture Artifact},
+  year         = {2026},
+  version      = {0.1},
+  howpublished = {\url{https://optimization-for-communication-networks.huguryildiz.com}},
+  note         = {Source: \url{https://github.com/huguryildiz/optimization-for-communication-networks}}
+}
+```
+
+Please cite the version you used. When a new version is released, the version number in
+`CITATION.cff` changes with it.
 
 ## License
 
