@@ -14,9 +14,8 @@ paths:
 Read `DESIGN.md` before changing a scene, figure, or style. Respect its LOCKED decisions. The palette
 is defined across `build/src/10_style.css`, `build/src/60_plot.js`, and `build/textclash.js`; keep
 those files consistent when changing it. New lecture-slide styles apply to a scene only
-once it carries `slide:true`. No module is frozen yet. Module 2 becomes the design reference once the
-owner approves it; until then a module follows `DESIGN.md` and takes no design decision of its own
-(`TODO.md` carries the state).
+once it carries `slide:true`. Module 2 is the design reference: a module follows it and `DESIGN.md`
+and takes no design decision of its own (`TODO.md` carries the state).
 
 **R7 — Figures and examples.** Worked examples use Given, Find, Method, Solution, Check. Label every
 axis. Draw a feasible region as a filled polygon, a constraint as a labelled line with a tick on its
@@ -153,8 +152,8 @@ since `node --check` only checks the first path it is given.
 
 Six roles: feasible region `region`, constraint `constraint`, objective and its iso-lines `objective`,
 current iterate `iterate`, flow `flow`, cut `cut`. Red stays an error or a misconception and is never
-a state of the algorithm. The values are provisional until the owner approves them (`DESIGN.md`,
-"Optimization colour roles"). A figure never uses one of these roles for anything else.
+a state of the algorithm. The values are fixed (`DESIGN.md`, "Optimization colour roles"). A figure
+never uses one of these roles for anything else.
 `textclash.js` classifies a drawn element as guide, axis, or content by its colour; a palette change
 that skips it leaves the gate measuring nothing while still reporting a pass. The palette lives in
 `:root` and `body[data-theme=dark]` in `10_style.css`, in `LIGHT` and `DARK` in `60_plot.js`, and in

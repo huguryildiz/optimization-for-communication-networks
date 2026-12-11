@@ -27,9 +27,8 @@ be backed up with the working copy.
 - Nine modules, M0–M8, as declared in `build/src/80_content_core.js` (`CONTENT.MODULES`); addresses,
   sections and book anchors are declared once in `build/src/89_sections.js`.
 - This is a graduate (MS) course in English. Many students read English as a second language.
-- No module is frozen yet. Module 2 becomes the design reference once the owner approves it; until
-  then a design question is answered from `DESIGN.md`, `.claude/rules/` and the sibling courses.
-  `TODO.md` carries the state of each module.
+- Module 2 is the design reference. A design question is answered from Module 2, `DESIGN.md` and
+  `.claude/rules/`, and only then from the sibling courses. `TODO.md` carries the state of each module.
 - The reference book is Chinneck, *Practical Optimization: A Gentle Introduction*
   (optimization101.org). It is linked, never copied: its reuse licence is not confirmed, so no figure,
   wording or story is taken from it. A slide example that comes from the book keeps its data and

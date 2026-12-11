@@ -102,10 +102,9 @@ are different. See "Optimization colour roles".
 
 **Status of each part.** Sections marked **LOCKED** describe what is built and may not be changed
 without the owner saying so. The slide language (the sections from *Rollout* to *A laboratory on a
-slide*) is inherited from the sibling courses. No module of this course is frozen yet. Module 2
-becomes this course's design reference once the owner approves it; from then on it is the evidence
-where this file and a module disagree, and this file is corrected to match. Until then, where a
-module needs something this file does not settle, stop and ask, or read the sibling course.
+slide*) is inherited from the sibling courses. Module 2 is this course's design reference. It is
+the evidence where this file and a module disagree, and this file is corrected to match. Where a
+module needs something neither settles, read the sibling course.
 
 **Example scenes.** Where a section below names a reference scene (`m1-theorem`, `m1-spectrum-b`,
 `m1-quick`, and so on), it is a scene id in the sibling course Digital Communications
@@ -137,13 +136,16 @@ what a drawn object *is*, and the card colours say what a card *does*.
 
 ## Colors
 
-### Optimization colour roles — provisional
+### Optimization colour roles — LOCKED
 
 Six roles name what a drawn object is. They are reused in every module, in every figure, in the
-artifact and in the notes. The hex values are proposals: they are wired into `10_style.css`, `60_plot.js` and `textclash.js`,
-but they are not locked until the owner approves them and a colour-blind simulation of every pair has been checked.
-The names are proposals too. The `cut` value equals the plum tone that `toneCards()` hands out to a repeated
-card, so a cut and a card can share a colour on one slide; whether to keep that overlap is open.
+artifact and in the notes. The names and hex values below are fixed. They are wired into
+`10_style.css`, `60_plot.js` and `textclash.js`. The `cut` value equals the plum tone that `toneCards()` hands out to a repeated card,
+so a cut and a card can share a colour on one slide.
+
+A colour-blind simulation (Machado 2009, full severity, CIEDE2000) separates most pairs, but not all.
+Under protanopia or deuteranopia `constraint`, `iterate` and `flow` fall within 5 units of each other
+in one theme or both. Those three are told apart by shape and label, as the next rule requires.
 
 | role | token | light | dark | what it draws |
 | --- | --- | --- | --- | --- |
@@ -171,7 +173,7 @@ red for a common error because those meanings agree; it never borrows the other 
 series are needed that are not one of the six roles, they differ by dash pattern and by label, not by a
 new colour.
 
-The six roles must be added together to three places, which move together once they are approved:
+The six roles live in three places, which move together:
 `:root` and `body[data-theme=dark]` in `build/src/10_style.css`, `LIGHT` and `DARK` in
 `build/src/60_plot.js`, and the token lists in `build/textclash.js`. The collision sweep classifies a
 drawn element as guide, axis or content by its colour, so a palette change that skips `textclash.js`
