@@ -24818,7 +24818,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
   parts:['(9 points) Run Dijkstra’s algorithm from $A$. Give the label table.',
          '(6 points) Give the shortest route from $A$ to $G$ and its delay.',
          '(5 points) List the edges of the shortest-path tree from $A$ and their total weight.',
-         '(5 points) Only the delay of $\\{D,E\\}$ changes. For which values does $D$ become the predecessor of $E$?'],
+         '(5 points) Only $w_{DE}$ changes. For which values of $w_{DE}$ is $D$ the predecessor of $E$ in the shortest-path tree?'],
   sol:'<b>Given.</b> An undirected graph on $A,\\dots,G$ with eleven non-negative delays. Origin $A$, destination $G$.<br>'
      +'<b>Find.</b> The label table, the route to $G$, the shortest-path tree and its weight, and the range of $w_{DE}$.<br>'
      +'<b>Method.</b> Dijkstra’s algorithm from $A$. The predecessors of all nodes form the shortest-path tree.<br>'
