@@ -3,8 +3,11 @@
    One entry a program, keyed by a short name. A program states the
    section's model in PuLP, solves it with HiGHS (pulp.HiGHS(msg=False,
    threads=1)), and prints the numbers the section computes. The data are
-   the module's own: the running network, the transportation and assignment
-   examples, and the graphs of Module 6 for section 7.4.
+   the module's own: the flow network of 7.1 and 7.2, the transportation,
+   assignment and transshipment examples of 7.3, and the 5 by 5 grid of 7.4.
+   Where the optimum is not unique, a program prints only what every optimum
+   shares (the value, a count, a total), so another solver build gives the
+   same output.
    `title`, `what` and `try` are student text and go through md(); the code
    is plain text. Each teaching section closes with a code page
    (`CODE_BANKS_M7`) that pages through its programs.
@@ -13,7 +16,7 @@
 const CODE_BANKS_M7 = {
   'm7-code-flowlp': ['mcf-labels', 'mcf-matrix', 'mcf-bound'],
   'm7-code-tu': ['tu-check', 'tu-side', 'tu-data'],
-  'm7-code-transport': ['tp-plan', 'tp-assign', 'tp-lab'],
+  'm7-code-transport': ['tp-plan', 'tp-assign', 'tp-ship'],
   'm7-code-classic': ['cl-sp', 'cl-mf', 'cl-cut', 'cl-mst']
 };
 
@@ -21,95 +24,97 @@ const CODE_M7 = {
 
 /* ------------------------------------------------------------ m7-code-flowlp ---- */
 'mcf-labels': {
-  title:'The running network from its arc labels',
-  what:'States each arc as $[\\ell,u,c]$ and each node supply $b_i$, then writes one balance row per node. HiGHS returns the flow of least cost.',
-  try:'Raise the capacity of $(C,E)$ from $3$ to $4$. Predict whether the cost falls.',
-  out:"status: Optimal\nflows: AC=5 AD=1 BC=3 BE=1 CD=5 CE=3 DE=1\ncost: 43.0",
+  title:'The flow network from its arc labels',
+  what:'States each arc as $[\\ell,u,c]$, the three outside arcs included, and writes one balance row per node. HiGHS returns the flow of least cost.',
+  try:'Raise the capacity of $(A,C)$ from $6$ to $7$. Predict whether the cost falls.',
+  out:"status: Optimal\nflows: AB=4 AC=6 AD=0 BD=4 CD=4\nenters at A: 10.0  sold at C: 2.0\ncost: 54.8",
   py:`import pulp
 
 # arc: (lower bound, capacity, unit cost); None means no capacity
-arcs = {("A","C"): (0, None, 2), ("A","D"): (0, 4, 5), ("B","C"): (0, None, 1),
-        ("B","E"): (1, None, 7), ("C","D"): (0, 5, 2), ("C","E"): (0, 3, 2),
-        ("D","E"): (0, None, 2)}
-b = {"A": 6, "B": 4, "C": 0, "D": -5, "E": -5}     # net supply of each node
+arcs = {("A","B"): (0, None, 0), ("A","C"): (0, 6, 0), ("A","D"): (0, 3, 2.5),
+        ("B","D"): (4, None, 3.7), ("C","D"): (0, None, 0.5),
+        ("in","A"): (0, 12, 5), ("C","out"): (0, 4, -6), ("D","out"): (8, 8, 0)}
+nodes = "ABCD"                       # "in" and "out" lie outside the network
 
 prob = pulp.LpProblem("min_cost_flow", pulp.LpMinimize)
-f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=l, upBound=u) for a, (l, u, c) in arcs.items()}
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=l, upBound=u) for a, (l, u, c) in arcs.items()}
 prob += pulp.lpSum(arcs[a][2] * f[a] for a in arcs)
-for v in b:
+for v in nodes:
     out = pulp.lpSum(f[a] for a in arcs if a[0] == v)    # flow leaving v
     inn = pulp.lpSum(f[a] for a in arcs if a[1] == v)    # flow entering v
-    prob += out - inn == b[v]
+    prob += out - inn == 0
 
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print("status:", pulp.LpStatus[prob.status])
-print("flows:", " ".join(f"{i}{j}={f[(i, j)].value():g}" for (i, j) in arcs))
-print("cost:", pulp.value(prob.objective))`},
+print("flows:", " ".join(f"{i}{j}={f[(i, j)].value():g}" for (i, j) in arcs if j in nodes and i in nodes))
+print("enters at A:", f[("in","A")].value(), " sold at C:", f[("C","out")].value())
+print("cost:", round(pulp.value(prob.objective), 4))`},
 
 'mcf-matrix': {
   title:'The model from its incidence matrix',
-  what:'Builds the node–arc incidence matrix, prints it with $b$, and solves $N\\mathbf f=\\mathbf b$ with the bounds.',
-  try:'Reverse the arc $(D,E)$ to $(E,D)$. Predict how its column changes.',
-  out:"A  1  1  0  0  0  0  0  b = 6\nB  0  0  1  1  0  0  0  b = 4\nC -1  0 -1  0  1  1  0  b = 0\nD  0 -1  0  0 -1  0  1  b = -5\nE  0  0  0 -1  0 -1 -1  b = -5\nevery column sums to 0: True\ncost: 43.0",
+  what:'Builds the node–arc incidence matrix of the five inner arcs, prints it with the range of each $b_i$, and solves the model with the bounds.',
+  try:'Reverse the arc $(C,D)$ to $(D,C)$. Predict how its column changes.',
+  out:"A  1  1  1  0  0   b in [0, 12]\nB -1  0  0  1  0   b in [0, 0]\nC  0 -1  0  0  1   b in [-4, 0]\nD  0  0 -1 -1 -1   b in [-8, -8]\nevery column sums to 0: True\ncost: 54.8",
   py:`import pulp
 
-nodes = "ABCDE"
-arcs = [("A","C"), ("A","D"), ("B","C"), ("B","E"), ("C","D"), ("C","E"), ("D","E")]
-cost = [2, 5, 1, 7, 2, 2, 2]
-low, cap = [0, 0, 0, 1, 0, 0, 0], [None, 4, None, None, 5, 3, None]
-b = [6, 4, 0, -5, -5]
+nodes = "ABCD"
+arcs = [("A","B"), ("A","C"), ("A","D"), ("B","D"), ("C","D")]
+low, cap = [0, 0, 0, 4, 0], [None, 6, 3, None, None]
+cost = [5, -1, 7.5, 3.7, 6.5]                # after the outside flows are substituted
+b_lo, b_hi = [0, 0, -4, -8], [12, 0, 0, -8]  # range of each b_i set by the outside arcs
 
 # incidence matrix: +1 at the tail of an arc, -1 at its head
 N = [[(a[0] == v) - (a[1] == v) for a in arcs] for v in nodes]
-for v, row in zip(nodes, N):
-    print(v, " ".join(f"{e:2d}" for e in row), " b =", b[nodes.index(v)])
+for v, row, lo, hi in zip(nodes, N, b_lo, b_hi):
+    print(v, " ".join(f"{e:2d}" for e in row), f"  b in [{lo}, {hi}]")
 print("every column sums to 0:", all(sum(col) == 0 for col in zip(*N)))
 
 prob = pulp.LpProblem("flow_from_matrix", pulp.LpMinimize)
 f = [pulp.LpVariable(f"f{k}", low[k], cap[k]) for k in range(len(arcs))]
 prob += pulp.lpSum(c * x for c, x in zip(cost, f))
-for row, bi in zip(N, b):
-    prob += pulp.lpSum(e * x for e, x in zip(row, f)) == bi    # one balance row per node
+for row, lo, hi in zip(N, b_lo, b_hi):
+    prob += pulp.lpSum(e * x for e, x in zip(row, f)) >= lo     # one range per node
+    prob += pulp.lpSum(e * x for e, x in zip(row, f)) <= hi
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-print("cost:", pulp.value(prob.objective))`},
+print("cost:", round(pulp.value(prob.objective), 4))`},
 
 'mcf-bound': {
   title:'The effect of a lower bound',
-  what:'Solves the running network twice: with the lower bound $1$ on $(B,E)$ and without it.',
-  try:'Set the lower bound to $2$. Predict the new cost before you run it.',
-  out:"lower bound on (B,E) = 1:  cost 43,  f_BE = 1\nlower bound on (B,E) = 0:  cost 42,  f_BE = 0",
+  what:'Solves the flow network twice: with the lower bound $4$ on $(B,D)$ and without it.',
+  try:'Set the lower bound to $6$. Predict the new cost before you run it.',
+  out:"lower bound on (B,D) = 4:  cost 54.8,  f_BD = 4\nlower bound on (B,D) = 0:  cost 48,  f_BD = 0",
   py:`import pulp
 
-def solve(low_BE):
-    # the running network; low_BE is the lower bound on arc (B,E)
-    arcs = {("A","C"): (0, None, 2), ("A","D"): (0, 4, 5), ("B","C"): (0, None, 1),
-            ("B","E"): (low_BE, None, 7), ("C","D"): (0, 5, 2), ("C","E"): (0, 3, 2),
-            ("D","E"): (0, None, 2)}
-    b = {"A": 6, "B": 4, "C": 0, "D": -5, "E": -5}
+def solve(low_BD):
+    # the flow network; low_BD is the lower bound on arc (B,D)
+    arcs = {("A","B"): (0, None, 0), ("A","C"): (0, 6, 0), ("A","D"): (0, 3, 2.5),
+            ("B","D"): (low_BD, None, 3.7), ("C","D"): (0, None, 0.5),
+            ("in","A"): (0, 12, 5), ("C","out"): (0, 4, -6), ("D","out"): (8, 8, 0)}
     prob = pulp.LpProblem("flow", pulp.LpMinimize)
-    f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", l, u) for a, (l, u, c) in arcs.items()}
+    f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", l, u) for a, (l, u, c) in arcs.items()}
     prob += pulp.lpSum(arcs[a][2] * f[a] for a in arcs)
-    for v in b:
+    for v in "ABCD":
         prob += (pulp.lpSum(f[a] for a in arcs if a[0] == v)
-                 - pulp.lpSum(f[a] for a in arcs if a[1] == v)) == b[v]
+                 - pulp.lpSum(f[a] for a in arcs if a[1] == v)) == 0
     prob.solve(pulp.HiGHS(msg=False, threads=1))
-    return pulp.value(prob.objective), f[("B","E")].value()
+    return pulp.value(prob.objective), f[("B","D")].value()
 
-for low in [1, 0]:
-    z, fBE = solve(low)
-    print(f"lower bound on (B,E) = {low}:  cost {z:g},  f_BE = {fBE:g}")`},
+for low in [4, 0]:
+    z, fBD = solve(low)
+    print(f"lower bound on (B,D) = {low}:  cost {z:.4g},  f_BD = {fBD:g}")`},
+
 
 /* ------------------------------------------------------------ m7-code-tu ---- */
 'tu-check': {
   title:'Testing total unimodularity',
   what:'Computes the determinant of every square submatrix of the incidence matrix, then solves the LP and tests every flow for integrality.',
   try:'Change one entry of the matrix to $2$. Predict which determinants appear.',
-  out:"determinants found: [-1, 0, 1]  TU: True\nflows: [5.0, 1.0, 3.0, 1.0, 5.0, 3.0, 1.0]  all integral: True",
+  out:"determinants found: [-1, 0, 1]  TU: True\nflows: [4.0, 6.0, 0.0, 4.0, 4.0]  all integral: True",
   py:`import itertools
 import numpy as np, pulp
 
-nodes = "ABCDE"
-arcs = [("A","C"), ("A","D"), ("B","C"), ("B","E"), ("C","D"), ("C","E"), ("D","E")]
+nodes = "ABCD"
+arcs = [("A","B"), ("A","C"), ("A","D"), ("B","D"), ("C","D")]
 N = np.array([[(a[0] == v) - (a[1] == v) for a in arcs] for v in nodes])
 
 # the determinant of every square submatrix
@@ -119,15 +124,15 @@ for k in range(1, len(nodes) + 1):
         for C in itertools.combinations(range(len(arcs)), k):
             dets.add(round(np.linalg.det(N[np.ix_(R, C)])))
 print("determinants found:", sorted(dets), " TU:", dets <= {-1, 0, 1})
-
-# the LP over this matrix: integral data, so an integral corner
-cost, b = [2, 5, 1, 7, 2, 2, 2], [6, 4, 0, -5, -5]
-low, cap = [0, 0, 0, 1, 0, 0, 0], [None, 4, None, None, 5, 3, None]
+# the LP over this matrix: integral bounds, so an integral corner
+cost, low, cap = [5, -1, 7.5, 3.7, 6.5], [0, 0, 0, 4, 0], [None, 6, 3, None, None]
+b_lo, b_hi = [0, 0, -4, -8], [12, 0, 0, -8]
 prob = pulp.LpProblem("tu", pulp.LpMinimize)
 f = [pulp.LpVariable(f"f{k}", low[k], cap[k]) for k in range(len(arcs))]
 prob += pulp.lpSum(c * x for c, x in zip(cost, f))
-for row, bi in zip(N.tolist(), b):
-    prob += pulp.lpSum(e * x for e, x in zip(row, f)) == bi
+for row, lo, hi in zip(N.tolist(), b_lo, b_hi):
+    prob += pulp.lpSum(e * x for e, x in zip(row, f)) >= lo
+    prob += pulp.lpSum(e * x for e, x in zip(row, f)) <= hi
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print("flows:", [x.value() for x in f], " all integral:", all(x.value() == round(x.value()) for x in f))`},
 
@@ -156,213 +161,222 @@ print(f"binary: x1 = {x1:g}  x2 = {x2:g}  cost = {z:g}")`},
 
 'tu-data': {
   title:'Fractional data',
-  what:'Solves the running network with $u_{CE}=3$ and with $u_{CE}=3.5$. The matrix is the same; only the data change.',
-  try:'Try $u_{CE}=2.5$. Predict which flows become fractional.',
-  out:"u_CE = 3: cost 43\n  AC=5 AD=1 BC=3 BE=1 CD=5 CE=3 DE=1\nu_CE = 3.5: cost 41.5\n  AC=5.5 AD=0.5 BC=3 BE=1 CD=5 CE=3.5 DE=0.5",
+  what:'Solves the flow network with $\\ell_{BD}=4$ and with $\\ell_{BD}=4.5$. The matrix is the same. Only the data change.',
+  try:'Try $\\ell_{BD}=5.5$. Predict which flows become fractional.',
+  out:"lower bound on (B,D) = 4: cost 54.8\n  AB=4 AC=6 AD=0 BD=4 CD=4\nlower bound on (B,D) = 4.5: cost 55.9\n  AB=4.5 AC=6 AD=0 BD=4.5 CD=3.5",
   py:`import pulp
 
-def solve(u_CE):
-    # the running network with capacity u_CE on arc (C,E)
-    arcs = {("A","C"): (0, None, 2), ("A","D"): (0, 4, 5), ("B","C"): (0, None, 1),
-            ("B","E"): (1, None, 7), ("C","D"): (0, 5, 2), ("C","E"): (0, u_CE, 2),
-            ("D","E"): (0, None, 2)}
-    b = {"A": 6, "B": 4, "C": 0, "D": -5, "E": -5}
+def solve(low_BD):
+    # the flow network with lower bound low_BD on arc (B,D)
+    arcs = {("A","B"): (0, None, 0), ("A","C"): (0, 6, 0), ("A","D"): (0, 3, 2.5),
+            ("B","D"): (low_BD, None, 3.7), ("C","D"): (0, None, 0.5),
+            ("in","A"): (0, 12, 5), ("C","out"): (0, 4, -6), ("D","out"): (8, 8, 0)}
     prob = pulp.LpProblem("flow", pulp.LpMinimize)
-    f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", l, u) for a, (l, u, c) in arcs.items()}
+    f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", l, u) for a, (l, u, c) in arcs.items()}
     prob += pulp.lpSum(arcs[a][2] * f[a] for a in arcs)
-    for v in b:
+    for v in "ABCD":
         prob += (pulp.lpSum(f[a] for a in arcs if a[0] == v)
-                 - pulp.lpSum(f[a] for a in arcs if a[1] == v)) == b[v]
+                 - pulp.lpSum(f[a] for a in arcs if a[1] == v)) == 0
     prob.solve(pulp.HiGHS(msg=False, threads=1))
-    return " ".join(f"{i}{j}={f[(i, j)].value():g}" for (i, j) in arcs), pulp.value(prob.objective)
+    return " ".join(f"{i}{j}={f[(i, j)].value():g}" for (i, j) in arcs if len(i + j) == 2), pulp.value(prob.objective)
 
-for u in [3, 3.5]:
-    flows, z = solve(u)
-    print(f"u_CE = {u}: cost {z:g}\\n  {flows}")`},
+for low in [4, 4.5]:
+    flows, z = solve(low)
+    print(f"lower bound on (B,D) = {low}: cost {z:.4g}\\n  {flows}")`},
+
 
 /* ------------------------------------------------------------ m7-code-transport ---- */
 'tp-plan': {
   title:'A transportation plan',
-  what:'States the balanced two-by-three problem with supply and demand rows and prints the optimal plan.',
-  try:'Raise $c_{B3}$ from $7$ to $9$. Predict whether the plan changes.',
-  out:"A 4 0 3\nB 0 3 2\ncost: 63.0",
+  what:'States the three-by-three problem with seven links, supply rows $\\le s_i$ and demand rows $=d_j$. It prints what each gateway sends and keeps.',
+  try:'Raise $c_{BE}$ from $2$ to $3$. Predict whether the cost changes.',
+  out:"A sends 5, keeps 0\nB sends 1, keeps 2\nC sends 3, keeps 0\ncost: 22.0",
   py:`import pulp
 
-src, dst = ["A", "B"], ["1", "2", "3"]
-s = {"A": 7, "B": 5}                        # supply of each warehouse
-d = {"1": 4, "2": 3, "3": 5}                # demand of each site
-c = {("A","1"): 4, ("A","2"): 6, ("A","3"): 8,
-     ("B","1"): 5, ("B","2"): 3, ("B","3"): 7}
+src, dst = "ABC", "DEF"
+s = {"A": 5, "B": 3, "C": 3}                # spare capacity of each gateway
+d = {"D": 3, "E": 3, "F": 3}                # demand of each cell
+c = {("A","D"): 3, ("A","E"): 1, ("B","D"): 4, ("B","E"): 2,
+     ("B","F"): 4, ("C","E"): 3, ("C","F"): 3}   # no link A-F, no link C-D
 
 prob = pulp.LpProblem("transportation", pulp.LpMinimize)
 x = {k: pulp.LpVariable(f"x_{k[0]}{k[1]}", lowBound=0) for k in c}
 prob += pulp.lpSum(c[k] * x[k] for k in c)
 for i in src:
-    prob += pulp.lpSum(x[(i, j)] for j in dst) <= s[i]     # supply row
+    prob += pulp.lpSum(x[k] for k in c if k[0] == i) <= s[i]   # supply row
 for j in dst:
-    prob += pulp.lpSum(x[(i, j)] for i in src) == d[j]     # demand row
+    prob += pulp.lpSum(x[k] for k in c if k[1] == j) == d[j]   # demand row
 
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 for i in src:
-    print(i, " ".join(f"{x[(i, j)].value():g}" for j in dst))
+    sent = sum(x[k].value() for k in c if k[0] == i)
+    print(f"{i} sends {sent:g}, keeps {s[i] - sent:g}")
 print("cost:", pulp.value(prob.objective))`},
 
 'tp-assign': {
   title:'An assignment as an LP',
-  what:'Solves the assignment with $0\\le x_{ij}\\le1$ and no integer variables, then prints every value the variables take.',
-  try:'Lower $c_{C2}$ from $5$ to $3$. Predict the new assignment.',
-  out:"values taken: [0.0, 1.0]\nassignment: A->2 B->1 C->3\ncost: 15.0",
+  what:'Solves the assignment of four transmitters with $0\\le x_{ij}\\le1$ and no integer variables, then prints every value the variables take.',
+  try:'Lower $c_{C4}$ from $15$ to $14$. Predict the new cost.',
+  out:"variables: 12\nvalues taken: [0.0, 1.0]\ncost: 43.0",
   py:`import pulp
 
-# interference cost; A may not use channel 3, so that pair has no variable
-c = {("A","1"): 6, ("A","2"): 4,
-     ("B","1"): 5, ("B","2"): 9, ("B","3"): 7,
-     ("C","1"): 8, ("C","2"): 5, ("C","3"): 6}
+# interference cost; a missing pair is not allowed and has no variable
+c = {("A","2"): 9, ("A","3"): 7, ("A","4"): 13, ("B","1"): 16, ("B","2"): 13, ("B","3"): 8,
+     ("C","1"): 10, ("C","3"): 6, ("C","4"): 15, ("D","1"): 11, ("D","3"): 13, ("D","4"): 17}
 
 prob = pulp.LpProblem("assignment", pulp.LpMinimize)
 # 0 <= x <= 1, continuous: the LP relaxation of the binary model
 x = {k: pulp.LpVariable(f"x_{k[0]}{k[1]}", 0, 1) for k in c}
 prob += pulp.lpSum(c[k] * x[k] for k in c)
-for i in "ABC":
+for i in "ABCD":
     prob += pulp.lpSum(x[k] for k in c if k[0] == i) == 1   # one channel each
-for j in "123":
+for j in "1234":
     prob += pulp.lpSum(x[k] for k in c if k[1] == j) == 1   # one transmitter each
 
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-print("values taken:", sorted({abs(x[k].value()) for k in c}))
-print("assignment:", " ".join(f"{i}->{j}" for (i, j) in c if x[(i, j)].value() > 0.5))
+print("variables:", len(c))
+print("values taken:", sorted({round(abs(x[k].value()), 9) for k in c}))
 print("cost:", pulp.value(prob.objective))`},
 
-'tp-lab': {
-  title:'Spare supply',
-  what:'Solves the three-by-three problem of the laboratory, where supply exceeds demand, and prints the supply each source leaves unused.',
-  try:'Cut the supply of $B$ from $6$ to $4$. Predict who serves site $2$.',
-  out:"A 5 0 0   unused 3\nB 1 5 0   unused 0\nC 0 0 4   unused 1\ncost: 60.0",
+'tp-ship': {
+  title:'A transshipment network',
+  what:'Solves the network of eight nodes with a balance row at every node, routers included, and a capacity on every arc.',
+  try:'Cut the capacity of $(A,D)$ from $20$ to $15$. Predict whether the cost rises.',
+  out:"through router D: 30.0\ncost: 325.0",
   py:`import pulp
 
-src, dst = "ABC", "123"
-s = {"A": 8, "B": 6, "C": 5}                 # total supply 19
-d = {"1": 6, "2": 5, "3": 4}                 # total demand 15
-c = {("A","1"): 5, ("A","2"): 7, ("A","3"): 6, ("B","1"): 4, ("B","2"): 3,
-     ("B","3"): 8, ("C","1"): 9, ("C","2"): 6, ("C","3"): 4}
+# arc: (capacity, unit cost)
+arcs = {("A","B"): (5, 1), ("A","D"): (20, 3), ("A","F"): (25, 6), ("B","D"): (10, 2),
+        ("B","E"): (15, 3), ("C","E"): (10, 2), ("C","H"): (25, 5), ("D","F"): (15, 2),
+        ("D","G"): (20, 3), ("E","G"): (15, 2), ("E","H"): (20, 3), ("G","F"): (20, 1)}
+b = {"A": 20, "B": 25, "C": 15, "D": 0, "E": 0, "F": -10, "G": -20, "H": -30}
 
-prob = pulp.LpProblem("transportation", pulp.LpMinimize)
-x = {k: pulp.LpVariable(f"x_{k[0]}{k[1]}", lowBound=0) for k in c}
-prob += pulp.lpSum(c[k] * x[k] for k in c)
-for i in src:
-    prob += pulp.lpSum(x[(i, j)] for j in dst) <= s[i]
-for j in dst:
-    prob += pulp.lpSum(x[(i, j)] for i in src) == d[j]
+prob = pulp.LpProblem("transshipment", pulp.LpMinimize)
+f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", 0, arcs[a][0]) for a in arcs}
+prob += pulp.lpSum(arcs[a][1] * f[a] for a in arcs)
+for v in b:
+    prob += (pulp.lpSum(f[a] for a in arcs if a[0] == v)
+             - pulp.lpSum(f[a] for a in arcs if a[1] == v)) == b[v]   # balance
 
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-for i in src:
-    sent = sum(x[(i, j)].value() for j in dst)
-    print(i, " ".join(f"{x[(i, j)].value():g}" for j in dst), f"  unused {s[i] - sent:g}")
+print("through router D:", sum(f[a].value() for a in arcs if a[1] == "D"))
 print("cost:", pulp.value(prob.objective))`},
+
 
 /* ------------------------------------------------------------ m7-code-classic ---- */
 'cl-sp': {
   title:'The shortest route as a flow',
-  what:'Sends one unit from $A$ to $F$ on a directed network of six nodes. The arcs that carry it are the route.',
-  try:'Change the delay of $(D,F)$ to $9$. Predict the new route and its length.',
-  out:"arcs with flow 1: AB BC CD DF\nflows are 0 or 1: True\nlength: 13.0",
+  what:'Sends one unit from node $1$ to node $25$ across the grid. The arcs that carry it are the route.',
+  try:'Change the delay of link $\\{4,9\\}$ from $8$ to $12$. Predict the new length.',
+  out:"route: 1-2-3-4-9-10-15-20-25\nlength: 31.0",
   py:`import pulp
 
-# a directed network of six nodes, delays in ms
-w = {("A","B"): 3, ("A","C"): 6, ("B","C"): 2, ("B","D"): 7, ("C","D"): 3,
-     ("C","E"): 8, ("D","E"): 4, ("D","F"): 5, ("E","F"): 3}
-b = {"A": 1, "B": 0, "C": 0, "D": 0, "E": 0, "F": -1}   # one unit from A to F
+# the 5 x 5 grid: H[r][c] joins k and k+1, V[c][r] joins k and k+5 (delays in ms)
+H = [[2,5,3,6], [1,7,9,1], [9,3,6,3], [5,6,9,6], [9,9,7,4]]
+V = [[6,8,9,9], [4,9,7,8], [7,4,6,8], [8,6,8,5], [5,3,4,5]]
+w = {(5*r + c + 1, 5*r + c + 2): H[r][c] for r in range(5) for c in range(4)}
+w |= {(5*r + c + 1, 5*r + c + 6): V[c][r] for c in range(5) for r in range(4)}
+w |= {(j, i): v for (i, j), v in w.items()}              # each link is two arcs
 
 prob = pulp.LpProblem("shortest_route", pulp.LpMinimize)
-f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", lowBound=0) for a in w}
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", lowBound=0) for a in w}
 prob += pulp.lpSum(w[a] * f[a] for a in w)
-for v in b:
+for v in range(1, 26):
+    b = 1 if v == 1 else -1 if v == 25 else 0              # one unit from 1 to 25
     prob += (pulp.lpSum(f[a] for a in w if a[0] == v)
-             - pulp.lpSum(f[a] for a in w if a[1] == v)) == b[v]
+             - pulp.lpSum(f[a] for a in w if a[1] == v)) == b
 
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-print("arcs with flow 1:", " ".join(i + j for (i, j) in w if f[(i, j)].value() > 0.5))
-print("flows are 0 or 1:", all(f[a].value() in (0, 1) for a in w))
+used = {a[0]: a[1] for a in w if f[a].value() > 0.5}        # next node on the route
+route = [1]
+while route[-1] != 25:
+    route.append(used[route[-1]])
+print("route:", "-".join(map(str, route)))
 print("length:", pulp.value(prob.objective))`},
 
 'cl-mf': {
   title:'The maximum flow with a value variable',
-  what:'Maximizes $F$ with $b_s=F$ and $b_t=-F$, then compares it with the capacity of one cut.',
-  try:'Raise $u_{bt}$ from $4$ to $6$. Predict the new maximum flow.',
-  out:"status: Optimal\nmax flow F: 12.0\ncut {s,a,b}: 12",
+  what:'Maximizes $F$ with $b_1=F$ and $b_{25}=-F$, then compares it with the capacity of the cut $X=\\{1\\}$.',
+  try:'Raise the capacity of link $\\{1,6\\}$ from $3$ to $5$. Predict the new maximum flow.',
+  out:"status: Optimal\nmax flow F: 9.0\ncut X = {1}: 9",
   py:`import pulp
 
-u = {("s","a"): 6, ("s","b"): 8, ("a","b"): 3, ("a","c"): 5,
-     ("b","c"): 3, ("b","t"): 4, ("c","t"): 9}
+# the grid with link capacities in Gb/s
+H = [[6,7,2,2], [9,1,7,2], [9,1,4,7], [1,3,7,9], [9,3,2,4]]
+V = [[3,4,7,9], [1,2,2,5], [9,7,1,3], [6,4,1,2], [1,2,4,5]]
+u = {(5*r + c + 1, 5*r + c + 2): H[r][c] for r in range(5) for c in range(4)}
+u |= {(5*r + c + 1, 5*r + c + 6): V[c][r] for c in range(5) for r in range(4)}
+u |= {(j, i): v for (i, j), v in u.items()}              # each link is two arcs
 
 prob = pulp.LpProblem("max_flow", pulp.LpMaximize)
-F = pulp.LpVariable("F", lowBound=0)                        # the flow value
-f = {a: pulp.LpVariable(f"f_{a[0]}{a[1]}", 0, u[a]) for a in u}
+F = pulp.LpVariable("F", lowBound=0)                      # the flow value
+f = {a: pulp.LpVariable(f"f_{a[0]}_{a[1]}", 0, u[a]) for a in u}
 prob += F
-for v in "sabct":
+for v in range(1, 26):
     net = (pulp.lpSum(f[a] for a in u if a[0] == v)
-           - pulp.lpSum(f[a] for a in u if a[1] == v))      # out minus in
-    prob += net == (F if v == "s" else -F if v == "t" else 0)
+           - pulp.lpSum(f[a] for a in u if a[1] == v))    # out minus in
+    prob += net == (F if v == 1 else -F if v == 25 else 0)
 
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print("status:", pulp.LpStatus[prob.status])
 print("max flow F:", F.value())
-# a cut bounds every flow: X = {s, a, b}
-print("cut {s,a,b}:", sum(u[a] for a in u if a[0] in "sab" and a[1] not in "sab"))`},
+print("cut X = {1}:", u[(1, 2)] + u[(1, 6)])              # arcs out of node 1`},
 
 'cl-cut': {
   title:'The minimum cut, binary and relaxed',
   what:'Solves the minimum-cut program with binary variables and again with $0\\le x,y\\le1$.',
-  try:'Drop the row $y_t=0$. Predict what the solver returns.',
-  out:"Binary     min cut 11  s side: sab\nContinuous min cut 11  s side: sab",
+  try:'Drop the row $y_{25}=0$. Predict what the solver returns.',
+  out:"Binary     min cut 9\nContinuous min cut 9",
   py:`import pulp
 
-u = {("s","a"): 8, ("s","b"): 5, ("a","c"): 4, ("a","d"): 3,
-     ("b","d"): 4, ("d","c"): 2, ("c","t"): 5, ("d","t"): 8}
+H = [[6,7,2,2], [9,1,7,2], [9,1,4,7], [1,3,7,9], [9,3,2,4]]
+V = [[3,4,7,9], [1,2,2,5], [9,7,1,3], [6,4,1,2], [1,2,4,5]]
+u = {(5*r + c + 1, 5*r + c + 2): H[r][c] for r in range(5) for c in range(4)}
+u |= {(5*r + c + 1, 5*r + c + 6): V[c][r] for c in range(5) for r in range(4)}
+u |= {(j, i): v for (i, j), v in u.items()}              # each link is two arcs
 
 def solve(cat):
     prob = pulp.LpProblem("min_cut", pulp.LpMinimize)
-    y = {v: pulp.LpVariable(f"y_{v}", 0, 1, cat=cat) for v in "sabcdt"}   # 1: s side
-    x = {a: pulp.LpVariable(f"x_{a[0]}{a[1]}", 0, 1, cat=cat) for a in u}  # 1: cut arc
+    y = {v: pulp.LpVariable(f"y_{v}", 0, 1, cat=cat) for v in range(1, 26)}   # 1: side of node 1
+    x = {a: pulp.LpVariable(f"x_{a[0]}_{a[1]}", 0, 1, cat=cat) for a in u}   # 1: cut arc
     prob += pulp.lpSum(u[a] * x[a] for a in u)
     for (i, j) in u:
         prob += x[(i, j)] >= y[i] - y[j]
-    prob += y["s"] == 1
-    prob += y["t"] == 0
+    prob += y[1] == 1
+    prob += y[25] == 0
     prob.solve(pulp.HiGHS(msg=False, threads=1))
-    side = "".join(v for v in "sabcdt" if y[v].value() > 0.5)
-    return pulp.value(prob.objective), side
+    return pulp.value(prob.objective)
 
 for cat in ["Binary", "Continuous"]:
-    z, side = solve(cat)
-    print(f"{cat:10s} min cut {z:g}  s side: {side}")`},
+    print(f"{cat:10s} min cut {solve(cat):g}")`},
 
 'cl-mst': {
   title:'The spanning tree with order numbers',
-  what:'Picks one parent arc for each node but the root, and uses order numbers to forbid a cycle.',
+  what:'Picks one parent arc for each node but the root, node $1$, and uses order numbers to forbid a cycle.',
   try:'Remove the order-number rows. Predict what goes wrong.',
-  out:"parent arcs: AC BD CB DE EG GF\nweight: 17.0",
+  out:"parent arcs: 24\nweight: 63.0",
   py:`import pulp
 
-E = {("A","B"): 4, ("A","C"): 2, ("B","C"): 1, ("B","D"): 5, ("C","D"): 8,
-     ("C","F"): 10, ("D","E"): 2, ("D","F"): 6, ("E","G"): 4, ("F","G"): 3}
-V, r = "ABCDEFG", "A"
-n = len(V)
-w = E | {(j, i): c for (i, j), c in E.items()}             # both directions
+H = [[6,7,2,2], [9,1,7,2], [9,1,4,7], [1,3,7,9], [9,3,2,4]]
+V = [[3,4,7,9], [1,2,2,5], [9,7,1,3], [6,4,1,2], [1,2,4,5]]
+w = {(5*r + c + 1, 5*r + c + 2): H[r][c] for r in range(5) for c in range(4)}
+w |= {(5*r + c + 1, 5*r + c + 6): V[c][r] for c in range(5) for r in range(4)}
+w |= {(j, i): v for (i, j), v in w.items()}              # both directions
+n, r = 25, 1                                              # nodes, root
 
 prob = pulp.LpProblem("mst_mtz", pulp.LpMinimize)
-x = {a: pulp.LpVariable(f"x_{a[0]}{a[1]}", cat="Binary") for a in w}
-o = {v: pulp.LpVariable(f"o_{v}", 2, n) for v in V if v != r}   # order numbers
+x = {a: pulp.LpVariable(f"x_{a[0]}_{a[1]}", cat="Binary") for a in w}
+o = {v: pulp.LpVariable(f"o_{v}", 2, n) for v in range(2, n + 1)}   # order numbers
 prob += pulp.lpSum(w[a] * x[a] for a in w)
-for v in V:
+for v in range(1, n + 1):
     into = pulp.lpSum(x[a] for a in w if a[1] == v)
-    prob += into == (0 if v == r else 1)                     # one parent each
+    prob += into == (0 if v == r else 1)                  # one parent each
 for (i, j) in w:
     if i != r and j != r:
-        prob += o[i] - o[j] + n * x[(i, j)] <= n - 1          # no cycle
+        prob += o[i] - o[j] + n * x[(i, j)] <= n - 1      # no cycle
 
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-print("parent arcs:", " ".join(i + j for (i, j) in sorted(w) if x[(i, j)].value() > 0.5))
+print("parent arcs:", sum(round(x[a].value()) for a in w))
 print("weight:", pulp.value(prob.objective))`}
 
 };

@@ -85,10 +85,10 @@ CONTENT.SECTIONS = {
   ],
   M7: [
     { n:'7.0', title:'Opening', ids:['m7-open'] },
-    { n:'7.1', title:'Network flow linear programs', ids:['m7-mcf','m7-balance','m7-bounds','m7-incidence','m7-ex-lp','m7-ex-lp-b','m7-code-flowlp'] },
+    { n:'7.1', title:'Network flow linear programs', ids:['m7-mcf','m7-balance','m7-bounds','m7-incidence','m7-ex-lp','m7-ex-lp-b','m7-ex-lp-c','m7-code-flowlp'] },
     { n:'7.2', title:'Total unimodularity', ids:['m7-tu','m7-tu-net','m7-integral','m7-side','m7-ex-tu','m7-code-tu'] },
     { n:'7.3', title:'Transportation, assignment and transshipment', ids:['m7-transport','m7-ex-transport','m7-ex-transport-b','m7-assign','m7-ex-assign','m7-transship','m7-ex-transship','m7-lab-transport','m7-code-transport'] },
-    { n:'7.4', title:'Network problems as linear programs', ids:['m7-sp-lp','m7-mf-lp','m7-ex-mf','m7-cut-lp','m7-mst-milp','m7-code-classic'] },
+    { n:'7.4', title:'Network problems as linear programs', ids:['m7-sp-lp','m7-ex-sp','m7-mf-lp','m7-ex-mf','m7-cut-lp','m7-mst-milp','m7-code-classic'] },
     { n:'7.5', title:'Summary', ids:['m7-quick','m7-synth'] }
   ],
   M8: [
@@ -154,10 +154,10 @@ CONTENT.BOOK = (function(){
      as flow programs, and networks with side constraints. It does not treat
      the spanning tree as an integer program (that scene carries no anchor).
      Looked up in the book, chapter by name. */
-  const m7 = ['m7-mcf','m7-balance','m7-bounds','m7-incidence','m7-ex-lp','m7-ex-lp-b',
+  const m7 = ['m7-mcf','m7-balance','m7-bounds','m7-incidence','m7-ex-lp','m7-ex-lp-b','m7-ex-lp-c',
     'm7-tu','m7-tu-net','m7-integral','m7-side','m7-ex-tu',
     'm7-transport','m7-ex-transport','m7-ex-transport-b','m7-assign','m7-ex-assign','m7-transship','m7-ex-transship',
-    'm7-sp-lp','m7-mf-lp','m7-ex-mf','m7-cut-lp'];
+    'm7-sp-lp','m7-ex-sp','m7-mf-lp','m7-ex-mf','m7-cut-lp'];
   const out = {};
   m7.forEach(id => { out[id] = '10'; });
   m5a.forEach(id => { out[id] = '12'; });

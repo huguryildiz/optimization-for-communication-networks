@@ -3,13 +3,12 @@
 
    A network problem written as a linear program: one flow variable on each
    arc, a balance equation at each node, bounds and a unit cost on each arc.
-   The running network R5 (two gateways A and B, a hub C, two cells D and E)
-   carries sections 7.1 and 7.2 and is the transshipment example of 7.3.
-   Section 7.3 adds a transportation problem (T23) and an assignment (A33);
-   section 7.4 writes the problems of Module 6 as linear programs on the
-   graphs of Module 6 (NET6), and links back to the scenes that ran the
-   algorithms instead of repeating them. All data lives in NET7
-   (build/src/77_labs_m7.js).
+   Section 7.1 runs on the flow network F4 (four nodes, five arcs and three
+   arcs with one end outside the network), which section 7.2 also solves.
+   Section 7.3 uses a transportation problem (TP3), an assignment (A44) and
+   a transshipment network (TS8). Section 7.4 writes the shortest route, the
+   maximum flow, the minimum cut and the spanning tree as programs on one
+   5 by 5 grid (GRID). All data lives in NET7 (build/src/77_labs_m7.js).
 
    Every teaching scene is a slide (DESIGN.md): one figure on the left, two
    to four cards on the right, one prediction card headed Given. Every number
@@ -22,64 +21,60 @@
    cut role.
    ========================================================================== */
 (function(){
-const P = PLOT, NET = window.NET7, D = NET.DATA, R5 = D.R5, T23 = D.T23, A33 = D.A33;
-const G6 = window.NET6.DATA, W6 = G6.W6, N6 = G6.N6, G7 = G6.G7, X4 = G6.X4;
+const P = PLOT, NET = window.NET7, D = NET.DATA, F4 = D.F4, TP3 = D.TP3, A44 = D.A44, TS8 = D.TS8, GR = D.GRID;
 const nodesOf = G => Object.keys(G.nodes);
 
-/* a link to the scene where an algorithm was run */
-const go = (id, txt) => `<button type="button" class="m7-go" data-act="goto" data-id="${id}">${txt}</button>`;
-
 /* ---- the machine-readable side of a scene: verify/verify_m7.py ---------- */
-const MCF = (G, ans, text, label) => ({label:label || 'min-cost flow', model:{kind:'mcf', nodes:nodesOf(G), arcs:G.arcs, b:G.b}, ans, text:text || {}});
+/* F4 as a min-cost flow: its outside arcs join one outside node O */
+const F4O = arcs => ({nodes:nodesOf(F4).concat('O'), arcs:arcs.concat(F4.ext.map(e => e[1] === 'in' ? ['O', e[0], e[2], e[3], e[4]] : [e[0], 'O', e[2], e[3], e[4]])),
+  b:{A:0, B:0, C:0, D:0, O:0}});
+/* the lower bound of (B,D) raised to 4.5 */
+const F4H = F4.arcs.map(a => a[0] + a[1] === 'BD' ? ['B','D',4.5,null,3.7] : a);
+const MCF = (G, ans, text, label) => ({label:label || 'min-cost flow', model:Object.assign({kind:'mcf'}, G), ans, text:text || {}});
 const TP = (T, ans, text) => ({label:'transportation', model:{kind:'tp', src:T.src, dst:T.dst, s:T.s, d:T.d, c:T.c, srel:'<='}, ans, text:text || {}});
 const ASG = (A, ans, text) => ({label:'assignment', model:{kind:'asg', src:A.src, dst:A.dst, c:A.c}, ans, text:text || {}});
-const SP = (G, s, t, ans, text) => ({label:'shortest route', model:{kind:'sp', nodes:nodesOf(G), arcs:G.arcs, s, t, directed:true}, ans, text:text || {}});
-const FLOW = (G, ans, text) => ({label:'maximum flow', model:{kind:'flow', nodes:nodesOf(G), arcs:G.arcs, s:'s', t:'t'}, ans, text:text || {}});
-const MST = (G, ans, text) => ({label:'spanning tree', model:{kind:'mst', nodes:nodesOf(G), arcs:G.edges}, ans, text:text || {}});
-
-/* the R5 flow with the capacity of (C,E) cut to 3.5: non-integral data */
-const R5H = Object.assign({}, R5, {arcs:R5.arcs.map(a => a[0] + a[1] === 'CE' ? ['C','E',0,3.5,2] : a)});
-const F5H = {AC:5.5, AD:0.5, BC:3, BE:1, CD:5, CE:3.5, DE:0.5};
+/* the grid: the shortest route on W1, and the maximum flow on W2 written as a
+   circulation (a return arc from 25 to 1 of cost -1, so z* = -F*) */
+const SPG = ans => ({label:'shortest route on the grid', model:{kind:'sp', nodes:nodesOf(GR), arcs:GR.W1, s:'1', t:'25', directed:false}, ans, text:{}});
+const MFG = () => ({label:'maximum flow on the grid as a circulation', model:{kind:'mcf', nodes:nodesOf(GR),
+  arcs:GR.W2.map(e => [e[0], e[1], 0, e[2], 0]).concat(GR.W2.map(e => [e[1], e[0], 0, e[2], 0]), [['25', '1', 0, null, -1]]),
+  b:Object.fromEntries(nodesOf(GR).map(v => [v, 0]))}, ans:{z:-GR.value}, text:{z:false}});
 
 /* ---- tables --------------------------------------------------------------- */
-/* a transportation table: costs in the cells, supplies at the right, demands
-   below; with a plan x, the amount sent is written after the cost */
+/* a transportation table: costs in the cells, a dash where no link exists,
+   supplies at the right, demands below; with a plan x, cost | amount */
 function tpTab(T, x){
-  const n = T.dst.length;
   return `<div class="tab-scroll"><table class="tableau sm"><thead><tr><th></th>${T.dst.map(j => `<th>$${j}$</th>`).join('')}${T.s ? '<th>$s_i$</th>' : ''}</tr></thead><tbody>${
     T.src.map((a, i) => `<tr><th>$${a}$</th>${T.c[i].map((c, j) => `<td>${c == null ? '–' : x ? (x[i][j] ? `$${c}\\;|\\;\\mathbf{${x[i][j]}}$` : `$${c}\\;|\\;0$`) : `$${c}$`}</td>`).join('')}${
       T.s ? `<td class="tab-rhs">$${T.s[i]}$</td>` : ''}</tr>`).join('')
   }${T.d ? `<tr><th>$d_j$</th>${T.d.map(v => `<td>$${v}$</td>`).join('')}<td></td></tr>` : ''}</tbody></table></div>`;
 }
-/* the incidence matrix of R5 with b */
-const incR5 = () => NET.incTable(R5, {zeros:true});
+/* the incidence matrix of the five inner arcs of F4, with the range of b_i
+   that the outside arcs allow */
+const incF4 = () => NET.matTable(nodesOf(F4), F4.arcs.map(NET.arcName), NET.incidence(nodesOf(F4), F4.arcs),
+  {corner:'Node', zeros:true, rel:['\\in','=','\\in','='], b:['[0,12]','0','[-4,0]','-8'], bhead:'$b_i$'});
+/* every allowed assignment of A44 with its cost, cheapest first */
+const ASGROWS = [[[1,2,3,0],43],[[3,1,2,0],43],[[1,2,0,3],44],[[2,1,3,0],46],[[2,1,0,3],47],[[1,0,2,3],48],[[3,1,0,2],49],[[1,0,3,2],53]];
+/* the interference costs of the assignment as a 4 by 4 table, a dash for a pair not allowed */
+const costTab = () => `<div class="tab-scroll"><table class="tableau sm"><thead><tr><th></th>${
+  A44.dst.map(d => `<th>$${d}$</th>`).join('')}</tr></thead><tbody>${A44.c.map((r, i) => `<tr><th>$${A44.src[i]}$</th>${
+  r.map(v => `<td>${v == null ? '$\\text{–}$' : `$${v}$`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const asgTab = () => {
+  /* one allowed assignment as five cells: the channel of A..D and its cost */
+  const cells = ([p, z]) => p.map(j => `<td>$${j + 1}$</td>`).join('') +
+    `<td>$${p.map((j, i) => A44.c[i][j]).join('+')}=${z === 43 ? `\\mathbf{${z}}` : z}$</td>`;
+  const head = '<th>$A$</th><th>$B$</th><th>$C$</th><th>$D$</th><th>Cost</th>';
+  /* the eight rows in two halves side by side, cheapest first down each half */
+  return `<div class="tab-scroll"><table class="tableau sm"><thead><tr>${head}${head}</tr></thead><tbody>${
+    [0,1,2,3].map(r => `<tr>${cells(ASGROWS[r])}${cells(ASGROWS[r + 4])}</tr>`).join('')}</tbody></table></div>`;
+};
+/* the Dijkstra labels of the grid as a 5 by 5 table, the route in bold */
+const distTab = () => `<div class="tab-scroll"><table class="tableau sm"><tbody>${[0,1,2,3,4].map(r => `<tr>${[0,1,2,3,4].map(c => {
+  const k = 5*r + c + 1, d = GR.dist[k - 1], on = GR.route.includes(String(k));
+  return `<td>$${on ? `\\mathbf{${k}{:}\\,${d}}` : `${k}{:}\\,${d}`}$</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
 
-/* a graph of Module 6 with the arcs of a route or a flow marked */
-function figRoute(G, R){
-  const C = P.COL, on = a => R.some((x, i) => i && R[i-1] === a[0] && x === a[1]);
-  return NET.fig(G, {lab:a => on(a) ? `${a[2]},\\ f=1` : String(a[2]),
-    st:a => on(a) ? {color:C.flow, lcolor:C.flow, width:4.4} : {color:C.muted, dash:'7 6'},
-    tags:[{node:R[0], label:'b=1', dx:0, dy:58}, {node:R[R.length-1], label:'b={-1}', dx:0, dy:-42}],
-    aria:'The shortest route carries one unit of flow'});
-}
-function figFlowF(G, f, o = {}){
-  const C = P.COL;
-  return NET.fig(G, {lab:(a, i) => `${f[i]}/${a[2]}`,
-    st:(a, i) => ({color:f[i] > 0 ? C.flow : C.muted, lcolor:f[i] > 0 ? C.flow : C.ink, width:f[i] === a[2] ? 5 : f[i] > 0 ? 3 : 1.8, dash:f[i] ? null : '7 6'}),
-    cut:o.cut, aria:o.aria || 'An optimal flow, each arc reading f/u'});
-}
-/* the final flow of the running network of Module 6, arcs in N6 order */
-const FN6 = [7,4,4,3,4,1,5,6];
-const FX4 = [5,7,0,5,3,4,8];
-const cutN6 = {pts:[[362,14],[362,140],[300,235],[385,330],[385,432]], label:'u(X,\\bar X)=11', at:[372,30], anchor:'start'};
-const cutX4 = {pts:[[388,14],[388,220],[388,432]], label:'u(X,\\bar X)=12', at:[398,30], anchor:'start'};
-/* the minimum spanning tree of the running graph G7 */
-const MSTE = ['AC','BC','BD','DE','EG','FG'];
-function figMST(){
-  const C = P.COL, inT = a => MSTE.includes(a[0] + a[1]);
-  return NET.fig(G7, {lab:a => String(a[2]), st:a => inT(a) ? {color:C.flow, width:5} : {color:C.muted, dash:'7 6'},
-    ring:['A'], tags:[{node:'A', label:'\\text{root}', dx:0, dy:-42}], aria:'The minimum spanning tree found by the integer program'});
-}
+/* ---- the cut drawn on the grid around node 1 ------------------------------ */
+const cutG = {pts:[[182,4],[182,70],[120,103],[6,108]], label:'u(X,\\bar X)=9', at:[192,25], anchor:'start'};
 
 /* ---- the recall deck's sketches (dark-theme tokens, the summary is navy) ---- */
 const GL = {
@@ -108,7 +103,7 @@ const SC = [
     {t:'note', kind:'warn', head:'Result 2', html:'<span style="color:var(--graphite)">With integral supplies, demands and bounds, every corner is integral, so the LP optimum needs no integer variables.</span>'}
     ]}
   ], right:[
-    {t:'fig', svg:()=>figFlowF(N6, FN6, {cut:cutN6, aria:'The minimum cut of a network of six nodes'})}
+    {t:'fig', svg:()=>NET.figTS8('f', {aria:'An optimal flow through a network of eight nodes'})}
   ]}
 ]},
 
@@ -120,16 +115,16 @@ const SC = [
   {t:'eyebrow', text:'Module 7 · Flow programs'},
   {t:'title', text:'The minimum-cost flow problem'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.figR5('c'),
-      caption:'The running network. Gateways $A$ and $B$ send $10$ units to cells $D$ and $E$. Each arc carries its cost per unit.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('c', {aria:'A flow network of four nodes, each arc with its unit cost'}),
+      caption:'An access network. Traffic enters at $A$, and $D$ delivers $8$ units. Each arc carries its cost per unit.'}
   ], right:[
     {t:'note', kind:'def', head:'Flow variable', html:'Each arc $(i,j)$ gets one variable $f_{ij}\\ge0$: the amount it carries. Sending one unit along the arc costs $c_{ij}$.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Objective', tex:'\\min\\ z=\\sum_{(i,j)}c_{ij}\\,f_{ij}', note:'The total cost of all flow. Many network problems are this program with different data.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Arc $(B,E)$ costs $7$ per unit and carries $f_{BE}=2$.<div class="nsep"></div>What does it add to $z$?',
-        ask:{key:'m7-mcf', choices:['$9$','$14$','$49$'], answer:1,
-          why:'$c_{BE}\\,f_{BE}=7\\cdot 2=14$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Arc $(B,D)$ costs $3.7$ per unit and carries $f_{BD}=4$.<div class="nsep"></div>What does it add to $z$?',
+        ask:{key:'m7-mcf', choices:['$7.7$','$14.8$','$37$'], answer:1,
+          why:'$c_{BD}\\,f_{BD}=3.7\\cdot 4=14.8$.'}}]}
   ]}
 ]},
 
@@ -140,17 +135,17 @@ const SC = [
   {t:'eyebrow', text:'Module 7 · Flow programs'},
   {t:'title', text:'Flow balance at a node'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.figR5('plain', {ring:['C'], hi:['AC','BC','CD','CE'], aria:'The hub C with its two arcs in and its two arcs out'}),
-      caption:'Node $C$ has two arcs in and two arcs out. Its supply is $b_C=0$, so what comes in goes out.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('plain', {ring:['D'], hi:['AD','BD','CD'], xhi:['D'], aria:'Node D with three arcs in and one arc out of the network'}),
+      caption:'Three arcs enter $D$. The dashed arc takes $8$ units out of the network at $D$.'}
   ], right:[
     {t:'eq', label:'Balance at node $i$', tex:'\\sum_{j:\\,(i,j)}f_{ij}\\;-\\sum_{k:\\,(k,i)}f_{ki}=b_i',
-      note:'Outflow minus inflow equals the net supply $b_i$.'},
+      note:'Outflow minus inflow, over the arcs inside the network, equals the net supply $b_i$.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Sign of $b_i$', html:'$b_i>0$ at a source, $b_i<0$ at a sink, and $b_i=0$ at a transshipment node. A balanced network has $\\sum_i b_i=0$.'}]},
+      {t:'note', kind:'def', head:'Sign of $b_i$', html:'$b_i>0$ at a source, $b_i<0$ at a sink, and $b_i=0$ at a transshipment node. An arc that brings flow in from outside sets $b_i>0$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Node $D$ is a cell with demand $5$. Arcs $(A,D)$ and $(C,D)$ enter it, arc $(D,E)$ leaves it.<div class="nsep"></div>What is its balance equation?',
-        ask:{key:'m7-balance', choices:['$f_{DE}-f_{AD}-f_{CD}=-5$','$f_{AD}+f_{CD}-f_{DE}=-5$','$f_{DE}-f_{AD}-f_{CD}=5$'], answer:0,
-          why:'Outflow $f_{DE}$ minus inflow $f_{AD}+f_{CD}$ equals $b_D=-5$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Arcs $(A,D)$, $(B,D)$ and $(C,D)$ enter $D$. Exactly $8$ units leave the network at $D$.<div class="nsep"></div>What is its balance equation?',
+        ask:{key:'m7-balance', choices:['$-f_{AD}-f_{BD}-f_{CD}=-8$','$f_{AD}+f_{BD}+f_{CD}=-8$','$-f_{AD}-f_{BD}-f_{CD}=8$'], answer:0,
+          why:'No inner arc leaves $D$, so outflow is $0$. Inflow is $f_{AD}+f_{BD}+f_{CD}$, and $b_D=-8$.'}}]}
   ]}
 ]},
 
@@ -161,81 +156,107 @@ const SC = [
   {t:'eyebrow', text:'Module 7 · Flow programs'},
   {t:'title', text:'Bounds and the arc label'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.figR5('luc', {aria:'The running network, each arc labelled with its lower bound, capacity and cost'}),
-      caption:'Each arc reads $[\\ell,u,c]$: lower bound, capacity and unit cost. Arc $(B,E)$ must carry at least one unit.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('luc', {aria:'The flow network, each arc labelled with its lower bound, capacity and cost'}),
+      caption:'Each arc reads $[\\ell,u,c]$: lower bound, capacity and unit cost. Arc $(B,D)$ must carry at least $4$ units.'}
   ], right:[
     {t:'eq', label:'Bounds on arc $(i,j)$', tex:'\\ell_{ij}\\le f_{ij}\\le u_{ij}'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Defaults', html:'An arc with no label has $\\ell=0$, $u=\\infty$ and $c=0$. A lower bound above zero forces flow onto an arc, for example a link kept alive.'}]},
+      {t:'note', kind:'def', head:'Defaults', html:'A missing value takes $\\ell=0$, $u=\\infty$ or $c=0$. A link of capacity $25$ and cost $6$ reads $[0,25,6]$. A lower bound above zero forces flow onto an arc.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Arc $(C,E)$ has the label $[0,3,2]$.<div class="nsep"></div>Which bound does it give?',
-        ask:{key:'m7-bounds', choices:['$0\\le f_{CE}\\le 3$','$0\\le f_{CE}\\le 2$','$2\\le f_{CE}\\le 3$'], answer:0,
-          why:'The first two numbers are the bounds. The third, $2$, is the cost.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Arc $(A,D)$ has the label $[0,3,2.5]$.<div class="nsep"></div>Which bound does it give?',
+        ask:{key:'m7-bounds', choices:['$0\\le f_{AD}\\le 3$','$0\\le f_{AD}\\le 2.5$','$2.5\\le f_{AD}\\le 3$'], answer:0,
+          why:'The first two numbers are the bounds. The third, $2.5$, is the cost.'}}]}
   ]}
 ]},
 
 { id:'m7-incidence', module:'M7', nav:'The node–arc incidence matrix', title:'The node–arc incidence matrix',
   objective:'Write the balance equations of a network as one matrix.',
   keywords:'node arc incidence matrix plus one minus one column row redundant balance',
-  src:'CH6 s.57, s.61', slide:true, steps:2, blocks:[
+  src:'CH6 s.57, s.60', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 7 · Flow programs'},
   {t:'title', text:'The node–arc incidence matrix'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.figR5('plain', {hi:['CD'], ring:['C','D'], aria:'The arc (C,D) leaves C and enters D'}),
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('plain', {hi:['CD'], ring:['C','D'], aria:'The arc (C,D) leaves C and enters D'}),
       caption:'Arc $(C,D)$ leaves $C$ and enters $D$. Its column has $+1$ in row $C$ and $-1$ in row $D$.'}
   ], right:[
-    {t:'note', kind:'def', head:'Incidence matrix', html:'One row per node, one column per arc. A column holds $+1$ at the tail of its arc, $-1$ at its head, and $0$ elsewhere.'},
-    {t:'body', html:incR5()},
+    {t:'note', kind:'def', head:'Incidence matrix', html:'One row per node, one column per inner arc. A column holds $+1$ at the tail of its arc, $-1$ at its head, and $0$ elsewhere.'},
+    {t:'body', html:incF4()},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'One row too many', html:'Every column adds to $0$, so the rows add to $0$. One balance equation follows from the others, and $\\sum_i b_i=0$ is needed.'}]},
+      {t:'note', kind:'warn', head:'Outside arcs set $b_i$', html:'The arc into $A$ carries $0$ to $12$ units, so $b_A\\in[0,12]$. The arc out of $C$ gives $b_C\\in[-4,0]$, and $D$ has $b_D=-8$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The row of $C$ reads $-1,0,-1,0,1,1,0$.<div class="nsep"></div>Which equation is it?',
-        ask:{key:'m7-incidence', choices:['$f_{CD}+f_{CE}-f_{AC}-f_{BC}=0$','$f_{AC}+f_{BC}+f_{CD}+f_{CE}=0$'], answer:0,
-          why:'The two arcs out of $C$ take $+1$ and the two arcs into $C$ take $-1$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The row of $C$ reads $0,-1,0,0,1$.<div class="nsep"></div>Which quantity does it give?',
+        ask:{key:'m7-incidence', choices:['$f_{CD}-f_{AC}$','$f_{AC}-f_{CD}$'], answer:0,
+          why:'Arc $(C,D)$ leaves $C$ and takes $+1$. Arc $(A,C)$ enters $C$ and takes $-1$.'}}]}
   ]}
 ]},
 
 { id:'m7-ex-lp', module:'M7', nav:'Worked example · writing the flow LP', title:'Worked example: writing the flow LP',
-  objective:'Write the objective and the bounds of the running network.',
-  keywords:'worked example formulate network flow linear program objective bounds running network',
+  objective:'Write the objective and the bounds of the flow network.',
+  keywords:'worked example formulate network flow linear program objective bounds outside arc substitution',
   src:'CH6 s.59–60', slide:true, steps:3, blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
   {t:'title', text:'Worked example: writing the flow LP'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.figR5('luc', {aria:'The labelled running network'}),
-      caption:'The labelled network is the whole model. Each label gives one cost and up to two bounds.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('luc', {aria:'The labelled flow network'}),
+      caption:'The labelled network is the whole model. $f_{\\to A}$ enters at $A$. $f_{C\\to}$ and $f_{D\\to}$ leave at $C$ and $D$.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'The network with its labels $[\\ell,u,c]$ and $b_A=6$, $b_B=4$, $b_C=0$, $b_D=-5$, $b_E=-5$.<div class="nsep"></div>Write the objective and the bounds.',
-      ask:{key:'m7-ex-lp', q:'How many flow variables does the model have?', choices:['$5$','$7$','$10$'], answer:1,
-        why:'One variable per arc, and the network has $7$ arcs.'}},
+    {t:'note', kind:'def', head:'Given', html:'The network with its labels $[\\ell,u,c]$. Entering traffic costs $5$ a unit. Traffic sold at $C$ earns $6$ a unit.<div class="nsep"></div>Write the objective and the bounds.',
+      ask:{key:'m7-ex-lp', q:'How many flow variables does the model need?', choices:['$5$','$8$'], answer:0,
+        why:'One per inner arc. The balance rows give the three outside flows from them.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Method', html:'<ol class="steps"><li>One variable $f_{ij}$ per arc.</li><li>Objective: each cost times its flow.</li><li>Bounds: every label that differs from $[0,\\infty,\\cdot]$.</li></ol>'}]},
+      {t:'eq', label:'Method · cost of every arc', tex:'\\min\\ z=5f_{\\to A}-6f_{C\\to}+2.5f_{AD}+3.7f_{BD}+0.5f_{CD}'}]},
     {t:'reveal', at:2, items:[
-      {t:'eq', label:'Solution · objective', tex:'\\begin{aligned}\\min\\ z={}&2f_{AC}+5f_{AD}+f_{BC}+7f_{BE}\\\\&+2f_{CD}+2f_{CE}+2f_{DE}\\end{aligned}'}]},
+      {t:'eq', label:'Solution · objective in the inner flows', tex:'\\begin{aligned}f_{\\to A}&=f_{AB}+f_{AC}+f_{AD}\\\\f_{C\\to}&=f_{AC}-f_{CD}\\\\z&=5f_{AB}-f_{AC}+7.5f_{AD}+3.7f_{BD}+6.5f_{CD}\\end{aligned}',
+        note:'Balance at $A$ and at $C$ gives the two outside flows. Substitute them and collect each $f_{ij}$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'eq', label:'Solution · bounds', tex:'f_{AD}\\le 4,\\quad f_{BE}\\ge 1,\\quad f_{CD}\\le 5,\\quad f_{CE}\\le 3,\\quad f\\ge 0'}]}
+      {t:'eq', label:'Solution · bounds', tex:'f_{AC}\\le 6,\\quad f_{AD}\\le 3,\\quad f_{BD}\\ge 4,\\quad f\\ge 0'}]}
   ]}
 ]},
 
-{ id:'m7-ex-lp-b', module:'M7', nav:'Worked example · the balance equations', title:'Worked example: the balance equations',
-  objective:'Write one balance equation per node and check them against the matrix.',
-  keywords:'worked example balance equations conservation supply demand check incidence',
+{ id:'m7-ex-lp-b', module:'M7', nav:'Worked example · the balance rows', title:'Worked example: the balance rows',
+  objective:'Write one balance row per node, with the range each outside arc allows.',
+  keywords:'worked example balance rows conservation range outside arc check incidence',
   src:'CH6 s.60', slide:true, steps:3, blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
-  {t:'title', text:'Worked example: the balance equations'},
+  {t:'title', text:'Worked example: the balance rows'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.figR5('plain', {aria:'The running network with the supply of each node'}),
-      caption:'Each node gives one equation: outflow minus inflow equals $b_i$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('luc', {xhi:['A','C','D'], aria:'The flow network with its three outside arcs marked'}),
+      caption:'Each node gives one row: outflow minus inflow over the inner arcs. An outside arc turns its row into a range.'}
   ], right:[
-    {t:'eq', label:'Solution · balance', tex:'\\begin{aligned}A&:\\ f_{AC}+f_{AD}=6\\\\B&:\\ f_{BC}+f_{BE}=4\\\\C&:\\ f_{CD}+f_{CE}-f_{AC}-f_{BC}=0\\\\D&:\\ f_{DE}-f_{AD}-f_{CD}=-5\\\\E&:\\ -f_{BE}-f_{CE}-f_{DE}=-5\\end{aligned}'},
+    {t:'eq', label:'Solution · balance rows', tex:'\\begin{aligned}A&:\\ 0\\le f_{AB}+f_{AC}+f_{AD}\\le 12\\\\B&:\\ f_{BD}-f_{AB}=0\\\\C&:\\ -4\\le f_{CD}-f_{AC}\\le 0\\\\D&:\\ -f_{AD}-f_{BD}-f_{CD}=-8\\end{aligned}'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Check', html:'Add the five equations. Every $f_{ij}$ appears once with $+$ and once with $-$, so the left side is $0$. The right side is $6+4+0-5-5=0$.'}]},
+      {t:'note', kind:'def', head:'Check', html:'Add rows $A$ to $D$. Every inner flow appears once with $+$ and once with $-$. What remains is $f_{\\to A}-f_{C\\to}-8=0$: what enters leaves.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Mixing the sign rule between nodes. Write outflow minus inflow at every node, so a sink always has a negative $b_i$.'}]},
+      {t:'note', kind:'err', head:'Common error', html:'Writing row $C$ as $f_{AC}-f_{CD}\\le 4$ only. The outside arc also has the lower bound $0$, so row $C$ needs both limits.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Given', html:'Gateway $A$ could send up to $6$ units instead of exactly $6$.<div class="nsep"></div>How does row $A$ change?',
-        ask:{key:'m7-ex-lp-b', choices:['$f_{AC}+f_{AD}\\le 6$','$f_{AC}+f_{AD}\\ge 6$'], answer:0,
-          why:'An upper limit on what leaves a source makes its balance row an inequality, $\\le 6$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The arc out of $C$ has the label $[0,4,-6]$.<div class="nsep"></div>Where does it come from in row $C$?',
+        ask:{key:'m7-ex-lp-b', choices:['From $0\\le f_{C\\to}\\le 4$','From the cost $-6$'], answer:0,
+          why:'Balance at $C$ gives $f_{CD}-f_{AC}=-f_{C\\to}$, and $0\\le f_{C\\to}\\le 4$.'}}]}
+  ]}
+]},
+
+{ id:'m7-ex-lp-c', module:'M7', nav:'Worked example · the least-cost flow', title:'Worked example: the least-cost flow',
+  objective:'Solve the flow network by comparing the cost of each route to D.',
+  keywords:'worked example least cost flow route cost per unit 54.8 lower bound sell outside arc',
+  src:'CH6 s.59–60', slide:true, steps:3,
+  checks:[MCF(F4O(F4.arcs), {z:F4.z}, {}, 'the flow network')],
+  blocks:[
+  {t:'eyebrow', text:'Module 7 · Worked example'},
+  {t:'title', text:'Worked example: the least-cost flow'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('f', {aria:'The least-cost flow of the network'}),
+      caption:'The least-cost flow. Thick arcs carry flow, and the dashed arc $(A,D)$ carries none.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Find the least-cost flow of the network.',
+      ask:{key:'m7-ex-lp-c', q:'Which route to $D$ is cheapest per unit?', choices:['$A\\to B\\to D$','$A\\to D$','$A\\to C\\to D$'], answer:2,
+        why:'It costs $5+0+0.5=5.5$, against $8.7$ and $7.5$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Method · cost of one unit, by route', tex:'\\begin{aligned}A\\to B\\to D&:\\ 5+0+3.7=8.7\\\\A\\to D&:\\ 5+2.5=7.5\\\\A\\to C\\to D&:\\ 5+0+0.5=5.5\\\\A\\to C,\\ \\text{sold}&:\\ 5+0-6=-1\\end{aligned}'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Solution', tex:'\\begin{aligned}z^{*}&=4(8.7)+4(5.5)+2(-1)\\\\&=34.8+22-2=54.8\\end{aligned}',
+        note:'The bound $f_{BD}\\ge4$ sends $4$ units via $B$. The other $4$ take the cheapest route, $f_{CD}=4$. Arc $(A,C)$ has room for $2$ more, sold at $C$.'}]},
+    {t:'reveal', at:3, items:[
+      {t:'note', kind:'err', head:'Common error', html:'Reading $-6$ as a gain of $6$ per unit sold. Each unit sold first enters at $A$ for $5$, so it gains only $1$.'}]}
   ]}
 ]},
 
@@ -247,7 +268,7 @@ const SC = [
   {t:'eyebrow', text:'Module 7 · Unimodularity'},
   {t:'title', text:'Total unimodularity'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.figR5('plain', {hi:['AD','CD'], ring:['C','D'], aria:'Rows C and D and arcs (A,D) and (C,D) form a 2 by 2 submatrix'}),
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('plain', {hi:['AD','CD'], ring:['C','D'], aria:'Rows C and D and arcs (A,D) and (C,D) form a 2 by 2 submatrix'}),
       caption:'Rows $C$ and $D$ with columns $(A,D)$ and $(C,D)$ give a $2\\times2$ submatrix of the incidence matrix.'}
   ], right:[
     {t:'note', kind:'def', head:'Totally unimodular', html:'A matrix is totally unimodular (TU) when every square submatrix has determinant $0$, $+1$ or $-1$. Every entry is then $0$, $+1$ or $-1$.'},
@@ -267,7 +288,7 @@ const SC = [
   {t:'eyebrow', text:'Module 7 · Unimodularity'},
   {t:'title', text:'Network matrices are TU'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(T23, {cost:true, aria:'A transportation network: two sources, three sinks'}),
+    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(TP3, {cost:true, aria:'A transportation network: three sources, three sinks, seven links'}),
       caption:'A transportation network. Each arc $x_{ij}$ appears in one supply row and one demand row.'}
   ], right:[
     {t:'note', kind:'def', head:'Incidence matrix', html:'<ol class="steps"><li>A column with one nonzero: expand the determinant along it.</li><li>A column with none: the determinant is $0$.</li><li>Every column with $+1$ and $-1$: the rows add to $0$, so the determinant is $0$.</li></ol>'},
@@ -283,13 +304,13 @@ const SC = [
 { id:'m7-integral', module:'M7', nav:'Integral data, integral corners', title:'Integral data, integral corners',
   objective:'State when a network LP has an integral optimal corner.',
   keywords:'integrality theorem totally unimodular integral data corner simplex integer solution',
-  src:'CH6 s.61, s.70', slide:true, steps:2, checks:[MCF(R5, {z:R5.z, flow:R5.opt}, {flow:false})],
+  src:'CH6 s.61, s.70', slide:true, steps:2, checks:[MCF(F4O(F4.arcs), {z:F4.z}, {}, 'the flow network')],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Unimodularity'},
   {t:'title', text:'Integral data, integral corners'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.figR5('f', {aria:'The optimal flow of the running network'}),
-      caption:'The optimal flow of the running network, of cost $43$. Every amount is a whole number. Thick arcs are at capacity.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('f', {aria:'The least-cost flow of the network'}),
+      caption:'The least-cost flow, of cost $54.8$. Every flow is a whole number, though three costs are not.'}
   ], right:[
     {t:'eq', key:true, result:true, label:'Key result · integrality', tex:'A\\ \\text{TU},\\ \\ \\mathbf b,\\boldsymbol\\ell,\\mathbf u\\ \\text{integral}\\;\\Rightarrow\\;\\text{every corner is integral}',
       note:'The simplex method stops at a corner, so the LP returns whole numbers. The costs need not be integral.'},
@@ -328,23 +349,25 @@ const SC = [
 ]},
 
 { id:'m7-ex-tu', module:'M7', nav:'Worked example · fractional data', title:'Worked example: fractional data',
-  objective:'See a fractional optimum when one capacity is not an integer.',
-  keywords:'worked example fractional capacity non-integral data unimodular optimum half',
-  src:'CH6 s.61', slide:true, steps:3, checks:[MCF(R5H, {z:'41.5', flow:F5H}, {}, 'capacity of (C,E) set to 3.5')],
+  objective:'See a fractional optimum when one bound is not an integer.',
+  keywords:'worked example fractional lower bound non-integral data unimodular optimum half',
+  src:'CH6 s.61', slide:true, steps:3,
+  checks:[MCF(F4O(F4H), {z:F4.half.z}, {}, 'lower bound of (B,D) set to 4.5')],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
   {t:'title', text:'Worked example: fractional data'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.figR5('f', {f:F5H, aria:'The optimal flow when the capacity of (C,E) is 3.5'}),
-      caption:'The same network with $u_{CE}=3.5$. Three arcs now carry half units.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('f', {f:F4.half.opt, x:F4.half.xopt, aria:'The least-cost flow when arc (B,D) must carry at least 4.5'}),
+      caption:'The same network with $\\ell_{BD}=4.5$. Five flows now end in a half.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'The running network with the capacity of $(C,E)$ raised from $3$ to $3.5$.<div class="nsep"></div>Find the optimal flow. Is it integral?',
+    {t:'note', kind:'def', head:'Given', html:'The flow network with the lower bound of $(B,D)$ raised from $4$ to $4.5$.<div class="nsep"></div>Find the least-cost flow. Is it integral?',
       ask:{key:'m7-ex-tu', q:'Is the matrix still TU?', choices:['Yes','No'], answer:0,
-        why:'Only a right side changed. The matrix is the same incidence matrix.'}},
+        why:'Only a bound changed. The matrix is the same incidence matrix.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'The LP fills $(C,E)$: $f_{CE}=3.5$. Then $f_{AC}=5.5$, $f_{AD}=0.5$, $f_{DE}=0.5$, while $f_{BC}=3$, $f_{BE}=1$, $f_{CD}=5$ stay. Cost $z^{*}=41.5$.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'The routes keep their order. $f_{AB}=f_{BD}=4.5$, so $f_{CD}=8-4.5=3.5$. Arc $(A,C)$ is filled, $f_{AC}=6$, and $f_{C\\to}=2.5$ is sold.'},
+      {t:'eq', tex:'\\begin{aligned}z^{*}&=4.5(8.7)+3.5(5.5)+2.5(-1)\\\\&=39.15+19.25-2.5=55.9\\end{aligned}'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Check', html:'At $E$: $f_{BE}+f_{CE}+f_{DE}=1+3.5+0.5=5$. At $D$: $f_{AD}+f_{CD}-f_{DE}=0.5+5-0.5=5$. At $A$: $5.5+0.5=6$.'}]},
+      {t:'note', kind:'def', head:'Check', html:'At $D$: $0+4.5+3.5=8$. At $C$: $6-3.5=2.5\\le4$. At $A$: $f_{\\to A}=4.5+6+0=10.5\\le12$.'}]},
     {t:'reveal', at:3, items:[
       {t:'note', kind:'err', head:'Common error', html:'Stating that a network LP always has an integral optimum. TU gives integral corners only when $\\mathbf b$, $\\boldsymbol\\ell$ and $\\mathbf u$ are integral.'}]}
   ]}
@@ -353,175 +376,184 @@ const SC = [
 /* ---------------------------------------------------------------- 7.3 ---- */
 { id:'m7-transport', module:'M7', nav:'The transportation problem', title:'The transportation problem',
   objective:'Write the transportation problem with supply and demand rows.',
-  keywords:'transportation problem supply demand sources sinks shipping cost compact form',
+  keywords:'transportation problem supply demand sources sinks shipping cost compact form spare supply',
   src:'CH6 s.62–67', slide:true, steps:3, blocks:[
   {t:'eyebrow', text:'Module 7 · Three classics'},
   {t:'title', text:'The transportation problem'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(T23, {cost:true, aria:'Two warehouses, three sites, a unit cost on each arc'}),
-      caption:'Two warehouses supply three sites. Every arc runs from a source to a sink and carries its unit cost.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(TP3, {cost:true, aria:'Three gateways, three cells, a unit cost on each of seven links'}),
+      caption:'Three gateways serve three cells. Every arc runs from a source to a sink and carries its unit cost. Gateway $A$ has no link to $F$, and $C$ none to $D$.'}
   ], right:[
     {t:'note', kind:'def', head:'Transportation problem', html:'Source $i$ holds $s_i$ units and sink $j$ needs $d_j$. Find the amounts $x_{ij}$ that meet every demand at least cost.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Model', tex:'\\begin{aligned}\\min\\ z&=\\sum_{i}\\sum_{j}c_{ij}x_{ij}\\\\\\sum_{j}x_{ij}&\\le s_i\\quad\\text{for each source } i\\\\\\sum_{i}x_{ij}&=d_j\\quad\\text{for each sink } j\\end{aligned}'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'warn', head:'Supply check', html:'A plan needs $\\sum_i s_i\\ge\\sum_j d_j$. This is not enough: a sink with no arc from a source with spare supply stays short.'}]},
+      {t:'note', kind:'warn', head:'Supply check', html:'A plan needs $\\sum_i s_i\\ge\\sum_j d_j$. Here $11\\ge9$. This is not enough: a sink with no arc from a source with spare supply stays short.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Given', html:'The supplies are $7$ and $5$. The demands are $4$, $3$ and $5$.<div class="nsep"></div>How must each supply row hold?',
-        ask:{key:'m7-transport', choices:['With equality','With slack'], answer:0,
-          why:'Total supply $12$ equals total demand $12$, so every unit leaves its warehouse.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'The supplies are $5$, $3$ and $3$. The demands are $3$, $3$ and $3$.<div class="nsep"></div>How must each supply row hold?',
+        ask:{key:'m7-transport', choices:['With equality','As $\\le$, with slack'], answer:1,
+          why:'Total supply $11$ exceeds total demand $9$, so $2$ units stay at the gateways.'}}]}
   ]}
 ]},
 
 { id:'m7-ex-transport', module:'M7', nav:'Worked example · a transportation plan', title:'Worked example: a transportation plan',
-  objective:'Formulate and solve a balanced transportation problem.',
-  keywords:'worked example transportation plan cost 63 balanced supply demand',
-  src:'CH6 s.64–68', slide:true, steps:2, checks:[TP(T23, {z:T23.z, x:T23.x})],
+  objective:'Formulate and solve a transportation problem with spare supply.',
+  keywords:'worked example transportation plan cost 22 spare supply two optimal plans',
+  src:'CH6 s.64–68', slide:true, steps:2, checks:[TP(TP3, {z:TP3.z})],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
   {t:'title', text:'Worked example: a transportation plan'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(T23, {x:T23.x, aria:'The optimal plan: four arcs used'}),
-      caption:'The optimal plan. Four arcs are used, thick and labelled with their amount. Dashed arcs carry nothing.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(TP3, {x:TP3.x, aria:'An optimal plan: four links used'}),
+      caption:'An optimal plan. Four links are used, thick and labelled with their amount. Dashed links carry nothing.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'Costs, supplies and demands in the table. Each cell shows cost $|$ amount.<div class="nsep"></div>Find a least-cost plan.',
-      ask:{key:'m7-ex-transport', q:'How many variables does the LP have?', choices:['$5$','$6$','$12$'], answer:1,
-        why:'One $x_{ij}$ per arc: $2\\cdot 3=6$.'}},
-    {t:'body', html:tpTab(T23, T23.x)},
+    {t:'note', kind:'def', head:'Given', html:'Costs, supplies and demands in the table. Each cell shows cost $|$ amount, and a dash marks a missing link.<div class="nsep"></div>Find a least-cost plan.',
+      ask:{key:'m7-ex-transport', q:'How many variables does the LP have?', choices:['$7$','$9$'], answer:0,
+        why:'One $x_{ij}$ per link. Two of the $3\\cdot3=9$ pairs have no link.'}},
+    {t:'body', html:tpTab(TP3, TP3.x)},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$x_{A1}=4$, $x_{A3}=3$, $x_{B2}=3$, $x_{B3}=2$, the rest $0$. The cost is $4\\cdot4+8\\cdot3+3\\cdot3+7\\cdot2=63$. Rows give $4+3=7$ and $3+2=5$, and every amount is whole.'}]},
+      {t:'eq', label:'Solution', tex:'z^{*}=3(2)+1(3)+4(1)+3(3)=22',
+        note:'The LP returns $x_{AD}=2$, $x_{AE}=3$, $x_{BD}=1$, $x_{CF}=3$. Gateway $B$ keeps $2$ units. Every amount is whole.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Serving each site from its cheapest warehouse. Site $3$ would take $5$ from $B$, but $B$ holds $5$ and site $2$ also needs $B$.'}]}
+      {t:'note', kind:'err', head:'Common error', html:'Writing every supply row as an equality. Supply $11$ cannot equal demand $9$, so that model has no feasible plan.'}]}
   ]}
 ]},
 
 { id:'m7-ex-transport-b', module:'M7', nav:'Worked example · the cycle test', title:'Worked example: the cycle test',
-  objective:'Check a transportation plan by moving one unit around a cycle.',
-  keywords:'worked example cycle test stepping stone empty cell cost change optimality check',
+  objective:'Check a transportation plan by moving one unit onto each unused link.',
+  keywords:'worked example cycle test stepping stone unused link cost change tie second optimal plan',
   src:'CH6 s.68', slide:true, steps:3, blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
   {t:'title', text:'Worked example: the cycle test'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['use $x_{A2}$','use $x_{B1}$']},
+    {t:'fig', frame:true, grow:true, frames:{labels:['use $x_{BE}$','use $x_{BF}$','use $x_{CE}$']},
       svg:v=>{ const k = Math.round(v ? v.frame : 0);
-        return NET.bip(T23, {x:T23.x, hi:k ? [[1,0],[1,2],[0,2],[0,0]] : [[0,1],[0,2],[1,2],[1,1]], aria:'A cycle through one unused arc'}); },
-      caption:'One unit moved onto an unused arc must come off two used arcs and onto one more. The four arcs of the cycle are in the iterate colour.'}
+        const H = [[[1,1],[0,1],[0,0],[1,0]], [[1,2],[2,2]], [[2,1],[0,1],[0,0],[1,0],[1,2],[2,2]]][k];
+        return NET.bip(TP3, {x:TP3.x, hi:H, aria:'The links a unit moves along when an unused link is used'}); },
+      caption:'A unit put on an unused link must come off another link into the same sink. The links that change are in the iterate colour.'}
   ], right:[
-    {t:'note', kind:'def', head:'Cycle test', html:'Put one unit on an unused arc and keep every row and column total. The cost change is the alternating sum of four costs.'},
+    {t:'note', kind:'def', head:'Cycle test', html:'Put one unit on an unused link. Keep every demand met and every supply within its limit. Add the costs with $+$ for a unit on and $-$ for a unit off.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution · both unused arcs', tex:'\\begin{aligned}A2&:\\ +c_{A2}-c_{A3}+c_{B3}-c_{B2}=6-8+7-3=2\\\\B1&:\\ +c_{B1}-c_{B3}+c_{A3}-c_{A1}=5-7+8-4=2\\end{aligned}'}]},
+      {t:'eq', label:'Solution · the three unused links', tex:'\\begin{aligned}BE&:\\ +2-1+3-4=0\\\\BF&:\\ +4-3=1\\\\CE&:\\ +3-1+3-4+4-3=2\\end{aligned}',
+        note:'$BE$ takes a unit off $AE$, so $A$ moves it to $D$ and $B$ sends one less to $D$. $BF$ uses the spare supply of $B$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Result', html:'Both changes are positive. No move lowers the cost, so the plan with $z^{*}=63$ is optimal, and it is the only optimal plan.'}]},
+      {t:'note', kind:'ok', head:'Result', html:'No move lowers the cost, so $z^{*}=22$ is optimal. The move onto $BE$ costs $0$. It gives a second optimal plan: $x_{AD}=3$, $x_{AE}=2$, $x_{BE}=1$, $x_{CF}=3$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Given', html:'A cycle cost of $-1$ is found for an unused arc.<div class="nsep"></div>What does it say?',
-        ask:{key:'m7-ex-transport-b', choices:['The plan is optimal','The plan can be improved'], answer:1,
-          why:'Each unit moved around that cycle lowers the cost by $1$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'A cycle cost of $0$ is found for an unused link.<div class="nsep"></div>What does it say?',
+        ask:{key:'m7-ex-transport-b', choices:['The plan can be improved','Another plan costs the same'], answer:1,
+          why:'Moving units around that cycle leaves the cost at $22$, so the optimum is not unique.'}}]}
   ]}
 ]},
 
 { id:'m7-assign', module:'M7', nav:'The assignment problem', title:'The assignment problem',
   objective:'Write the assignment problem as a transportation problem with unit supplies.',
-  keywords:'assignment problem one to one binary person task channel transmitter not allowed relaxation',
+  keywords:'assignment problem one to one binary transmitter channel not allowed relaxation',
   src:'CH6 s.69–73', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 7 · Three classics'},
   {t:'title', text:'The assignment problem'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(A33, {cost:true, aria:'Three transmitters and three channels. One pair has no arc'}),
-      caption:'Three transmitters and three channels, with the interference cost of each pair. Transmitter $A$ cannot use channel $3$, so that arc is absent.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(A44, {h:360, aria:'Four transmitters and four channels, twelve allowed pairs'}),
+      caption:'Four transmitters and four channels. Four pairs are not allowed, so those arcs are absent. The table gives the interference cost of each pair.'},
+    {t:'body', html:costTab()}
   ], right:[
     {t:'eq', label:'Model', tex:'\\begin{aligned}\\min\\ z&=\\sum_{i}\\sum_{j}c_{ij}x_{ij}\\\\\\sum_{j}x_{ij}&=1\\quad\\text{for each } i\\\\\\sum_{i}x_{ij}&=1\\quad\\text{for each } j\\end{aligned}',
       note:'$x_{ij}=1$ assigns $i$ to $j$. It is a transportation problem with every supply and demand equal to $1$.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'No integer program needed', html:'Replace $x_{ij}\\in\\{0,1\\}$ by $0\\le x_{ij}\\le1$. The matrix is TU and the data are integral, so the LP corner is already $0$ or $1$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Transmitter $A$ may not use channel $3$.<div class="nsep"></div>How is that written in the model?',
-        ask:{key:'m7-assign', choices:['Leave out the variable $x_{A3}$','Set $c_{A3}=0$'], answer:0,
-          why:'With no arc from $A$ to $3$, no plan can use it.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Transmitter $A$ may not use channel $1$.<div class="nsep"></div>How is that written in the model?',
+        ask:{key:'m7-assign', choices:['Leave out the variable $x_{A1}$','Set $c_{A1}=0$'], answer:0,
+          why:'With no arc from $A$ to $1$, no plan can use it.'}}]}
   ]}
 ]},
 
 { id:'m7-ex-assign', module:'M7', nav:'Worked example · an assignment', title:'Worked example: an assignment',
-  objective:'Solve a three-by-three assignment and check it by listing every assignment.',
-  keywords:'worked example assignment permutation enumeration greedy conflict cost 15',
-  src:'CH6 s.72–74', slide:true, steps:3, checks:[ASG(A33, {z:A33.z, perm:A33.perm})],
+  objective:'Solve a four-by-four assignment and check it by listing every allowed assignment.',
+  keywords:'worked example assignment permutation enumeration greedy conflict cost 43 two optima',
+  src:'CH6 s.72–74', slide:true, steps:3, checks:[ASG(A44, {z:A44.z})],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
   {t:'title', text:'Worked example: an assignment'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(A33, {x:[[0,1,0],[1,0,0],[0,0,1]], aria:'The optimal assignment: A to 2, B to 1, C to 3'}),
-      caption:'The optimal assignment: $A\\to2$, $B\\to1$, $C\\to3$. Each used arc carries exactly one unit.'}
-  ], right:[
-    {t:'note', kind:'def', head:'Given', html:'Costs $A$: $6,4,\\text{–}$. $B$: $5,9,7$. $C$: $8,5,6$.<div class="nsep"></div>Find an assignment of least cost.',
-      ask:{key:'m7-ex-assign', q:'How many complete assignments are allowed?', choices:['$4$','$6$'], answer:0,
-        why:'$3!=6$ in all, and the two that use $A\\to3$ are not allowed.'}},
-    {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'The LP returns $x_{A2}=x_{B1}=x_{C3}=1$, with cost $4+5+6=15$.'}]},
+    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(A44, {h:380, x:[[0,0,0,1],[0,1,0,0],[0,0,1,0],[1,0,0,0]], xfmt:() => null, aria:'An optimal assignment: A to 4, B to 2, C to 3, D to 1'}),
+      caption:'An optimal assignment: $A\\to4$, $B\\to2$, $C\\to3$, $D\\to1$. Each used arc carries exactly one unit.'},
     {t:'reveal', at:2, items:[
-      {t:'eq', label:'Check · every allowed assignment', tex:'\\begin{aligned}A1,B2,C3&:\\ 6+9+6=21\\\\A1,B3,C2&:\\ 6+7+5=18\\\\A2,B1,C3&:\\ 4+5+6=15\\\\A2,B3,C1&:\\ 4+7+8=19\\end{aligned}'}]},
+      {t:'body', html:asgTab()}]}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Costs $A$: $\\text{–},9,7,13$. $B$: $16,13,8,\\text{–}$. $C$: $10,\\text{–},6,15$. $D$: $11,\\text{–},13,17$.<div class="nsep"></div>Find an assignment of least cost.',
+      ask:{key:'m7-ex-assign', q:'How many variables does the LP have?', choices:['$12$','$16$'], answer:0,
+        why:'One $x_{ij}$ per allowed pair: $16-4=12$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Solution · two optima', tex:'\\begin{aligned}A4,\\ B2,\\ C3,\\ D1&:\\ 13+13+6+11=43\\\\A2,\\ B3,\\ C4,\\ D1&:\\ 9+8+15+11=43\\end{aligned}',
+        note:'The LP returns $x_{A4}=x_{B2}=x_{C3}=x_{D1}=1$, the first row. The second plan costs the same.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'def', head:'Check · every allowed assignment', html:'Eight of the $4!=24$ assignments use only allowed pairs. The table lists them, and two reach $43$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Giving each transmitter its cheapest channel. $A$ and $C$ would both take channel $2$, which breaks the row of channel $2$.'}]}
+      {t:'note', kind:'err', head:'Common error', html:'Giving each transmitter its cheapest channel. $A$, $B$ and $C$ would all take channel $3$, which breaks the row of channel $3$.'}]}
   ]}
 ]},
 
 { id:'m7-transship', module:'M7', nav:'The transshipment problem', title:'The transshipment problem',
   objective:'Write a network in which flow may pass through intermediate nodes.',
-  keywords:'transshipment problem intermediate node hub capacity balance minimum cost',
+  keywords:'transshipment problem intermediate node router capacity balance minimum cost',
   src:'CH6 s.75–76', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 7 · Three classics'},
   {t:'title', text:'The transshipment problem'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.figR5('c', {ring:['C'], aria:'The running network: the hub C passes flow on'}),
-      caption:'The running network is a transshipment network. Flow may pass through $C$ and through $D$ on its way to $E$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figTS8('uc', {ring:['D','E'], aria:'Three sources, two routers and three sinks. Each arc carries its capacity and cost'}),
+      caption:'Sources $A$, $B$, $C$ feed sinks $F$, $G$, $H$ through routers $D$ and $E$. Each arc reads capacity, cost.'}
   ], right:[
     {t:'note', kind:'def', head:'Transshipment', html:'A transportation problem in which flow may pass through other nodes on the way. Arcs may carry a capacity.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Model', tex:'\\begin{aligned}\\min\\ z&=\\sum_{(i,j)}c_{ij}f_{ij}\\\\\\sum_{j}f_{ij}-\\sum_{k}f_{ki}&=b_i\\quad\\text{for each node } i\\\\0\\le f_{ij}&\\le u_{ij}\\end{aligned}'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'Cell $D$ has $b_D=-5$ and an arc out, $(D,E)$.<div class="nsep"></div>What kind of node is $D$?',
-        ask:{key:'m7-transship', choices:['A pure sink','A sink that also passes flow on'], answer:1,
-          why:'It keeps $5$ units and may forward more to $E$ along $(D,E)$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Router $D$ has $b_D=0$, arcs in from $A$ and $B$, and arcs out to $F$ and $G$.<div class="nsep"></div>What kind of node is $D$?',
+        ask:{key:'m7-transship', choices:['A sink','A node that only forwards flow'], answer:1,
+          why:'With $b_D=0$, every unit that enters $D$ must leave it.'}}]}
   ]}
 ]},
 
-{ id:'m7-ex-transship', module:'M7', nav:'Worked example · the running network', title:'Worked example: the running network',
-  objective:'Solve the running network and check the flow at every node.',
-  keywords:'worked example transshipment optimal flow 43 conservation capacity lower bound check',
-  src:'CH6 s.77', slide:true, steps:3, checks:[MCF(R5, {z:R5.z, flow:R5.opt})],
+{ id:'m7-ex-transship', module:'M7', nav:'Worked example · a transshipment network', title:'Worked example: a transshipment network',
+  objective:'Solve a transshipment network and check the flow at every node.',
+  keywords:'worked example transshipment optimal flow 325 conservation capacity tie check',
+  src:'CH6 s.77', slide:true, steps:3, checks:[MCF({nodes:nodesOf(TS8), arcs:TS8.arcs, b:TS8.b}, {z:TS8.z}, {}, 'transshipment')],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
-  {t:'title', text:'Worked example: the running network'},
+  {t:'title', text:'Worked example: a transshipment network'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.figR5('f', {aria:'The optimal flow of the running network'}),
-      caption:'The optimal flow. Arcs $(C,D)$ and $(C,E)$ are full and drawn thickest. Every arc is used.'}
-  ], right:[
-    {t:'note', kind:'def', head:'Given', html:'The LP of the running network.<div class="nsep"></div>Find the flow of least cost.',
-      ask:{key:'m7-ex-transship', q:'Which arc must carry at least $1$ unit?', choices:['$(B,E)$','$(D,E)$'], answer:0,
-        why:'Its label is $[1,\\infty,7]$: a lower bound of $1$.'}},
-    {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$f_{AC}=5$, $f_{AD}=1$, $f_{BC}=3$, $f_{BE}=1$, $f_{CD}=5$, $f_{CE}=3$, $f_{DE}=1$. Cost $z^{*}=10+5+3+7+10+6+2=43$.'}]},
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figTS8('f', {aria:'An optimal flow of the transshipment network'}),
+      caption:'An optimal flow. Seven arcs carry flow, labelled with their amount. Dashed arcs carry none.'},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Check', html:'$C$: in $5+3$, out $5+3$. $D$: in $1+5$, out $1$, net $-5$. $E$: in $1+3+1=5$. All bounds hold.'}]},
+      {t:'note', kind:'def', head:'Check', html:'$D$: in $20+10$, out $10+20$. $E$: in $15$, out $15$. $H$: in $15+15=30$. Route $C\\to E\\to H$ costs $2+3=5$, the same as $(C,H)$, so up to $5$ units may move there at cost $325$.'}]}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Supplies $20$, $25$, $15$ at $A$, $B$, $C$. Demands $10$, $20$, $30$ at $F$, $G$, $H$. Capacities and costs on the arcs.<div class="nsep"></div>Find the flow of least cost.',
+      ask:{key:'m7-ex-transship', q:'Must every supply leave its source?', choices:['Yes','No'], answer:0,
+        why:'Supply $20+25+15=60$ equals demand $10+20+30=60$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'note', kind:'ok', head:'Solution', html:'$f_{AD}=20$, $f_{BD}=10$, $f_{BE}=15$, $f_{CH}=15$, $f_{DF}=10$, $f_{DG}=20$, $f_{EH}=15$.'},
+      {t:'eq', tex:'\\begin{aligned}z^{*}&=3(20)+2(10)+3(15)+5(15)+2(10)+3(20)+3(15)\\\\&=60+20+45+75+20+60+45=325\\end{aligned}'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Dropping the lower bound of $(B,E)$. Without it the LP sends nothing on $(B,E)$ and reaches $42$, a plan the network does not allow.'}]}
+      {t:'note', kind:'err', head:'Common error', html:'Leaving the routers out of the model. A router gets the balance row outflow $-$ inflow $=0$.'}]}
   ]}
 ]},
 
 /* ---------------------------------------------------------------- 7.4 ---- */
 { id:'m7-sp-lp', module:'M7', nav:'The shortest route as an LP', title:'The shortest route as an LP',
   objective:'Write the shortest-route problem as a minimum-cost flow of one unit.',
-  keywords:'shortest route linear program one unit flow source sink dijkstra minimum cost',
-  src:'CH6 s.78–80', slide:true, steps:2,
-  checks:[SP(W6, 'A', 'F', {len:13, path:['A','B','C','D','F']}, {path:false})],
+  keywords:'shortest route linear program one unit flow source sink grid dijkstra minimum cost',
+  src:'CH6 s.78–80', slide:true, steps:2, checks:[SPG({len:GR.len, path:GR.route})],
   blocks:[
-  {t:'eyebrow', text:'Module 7 · Module 6 as LPs'},
+  {t:'eyebrow', text:'Module 7 · Network problems as LPs'},
   {t:'title', text:'The shortest route as an LP'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figRoute(W6, ['A','B','C','D','F']),
-      caption:'One unit leaves $A$ and enters $F$. The arcs that carry it form the shortest route, of length $13$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figGrid({set:'W1', route:GR.route,
+      tags:[{node:'1', label:'b=1', dx:-2, dy:-30}, {node:'25', label:'b={-1}', dx:0, dy:52}], aria:'One unit leaves node 1 and enters node 25 along the shortest route'}),
+      caption:'A grid of $25$ routers. Each line is a pair of opposite arcs with the same delay. One unit leaves $1$ and enters $25$.'}
   ], right:[
-    {t:'eq', label:'Model', tex:'\\begin{aligned}\\min\\ z&=\\sum_{(i,j)}w_{ij}f_{ij}\\\\\\sum_{j}f_{vj}-\\sum_{i}f_{iv}&=\\begin{cases}1&v=A\\\\-1&v=F\\\\0&\\text{otherwise}\\end{cases}\\end{aligned}'},
+    {t:'eq', label:'Model', tex:'\\begin{aligned}\\min\\ z&=\\sum_{(i,j)}w_{ij}f_{ij}\\\\\\sum_{j}f_{vj}-\\sum_{i}f_{iv}&=\\begin{cases}1&v=1\\\\-1&v=25\\\\0&\\text{otherwise}\\end{cases}\\end{aligned}'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:`$f=1$ on $A\\to B\\to C\\to D\\to F$, $z^{*}=3+2+3+5=13$. Dijkstra’s algorithm finds the same route.`}]},
+      {t:'eq', label:'Solution', tex:'z^{*}=2+5+3+8+1+3+4+5=31',
+        note:'$f=1$ on $1\\to2\\to3\\to4\\to9\\to10\\to15\\to20\\to25$. No other route has length $31$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The constraint matrix is an incidence matrix, and the right side holds $1$, $-1$ and $0$.<div class="nsep"></div>Can an optimal corner send $1/2$ on two routes?',
         ask:{key:'m7-sp-lp', choices:['Yes','No'], answer:1,
@@ -529,92 +561,114 @@ const SC = [
   ]}
 ]},
 
+{ id:'m7-ex-sp', module:'M7', nav:'Worked example · shortest distances', title:'Worked example: shortest distances',
+  objective:'Check the shortest route by labelling every node with its distance from node 1.',
+  keywords:'worked example shortest distance label dijkstra neighbour delay check route 31',
+  src:'CH6 s.78–80', slide:true, steps:3, blocks:[
+  {t:'eyebrow', text:'Module 7 · Worked example'},
+  {t:'title', text:'Worked example: shortest distances'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figGrid({set:'W1', route:GR.route, aria:'The shortest route from node 1 to node 25 and the delay of every link'}),
+      caption:'The shortest route from node $1$ to node $25$, with the delay of every link.'},
+    {t:'reveal', at:1, items:[
+      {t:'body', html:distTab()}]}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'The grid delays and a route of length $31$.<div class="nsep"></div>Show that no route is shorter.',
+      ask:{key:'m7-ex-sp', q:'Which neighbour sets $d_{25}$?', choices:['Node $20$','Node $24$'], answer:0,
+        why:'$d_{20}+5=26+5=31$ is less than $d_{24}+4=35+4=39$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'note', kind:'def', head:'Method · labels $k{:}\\,d_k$', html:'$d_k$ is the shortest distance from node $1$ to node $k$. Start with $d_1=0$. Each other label is the least neighbour label plus the link delay. Route nodes are in bold in the table.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Solution · the last two labels', tex:'\\begin{aligned}d_{20}&=\\min(22+4,\\ 31+6)=26\\\\d_{25}&=\\min(26+5,\\ 35+4)=31\\end{aligned}',
+        note:'Check: $d_{25}$ equals the route length $31$, so no route is shorter.'}]},
+    {t:'reveal', at:3, items:[
+      {t:'note', kind:'err', head:'Common error', html:'Keeping the first route that reaches node $25$. The route through $6$, $7$, $8$, $9$, $14$, $19$ and $24$ costs $46$.'}]}
+  ]}
+]},
+
 { id:'m7-mf-lp', module:'M7', nav:'The maximum flow as an LP', title:'The maximum flow as an LP',
   objective:'Write the maximum-flow problem as an LP with a flow value F.',
-  keywords:'maximum flow linear program value F capacity balance ford fulkerson',
-  src:'CH6 s.85–87', slide:true, steps:2, checks:[FLOW(N6, {value:11}, {})],
+  keywords:'maximum flow linear program value F capacity balance grid ford fulkerson',
+  src:'CH6 s.85–87', slide:true, steps:2, checks:[MFG()],
   blocks:[
-  {t:'eyebrow', text:'Module 7 · Module 6 as LPs'},
+  {t:'eyebrow', text:'Module 7 · Network problems as LPs'},
   {t:'title', text:'The maximum flow as an LP'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figFlowF(N6, FN6, {aria:'An optimal flow of value 11 on a network of six nodes'}),
-      caption:'An optimal flow on a network of six nodes. Each arc reads $f/u$; thick arcs are saturated.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figGrid({set:'W2', flow:GR.flow, aria:'An optimal flow of value 9 from node 1 to node 25 on the grid'}),
+      caption:'The grid with link capacities in Gb/s, each line two opposite arcs. A flow arc reads $f/u$, and thick arcs are full.'}
   ], right:[
-    {t:'eq', label:'Model', tex:'\\begin{aligned}\\max\\ &F\\\\\\sum_{j}f_{vj}-\\sum_{i}f_{iv}&=\\begin{cases}F&v=s\\\\-F&v=t\\\\0&\\text{otherwise}\\end{cases}\\\\0\\le f_{ij}&\\le u_{ij}\\end{aligned}'},
+    {t:'eq', label:'Model', tex:'\\begin{aligned}\\max\\ &F\\\\\\sum_{j}f_{vj}-\\sum_{i}f_{iv}&=\\begin{cases}F&v=1\\\\-F&v=25\\\\0&\\text{otherwise}\\end{cases}\\\\0\\le f_{ij}&\\le u_{ij}\\end{aligned}'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:`$F^{*}=11$, the value Ford–Fulkerson reaches on this network. The LP may return another flow of the same value.`}]},
+      {t:'note', kind:'ok', head:'Solution', html:'$F^{*}=9$. The flow drawn sends $6$ along $(1,2)$ and $3$ along $(1,6)$. Many other flows also reach $9$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'$F$ is a variable, and it moves to the left side of the balance rows.<div class="nsep"></div>What is the column of $F$?',
-        ask:{key:'m7-mf-lp', choices:['$-1$ at $s$, $+1$ at $t$','$+1$ at $s$ and at $t$'], answer:0,
-          why:'Row $s$ reads $\\text{out}-\\text{in}-F=0$ and row $t$ reads $\\text{out}-\\text{in}+F=0$.'}}]}
+        ask:{key:'m7-mf-lp', choices:['$-1$ at $1$, $+1$ at $25$','$+1$ at $1$ and at $25$'], answer:0,
+          why:'Row $1$ reads $\\text{out}-\\text{in}-F=0$ and row $25$ reads $\\text{out}-\\text{in}+F=0$.'}}]}
   ]}
 ]},
 
 { id:'m7-ex-mf', module:'M7', nav:'Worked example · a maximum flow LP', title:'Worked example: a maximum flow LP',
-  objective:'Write the maximum-flow LP of a small network and check its value with a cut.',
-  keywords:'worked example maximum flow linear program cut certificate 12 balance rows',
-  src:'CH6 s.86', slide:true, steps:3, checks:[FLOW(X4, {value:12, reach:['a','b','s'], cap:12}, {})],
-  blocks:[
+  objective:'Write the maximum-flow LP of the grid and check its value with a cut.',
+  keywords:'worked example maximum flow linear program cut certificate 9 variables balance rows grid',
+  src:'CH6 s.86–87', slide:true, steps:3, blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
   {t:'title', text:'Worked example: a maximum flow LP'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figFlowF(X4, FX4, {cut:cutX4, aria:'An optimal flow of value 12 and the cut that proves it'}),
-      caption:'An optimal flow of value $12$, and the cut $X=\\{s,a,b\\}$ whose arcs out are all full.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figGrid({set:'W2', flow:GR.flow, cut:cutG, lab:{'1-6':{at:0.3}}, aria:'An optimal flow of value 9 and the cut that proves it'}),
+      caption:'An optimal flow of value $9$, and the cut $X=\\{1\\}$. Both arcs out of node $1$ are full.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'Arcs $(s,a)\\,6$, $(s,b)\\,8$, $(a,b)\\,3$, $(a,c)\\,5$, $(b,c)\\,3$, $(b,t)\\,4$, $(c,t)\\,9$.<div class="nsep"></div>Write the LP and find $F^{*}$.',
-      ask:{key:'m7-ex-mf', q:'How many variables does the LP have?', choices:['$7$','$8$','$12$'], answer:1,
-        why:'Seven arc flows and the value $F$.'}},
+    {t:'note', kind:'def', head:'Given', html:'The grid of $40$ links with capacities $u_{ij}$, each link two opposite arcs.<div class="nsep"></div>Write the LP and find $F^{*}$.',
+      ask:{key:'m7-ex-mf', q:'How many variables does the LP have?', choices:['$41$','$81$'], answer:1,
+        why:'Two arcs per link give $80$ arc flows, and $F$ is one more.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution · balance rows', tex:'\\begin{aligned}s&:\\ f_{sa}+f_{sb}=F\\\\a&:\\ f_{ab}+f_{ac}-f_{sa}=0\\\\b&:\\ f_{bc}+f_{bt}-f_{sb}-f_{ab}=0\\\\c&:\\ f_{ct}-f_{ac}-f_{bc}=0\\end{aligned}'}]},
+      {t:'eq', label:'Solution · balance rows at $1$, $2$ and $25$', tex:'\\begin{aligned}1&:\\ f_{1,2}+f_{1,6}-f_{2,1}-f_{6,1}=F\\\\2&:\\ f_{2,1}+f_{2,3}+f_{2,7}-f_{1,2}-f_{3,2}-f_{7,2}=0\\\\25&:\\ f_{25,20}+f_{25,24}-f_{20,25}-f_{24,25}=-F\\end{aligned}'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$F^{*}=12$, for example $f_{sa}=5$, $f_{sb}=7$, $f_{ac}=5$, $f_{bc}=3$, $f_{bt}=4$, $f_{ct}=8$.'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'$F^{*}=9$, for example $f_{1,2}=6$, $f_{1,6}=3$, $f_{20,25}=5$, $f_{24,25}=4$. The figure gives every flow.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Check', html:'The cut $X=\\{s,a,b\\}$ holds $u_{ac}+u_{bc}+u_{bt}=5+3+4=12$. No flow exceeds a cut, so $12$ is the maximum.'}]}
+      {t:'note', kind:'def', head:'Check', html:'The cut $X=\\{1\\}$ holds $u_{1,2}+u_{1,6}=6+3=9$. No flow exceeds a cut, so $9$ is the maximum.'}]}
   ]}
 ]},
 
 { id:'m7-cut-lp', module:'M7', nav:'The minimum cut as a program', title:'The minimum cut as a program',
   objective:'Write the minimum cut with a side variable per node and a cut variable per arc.',
-  keywords:'minimum cut integer program binary node side arc cut variable relaxation unimodular',
-  src:'CH6 s.88–90', slide:true, steps:2, checks:[FLOW(N6, {value:11, reach:['a','b','s'], cap:11}, {value:false})],
-  blocks:[
-  {t:'eyebrow', text:'Module 7 · Module 6 as LPs'},
+  keywords:'minimum cut integer program binary node side arc cut variable relaxation unimodular grid',
+  src:'CH6 s.88–90', slide:true, steps:2, blocks:[
+  {t:'eyebrow', text:'Module 7 · Network problems as LPs'},
   {t:'title', text:'The minimum cut as a program'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figFlowF(N6, FN6, {cut:cutN6, aria:'The minimum cut of a network of six nodes'}),
-      caption:'The minimum cut $X=\\{s,a,b\\}$ of the same network. Its three arcs out add to $4+3+4=11$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figGrid({set:'W2', cut:cutG, lab:{'1-6':{at:0.3}}, ring:['1'], aria:'A minimum cut around node 1 on the grid'}),
+      caption:'A minimum cut of the grid, $X=\\{1\\}$. Its two arcs out add to $6+3=9$.'}
   ], right:[
-    {t:'eq', label:'Model', tex:'\\begin{aligned}\\min\\ z&=\\sum_{(i,j)}u_{ij}x_{ij}\\\\x_{ij}&\\ge y_i-y_j\\\\y_s=1,\\ y_t&=0,\\quad x,y\\in\\{0,1\\}\\end{aligned}',
-      note:'$y_v=1$ puts node $v$ on the side of $s$. An arc from that side to the other must have $x_{ij}=1$.'},
+    {t:'eq', label:'Model', tex:'\\begin{aligned}\\min\\ z&=\\sum_{(i,j)}u_{ij}x_{ij}\\\\x_{ij}&\\ge y_i-y_j\\\\y_1=1,\\ y_{25}&=0,\\quad x,y\\in\\{0,1\\}\\end{aligned}',
+      note:'$y_v=1$ puts node $v$ on the side of node $1$. An arc from that side to the other must have $x_{ij}=1$.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:`$y_s=y_a=y_b=1$, and $x=1$ on $(a,c)$, $(a,d)$, $(b,d)$. $z^{*}=11$, equal to the maximum flow. The relaxed LP gives the same answer.`}]},
+      {t:'note', kind:'ok', head:'Solution', html:'$y_1=1$, every other $y_v=0$, and $x=1$ on $(1,2)$ and $(1,6)$. $z^{*}=9$, equal to the maximum flow. Two more cuts tie: arcs $(20,25),(24,25)$, and arcs $(19,24),(23,24),(20,25)$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'$y_c=1$ and $y_t=0$.<div class="nsep"></div>What must $x_{ct}$ be?',
+      {t:'note', kind:'def', head:'Given', html:'$y_1=1$ and $y_2=0$.<div class="nsep"></div>What must $x_{1,2}$ be?',
         ask:{key:'m7-cut-lp', choices:['$0$','$1$'], answer:1,
-          why:'$x_{ct}\\ge y_c-y_t=1$, and $x_{ct}\\le1$.'}}]}
+          why:'$x_{1,2}\\ge y_1-y_2=1$, and $x_{1,2}\\le1$.'}}]}
   ]}
 ]},
 
 { id:'m7-mst-milp', module:'M7', nav:'The spanning tree as a MILP', title:'The spanning tree as a MILP',
   objective:'Write the minimum spanning tree as a mixed-integer program with ordering variables.',
-  keywords:'minimum spanning tree integer program arborescence root ordering variables MTZ subtour',
-  src:'CH6 s.81–84', slide:true, steps:2, checks:[MST(G7, {weight:17, edges:[['A','C'],['B','C'],['B','D'],['D','E'],['E','G'],['F','G']]})],
-  blocks:[
-  {t:'eyebrow', text:'Module 7 · Module 6 as LPs'},
+  keywords:'minimum spanning tree integer program arborescence root ordering variables MTZ subtour grid',
+  src:'CH6 s.81–84', slide:true, steps:2, blocks:[
+  {t:'eyebrow', text:'Module 7 · Network problems as LPs'},
   {t:'title', text:'The spanning tree as a MILP'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:figMST,
-      caption:'The tree the program chooses on a graph of seven sites, rooted at $A$. Its weight is $17$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figGrid({set:'W2', tree:GR.tree, ring:['1'], aria:'A minimum spanning tree of the grid, rooted at node 1'}),
+      caption:'A tree the program chooses, rooted at $1$, of weight $63$. Link $\\{21,22\\}$ of weight $9$ may replace $\\{16,21\\}$.'}
   ], right:[
-    {t:'note', kind:'def', head:'Variables', html:'Each edge $\\{i,j\\}$ gives two arcs. $x_{ij}=1$ makes $i$ the parent of $j$. An order number $o_i$ is given to each node.'},
-    {t:'note', kind:'warn', head:'A slower route to the tree', html:`Prim’s algorithm finds the same tree directly. The program shows how a tree is modelled.`},
+    {t:'note', kind:'def', head:'Variables', html:'Each link $\\{i,j\\}$ gives two arcs. $x_{ij}=1$ makes $i$ the parent of $j$. Each node gets an order number $o_i$.'},
+    {t:'note', kind:'warn', head:'A slower route to the tree', html:`Prim’s algorithm finds a tree of the same weight directly. The program shows how a tree is modelled.`},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Constraints, root $r$, $n$ nodes', tex:'\\begin{aligned}\\textstyle\\sum_{i}x_{iv}&=1\\quad v\\ne r,\\qquad \\textstyle\\sum_{i}x_{ir}=0\\\\o_i-o_j+n\\,x_{ij}&\\le n-1\\quad i,j\\ne r\\\\2\\le o_i&\\le n,\\quad x_{ij}\\in\\{0,1\\}\\end{aligned}',
         note:'Each node but the root has one parent, and the root has none. The order rule forbids a cycle among the other nodes.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The order rule has the coefficient $n=7$.<div class="nsep"></div>Does total unimodularity make the LP relaxation integral?',
+      {t:'note', kind:'def', head:'Given', html:'The order rule has the coefficient $n=25$.<div class="nsep"></div>Does total unimodularity make the LP relaxation integral?',
         ask:{key:'m7-mst-milp', choices:['Yes','No'], answer:1,
-          why:'An entry $7$ is not $0$ or $\\pm1$. The program is a MILP, solved by branch and bound.'}}]}
+          why:'An entry $25$ is not $0$ or $\\pm1$. The program is a MILP, solved by branch and bound.'}}]}
   ]}
 ]},
 
@@ -639,9 +693,9 @@ const SC = [
     [{t:'note', kind:'def', head:'Supply check', html:'Total supply is at least total demand. A feasible plan',
       ask:{key:'m7-qc3', choices:['always exists','may still not exist'], answer:1,
         why:'A missing arc can cut a sink off from the spare supply.'}}],
-    [{t:'note', kind:'def', head:'Assignment', html:'A $4\\times4$ assignment LP with $0\\le x_{ij}\\le 1$ has',
-      ask:{key:'m7-qc4', choices:['$16$ variables','$8$ variables'], answer:0,
-        why:'One $x_{ij}$ for each of the $4\\cdot4=16$ pairs.'}}],
+    [{t:'note', kind:'def', head:'Assignment', html:'A $4\\times4$ assignment LP with four pairs not allowed has',
+      ask:{key:'m7-qc4', choices:['$12$ variables','$16$ variables'], answer:0,
+        why:'One $x_{ij}$ for each allowed pair: $16-4=12$.'}}],
     [{t:'note', kind:'def', head:'Side constraint', html:'One delay row $4x_1+x_2\\le2$ is added to a flow LP. Integrality is',
       ask:{key:'m7-qc5', choices:['kept','no longer guaranteed'], answer:1,
         why:'The entry $4$ breaks total unimodularity.'}}]
@@ -713,9 +767,9 @@ const SC = [
   {t:'title', text:'Transportation, assignment and transshipment in code'},
   {t:'raw', html:()=>CODEBANK.page('m7-code-transport')}
 ]},
-{ id:'m7-code-classic', module:'M7', nav:'Code · Module 6 as LPs', title:'Network problems as programs in code',
-  objective:'Solve the shortest route, maximum flow, minimum cut and spanning tree as programs in PuLP.',
-  keywords:'code python pulp shortest route maximum flow minimum cut spanning tree MTZ',
+{ id:'m7-code-classic', module:'M7', nav:'Code · Network problems as LPs', title:'Network problems as programs in code',
+  objective:'Solve the shortest route, maximum flow, minimum cut and spanning tree of the grid as programs in PuLP.',
+  keywords:'code python pulp shortest route maximum flow minimum cut spanning tree MTZ grid',
   slide:true, steps:0, budget:'a code page: the program prints its own result', blocks:[
   {t:'eyebrow', text:'Module 7 · Network problems in code'},
   {t:'title', text:'Network problems as programs in code'},
