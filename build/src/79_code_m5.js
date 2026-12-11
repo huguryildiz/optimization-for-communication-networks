@@ -24,8 +24,8 @@ const CODE_M5 = {
 'round-lp': {
   title:'The relaxation and the integer program',
   what:'Solves the rounding model twice: once with continuous variables, once with integer ones. It prints both optima.',
-  try:'Change the limit $x_1\\le 3.75$ to $x_1\\le 4$. Predict both optima before you run it.',
-  out:'LP:      x = (3.75, 1.25), z = 13.75\ninteger: x = (1, 2), z = 12',
+  try:'Change the limit $x_1\\le 2$ to $x_1\\le 10$. Predict both optima before you run it.',
+  out:'LP:      x = (2, 1.8), z = 11\ninteger: x = (0, 2), z = 10',
   py:`import pulp
 
 def solve(cat):
@@ -33,11 +33,12 @@ def solve(cat):
     prob = pulp.LpProblem("rounding", pulp.LpMaximize)
     x1 = pulp.LpVariable("x1", lowBound=0, cat=cat)
     x2 = pulp.LpVariable("x2", lowBound=0, cat=cat)
-    prob += 2*x1 + 5*x2
-    prob += 2*x1 + 6*x2 <= 15
-    prob += x1 <= 3.75
+    prob += x1 + 5*x2
+    prob += x1 + 10*x2 <= 20
+    prob += x1 <= 2
     prob.solve(pulp.HiGHS(msg=False, threads=1))
-    return x1.value(), x2.value(), pulp.value(prob.objective)
+    # + 0.0 prints a solver's -0 as 0
+    return x1.value() + 0.0, x2.value() + 0.0, pulp.value(prob.objective)
 
 a = solve("Continuous")
 b = solve("Integer")
@@ -46,48 +47,48 @@ print(f"integer: x = ({b[0]:g}, {b[1]:g}), z = {b[2]:g}")`},
 
 'round-check': {
   title:'Rounding the relaxation optimum',
-  what:'Solves the relaxation, then tests the four integer points around its optimum. It prints whether each point is feasible and its objective value.',
-  try:'Predict which of the four rounded points is feasible. Then run it.',
-  out:'LP optimum (3.75, 1.25)\n(3, 1)  feasible    z = 11\n(3, 2)  infeasible  z = 16\n(4, 1)  infeasible  z = 13\n(4, 2)  infeasible  z = 18',
+  what:'Solves the relaxation, then rounds its fractional coordinate down and up. It prints whether each point is feasible and its objective value.',
+  try:'Predict which of the two rounded points is feasible. Then run it.',
+  out:'LP optimum (2, 1.8)\n(2, 1)  feasible    z = 7\n(2, 2)  infeasible  z = 12',
   py:`import pulp, math
 
 prob = pulp.LpProblem("rounding", pulp.LpMaximize)
 x1 = pulp.LpVariable("x1", lowBound=0)
 x2 = pulp.LpVariable("x2", lowBound=0)
-prob += 2*x1 + 5*x2
-prob += 2*x1 + 6*x2 <= 15
-prob += x1 <= 3.75
+prob += x1 + 5*x2
+prob += x1 + 10*x2 <= 20
+prob += x1 <= 2
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-a, b = x1.value(), x2.value()
+a, b = round(x1.value(), 6), round(x2.value(), 6)
 print(f"LP optimum ({a:g}, {b:g})")
 
-# round each coordinate down or up and test both constraints
-for p in (math.floor(a), math.ceil(a)):
-    for q in (math.floor(b), math.ceil(b)):
-        ok = 2*p + 6*q <= 15 and p <= 3.75
-        tag = "feasible  " if ok else "infeasible"
-        print(f"({p}, {q})  {tag}  z = {2*p + 5*q}")`},
+# x1 is already whole: round x2 down and up, then test both rows
+p = round(a)
+for q in (math.floor(b), math.ceil(b)):
+    ok = p + 10*q <= 20 and p <= 2
+    tag = "feasible  " if ok else "infeasible"
+    print(f"({p}, {q})  {tag}  z = {p + 5*q}")`},
 
 'round-count': {
   title:'Listing every integer plan',
   what:'Lists every integer point of the region, keeps the best, and compares it with the solver. This brute force works only because the region is tiny.',
   try:'Predict how many integer points the region holds. Then run it.',
-  out:'integer points: 10\nbest by listing: (1, 2), z = 12\nbest by solver:  z = 12',
+  out:'integer points: 7\nbest by listing: (0, 2), z = 10\nbest by solver:  z = 10',
   py:`import pulp
 
-# every integer point with 2x1 + 6x2 <= 15 and x1 <= 3.75
-pts = [(p, q) for p in range(4) for q in range(3) if 2*p + 6*q <= 15]
-best = max(pts, key=lambda t: 2*t[0] + 5*t[1])
+# every integer point with x1 + 10x2 <= 20 and x1 <= 2
+pts = [(p, q) for p in range(3) for q in range(3) if p + 10*q <= 20]
+best = max(pts, key=lambda t: t[0] + 5*t[1])
 print("integer points:", len(pts))
-print(f"best by listing: {best}, z = {2*best[0] + 5*best[1]}")
+print(f"best by listing: {best}, z = {best[0] + 5*best[1]}")
 
 # the same model solved as an integer program
 prob = pulp.LpProblem("rounding", pulp.LpMaximize)
 x1 = pulp.LpVariable("x1", lowBound=0, cat="Integer")
 x2 = pulp.LpVariable("x2", lowBound=0, cat="Integer")
-prob += 2*x1 + 5*x2
-prob += 2*x1 + 6*x2 <= 15
-prob += x1 <= 3.75
+prob += x1 + 5*x2
+prob += x1 + 10*x2 <= 20
+prob += x1 <= 2
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print(f"best by solver:  z = {pulp.value(prob.objective):g}")`},
 
@@ -95,12 +96,12 @@ print(f"best by solver:  z = {pulp.value(prob.objective):g}")`},
 'asg-solve': {
   title:'The channel assignment as a binary program',
   what:'States the assignment of four radios to four channels with binary variables and prints the optimal assignment.',
-  try:'Raise the cost of radio $D$ on channel $1$ from $3$ to $9$. Predict whether the assignment changes.',
-  out:'channel 1 <- radio D\nchannel 2 <- radio A\nchannel 3 <- radio B\nchannel 4 <- radio C\ntotal cost = 18',
+  try:'Raise the cost of radio $D$ on channel $1$ from $2$ to $9$. Predict whether the assignment changes.',
+  out:'channel 1 <- radio D\nchannel 2 <- radio B\nchannel 3 <- radio A\nchannel 4 <- radio C\ntotal cost = 11',
   py:`import pulp
 
 R = "ABCD"
-C = [[8, 3, 6, 5], [8, 9, 8, 7], [8, 5, 7, 4], [3, 8, 5, 9]]  # radio x channel
+C = [[9, 5, 4, 5], [4, 3, 5, 6], [3, 1, 3, 2], [2, 4, 2, 6]]  # radio x channel
 prob = pulp.LpProblem("channels", pulp.LpMinimize)
 x = pulp.LpVariable.dicts("x", (range(4), range(4)), cat="Binary")
 prob += pulp.lpSum(C[p][t] * x[p][t] for p in range(4) for t in range(4))
@@ -119,10 +120,10 @@ print(f"total cost = {pulp.value(prob.objective):g}")`},
   title:'The root bound',
   what:'Computes the bound at the root, where every channel takes its cheapest radio, and compares it with the optimum.',
   try:'Predict the root bound from the cost table first. Then run it.',
-  out:'cheapest radio per channel: [3, 3, 5, 4]\nroot bound = 15\noptimum    = 18\ngap        = 3',
+  out:'cheapest radio per channel: [2, 1, 2, 2]\nroot bound = 7\noptimum    = 11\ngap        = 4',
   py:`import pulp
 
-C = [[8, 3, 6, 5], [8, 9, 8, 7], [8, 5, 7, 4], [3, 8, 5, 9]]
+C = [[9, 5, 4, 5], [4, 3, 5, 6], [3, 1, 3, 2], [2, 4, 2, 6]]
 # relaxed bound: drop "each radio takes one channel"
 low = [min(C[p][t] for p in range(4)) for t in range(4)]
 print("cheapest radio per channel:", low)
@@ -143,10 +144,10 @@ print(f"gap        = {z - sum(low):g}")`},
   title:'Checking every assignment',
   what:'Lists all $4!=24$ assignments, finds the cheapest, and checks it against the solver.',
   try:'Predict how many assignments reach the optimal cost. Then run it.',
-  out:'assignments: 24\ncheapest: 18 (1 of them)\nsolver:   18',
+  out:'assignments: 24\ncheapest: 11 (1 of them)\nsolver:   11',
   py:`import pulp, itertools
 
-C = [[8, 3, 6, 5], [8, 9, 8, 7], [8, 5, 7, 4], [3, 8, 5, 9]]
+C = [[9, 5, 4, 5], [4, 3, 5, 6], [3, 1, 3, 2], [2, 4, 2, 6]]
 # perm[t] is the radio on channel t
 cost = [sum(C[p][t] for t, p in enumerate(perm))
         for perm in itertools.permutations(range(4))]
@@ -165,19 +166,19 @@ print(f"solver:   {pulp.value(prob.objective):g}")`},
 /* -------------------------------------------------------------- 5.3 ---- */
 'balas-solve': {
   title:'The Balas example as a binary program',
-  what:'States the five-variable binary program of the worked example and prints its optimum.',
-  try:'Change the cost of $x_3$ from $5$ to $9$. Predict the new optimum before you run it.',
-  out:'x = (0, 1, 1, 0, 0)\nz* = 8',
+  what:'States the six-variable binary program of the worked example and prints its optimum.',
+  try:'Change the cost of $x_3$ from $6$ to $8$. Predict the new optimum before you run it.',
+  out:'x = (0, 1, 1, 0, 0, 0)\nz* = 11',
   py:`import pulp
 
-c = [1, 3, 5, 11, 12]
-A = [[0, 0, 2, 2, -2], [0, 6, 0, -3, -4], [-1, -4, 6, 3, 2]]
-b = [-2, 5, -2]
+c = [3, 5, 6, 9, 10, 10]
+A = [[-2, 6, -3, 4, 1, -2], [-5, -3, 1, 3, -2, 1], [5, -1, 4, -2, 2, -1]]
+b = [2, -2, 3]
 prob = pulp.LpProblem("balas", pulp.LpMinimize)
-x = [pulp.LpVariable(f"x{j + 1}", cat="Binary") for j in range(5)]
-prob += pulp.lpSum(c[j] * x[j] for j in range(5))
+x = [pulp.LpVariable(f"x{j + 1}", cat="Binary") for j in range(6)]
+prob += pulp.lpSum(c[j] * x[j] for j in range(6))
 for i in range(3):  # every row is a >= constraint
-    prob += pulp.lpSum(A[i][j] * x[j] for j in range(5)) >= b[i]
+    prob += pulp.lpSum(A[i][j] * x[j] for j in range(6)) >= b[i]
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 
 xs = tuple(round(v.value()) for v in x)
@@ -188,46 +189,46 @@ print(f"z* = {pulp.value(prob.objective):g}")`},
   title:'The tests at the root',
   what:'Tests the all-zero proposal row by row, as Balas does at the root, and prints each broken row.',
   try:'Predict which rows the all-zero plan breaks. Then run it.',
-  out:'row 1: 0 >= -2  holds\nrow 2: 0 >= 5  broken\nrow 3: 0 >= -2  holds\nsolver optimum z* = 8',
+  out:'row 1: 0 >= 2  broken\nrow 2: 0 >= -2  holds\nrow 3: 0 >= 3  broken\nsolver optimum z* = 11',
   py:`import pulp
 
-c = [1, 3, 5, 11, 12]
-A = [[0, 0, 2, 2, -2], [0, 6, 0, -3, -4], [-1, -4, 6, 3, 2]]
-b = [-2, 5, -2]
-prop = [0, 0, 0, 0, 0]  # the cheapest plan: everything off
+c = [3, 5, 6, 9, 10, 10]
+A = [[-2, 6, -3, 4, 1, -2], [-5, -3, 1, 3, -2, 1], [5, -1, 4, -2, 2, -1]]
+b = [2, -2, 3]
+prop = [0, 0, 0, 0, 0, 0]  # the cheapest plan: everything off
 for i in range(3):
-    lhs = sum(A[i][j] * prop[j] for j in range(5))
+    lhs = sum(A[i][j] * prop[j] for j in range(6))
     print(f"row {i + 1}: {lhs} >= {b[i]}  {'holds' if lhs >= b[i] else 'broken'}")
 
 prob = pulp.LpProblem("balas", pulp.LpMinimize)
-x = [pulp.LpVariable(f"x{j + 1}", cat="Binary") for j in range(5)]
-prob += pulp.lpSum(c[j] * x[j] for j in range(5))
+x = [pulp.LpVariable(f"x{j + 1}", cat="Binary") for j in range(6)]
+prob += pulp.lpSum(c[j] * x[j] for j in range(6))
 for i in range(3):
-    prob += pulp.lpSum(A[i][j] * x[j] for j in range(5)) >= b[i]
+    prob += pulp.lpSum(A[i][j] * x[j] for j in range(6)) >= b[i]
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print(f"solver optimum z* = {pulp.value(prob.objective):g}")`},
 
 'balas-enum': {
-  title:'All $2^5$ plans',
-  what:'Lists all $32$ binary plans, keeps the feasible ones, and compares the cheapest with the solver.',
-  try:'Predict how many of the $32$ plans meet all three rows. Then run it.',
-  out:'plans: 32, feasible: 2\ncheapest: (0, 1, 1, 0, 0), z = 8\nsolver:   z = 8',
+  title:'All $2^6$ plans',
+  what:'Lists all $64$ binary plans, keeps the feasible ones, and compares the cheapest with the solver.',
+  try:'Predict how many of the $64$ plans meet all three rows. Then run it.',
+  out:'plans: 64, feasible: 4\ncheapest: (0, 1, 1, 0, 0, 0), z = 11\nsolver:   z = 11',
   py:`import pulp, itertools
 
-c = [1, 3, 5, 11, 12]
-A = [[0, 0, 2, 2, -2], [0, 6, 0, -3, -4], [-1, -4, 6, 3, 2]]
-b = [-2, 5, -2]
-ok = [p for p in itertools.product((0, 1), repeat=5)
+c = [3, 5, 6, 9, 10, 10]
+A = [[-2, 6, -3, 4, 1, -2], [-5, -3, 1, 3, -2, 1], [5, -1, 4, -2, 2, -1]]
+b = [2, -2, 3]
+ok = [p for p in itertools.product((0, 1), repeat=6)
       if all(sum(a * v for a, v in zip(A[i], p)) >= b[i] for i in range(3))]
 best = min(ok, key=lambda p: sum(cj * v for cj, v in zip(c, p)))
-print(f"plans: 32, feasible: {len(ok)}")
+print(f"plans: 64, feasible: {len(ok)}")
 print(f"cheapest: {best}, z = {sum(cj * v for cj, v in zip(c, best))}")
 
 prob = pulp.LpProblem("balas", pulp.LpMinimize)
-x = [pulp.LpVariable(f"x{j + 1}", cat="Binary") for j in range(5)]
-prob += pulp.lpSum(c[j] * x[j] for j in range(5))
+x = [pulp.LpVariable(f"x{j + 1}", cat="Binary") for j in range(6)]
+prob += pulp.lpSum(c[j] * x[j] for j in range(6))
 for i in range(3):
-    prob += pulp.lpSum(A[i][j] * x[j] for j in range(5)) >= b[i]
+    prob += pulp.lpSum(A[i][j] * x[j] for j in range(6)) >= b[i]
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print(f"solver:   z = {pulp.value(prob.objective):g}")`},
 
@@ -235,8 +236,8 @@ print(f"solver:   z = {pulp.value(prob.objective):g}")`},
 'dakin-root': {
   title:'The root relaxation and the integer optimum',
   what:'Solves the Dakin example as a linear program and as an integer program. The gap between the two is what branch and bound closes.',
-  try:'Change the objective to $5x_1+4x_2$. Predict whether the root relaxation stays at the same corner.',
-  out:'root LP: x = (3.75, 2.75), z = 27\ninteger: x = (4, 2), z = 26',
+  try:'Change the objective to $8x_1+6x_2$. Predict whether the root relaxation stays at the same corner.',
+  out:'root LP: x = (3.75, 2.25), z = 41.25\ninteger: x = (5, 0), z = 40',
   py:`import pulp
 
 def solve(cat):
@@ -244,11 +245,12 @@ def solve(cat):
     prob = pulp.LpProblem("dakin", pulp.LpMaximize)
     x1 = pulp.LpVariable("x1", lowBound=0, cat=cat)
     x2 = pulp.LpVariable("x2", lowBound=0, cat=cat)
-    prob += 5*x1 + 3*x2
-    prob += 6*x1 + 2*x2 <= 28
-    prob += 2*x1 + 2*x2 <= 13
+    prob += 8*x1 + 5*x2
+    prob += x1 + x2 <= 6
+    prob += 9*x1 + 5*x2 <= 45
     prob.solve(pulp.HiGHS(msg=False, threads=1))
-    return x1.value(), x2.value(), pulp.value(prob.objective)
+    # + 0.0 prints a solver's -0 as 0
+    return x1.value() + 0.0, x2.value() + 0.0, pulp.value(prob.objective)
 
 a = solve("Continuous")
 b = solve("Integer")
@@ -259,7 +261,7 @@ print(f"integer: x = ({b[0]:g}, {b[1]:g}), z = {b[2]:g}")`},
   title:'The two children of the root',
   what:'Branches on $x_1=3.75$ and solves the relaxation of each child: one with $x_1\\le 3$, one with $x_1\\ge 4$.',
   try:'Predict which child has the larger bound. Then run it.',
-  out:'x1 <= 3: x = (3, 3.5), z = 25.5\nx1 >= 4: x = (4, 2), z = 26',
+  out:'x1 <= 3: x = (3, 3), z = 39\nx1 >= 4: x = (4, 1.8), z = 41',
   py:`import pulp
 
 def child(lo, hi):
@@ -267,9 +269,9 @@ def child(lo, hi):
     prob = pulp.LpProblem("node", pulp.LpMaximize)
     x1 = pulp.LpVariable("x1", lowBound=lo, upBound=hi)
     x2 = pulp.LpVariable("x2", lowBound=0)
-    prob += 5*x1 + 3*x2
-    prob += 6*x1 + 2*x2 <= 28
-    prob += 2*x1 + 2*x2 <= 13
+    prob += 8*x1 + 5*x2
+    prob += x1 + x2 <= 6
+    prob += 9*x1 + 5*x2 <= 45
     prob.solve(pulp.HiGHS(msg=False, threads=1))
     return x1.value(), x2.value(), pulp.value(prob.objective)
 
@@ -281,21 +283,21 @@ for name, lo, hi in (("x1 <= 3", 0, 3), ("x1 >= 4", 4, None)):
   title:'A mixed-integer version',
   what:'Keeps $x_1$ integer and lets $x_2$ be continuous. Only $x_1$ is ever branched on.',
   try:'Make $x_2$ the integer variable instead. Predict the new optimum before you run it.',
-  out:'x = (4, 2), z = 26\nx1 = 3 would give x2 = 3.5, z = 25.5',
+  out:'x = (4, 1.8), z = 41\nx1 = 5 would give x2 = 0, z = 40',
   py:`import pulp
 
 prob = pulp.LpProblem("mixed", pulp.LpMaximize)
 x1 = pulp.LpVariable("x1", lowBound=0, cat="Integer")
 x2 = pulp.LpVariable("x2", lowBound=0)  # continuous
-prob += 5*x1 + 3*x2
-prob += 6*x1 + 2*x2 <= 28
-prob += 2*x1 + 2*x2 <= 13
+prob += 8*x1 + 5*x2
+prob += x1 + x2 <= 6
+prob += 9*x1 + 5*x2 <= 45
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print(f"x = ({x1.value():g}, {x2.value():g}), z = {pulp.value(prob.objective):g}")
 
-# the next integer value of x1 down, with the best x2 for it
-x2_best = min((28 - 6*3) / 2, (13 - 2*3) / 2)
-print(f"x1 = 3 would give x2 = {x2_best:g}, z = {5*3 + 3*x2_best:g}")`},
+# the next integer value of x1 up, with the best x2 for it
+x2_best = min(6 - 5, (45 - 9*5) / 5)
+print(f"x1 = 5 would give x2 = {x2_best:g}, z = {8*5 + 5*x2_best:g}")`},
 
 /* -------------------------------------------------------------- 5.5 ---- */
 'fc-solve': {
@@ -343,24 +345,24 @@ print(f"relaxed cost = {pulp.value(prob.objective):g} (integer cost 47)")`},
 
 'eo-solve': {
   title:'An either/or constraint',
-  what:'Requires $3x_1+2x_2\\le 18$ or $x_1+4x_2\\le 16$, inside the box $x_1\\le 6$, $x_2\\le 5$. A binary $d$ switches one row off with $M=10$.',
-  try:'Change $M$ from $10$ to $5$. Predict whether the answer changes, and why.',
-  out:'x = (6, 2.5), z = 8.5\nd = 1: the first row is switched off',
+  what:'Requires $x_1+x_2\\le 4$ or $x_1+1.5x_2\\le 6$ and maximizes $x_1+x_2$. A binary $y$ switches one row off with $M=6$, valid on the box $x_1\\le 6$, $x_2\\le 4$.',
+  try:'Change $M$ from $6$ to $1$. Predict whether the answer changes, and why.',
+  out:'x = (6, 0), z = 6\ny = 1: row 1 is switched off',
   py:`import pulp
 
 prob = pulp.LpProblem("either_or", pulp.LpMaximize)
 x1 = pulp.LpVariable("x1", lowBound=0, upBound=6)
-x2 = pulp.LpVariable("x2", lowBound=0, upBound=5)
-d = pulp.LpVariable("d", cat="Binary")
-M = 10  # larger than either row can exceed its limit on the box
+x2 = pulp.LpVariable("x2", lowBound=0, upBound=4)
+y = pulp.LpVariable("y", cat="Binary")
+M = 6  # the largest left side on the box minus the right-hand side
 prob += x1 + x2
-prob += 3*x1 + 2*x2 <= 18 + M*d        # off when d = 1
-prob += x1 + 4*x2 <= 16 + M*(1 - d)    # off when d = 0
+prob += x1 + x2 <= 4 + M*y              # row 1, off when y = 1
+prob += x1 + 1.5*x2 <= 6 + M*(1 - y)    # row 2, off when y = 0
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 
 print(f"x = ({x1.value():g}, {x2.value():g}), z = {pulp.value(prob.objective):g}")
-row = "first" if d.value() > 0.5 else "second"
-print(f"d = {d.value():g}: the {row} row is switched off")`},
+row = 1 if y.value() > 0.5 else 2
+print(f"y = {round(y.value())}: row {row} is switched off")`},
 
 'kn-solve': {
   title:'$k$ out of $N$ constraints',

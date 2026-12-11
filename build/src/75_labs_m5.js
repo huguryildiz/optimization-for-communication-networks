@@ -51,7 +51,7 @@ Object.assign(LABS, (function(){
      D5 — Dakin explorer
      ==================================================================== */
   const presets = {
-    plan:  { name:'Link plan', view:[[0,5.5],[0,7]], lab:[[3.0,5.5],[1.1,6.5]], ans:{x:[4,2], z:26},
+    plan:  { name:'First plan', view:[[0,5.5],[0,7]], lab:[[3.0,5.5],[1.1,6.5]], ans:{x:[4,2], z:26},
              model:{sense:'max', c:[5,3], cons:[{a:[6,2], rel:'<=', b:28}, {a:[2,2], rel:'<=', b:13}], int:[true,true]} },
     tight: { name:'Second plan', view:[[0,4.2],[0,3.6]], lab:[[0.15,3.45],[2.85,0.5]], ans:{x:[2,2], z:30},
              model:{sense:'max', c:[9,6], cons:[{a:[2,5], rel:'<=', b:16}, {a:[4,2], rel:'<=', b:12}], int:[true,true]} },
@@ -217,7 +217,7 @@ Object.assign(LABS, (function(){
      B5 — Balas enumeration (the taught rules)
      ==================================================================== */
   const bpresets = {
-    ex: { name:'Worked example', c:[1,3,5,11,12], A:[[0,0,2,2,-2],[0,6,0,-3,-4],[-1,-4,6,3,2]], b:[-2,5,-2], ans:{x:[0,1,1,0,0], z:8} },
+    ex: { name:'First program', c:[1,3,5,11,12], A:[[0,0,2,2,-2],[0,6,0,-3,-4],[-1,-4,6,3,2]], b:[-2,5,-2], ans:{x:[0,1,1,0,0], z:8} },
     two:{ name:'Second program', c:[3,4,9,10,12], A:[[4,4,1,1,-2],[-1,0,-3,5,0],[5,2,-3,2,-1]], b:[5,4,-3], ans:{x:[1,0,0,1,0], z:13} },
     three:{ name:'Third program', c:[1,2,4,5,7], A:[[5,1,5,4,-2],[5,-5,6,-3,-3],[-1,-1,3,5,0]], b:[3,3,1], ans:{x:[0,0,1,0,0], z:4} }
   };

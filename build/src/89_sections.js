@@ -69,7 +69,7 @@ CONTENT.SECTIONS = {
     { n:'5.0', title:'Opening', ids:['m5-open'] },
     { n:'5.1', title:'Integer programs and rounding', ids:['m5-integer','m5-relax','m5-ex-round','m5-ex-round-b','m5-explode','m5-code-round'] },
     { n:'5.2', title:'Branch and bound', ids:['m5-bb','m5-tree','m5-bound','m5-branch','m5-select','m5-prune','m5-fathom','m5-stop','m5-ex-assign','m5-ex-assign-b','m5-ex-assign-c','m5-code-bb'] },
-    { n:'5.3', title:'Balas implicit enumeration', ids:['m5-bip','m5-balas-form','m5-balas-bound','m5-balas-test','m5-ex-balas','m5-ex-balas-b','m5-ex-balas-c','m5-lab-balas','m5-code-balas'] },
+    { n:'5.3', title:'Balas implicit enumeration', ids:['m5-bip','m5-balas-form','m5-balas-bound','m5-balas-test','m5-ex-balas','m5-ex-balas-b','m5-ex-balas-c','m5-ex-balas-d','m5-lab-balas','m5-code-balas'] },
     { n:'5.4', title:'Dakin’s method', ids:['m5-mip','m5-dakin','m5-dakin-rules','m5-ex-dakin','m5-ex-dakin-b','m5-ex-dakin-c','m5-ex-dakin-d','m5-lab-dakin','m5-code-dakin'] },
     { n:'5.5', title:'MIP modeling', ids:['m5-eitheror','m5-kofn','m5-discrete','m5-fixed','m5-and','m5-or','m5-ex-fixed','m5-ex-fixed-b','m5-code-model'] },
     { n:'5.6', title:'Summary', ids:['m5-quick','m5-synth'] }
@@ -145,7 +145,7 @@ CONTENT.BOOK = (function(){
      scenes carry no anchor). Looked up in the book, chapter by name. */
   const m5a = ['m5-integer','m5-relax','m5-ex-round','m5-ex-round-b','m5-explode',
     'm5-bb','m5-tree','m5-bound','m5-branch','m5-select','m5-prune','m5-fathom','m5-stop','m5-ex-assign','m5-ex-assign-b','m5-ex-assign-c'];
-  const m5b = ['m5-bip','m5-balas-form','m5-balas-bound','m5-balas-test','m5-ex-balas','m5-ex-balas-b','m5-ex-balas-c',
+  const m5b = ['m5-bip','m5-balas-form','m5-balas-bound','m5-balas-test','m5-ex-balas','m5-ex-balas-b','m5-ex-balas-c','m5-ex-balas-d',
     'm5-mip','m5-dakin','m5-dakin-rules','m5-ex-dakin','m5-ex-dakin-b','m5-ex-dakin-c','m5-ex-dakin-d',
     'm5-eitheror','m5-kofn','m5-discrete','m5-fixed','m5-ex-fixed','m5-ex-fixed-b'];
   /* Module 7: chapter 10 of the book develops network flow programming: the

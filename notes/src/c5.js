@@ -88,7 +88,9 @@ function latFig(o){
   }
   if(o.ring){ s += `<circle cx="${f(X(o.ring[0]))}" cy="${f(Y(o.ring[1]))}" r="8" fill="none" stroke="${COL.constraint}" stroke-width="2"/>`
     + lab(X(o.ring[0]) + 12, Y(o.ring[1]) - 10, o.rlabel, COL.ink, 'start', 13); }
-  if(o.star) s += star(X(o.star[0]), Y(o.star[1]), 10) + lab(X(o.star[0]) - 14, Y(o.star[1]) + 22, o.slabel, COL.ink, 'end', 13);
+  /* the star's label sits below left unless o.sat = [dx, dy, anchor] moves it */
+  const sat = o.sat || [-14, 22, 'end'];
+  if(o.star) s += star(X(o.star[0]), Y(o.star[1]), 10) + lab(X(o.star[0]) + sat[0], Y(o.star[1]) + sat[1], o.slabel, COL.ink, sat[2], 13);
   s += lab(W - Rm, H - 6, '<tspan font-style="italic">x</tspan><tspan dy="4" font-size="10">1</tspan>', COL.ink, 'end', 15)
      + lab(L + 12, T - 12, '<tspan font-style="italic">x</tspan><tspan dy="4" font-size="10">2</tspan>', COL.ink, 'start', 15);
   return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${o.aria}">${s}</svg>`;
@@ -96,52 +98,59 @@ function latFig(o){
 const narrow = (s, pct) => `<div style="max-width:${pct}%;margin:0 auto">${s}</div>`;
 const it = (v, i) => `<tspan font-style="italic">${v}</tspan><tspan dy="3" font-size="9">${i}</tspan><tspan dy="-3"> </tspan>`;
 
-/* the rounding model: max 2x1 + 5x2, 2x1 + 6x2 <= 15, x1 <= 3.75 */
-const figRound = () => latFig({xr:[0,4.6], yr:[0,3], region:[[0,0],[3.75,0],[3.75,1.25],[0,2.5]],
-  lines:[{a:[2,6], b:15, label:'2' + it('x', 1) + '+ 6' + it('x', 2) + '= 15', lx:0.25, ly:2.62},
-         {a:[1,0], b:3.75, label:it('x', 1) + '= 3.75', lx:3.82, ly:2.7}],
-  ring:[3.75,1.25], rlabel:'(3.75, 1.25)', star:[1,2], slabel:'(1, 2)',
+/* the rounding model: max x1 + 5x2, x1 + 10x2 <= 20, x1 <= 2 */
+const figRound = () => latFig({xr:[0,3.5], yr:[0,2.6], region:[[0,0],[2,0],[2,1.8],[0,2]],
+  lines:[{a:[1,10], b:20, label:it('x', 1) + '+ 10' + it('x', 2) + '= 20', lx:2.18, ly:1.42},
+         {a:[1,0], b:2, label:it('x', 1) + '= 2', lx:2.07, ly:2.45}],
+  ring:[2,1.8], rlabel:'(2, 1.8)', star:[0,2], slabel:'(0, 2)', sat:[14, -12, 'start'],
   aria:'The rounding model: its region, its integer points, the relaxation optimum and the integer optimum'});
 
-/* the channel assignment tree, best-first */
-const figAsg = () => treeFig({W:620, H:300, bw:70, nodes:[
-  {id:0, parent:null, lines:['root', 'b = 15']},
-  {id:1, parent:0, lines:['A', 'b = 22'], pruned:true, reason:'bound'},
-  {id:2, parent:0, lines:['B', 'b = 20'], pruned:true, reason:'feasible'},
-  {id:3, parent:0, lines:['C', 'b = 21'], pruned:true, reason:'bound'},
-  {id:4, parent:0, lines:['D', 'b = 16']},
-  {id:5, parent:4, lines:['DA', 'b = 17']},
-  {id:6, parent:4, lines:['DB', 'b = 22'], pruned:true, reason:'bound'},
-  {id:7, parent:4, lines:['DC', 'b = 19'], pruned:true, reason:'bound'},
-  {id:8, parent:5, lines:['DAB', 'b = 18'], star:true},
-  {id:9, parent:5, lines:['DAC', 'b = 20'], pruned:true, reason:'bound'}],
-  aria:'Best-first tree of the channel assignment, ending at D, A, B, C with cost 18'});
+/* the channel assignment tree, best-first; a crossed node is not below the final incumbent 11 */
+const figAsg = () => treeFig({W:700, H:300, bw:58, nodes:[
+  {id:0, parent:null, lines:['root', 'b = 7']},
+  {id:1, parent:0, lines:['A', 'b = 14'], pruned:true, reason:'14 ≥ 11'},
+  {id:2, parent:0, lines:['B', 'b = 9']},
+  {id:3, parent:0, lines:['C', 'b = 13'], pruned:true, reason:'13 ≥ 11'},
+  {id:4, parent:0, lines:['D', 'b = 8']},
+  {id:8, parent:2, lines:['BA', 'b = 13'], pruned:true, reason:'13 ≥ 11'},
+  {id:9, parent:2, lines:['BC', 'b = 12'], pruned:true, reason:'12 ≥ 11'},
+  {id:10, parent:2, lines:['BD', 'b = 13'], pruned:true, reason:'13 ≥ 11'},
+  {id:5, parent:4, lines:['DA', 'b = 12'], pruned:true, reason:'12 ≥ 11'},
+  {id:6, parent:4, lines:['DB', 'b = 10']},
+  {id:7, parent:4, lines:['DC', 'b = 12'], pruned:true, reason:'12 ≥ 11'},
+  {id:11, parent:6, lines:['DBA', 'b = 11'], star:true},
+  {id:12, parent:6, lines:['DBC', 'b = 13'], pruned:true, reason:'13 ≥ 11'}],
+  aria:'Best-first tree of the channel assignment, ending at D, B, A, C with cost 11'});
 
 /* the Balas tree of Example 5.2 */
-const figBal = () => treeFig({W:620, H:330, bw:76, nodes:[
+const figBal = () => treeFig({W:760, H:360, bw:66, nodes:[
   {id:0, parent:null, lines:['root', 'b = 0']},
-  {id:1, parent:0, lines:['(1)', 'b = 1'], edge:it('x', 1) + '= 1'},
-  {id:2, parent:0, lines:['(0)', 'b = 3'], edge:it('x', 1) + '= 0'},
-  {id:3, parent:1, lines:['(1,1)', 'b = 4']},
-  {id:4, parent:1, lines:['(1,0)', 'b = 6'], pruned:true, reason:'row 2'},
-  {id:5, parent:3, lines:['(1,1,1)', 'b = 9'], pruned:true, reason:'feasible'},
-  {id:6, parent:3, lines:['(1,1,0)', 'b = 15'], pruned:true, reason:'15 ≥ 9'},
-  {id:7, parent:2, lines:['(0,1)', 'b = 3']},
-  {id:8, parent:2, lines:['(0,0)', 'b = 5'], pruned:true, reason:'row 2'},
-  {id:9, parent:7, lines:['(0,1,1)', 'b = 8'], star:true},
-  {id:10, parent:7, lines:['(0,1,0)', 'b = 14'], pruned:true, reason:'14 ≥ 8'}],
-  aria:'Balas tree of Example 5.2, ending at (0,1,1,0,0) with cost 8'});
+  {id:1, parent:0, lines:['(1)', 'b = 3'], edge:it('x', 1) + '= 1'},
+  {id:2, parent:0, lines:['(0)', 'b = 5'], edge:it('x', 1) + '= 0'},
+  {id:3, parent:1, lines:['(1,1)', 'b = 8'], pruned:true, reason:'row 2'},
+  {id:4, parent:1, lines:['(1,0)', 'b = 9']},
+  {id:5, parent:4, lines:['(1,0,1)', 'b = 9'], pruned:true, reason:'row 1'},
+  {id:6, parent:4, lines:['(1,0,0)', 'b = 12'], pruned:true, reason:'feasible'},
+  {id:7, parent:2, lines:['(0,1)', 'b = 5']},
+  {id:8, parent:2, lines:['(0,0)', 'b = 6']},
+  {id:9, parent:7, lines:['(0,1,1)', 'b = 11'], star:true},
+  {id:10, parent:7, lines:['(0,1,0)', 'b = 14'], pruned:true, reason:'14 ≥ 11'},
+  {id:11, parent:8, lines:['(0,0,1)', 'b = 6']},
+  {id:12, parent:8, lines:['(0,0,0)', 'b = 9'], pruned:true, reason:'row 3'},
+  {id:13, parent:11, lines:['(0,0,1,1)', 'b = 15'], pruned:true, reason:'15 ≥ 11'},
+  {id:14, parent:11, lines:['(0,0,1,0)', 'b = 16'], pruned:true, reason:'16 ≥ 11'}],
+  aria:'Balas tree of Example 5.2, ending at (0,1,1,0,0,0) with cost 11'});
 
-/* the depth-first Dakin tree of Example 5.3 */
-const figDak = () => treeFig({W:620, H:360, bw:96, nodes:[
-  {id:0, parent:null, lines:['0: z = 27', '(3.75, 2.75)']},
-  {id:1, parent:0, lines:['1: z = 25.5', '(3, 3.5)'], edge:it('x', 1) + '≤ 3'},
-  {id:2, parent:1, lines:['2: z = 24', '(3, 3)'], edge:it('x', 2) + '≤ 3', pruned:true, reason:'integral'},
-  {id:3, parent:1, lines:['3: z = 24.5', '(2.5, 4)'], edge:it('x', 2) + '≥ 4'},
-  {id:4, parent:3, lines:['4: z = 23.5', '(2, 4.5)'], edge:it('x', 1) + '≤ 2', pruned:true, reason:'23.5 ≤ 24'},
-  {id:5, parent:3, lines:['5: empty'], edge:it('x', 1) + '≥ 3', pruned:true, reason:'empty'},
-  {id:6, parent:0, lines:['6: z = 26', '(4, 2)'], edge:it('x', 1) + '≥ 4', star:true}],
-  aria:'Depth-first Dakin tree of Example 5.3, ending at (4, 2) with z = 26'});
+/* the Dakin tree of Example 5.3, numbered as the nodes are created */
+const figDak = () => treeFig({W:620, H:360, bw:100, nodes:[
+  {id:0, parent:null, lines:['1: z = 41.25', '(3.75, 2.25)']},
+  {id:1, parent:0, lines:['2: z = 39', '(3, 3)'], edge:it('x', 1) + '≤ 3', pruned:true, reason:'integral'},
+  {id:2, parent:0, lines:['3: z = 41', '(4, 1.8)'], edge:it('x', 1) + '≥ 4'},
+  {id:3, parent:2, lines:['4: z = 40.556', '(4.444, 1)'], edge:it('x', 2) + '≤ 1'},
+  {id:4, parent:2, lines:['5: empty'], edge:it('x', 2) + '≥ 2', pruned:true, reason:'empty'},
+  {id:5, parent:3, lines:['6: z = 37', '(4, 1)'], edge:it('x', 1) + '≤ 4', pruned:true, reason:'37 ≤ 39'},
+  {id:6, parent:3, lines:['7: z = 40', '(5, 0)'], edge:it('x', 1) + '≥ 5', star:true}],
+  aria:'Dakin tree of Example 5.3, ending at (5, 0) with z = 40'});
 
 window.C5 = [
 
@@ -153,18 +162,19 @@ window.C5 = [
 {t:'h2', num:'5.1', text:'Integer programs and rounding'},
 {t:'p', text:'An <b>integer program</b> is a linear program in which some or all variables must take integer values. A count of radios or base stations is an integer. A <b>binary variable</b> $y_j\\in\\{0,1\\}$ is a yes-or-no choice: build the link ($1$) or not ($0$).'},
 {t:'p', text:'Drop the integer conditions and the result is the <b>LP relaxation</b>. Every integer plan is feasible for the relaxation, so the relaxation optimum is at least as good as the integer optimum. For a maximization it is an upper bound. For a minimization, a lower bound.'},
-{t:'eqbox', cap:'The rounding model', tex:'\\begin{aligned}\\max\\ z&=2x_1+5x_2\\\\2x_1+6x_2&\\le 15\\\\x_1&\\le 3.75\\\\x_1,x_2&\\ge 0,\\ \\text{integer}\\end{aligned}',
- after:'The relaxation optimum is the corner $(3.75,1.25)$ with $z=2(3.75)+5(1.25)=13.75$.'},
-{t:'p', text:'The four integer points around $(3.75,1.25)$ are $(4,1)$, $(4,2)$, $(3,2)$ and $(3,1)$. The first two break $x_1\\le3.75$. The point $(3,2)$ gives $2(3)+6(2)=18>15$. Only $(3,1)$ is feasible, with $z=11$.'},
-{t:'p', text:'The best integer point is elsewhere. At $(1,2)$ the first row gives $2+12=14\\le15$, and the objective is $z=2(1)+5(2)=12$. No rounding of the relaxation optimum reaches it.'},
-{t:'fig', svg:()=>narrow(figRound(),70), cap:'The rounding model. Filled dots are feasible integer plans, hollow dots are not. The ringed corner is the relaxation optimum. The star is the integer optimum $(1,2)$.', short:'The rounding model with its integer points.'},
-{t:'box', kind:'err', hd:'Common error', html:'Common error: round the LP optimum and call it optimal. Here every rounding is infeasible or worse than $(1,2)$.'},
-{t:'p', text:'Listing every plan is called <b>enumeration</b>. A binary program with $n$ variables has $2^n$ plans. With $20$ variables there are $2^{20}=1\\,048\\,576$. With $60$, about $1.15\\times10^{18}$. At $10^{9}$ plans a second the second list takes about $37$ years.'},
+{t:'eqbox', cap:'The rounding model', tex:'\\begin{aligned}\\max\\ z&=x_1+5x_2\\\\x_1+10x_2&\\le 20\\\\x_1&\\le 2\\\\x_1,x_2&\\ge 0,\\ \\text{integer}\\end{aligned}',
+ after:'At $x_1=2$ the first row gives $x_2=(20-2)/10=1.8$. The relaxation optimum is the corner $(2,1.8)$ with $z=2+5(1.8)=11$.'},
+{t:'p', text:'Only $x_2$ is fractional, so there are two roundings. Rounding up gives $(2,2)$, and $2+10(2)=22>20$ breaks the first row. Rounding down gives $(2,1)$, which is feasible with $z=2+5(1)=7$.'},
+{t:'p', text:'The best integer point is elsewhere. At $(0,2)$ the first row gives $0+10(2)=20\\le20$, and the objective is $z=0+5(2)=10$. No rounding of the relaxation optimum reaches it.'},
+{t:'fig', svg:()=>narrow(figRound(),70), cap:'The rounding model. Filled dots are feasible integer plans, hollow dots are not. The ringed corner is the relaxation optimum. The star is the integer optimum $(0,2)$.', short:'The rounding model with its integer points.'},
+{t:'box', kind:'err', hd:'Common error', html:'Common error: round the LP optimum and call it optimal. Here rounding up is infeasible and rounding down gives $7<10$.'},
+{t:'p', text:'Listing every plan is called <b>enumeration</b>. A binary program with $n$ variables has $2^n$ plans. With $20$ variables there are $2^{20}=1\\,048\\,576$, over one million. With $100$, about $1.27\\times10^{30}$. At $10^{9}$ plans a second the second list takes about $4\\times10^{13}$ years.'},
 
 /* ---------------------------------------------------------------- 5.2 */
 {t:'h2', num:'5.2', text:'Branch and bound'},
 {t:'p', text:'<b>Branch and bound</b> splits the set of plans into smaller sets (branching). It gives each set an optimistic estimate (bounding) and drops every set that cannot hold a better plan. A dropped set removes all of its plans without listing them. That is why the method is also called <b>implicit enumeration</b>.'},
 {t:'p', text:'The sets form a tree. The <b>root</b> holds all plans. A <b>child</b> fixes one more variable than its <b>parent</b>. A <b>leaf</b> fixes every variable. A <b>bud node</b> is a node not yet expanded and not yet ruled out.'},
+{t:'p', text:'Take $x_1\\in\\{1,2,3\\}$ and $x_2,x_3\\in\\{0,1\\}$. The first level has $3$ nodes, one for each value of $x_1$. The second has $3\\cdot2=6$ and the third $6\\cdot2=12$. The $12$ leaves are the complete plans.'},
 {t:'h3', text:'Bounding'},
 {t:'p', text:'A <b>bound</b> is a value no plan in the node can beat. For a minimization it is a lower bound on the cost. For a maximization an upper bound on the profit. The <b>incumbent</b> is the best complete plan found so far.'},
 {t:'p', text:'A node whose bound is not better than the incumbent is pruned. In a minimization with incumbent $20$, a node with bound $22$ is dropped, and a node with bound $19$ stays.'},
@@ -174,21 +184,21 @@ window.C5 = [
   '<b>Breadth-first:</b> the oldest bud node, level by level.',
   '<b>Best-first:</b> the bud node with the best bound. It often expands fewer nodes but keeps more open.']},
 {t:'h3', text:'Pruning and fathoming'},
-{t:'p', text:'A node is pruned when it is <b>infeasible</b> (no completion meets the constraints) or by <b>bound</b>. Infeasibility is tested row by row: the fixed terms, plus each free variable at its best value. For the row $-6x_1-4x_2+5x_3+3x_4\\ge1$ at the node $x_1=x_2=1$:'},
-{t:'eq', tex:'-6-4+5+3=-2<1'},
+{t:'p', text:'A node is pruned when it is <b>infeasible</b> (no completion meets the constraints) or by <b>bound</b>. Infeasibility is tested row by row: the fixed terms, plus each free variable at its best value. For the row $-10x_1-5x_2+6x_3+4x_4\\ge0$ at the node $x_1=x_2=1$:'},
+{t:'eq', tex:'-10-5+6+4=-5<0'},
 {t:'p', text:'So no completion of that node meets the row. A node is <b>fathomed</b> when its bounding solution meets every constraint: that plan is the best in its subtree, so the node needs no branching. A fathomed plan that beats the incumbent replaces it.'},
 {t:'h3', text:'Stopping'},
 {t:'p', text:'The search stops when no bud node is left. The incumbent is then optimal, because every other plan was ruled out. A solver may stop earlier, when the <b>optimality gap</b> is small.'},
 {t:'eq', tex:'\\text{gap}=\\frac{\\text{incumbent}-\\text{best bound}}{\\text{incumbent}}=\\frac{20-19}{20}=5\\%'},
 {t:'p', text:'A plan accepted at a gap of $5\\%$ is good, but it is not proved optimal.'},
 {t:'ex', hd:'Example 5.1 &middot; Channel assignment', rows:[
- ['Given','Radios $A$–$D$ go to channels $1$–$4$, one radio a channel. The interference costs, radio by channel, are $A$: $8,3,6,5$; $B$: $8,9,8,7$; $C$: $8,5,7,4$; $D$: $3,8,5,9$.'],
+ ['Given','Radios $A$–$D$ go to channels $1$–$4$, one radio a channel. The interference costs, radio by channel, are $A$: $9,5,4,5$; $B$: $4,3,5,6$; $C$: $3,1,3,2$; $D$: $2,4,2,6$.'],
  ['Find','The assignment of least total cost.'],
- ['Method','Best-first branch and bound. Level $k$ fixes the radio on channel $k$. The bound gives each open channel its cheapest unused radio, even if radios repeat. Ties go to the first radio in the alphabet.'],
- ['Solution','The root chooses $D,A,D,C$: bound $3+3+5+4=15$. Its children $A$, $B$, $C$, $D$ have bounds $22$, $20$, $21$ and $16$. Node $B$ chooses $B,A,D,C$, a valid assignment: incumbent $20$, which prunes $A$ and $C$. Best-first expands $D$: $DA$ has $17$, $DB$ has $22$, $DC$ has $19$. Expanding $DA$ gives $DAB$ with $3+3+8+4=18$, a valid assignment and the new incumbent. The open nodes $DC$ ($19$) and $DAC$ ($20$) are not below $18$.'],
- ['Check','$D,A,B,C$ uses each radio once. Listing all $4!=24$ assignments gives the same minimum, $18$. The next best costs $20$.']
+ ['Method','Best-first branch and bound. Level $k$ fixes the radio on channel $k$. The bound gives each open channel its cheapest radio not yet fixed, even if radios repeat.'],
+ ['Solution','The root chooses $D,C,D,C$: bound $2+1+2+2=7$. Its children $A$, $B$, $C$, $D$ choose $A,C,D,C$, $B,C,D,C$, $C,B,D,A$ and $D,C,C,C$, with bounds $14$, $9$, $13$ and $8$. Node $C$ uses each radio once: incumbent $13$, which prunes $A$. Best-first expands $D$: $DA$ has $12$, $DB$ has $10$, $DC$ has $12$. It then expands $B$: $BA$ gives $B,A,D,C$ with $13$, no better. $BC$ gives $B,C,D,A$ with $4+1+2+5=12$, the new incumbent, which prunes $BD$ ($13$), $DA$ and $DC$. Expanding $DB$ gives $D,B,A,C$ with $2+3+4+2=11$, the new incumbent, and $D,B,C,A$ with $13$. No open node is below $11$.'],
+ ['Check','$D,B,A,C$ uses each radio once. Listing all $4!=24$ assignments gives the same minimum, $11$. The next best costs $12$.']
 ]},
-{t:'fig', svg:()=>narrow(figAsg(),88), cap:'The best-first tree of Example 5.1. Each box shows the fixed radios and the bound. Crossed nodes are pruned. The star marks the optimal assignment.', short:'The channel-assignment tree.'},
+{t:'fig', svg:()=>narrow(figAsg(),96), cap:'The best-first tree of Example 5.1. Each box shows the fixed radios and the bound. A crossed node is not below the final incumbent $11$. The star marks the optimal assignment.', short:'The channel-assignment tree.'},
 
 /* ---------------------------------------------------------------- 5.3 */
 {t:'h2', num:'5.3', text:'Balas implicit enumeration'},
@@ -202,14 +212,14 @@ window.C5 = [
 {t:'p', text:'Each new node is tested in this order. <b>Bound</b>: if $b$ is not below the incumbent, prune. <b>Feasible</b>: if the proposal meets every row, it is the new incumbent. <b>Impossible</b>: if some row cannot reach $b_i$, prune.'},
 {t:'eq', tex:'\\text{fixed part}+\\textstyle\\sum_{j\\ \\text{free}}\\max(a_{ij},0)<b_i'},
 {t:'p', text:'The search is depth-first. Of two live children, the one with the smaller bound goes first. On a tie, the $1$-child.'},
-{t:'ex', hd:'Example 5.2 &middot; A five-variable binary program', rows:[
- ['Given','$\\min z=x_1+3x_2+5x_3+11x_4+12x_5$ subject to $(1)\\ 2x_3+2x_4-2x_5\\ge-2$, $(2)\\ 6x_2-3x_4-4x_5\\ge5$, $(3)\\ -x_1-4x_2+6x_3+3x_4+2x_5\\ge-2$, $x_j\\in\\{0,1\\}$.'],
+{t:'ex', hd:'Example 5.2 &middot; A six-variable binary program', rows:[
+ ['Given','$\\min z=3x_1+5x_2+6x_3+9x_4+10x_5+10x_6$ subject to $(1)\\ -2x_1+6x_2-3x_3+4x_4+x_5-2x_6\\ge2$, $(2)\\ -5x_1-3x_2+x_3+3x_4-2x_5+x_6\\ge-2$, $(3)\\ 5x_1-x_2+4x_3-2x_4+2x_5-x_6\\ge3$, $x_j\\in\\{0,1\\}$.'],
  ['Find','The cheapest plan.'],
- ['Method','The program is in Balas form: minimize, $\\ge$ rows, costs $1\\le3\\le5\\le11\\le12$. Run the additive algorithm.'],
- ['Solution','The root proposes all zeros. Row $2$ gives $0<5$. The children propose $(1,0,0,0,0)$ with $b=1$ and $(0,1,0,0,0)$ with $b=3$. Under $x_1=1$, node $(1,0)$ is impossible: with $x_2=0$ row $2$ reaches at most $0<5$. Node $(1,1,1)$ proposes $(1,1,1,0,0)$, which meets every row: incumbent $9$. Node $(1,1,0)$ is pruned, $15\\ge9$. Under $x_1=0$, node $(0,0)$ is impossible by row $2$. Node $(0,1,1)$ proposes $(0,1,1,0,0)$ with cost $8<9$: the new incumbent. Node $(0,1,0)$ is pruned, $14\\ge8$.'],
- ['Check','At $\\mathbf x^{*}=(0,1,1,0,0)$ the rows give $2\\ge-2$, $6\\ge5$ and $-4+6=2\\ge-2$. The search created $11$ nodes. Listing all $32$ plans gives the same minimum, $8$.']
+ ['Method','The program is in Balas form: minimize, $\\ge$ rows, costs $3\\le5\\le6\\le9\\le10\\le10$. Run the additive algorithm.'],
+ ['Solution','The root proposes all zeros, which break rows $1$ and $3$. The children propose $(1,0,0,0,0,0)$ with $b=3$ and $(0,1,0,0,0,0)$ with $b=5$. Under $x_1=1$, node $(1,1)$ is impossible: row $2$ reaches at most $-5-3+1+3+1=-3<-2$. Node $(1,0)$ proposes $(1,0,1,0,0,0)$ with $b=9$ and is branched. Node $(1,0,1)$ is impossible: row $1$ reaches at most $-2-3+4+1=0<2$. Node $(1,0,0)$ proposes $(1,0,0,1,0,0)$, which meets every row: incumbent $12$. Under $x_1=0$, node $(0,1)$ has $b=5$ and node $(0,0)$ has $b=6$. Node $(0,1,1)$ proposes $(0,1,1,0,0,0)$ with cost $11<12$: the new incumbent. Node $(0,1,0)$ is pruned, $14\\ge11$. Node $(0,0,0)$ is impossible: row $3$ reaches at most $2<3$. Node $(0,0,1)$ is branched, and its children have $b=15$ and $b=16$, both pruned.'],
+ ['Check','At $\\mathbf x^{*}=(0,1,1,0,0,0)$ the rows give $6-3=3\\ge2$, $-3+1=-2\\ge-2$ and $-1+4=3\\ge3$. The search created $15$ nodes. Listing all $64$ plans gives the same minimum, $11$.']
 ]},
-{t:'fig', svg:()=>narrow(figBal(),88), cap:'The Balas tree of Example 5.2. Each box shows the fixed values and the bound $b$. Crossed nodes end by a test. The star marks the optimum.', short:'The Balas tree of Example 5.2.'},
+{t:'fig', svg:()=>narrow(figBal(),96), cap:'The Balas tree of Example 5.2. Each box shows the fixed values and the bound $b$. Crossed nodes end by a test. The star marks the optimum.', short:'The Balas tree of Example 5.2.'},
 
 /* ---------------------------------------------------------------- 5.4 */
 {t:'h2', num:'5.4', text:'Dakin’s method'},
@@ -220,26 +230,27 @@ window.C5 = [
   'Prune if it is infeasible, or if $z$ is not better than the incumbent.',
   'If every integer variable is integral, record a new incumbent.',
   'Otherwise branch on the first fractional variable.']},
-{t:'p', text:'Depth-first takes the $\\le$ child first. A node is solved when it is taken from the list, against the incumbent of that moment.'},
+{t:'p', text:'Number the nodes in the order they are created. Breadth-first solves them in that order. Depth-first takes the newest node, the $\\le$ child first. A node is solved when it is taken from the list, against the incumbent of that moment.'},
 {t:'ex', hd:'Example 5.3 &middot; A link plan', rows:[
- ['Given','$\\max z=5x_1+3x_2$ subject to $6x_1+2x_2\\le28$, $2x_1+2x_2\\le13$, $x\\ge0$ and integer.'],
- ['Find','The integer optimum by Dakin’s method, depth-first.'],
+ ['Given','$\\max z=8x_1+5x_2$ subject to $x_1+x_2\\le6$, $9x_1+5x_2\\le45$, $x\\ge0$ and integer.'],
+ ['Find','The integer optimum by Dakin’s method, breadth-first.'],
  ['Method','Solve each node LP graphically at a corner of its region, then branch, bound or prune.'],
- ['Solution','Root: subtracting the rows gives $4x_1=15$, so $(3.75,2.75)$ with $z=27$. Node $1$, $x_1\\le3$: $x_2=6.5-3=3.5$, $z=25.5$. Node $2$, $x_2\\le3$: $(3,3)$, $z=24$, integral: incumbent $24$. Node $3$, $x_2\\ge4$: $x_1=6.5-4=2.5$, $z=24.5$. Node $4$, $x_1\\le2$: $(2,4.5)$, $z=23.5\\le24$, pruned. Node $5$, $x_1\\ge3$ with $x_2\\ge4$: $2(3)+2(4)=14>13$, empty. Node $6$, $x_1\\ge4$: $(4,2)$, $z=26$, integral: the new incumbent.'],
- ['Check','At $(4,2)$: $24+4=28\\le28$ and $8+4=12\\le13$. Breadth-first and best-first solve $5$ nodes and reach the same $z^{*}=26$. Of the $25$ integer plans none earns more.']
+ ['Solution','Node $1$: $(9x_1+5x_2)-5(x_1+x_2)=45-30$ gives $4x_1=15$, so $(3.75,2.25)$ with $z=41.25$. Node $2$, $x_1\\le3$: $x_2=6-3=3$, $z=39$, integral: incumbent $39$. Node $3$, $x_1\\ge4$: $x_2=(45-36)/5=1.8$, $z=41$. Node $4$, $x_2\\le1$: $x_1=(45-5)/9=40/9\\approx4.444$, $z=365/9\\approx40.556$. Node $5$, $x_2\\ge2$ with $x_1\\ge4$: $9(4)+5(2)=46>45$, empty. Node $6$, $x_1\\le4$: $(4,1)$, $z=37\\le39$, pruned. Node $7$, $x_1\\ge5$: $(5,0)$, $z=40$, integral: the new incumbent.'],
+ ['Check','At $(5,0)$: $5\\le6$ and $45\\le45$. Depth-first solves the same $7$ nodes in the order $1,2,3,4,6,7,5$. Best-first keeps the order $1$ to $7$. Of the $25$ integer plans none earns more than $40$.']
 ]},
-{t:'fig', svg:()=>narrow(figDak(),88), cap:'The depth-first tree of Example 5.3, numbered in solve order. Each edge carries the bound it adds.', short:'The Dakin tree of Example 5.3.'},
+{t:'fig', svg:()=>narrow(figDak(),88), cap:'The tree of Example 5.3, numbered as the nodes are created. Each edge carries the bound it adds.', short:'The Dakin tree of Example 5.3.'},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: branch on a variable that is already integral. Branch only on a variable whose value is fractional.'},
 
 /* ---------------------------------------------------------------- 5.5 */
 {t:'h2', num:'5.5', text:'MIP modeling'},
 {t:'p', text:'Binary variables let a linear model express choices, switches and logic. Each device below adds binaries and rows. The solver then runs branch and bound on them.'},
 {t:'h3', text:'Either-or constraints'},
-{t:'p', text:'A radio runs in mode A, $3x_1+2x_2\\le18$, or in mode B, $x_1+4x_2\\le16$, inside the box $x_1\\le6$, $x_2\\le5$. A binary $y$ switches one row off by adding a number $M$ to its right-hand side.'},
-{t:'eq', tex:'\\begin{aligned}3x_1+2x_2&\\le 18+10y\\\\x_1+4x_2&\\le 16+10(1-y)\\end{aligned}'},
-{t:'p', text:'Here $M$ is computed from the bounds: the largest left side over the box minus $b$. Both rows give $10$.'},
-{t:'eq', tex:'\\begin{aligned}3(6)+2(5)-18&=10\\\\6+4(5)-16&=10\\end{aligned}'},
-{t:'p', text:'A smaller $M$ cuts off plans. A far larger one weakens the relaxation. This $M$ is a number, unlike the symbolic penalty of the Big-M method.'},
+{t:'p', text:'A radio runs in mode $1$, $x_1+x_2\\le4$, or in mode $2$, $x_1+1.5x_2\\le6$. A binary $y$ switches one row off by adding a large number $M$ to its right-hand side.'},
+{t:'eq', tex:'\\begin{aligned}x_1+x_2&\\le 4+My\\\\x_1+1.5x_2&\\le 6+M(1-y)\\end{aligned}'},
+{t:'p', text:'With $y=0$ row $1$ is in force and row $2$ holds for every plan. With $y=1$ it is the other way round. Here region $1$ lies inside region $2$, so the union of the two is region $2$. With other rows the union need not be convex.'},
+{t:'p', text:'A solver needs $M$ as a number. Every plan here has $x_1\\le6$ and $x_2\\le4$. The largest left side over that box minus the right-hand side gives the same value for both rows.'},
+{t:'eq', tex:'\\begin{aligned}6+4-4&=6\\\\6+1.5(4)-6&=6\\end{aligned}'},
+{t:'p', text:'An $M$ that is too small cuts off plans. With $M=1$ and $y=1$, row $1$ becomes $x_1+x_2\\le5$ and removes the plan $(6,0)$. A far larger $M$ weakens the relaxation. This $M$ is a number, unlike the symbolic penalty of the Big-M method.'},
 {t:'h3', text:'$k$ out of $N$ constraints'},
 {t:'p', text:'Give each of $N$ rows a binary $y_i$ and an $M_i$. A row with $y_i=0$ must hold. A row with $y_i=1$ is switched off.'},
 {t:'eq', tex:'\\begin{aligned}f_i(\\mathbf x)&\\le b_i+M_iy_i,\\quad i=1,\\dots,N\\\\\\textstyle\\sum_{i=1}^{N}y_i&=N-k\\end{aligned}'},
