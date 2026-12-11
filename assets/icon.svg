@@ -1,5 +1,26 @@
 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Optimization for Communication Networks">
+  <style>
+    /* One 6s cycle sends a bright head with a soft tail along the mark, then rests.
+       Scoped to svg:root so it plays only when the file is shown on its own; the
+       overlays rest invisible, so a still, a favicon or an inlined copy is unchanged. */
+    .ocn-head, .ocn-tail { fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+    .ocn-head { stroke: #ffffff; stroke-width: 2.2; stroke-dasharray: 5 300; }
+    .ocn-tail { stroke: #4FBECE; stroke-width: 3.6; stroke-dasharray: 18 300;
+                filter: url(#ocn-blur); }
+    svg:root .ocn-head { animation: ocn-head 6s cubic-bezier(.4,0,.5,1) infinite; }
+    svg:root .ocn-tail { animation: ocn-tail 6s cubic-bezier(.4,0,.5,1) infinite; }
+    @keyframes ocn-head { 0% { stroke-dashoffset: 5; opacity: 0 } 3%, 31% { opacity: .95 }
+                         34%, 100% { stroke-dashoffset: -100; opacity: 0 } }
+    @keyframes ocn-tail { 0% { stroke-dashoffset: 18; opacity: 0 } 3%, 31% { opacity: .6 }
+                         34%, 100% { stroke-dashoffset: -100; opacity: 0 } }
+    @media (prefers-reduced-motion: reduce) { svg:root .ocn-head, svg:root .ocn-tail { animation: none; } }
+    .ocn-ping { fill: none; stroke: #ffe2c8; stroke-width: 2; stroke-linecap: round; opacity: 0; }
+    svg:root .ocn-ping { animation: ocn-ping 6s ease-out infinite; }
+    @keyframes ocn-ping { 0%, 32% { opacity: 0 } 37% { opacity: .95 } 55%, 100% { opacity: 0 } }
+    @media (prefers-reduced-motion: reduce) { svg:root .ocn-ping { animation: none; } }
+  </style>
   <defs>
+    <filter id="ocn-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.9"/></filter>
     <linearGradient id="ocn-border" x1="2" y1="2" x2="46" y2="46" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#39ff85" stop-opacity="0.75"/><stop offset="0.5" stop-color="#5b8cff" stop-opacity="0.5"/><stop offset="1" stop-color="#ff9f45" stop-opacity="0.75"/>
     </linearGradient>
@@ -17,4 +38,7 @@
   <path d="M30.5 37 L36 15 L41.5 37 M32.6 31 H39.4" stroke="#E09A6A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M31.2 9.4 A6.5 6.5 0 0 0 31.2 18.6 M40.8 9.4 A6.5 6.5 0 0 1 40.8 18.6" stroke="#E09A6A" stroke-width="1.6" stroke-linecap="round"/>
   <circle cx="36" cy="14" r="2.4" fill="#E09A6A"/>
+  <path class="ocn-tail" pathLength="100" d="M11 36 L19 25 L32 25"/>
+  <path class="ocn-head" pathLength="100" d="M11 36 L19 25 L32 25"/>
+  <path class="ocn-ping" d="M31.2 9.4 A6.5 6.5 0 0 0 31.2 18.6 M40.8 9.4 A6.5 6.5 0 0 1 40.8 18.6"/>
 </svg>

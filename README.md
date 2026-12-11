@@ -18,6 +18,7 @@
   <img src="https://img.shields.io/badge/PuLP_%C2%B7_HiGHS-0b1220?style=for-the-badge&logo=python&logoColor=3776AB" alt="PuLP and HiGHS">
   <img src="https://img.shields.io/badge/Playwright-0b1220?style=for-the-badge&logo=playwright&logoColor=45BA4B" alt="Playwright">
   <a href="https://optimization-for-communication-networks.huguryildiz.com/"><img src="https://img.shields.io/badge/optimization--for--communication--networks.huguryildiz.com-0b1220?style=for-the-badge&logo=vercel&logoColor=white" alt="Live site"></a>
+  <a href="https://github.com/huguryildiz/optimization-for-communication-networks/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/huguryildiz/optimization-for-communication-networks/checks.yml?branch=main&style=for-the-badge&label=checks" alt="Checks"></a>
 </p>
 
 <h3 align="center">
