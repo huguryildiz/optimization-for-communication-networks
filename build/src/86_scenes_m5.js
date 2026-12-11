@@ -633,7 +633,7 @@ const SC = [
 { id:'m5-ex-assign-b', module:'M5', nav:'Worked example · channel assignment (2/3)', title:'Worked example: channel assignment (2/3)',
   objective:'Expand the best bud nodes and improve the incumbent.',
   keywords:'worked example assignment incumbent best-first expand D B BCDA 12 complete assignment',
-  src:'CH5 s.18–19', slide:true, steps:1, checks:[ASGCHK], blocks:[
+  src:'CH5 s.18–19', slide:true, steps:2, checks:[ASGCHK], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
   {t:'title', text:'Worked example: channel assignment (2/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -642,8 +642,12 @@ const SC = [
       caption:'Each crossed node shows its bound against the incumbent of that moment. The star marks the incumbent.'},
     {t:'body', html:twin(asgTreeTable(10))}
   ], right:[
-    {t:'note', kind:'ok', head:'Solution', html:'<ol class="steps"><li>Expand $D$, the smallest bound $8$: $DA$ gives $12$, $DB$ gives $10$, $DC$ gives $12$.</li><li>Expand $B$, bound $9$: $BA$ gives $B,A,D,C$, cost $13$, not below $13$. $BC$ gives $B,C,D,A$, cost $4+1+2+5=12$: the new incumbent.</li><li>$BD$ ($13$), $DA$ and $DC$ ($12$) are not below $12$: pruned.</li></ol>'},
+    {t:'eq', label:'Step 1 · expand $D$, bound $8$', tex:'DA:\\ 12,\\qquad DB:\\ 10,\\qquad DC:\\ 12',
+      note:'Best-first takes the smallest bound.'},
     {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 2 · expand $B$, bound $9$', tex:'\\begin{aligned}BA\\ \\ B,A,D,C&:\\ 13,\\ \\text{not below }13\\\\BC\\ \\ B,C,D,A&:\\ 4+1+2+5=12\\end{aligned}',
+        note:'$B,C,D,A$ is the new incumbent, $12$. Then $BD$ ($13$), $DA$ and $DC$ ($12$) are not below $12$: pruned.'}]},
+    {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Incumbent $12$. Nodes $A$ (bound $14$), $DB$ ($10$) and $DC$ ($12$) have no children yet.<div class="nsep"></div>Which of them can still hold a cheaper assignment?',
         ask:{key:'m5-ex-assign-b', choices:['Node $A$','Node $DB$','Node $DC$'], answer:1,
           why:'Only its bound, $10$, is below the incumbent $12$.'}}]}
@@ -793,7 +797,7 @@ const SC = [
 { id:'m5-ex-balas-b', module:'M5', nav:'Worked example · Balas enumeration (2/4)', title:'Worked example: Balas enumeration (2/4)',
   objective:'Search the branch x1 = 1 and find the first incumbent.',
   keywords:'worked example balas first incumbent 12 impossible row 2 row 1',
-  src:'CH5 s.28–29', slide:true, steps:1, checks:[TXT(BALCHK, {model:false, z:false, x:false})], blocks:[
+  src:'CH5 s.28–29', slide:true, steps:2, checks:[TXT(BALCHK, {model:false, z:false, x:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
   {t:'title', text:'Worked example: Balas enumeration (2/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -802,8 +806,12 @@ const SC = [
       caption:'Under $x_1=1$, node $6$ proposes $(1,0,0,1,0,0)$. It meets every row, so it is the first incumbent, $z=12$.'},
     {t:'body', html:twin(balTable(6))}
   ], right:[
-    {t:'note', kind:'ok', head:'Solution', html:'<ol class="steps"><li>Node $3$, $(1,1)$, $b=8$: row $2$ reaches at most $-5-3+1+3+1=-3<-2$. Impossible.</li><li>Node $4$, $(1,0)$, proposes $(1,0,1,0,0,0)$, $b=3+6=9$. Rows $1$ and $2$ fail, so it is branched.</li><li>Node $5$, $(1,0,1)$, $b=9$: row $1$ reaches at most $-2-3+4+1=0<2$. Impossible.</li><li>Node $6$, $(1,0,0)$, proposes $(1,0,0,1,0,0)$, $b=3+9=12$. Rows: $2\\ge2,\\ -2\\ge-2,\\ 3\\ge3$. Incumbent $12$.</li></ol>'},
+    {t:'eq', label:'Step 1 · nodes 3 and 4', tex:'\\begin{aligned}3\\ (1,1)&:\\ \\text{row }2\\le-5-3+1+3+1=-3<-2\\\\4\\ (1,0)&:\\ b=3+6=9,\\ \\text{rows }1,2\\text{ fail}\\end{aligned}',
+      note:'Node $3$ cannot meet row $2$: impossible. Node $4$ proposes $(1,0,1,0,0,0)$, which fails two rows, so it is branched.'},
     {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 2 · nodes 5 and 6', tex:'\\begin{aligned}5\\ (1,0,1)&:\\ \\text{row }1\\le-2-3+4+1=0<2\\\\6\\ (1,0,0)&:\\ b=3+9=12,\\ \\ 2\\ge2,\\ -2\\ge-2,\\ 3\\ge3\\end{aligned}',
+        note:'Node $5$ is impossible. Node $6$ proposes $(1,0,0,1,0,0)$, which meets every row: the incumbent $12$.'}]},
+    {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Node $6$ proposes $(1,0,0,1,0,0)$.<div class="nsep"></div>What is row $3$ there?',
         ask:{key:'m5-ex-balas-b', choices:['$1$','$3$','$5$'], answer:1,
           why:'$5-2=3\\ge3$, so row $3$ holds with no slack.'}}]}
@@ -813,7 +821,7 @@ const SC = [
 { id:'m5-ex-balas-c', module:'M5', nav:'Worked example · Balas enumeration (3/4)', title:'Worked example: Balas enumeration (3/4)',
   objective:'Search the branch x1 = 0 and improve the incumbent.',
   keywords:'worked example balas improved incumbent 11 bound 14 prune branch x1 = 0',
-  src:'CH5 s.30–31', slide:true, steps:1, checks:[TXT(BALCHK, {model:false, z:false, x:false})], blocks:[
+  src:'CH5 s.30–31', slide:true, steps:2, checks:[TXT(BALCHK, {model:false, z:false, x:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
   {t:'title', text:'Worked example: Balas enumeration (3/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -822,8 +830,12 @@ const SC = [
       caption:'Node $9$ proposes $(0,1,1,0,0,0)$ with cost $11<12$: the new incumbent (star). Node $6$ is no longer the best.'},
     {t:'body', html:twin(balTable(10))}
   ], right:[
-    {t:'note', kind:'ok', head:'Solution', html:'<ol class="steps"><li>Node $7$, $(0,1)$, proposes $(0,1,0,0,0,0)$, $b=5$. Node $8$, $(0,0)$, proposes $(0,0,1,0,0,0)$, $b=6$. Both break a row and neither is impossible. Node $7$ goes first.</li><li>Node $9$, $(0,1,1)$, proposes $(0,1,1,0,0,0)$, $b=5+6=11$. Rows: $3\\ge2,\\ -2\\ge-2,\\ 3\\ge3$. Incumbent $11$.</li><li>Node $10$, $(0,1,0)$, proposes $(0,1,0,1,0,0)$, $b=5+9=14\\ge11$. Pruned.</li></ol>'},
+    {t:'eq', label:'Step 1 · nodes 7 and 8', tex:'\\begin{aligned}7\\ (0,1)&:\\ (0,1,0,0,0,0),\\ b=5\\\\8\\ (0,0)&:\\ (0,0,1,0,0,0),\\ b=6\\end{aligned}',
+      note:'Both break a row and neither is impossible. Node $7$ has the smaller bound, so it goes first.'},
     {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 2 · nodes 9 and 10', tex:'\\begin{aligned}9\\ (0,1,1)&:\\ b=5+6=11,\\ \\ 3\\ge2,\\ -2\\ge-2,\\ 3\\ge3\\\\10\\ (0,1,0)&:\\ b=5+9=14\\ge11\\end{aligned}',
+        note:'Node $9$ proposes $(0,1,1,0,0,0)$ and meets every row: incumbent $11$. Node $10$ proposes $(0,1,0,1,0,0)$, and its bound is pruned.'}]},
+    {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Node $10$ fixes $(0,1,0)$ with bound $14$.<div class="nsep"></div>Why is it not expanded?',
         ask:{key:'m5-ex-balas-c', choices:['It is impossible','$14\\ge11$'], answer:1,
           why:'No plan in it costs less than $14$, and the incumbent is $11$.'}}]}
@@ -842,7 +854,10 @@ const SC = [
       caption:'The last branch ends in an impossible node and two nodes pruned by bound. No bud node is left.'},
     {t:'body', html:twin(balTable(14))}
   ], right:[
-    {t:'note', kind:'ok', head:'Solution', html:'<ol class="steps"><li>Node $11$, $(0,0,1)$, proposes $(0,0,1,0,0,0)$, $b=6$. Row $1$ gives $-3<2$ but can still reach $-3+4+1=2$. Branched.</li><li>Node $12$, $(0,0,0)$, $b=9$: row $3$ reaches at most $2<3$. Impossible.</li><li>Nodes $13$ and $14$ have $b=6+9=15$ and $b=6+10=16$, both $\\ge11$. Pruned.</li></ol>'},
+    {t:'eq', label:'Step 1 · nodes 11 and 12', tex:'\\begin{aligned}11\\ (0,0,1)&:\\ b=6,\\ \\text{row }1=-3<2,\\ \\text{can reach }-3+4+1=2\\\\12\\ (0,0,0)&:\\ b=9,\\ \\text{row }3\\le2<3\\end{aligned}',
+      note:'Node $11$ proposes $(0,0,1,0,0,0)$. It breaks row $1$ but is not impossible, so it is branched. Node $12$ is impossible.'},
+    {t:'eq', label:'Step 2 · nodes 13 and 14', tex:'b=6+9=15\\ge11,\\qquad b=6+10=16\\ge11',
+      note:'Both bounds reach the incumbent $11$. Both nodes are pruned.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'def', head:'Check', html:'$\\mathbf x^{*}=(0,1,1,0,0,0)$, $z^{*}=5+6=11$, after $15$ nodes. Rows: $6-3=3\\ge2,\\ -3+1=-2\\ge-2,\\ -1+4=3\\ge3$. Listing all $64$ plans gives the same minimum, $11$.'}]},
     {t:'reveal', at:2, items:[
@@ -962,7 +977,8 @@ const SC = [
       caption:'Nodes are numbered in the order they are created, which is also the order they are solved. The incumbent carries the star.'},
     {t:'body', html:twin(dakTable(BFS, 6))}
   ], right:[
-    {t:'note', kind:'ok', head:'Solution', html:'<ol class="steps"><li>Node $2$ gives $(3,3)$, $z=39$: integral, the first incumbent.</li><li>Node $3$ gives $(4,1.8)$, $z=41$: branch on $x_2$. Node $4$ gives $(4.444,1)$, $z=40.556$: branch on $x_1$. Node $5$ is empty.</li><li>Node $6$ gives $(4,1)$, $z=37\\le39$: pruned. Node $7$ gives $(5,0)$, $z^{*}=40$.</li></ol>'},
+    {t:'eq', label:'Step · nodes 2 to 7', tex:'\\begin{aligned}2&:\\ (3,3),\\ z=39\\ \\ \\text{integral}\\\\3&:\\ (4,1.8),\\ z=41\\\\4&:\\ (4.444,1),\\ z=40.556\\\\6&:\\ (4,1),\\ z=37\\le39\\\\7&:\\ (5,0),\\ z^{*}=40\\end{aligned}',
+      note:'Node $2$ is the first incumbent. Node $3$ branches on $x_2$, node $4$ on $x_1$. Node $5$ is empty. Node $6$ is pruned.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'def', head:'Given', html:'Node $6$ gives $(4,1)$, an integer plan with $z=37$. The incumbent is $39$.<div class="nsep"></div>Does node $6$ become the incumbent?',
         ask:{key:'m5-ex-dakin-b', choices:['Yes','No'], answer:1,

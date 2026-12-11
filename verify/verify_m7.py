@@ -379,8 +379,20 @@ FL = {tuple(int(x) for x in k.split('-')): v for k, v in NET['GRID']['flow'].ite
 ok = all(0 <= v <= W2[a] for a, v in FL.items()) and all(
     sum(v * ((a[0] == n) - (a[1] == n)) for a, v in FL.items()) == (9 if n == 1 else -9 if n == 25 else 0) for n in range(1, 26))
 chk("m7-mf-lp: the drawn flow (NET7.DATA) meets every capacity and balance, value 9", ok)
-eq("m7-ex-mf: stated flows on (1,2), (1,6), (20,25), (24,25)", [FL[(1, 2)], FL[(1, 6)], FL[(20, 25)], FL[(24, 25)]], [6, 3, 5, 4])
-says("m7-ex-mf", "f_{1,2}=6", "f_{1,6}=3", "f_{20,25}=5", "f_{24,25}=4", "6+3=9", "F^{*}=9")
+# m7-ex-mf-b: seven routes, each carrying the least capacity left on it, build the drawn flow
+ROUTES = [([1, 2, 3, 4, 5, 10, 15, 20, 25], 1, (5, 10)), ([1, 2, 3, 8, 13, 14, 15, 20, 25], 3, (15, 20)),
+          ([1, 2, 3, 8, 13, 14, 19, 20, 25], 1, (13, 14)), ([1, 2, 7, 8, 13, 18, 19, 24, 25], 1, (1, 2)),
+          ([1, 6, 11, 12, 17, 18, 19, 24, 25], 1, (19, 24)), ([1, 6, 11, 12, 17, 22, 23, 24, 25], 1, (12, 17)),
+          ([1, 6, 11, 16, 17, 22, 23, 24, 25], 1, (1, 6))]
+RES, SUMF = dict(W2), {}
+for rt, d, arc in ROUTES:
+    arcs = list(zip(rt, rt[1:]))
+    eq(f"m7-ex-mf-b: route {rt} carries its bottleneck and fills {arc}", (min(RES[a] for a in arcs), RES[arc]), (d, d))
+    for a in arcs: RES[a] -= d; SUMF[a] = SUMF.get(a, 0) + d
+    says("m7-ex-mf-b", ",".join(map(str, rt)) + f"&:{d}({arc[0]},{arc[1]})")
+eq("m7-ex-mf-b: the seven routes add up to the drawn flow", SUMF, {a: v for a, v in FL.items() if v})
+eq("m7-ex-mf-b: arcs out of node 1 are full after the routes", (RES[(1, 2)], RES[(1, 6)]), (0, 0))
+says("m7-ex-mf-b", "F^{*}=1+3+1+1+1+1+1=9", "6+3=9")
 eq("m7-ex-mf: variables (80 arc flows and F)", (len(A2), len(A2) + 1), (80, 81))
 says("m7-mf-lp", "6", "3")
 # every s-t cut of capacity 9: X holds node 1, any subset of nodes 2..24, never 25
@@ -468,6 +480,10 @@ for frag in ['\\\\sum_{i}x_{iv}&=1', '\\\\sum_{i}x_{ir}&=0', 'o_i-o_j+n\\\\,x_{i
              '2+5+3+8+1+3+4+5=31', '22+4=26', 'min(26+5,\\\\35+4)=31', '$v^{*}=9$', '$80$arcflows', '6+3=9', '2+2+5=9', '5+4=9',
              '$24$arcs', 'weight$63$', '$n=25$', '$11$exceeds', '$7$variables']:
     chk(f"notes 7 state {frag}", frag in NOTES)
+# the grid maximum flow of the notes: the same seven routes as the scene, and their sum
+for rt, d, arc in ROUTES:
+    chk(f"notes 7 states route {rt}", (",".join(map(str, rt)) + "&:\\\\\\\\" + str(d) + "\\\\\\\\(" + f"{arc[0]},{arc[1]})") in NOTES)
+chk("notes 7 states 1+3+1+1+1+1+1=9", "1+3+1+1+1+1+1=9" in NOTES and sum(d for _, d, _ in ROUTES) == 9)
 # the stepwise examples of the notes: each step tied to the data
 ACOST = lambda ch: sum(AC[t][c - 1] for t, c in zip("ABCD", ch))
 for frag, ok in [('8-4.5=3.5', 8 - 4.5 == 3.5), ('6-3.5=2.5\\\\le4', 6 - 3.5 <= 4), ('4.5+6+0=10.5\\\\le12', 4.5 + 6 <= 12),

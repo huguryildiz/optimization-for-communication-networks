@@ -701,25 +701,45 @@ const SC = [
   ]}
 ]},
 
-{ id:'m7-ex-mf', module:'M7', nav:'Worked example · a maximum flow LP', title:'Worked example: a maximum flow LP',
-  objective:'Write the maximum-flow LP of the grid and check its value with a cut.',
-  keywords:'worked example maximum flow linear program cut certificate 9 variables balance rows grid',
-  src:'CH6 s.86–87', slide:true, steps:3, blocks:[
+{ id:'m7-ex-mf', module:'M7', nav:'Worked example · a maximum flow LP (1/2)', title:'Worked example: a maximum flow LP (1/2)',
+  objective:'Write the maximum-flow LP of the grid.',
+  keywords:'worked example maximum flow linear program variables balance rows grid',
+  src:'CH6 s.86–87', slide:true, steps:1, blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
-  {t:'title', text:'Worked example: a maximum flow LP'},
+  {t:'title', text:'Worked example: a maximum flow LP (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>NET.figGrid({set:'W2', flow:GR.flow, cut:cutG, lab:{'1-6':{at:0.3}}, aria:'An optimal flow of value 9 and the cut that proves it'}),
       caption:'An optimal flow of value $9$, and the cut $X=\\{1\\}$. Both arcs out of node $1$ are full.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'The grid of $40$ links with capacities $u_{ij}$, each link two opposite arcs.<div class="nsep"></div>Write the LP and find $F^{*}$.',
+    {t:'note', kind:'def', head:'Given', html:'The grid of $40$ links with capacities $u_{ij}$, each link two opposite arcs.<div class="nsep"></div>Write the LP.',
       ask:{key:'m7-ex-mf', q:'How many variables does the LP have?', choices:['$41$','$81$'], answer:1,
         why:'Two arcs per link give $80$ arc flows, and $F$ is one more.'}},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Solution · balance rows at $1$, $2$ and $25$', tex:'\\begin{aligned}1&:\\ f_{1,2}+f_{1,6}-f_{2,1}-f_{6,1}=F\\\\2&:\\ f_{2,1}+f_{2,3}+f_{2,7}-f_{1,2}-f_{3,2}-f_{7,2}=0\\\\25&:\\ f_{25,20}+f_{25,24}-f_{20,25}-f_{24,25}=-F\\end{aligned}'}]},
-    {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$F^{*}=9$, for example $f_{1,2}=6$, $f_{1,6}=3$, $f_{20,25}=5$, $f_{24,25}=4$. The figure gives every flow.'}]},
+  ]}
+]},
+
+{ id:'m7-ex-mf-b', module:'M7', nav:'Worked example · a maximum flow LP (2/2)', title:'Worked example: a maximum flow LP (2/2)',
+  objective:'Build a flow of value 9 route by route and prove with a cut that no flow is larger.',
+  keywords:'worked example maximum flow route bottleneck augmenting cut certificate 9 grid',
+  src:'CH6 s.86–87', slide:true, steps:3, blocks:[
+  {t:'eyebrow', text:'Module 7 · Worked example'},
+  {t:'title', text:'Worked example: a maximum flow LP (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figGrid({set:'W2', flow:GR.flow, cut:cutG, lab:{'1-6':{at:0.3}}, aria:'An optimal flow of value 9 and the cut that proves it'}),
+      caption:'The flow of the seven routes, of value $9$, and the cut $X=\\{1\\}$.'},
     {t:'reveal', at:3, items:[
       {t:'note', kind:'def', head:'Check', html:'The cut $X=\\{1\\}$ holds $u_{1,2}+u_{1,6}=6+3=9$. No flow exceeds a cut, so $9$ is the maximum.'}]}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Send flow one route at a time. A route carries the least capacity left on its arcs.<div class="nsep"></div>What does the route $1,2,3,4,5,10,15,20,25$ carry first?',
+      ask:{key:'m7-ex-mf-b', choices:['$1$','$2$','$5$'], answer:0,
+        why:'Arc $(5,10)$ has capacity $1$, the least on the route.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 1 · seven routes', tex:'\\begin{aligned}1,2,3,4,5,10,15,20,25&:\\ \\ 1\\ \\ (5,10)\\\\1,2,3,8,13,14,15,20,25&:\\ \\ 3\\ \\ (15,20)\\\\1,2,3,8,13,14,19,20,25&:\\ \\ 1\\ \\ (13,14)\\\\1,2,7,8,13,18,19,24,25&:\\ \\ 1\\ \\ (1,2)\\\\1,6,11,12,17,18,19,24,25&:\\ \\ 1\\ \\ (19,24)\\\\1,6,11,12,17,22,23,24,25&:\\ \\ 1\\ \\ (12,17)\\\\1,6,11,16,17,22,23,24,25&:\\ \\ 1\\ \\ (1,6)\\end{aligned}',
+        note:'Each line gives the route, the amount it carries and an arc it fills.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Solution', tex:'F^{*}=1+3+1+1+1+1+1=9',
+        note:'Arcs $(1,2)$ and $(1,6)$ are now full, so no route can leave node $1$.'}]},
   ]}
 ]},
 
