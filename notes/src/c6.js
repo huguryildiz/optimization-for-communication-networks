@@ -74,8 +74,8 @@ const GEO = {Sincan:[39.9557,32.5727], Umitkoy:[39.8978,32.6966], Cayyolu:[39.88
   ODTU:[39.8882,32.7842], Golbasi:[39.7950,32.8100], Kizilay:[39.9208,32.8540], Kecioren:[39.9779,32.8679], Mamak:[39.9560,32.9230]};
 const MAPN = {};
 Object.entries(GEO).forEach(([n, [la, lo]]) => { MAPN[n] = [66 + 17*111.19*Math.cos(39.9*Math.PI/180)*(lo - 32.5727), 56 + 17*111.19*(39.9779 - la)]; });
-const MAPE = [['Cayyolu','Umitkoy',2.19,-16],['Bilkent','Cayyolu',3.19,16],['ODTU','Bilkent',4.23,-16],['Kecioren','Mamak',5.29,-16],
-  ['Kizilay','Kecioren',6.46,-16],['Kizilay','ODTU',6.97,-16],['Bilkent','Golbasi',9.91,16],['Umitkoy','Sincan',12.37,-16]];
+const MAPE = [['Cayyolu','Umitkoy',2.19,-21],['Bilkent','Cayyolu',3.19,16],['ODTU','Bilkent',4.23,-16],['Kecioren','Mamak',5.29,-16],
+  ['Kizilay','Kecioren',6.46,-16],['Kizilay','ODTU',6.97,-16],['Bilkent','Golbasi',9.91,16],['Umitkoy','Sincan',12.37,-24]];
 const figMap = () => gfig({W:640, H:460, r:8, blank:true, nodes:MAPN,
   edges:[{u:'ODTU', v:'Golbasi', dash:true, label:'10.59', at:0.45, off:-16}].concat(MAPE.map(([u, v, w, off]) => ({u, v, hi:true, label:w.toFixed(2), off}))),
   tags:{Sincan:['Sincan',0,-18], Umitkoy:['Umitkoy',52,-6], Cayyolu:['Cayyolu',-38,32], Bilkent:['Bilkent',-24,36], ODTU:['ODTU',40,24],

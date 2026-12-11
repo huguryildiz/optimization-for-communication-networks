@@ -333,7 +333,7 @@ for frag, ok in [("2+1+5+2+3+1=14", length(w7, "ACBDEFG") == 14), ("9+3=12", d8[
                  ("10+5=15", d7["E"] + 5 == 15), ("13+3=16", d7["F"] + 3 == 16)]:
     chk(f"notes c6 state {frag}, true for the data", ok and frag in NOTES)
 # the city map in the notes: its drawn links and every number of its paragraphs
-NE = {frozenset((u, v)): float(w) for u, v, w in re.findall(r"\['(\w+)','(\w+)',([\d.]+),-?16\]", NOTES[NOTES.index('constMAPE='):])}
+NE = {frozenset((u, v)): float(w) for u, v, w in re.findall(r"\['(\w+)','(\w+)',([\d.]+),-?\d+\]", NOTES[NOTES.index('constMAPE='):])}
 eq("notes c6: drawn city tree = the minimum tree, with its lengths", NE, {e: KM[e] for e in TK})
 for frag, ok in [("radius$6371$km", EARTH == 6371), ("all$36$pairs", len(PAIRS) == 36),
                  ("2.19+3.19+4.23+5.29\\\\\\\\&+6.46+6.97+9.91+12.37=50.61", km(TK) == 50.61),
