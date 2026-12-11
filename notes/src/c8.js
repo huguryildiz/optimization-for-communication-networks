@@ -141,7 +141,7 @@ window.C8 = [
 {t:'p', text:'The flow program of Chapter 7 stays the core. Each objective of this chapter adds rows or a variable to it. Each one answers a different question about the same network.'},
 
 /* ---------------------------------------------------------------- 8.1 */
-{t:'h2', num:'8.1', text:'The energy model'},
+{t:'h2', num:'8.1', text:'The energy model of a multi-hop network'},
 {t:'p', text:'Each node except the sink makes one packet in every <b>round</b>, a period in which every node reports once. The packet must reach the sink.'},
 {t:'p', text:'A node can send its packet to the sink directly, or pass it to a neighbour that forwards it. A node that forwards packets is a <b>relay</b>. Routing through relays is <b>multi-hop</b> routing.'},
 {t:'h3', text:'The network'},
@@ -208,7 +208,7 @@ window.C8 = [
 {t:'p', text:'By symmetry every ring-$1$ node spends $250.0432$ nJ in this routing.'},
 
 /* ---------------------------------------------------------------- 8.2 */
-{t:'h2', num:'8.2', text:'Total energy and min-max energy'},
+{t:'h2', num:'8.2', text:'Minimum total energy and min-max energy'},
 {t:'p', text:'The first objective is the energy of the whole network in a round. The <b>bandwidth</b> $B_{ij}$ is the most packets arc $(i,j)$ carries in a round.'},
 {t:'eq', tex:'\\begin{aligned}\\min\\ &\\textstyle\\sum_{i\\ne s}E_i\\\\\\text{s.t. }&\\text{balance at every node}\\\\&f_{ij}\\le B_{ij},\\quad f_{ij}\\ge0\\end{aligned}'},
 {t:'p', text:'Here every $B_{ij}$ lies between $11$ and $25$ packets a round. The model has $60$ flows and $18$ energies, so $60+18=78$ variables.'},
@@ -331,7 +331,7 @@ window.C8 = [
 {t:'box', kind:'err', hd:'Common error', html:'Common error: expect an integral routing from a model with energy rows. Total unimodularity covers the balance and bandwidth rows only.'},
 
 /* ---------------------------------------------------------------- 8.4 */
-{t:'h2', num:'8.4', text:'Solvers and modelling languages'},
+{t:'h2', num:'8.4', text:'Solvers and modelling languages in practice'},
 {t:'p', text:'A <b>solver</b> is a program that solves one class of model, such as LP or MIP. For an LP it runs the simplex method or an interior-point method. For a MIP it runs branch and bound with cutting planes. HiGHS and CBC are open source. Gurobi and CPLEX are commercial.'},
 {t:'p', text:'A <b>modelling language</b> lets you write a model in algebraic form and passes it to a solver. PuLP, Pyomo, JuMP and AMPL are examples. One indexed row, such as a balance row for each node, covers any network, so a new network changes the data and not the model.'},
 {t:'h3', text:'Reading the answer'},

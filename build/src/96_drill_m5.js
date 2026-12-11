@@ -602,7 +602,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
            ), ans:{x:[2,6,0], z:28}, text:{model:false, x:false}},
           {label:'(c) mode A', model:MAX([2,4], L([2,1],'<=',10), L([1,0],'<=',8), L([0,1],'<=',6)), ans:{x:[2,6], z:28}, text:{model:false}},
           {label:'(c) mode B', model:MAX([2,4], L([1,4],'<=',16), L([1,0],'<=',8), L([0,1],'<=',6)), ans:{x:[8,2], z:24}, text:{model:false}}],
-  stem:'A radio carries $x_1$ data and $x_2$ video units with $x_1\\le8$ and $x_2\\le6$. In mode A it must meet $2x_1+x_2\\le10$. In mode B, $x_1+4x_2\\le16$. One mode is chosen. The revenue is $\\max z=2x_1+4x_2$.',
+  stem:'A radio carries $x_1$ data and $x_2$ video units with $x_1\\le8$ and $x_2\\le6$. In mode A it must meet $2x_1+x_2\\le10$. In mode B, $x_1+4x_2\\le16$. One mode is chosen to maximize the revenue $z=2x_1+4x_2$.',
   parts:['(6 points) Find the smallest $M$ for each row that switches it off over the box.',
          '(6 points) Write the either-or model with one binary $y$.',
          '(9 points) Solve the model by solving the LP of each mode graphically.',

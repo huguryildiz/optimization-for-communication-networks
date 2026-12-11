@@ -82,7 +82,7 @@ window.CA = [
 {t:'table', cap:'Binary variables in mixed-integer models, with $y\\in\\{0,1\\}$ and $M$ an upper bound on the expression it relaxes.', short:'Binary-variable models.', head:['Question','Result','Chapter'], rows:[
  ['How is a fixed cost $K$ charged only when $x>0$?','Add $Ky$ to the cost and the constraint $x-My\\le0$.','5'],
  ['How is one of two constraints enforced?','$f_1(\\mathbf{x})\\le b_1+My$ and $f_2(\\mathbf{x})\\le b_2+M(1-y)$.','5'],
- ['How are $k$ of $N$ constraints enforced?','$f_i(\\mathbf{x})\\le b_i+My_i$ for each $i$, with $\\sum_{i=1}^{N}y_i=N-k$.','5'],
+ ['How are $k$ of $N$ constraints enforced?','With $\\sum_{i=1}^{N}y_i=N-k$, require $f_i(\\mathbf{x})\\le b_i+My_i$ for each $i$.','5'],
  ['How is $d=d_1\\text{ AND }d_2$ written?','$d\\le d_1$, $d\\le d_2$, $d\\ge d_1+d_2-1$.','5'],
  ['How is $d=d_1\\text{ OR }d_2$ written?','$d\\ge d_1$, $d\\ge d_2$, $d\\le d_1+d_2$.','5']
 ]},

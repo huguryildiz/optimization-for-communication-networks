@@ -9,7 +9,9 @@
                 catch(e2){ return '<code>'+s+'</code>'; } } };
   const md = t => String(t==null?'':t)
       .replace(/\$\$([^$]+)\$\$/g,(m,a)=>T(a,true))
-      .replace(/\$([^$]+)\$/g,(m,a)=>T(a,false));
+      /* a short formula and the punctuation after it never break apart (.mp in the
+         stylesheet); a longer one is left free to wrap, so it cannot spill on a phone */
+      .replace(/\$([^$]+)\$([.,;:?!)]?)/g,(m,a,p)=>p && a.length<=14 ? '<span class="mp">'+T(a,false)+p+'</span>' : T(a,false)+p);
 
   /* The course name, printed in the colophon of every document. */
   const COURSE = 'Optimization for Communication Networks';

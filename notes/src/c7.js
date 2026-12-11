@@ -108,7 +108,7 @@ window.C7 = [
 {t:'p', text:'The form has a useful property. With integral data, its optimal corner is integral, so the simplex method returns whole units without any integer constraint.'},
 
 /* ---------------------------------------------------------------- 7.1 */
-{t:'h2', num:'7.1', text:'The minimum-cost flow program'},
+{t:'h2', num:'7.1', text:'Network flow linear programs'},
 {t:'p', text:'A network has nodes and arcs. Each node $i$ has a <b>supply</b> $b_i$. A node with $b_i>0$ sends flow, a node with $b_i<0$ receives it, and a node with $b_i=0$ only forwards it.'},
 {t:'p', text:'Each arc $(i,j)$ carries a flow $f_{ij}$. It has a lower bound $\\ell_{ij}$, a capacity $u_{ij}$ and a unit cost $c_{ij}$, written $[\\ell,u,c]$. A missing value takes $\\ell=0$, $u=\\infty$ or $c=0$. The <b>minimum-cost flow program</b> is'},
 {t:'eq', tex:'\\begin{aligned}\\min\\ z&=\\sum_{(i,j)}c_{ij}f_{ij}\\\\\\sum_{j}f_{ij}-\\sum_{k}f_{ki}&=b_i\\quad\\text{at every node }i\\\\\\ell_{ij}\\le f_{ij}&\\le u_{ij}\\quad\\text{on every arc}\\end{aligned}'},
@@ -192,7 +192,7 @@ window.C7 = [
 {t:'box', kind:'err', hd:'Common error', html:'Common error: leave the intermediate node out of the model. A transshipment node gets the balance equation outflow $-$ inflow $=0$.'},
 
 /* ---------------------------------------------------------------- 7.4 */
-{t:'h2', num:'7.4', text:'Chapter 6 problems as linear programs'},
+{t:'h2', num:'7.4', text:'Network problems as linear programs'},
 {t:'p', text:'Each algorithm of Chapter 6 solves a special network LP. The algorithm is faster, but the LP form lets a model add side constraints. This section writes all four problems on one grid of $25$ routers, numbered row by row. Each link is a pair of opposite arcs with the same weight.'},
 {t:'h3', text:'Shortest route'},
 {t:'p', text:'Send one unit from $s$ to $t$ at least cost. Set $b_s=1$, $b_t=-1$, $b_i=0$ elsewhere, and use the arc weights as costs.'},

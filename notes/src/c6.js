@@ -174,7 +174,7 @@ window.C6 = [
 {t:'box', kind:'err', hd:'Common error', html:'Common error: call a chain that runs against an arc a path. A path follows every arc in its own direction.'},
 
 /* ---------------------------------------------------------------- 6.2 */
-{t:'h2', num:'6.2', text:'Shortest routes: Dijkstra’s algorithm'},
+{t:'h2', num:'6.2', text:'Shortest route: Dijkstra’s algorithm'},
 {t:'p', text:'Each edge has a weight $w_{ij}\\ge0$, here a delay. The length of a route is the sum of its weights. The task is a route of least length from an origin to every other node.'},
 {t:'p', text:'Listing all routes is not practical, because their number grows very fast with the network. Dijkstra’s algorithm builds the answer one node at a time.'},
 {t:'p', text:'Every node carries a <b>label</b> $[d_j,p_j]$: the length $d_j$ of the best route found so far, and the node $p_j$ before $j$ on it. A label is <b>tentative</b> until it is made <b>permanent</b>.'},
