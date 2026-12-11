@@ -188,21 +188,6 @@ const note = m => console.log('  ' + m);
     if (facts.scenes !== Object.values(facts.per).reduce((a, p) => a + p.scenes, 0))
       problems.push('some scenes belong to no module');
 
-    /* Each module's line ("30 scenes · 12 Python programs · 10 questions") is
-       read back as numbers, a kind left out counting as zero. */
-    const lines = await page.evaluate(() => Object.fromEntries(
-      [...document.querySelectorAll('[data-mod]')].map(p => [p.dataset.mod, p.textContent])));
-    const KIND = { scenes: /(\d+) scenes?\b/, labs: /(\d+) laborator/, programs: /(\d+) Python program/, questions: /(\d+) questions?\b/ };
-    let modBad = 0;
-    for (const [id, want] of Object.entries(facts.per)) {
-      if (lines[id] == null) { problems.push('the cover has no line for module ' + id); modBad++; continue; }
-      for (const [k, re] of Object.entries(KIND)) {
-        const m = re.exec(lines[id]), got = m ? +m[1] : 0;
-        if (got !== want[k]) { problems.push('the cover says ' + got + ' ' + k + ' for ' + id + '; the artifact has ' + want[k]); modBad++; }
-      }
-    }
-    note('cover module lines ' + Object.keys(lines).length + ' · mismatches ' + modBad);
-
     /* The three document cards each open a published PDF in a new tab, never the
        instructor edition, and each card's page images load. */
     const cards = await page.evaluate(() => [...document.querySelectorAll('.doc')].map(a => ({

@@ -309,15 +309,6 @@ function countContent(html) {
 const FACTS = countContent(art);
 log('  · counted ' + Object.entries(FACTS.total).map(([k, v]) => v + ' ' + k).join(', '));
 
-/* One line per module on the cover: "30 scenes · 12 programs · 10 questions".
-   A kind the module does not have is left out. */
-function moduleLine(p) {
-  const n = (v, one, many) => v ? v + ' ' + (v === 1 ? one : many) : '';
-  return [n(p.scenes, 'scene', 'scenes'), n(p.labs, 'laboratory', 'laboratories'),
-          n(p.programs, 'Python program', 'Python programs'), n(p.questions, 'question', 'questions')]
-    .filter(Boolean).join(' · ');
-}
-
 /* --------------------------------------------------------- 5. assemble it */
 
 fs.rmSync(SITE, { recursive: true, force: true });
@@ -383,18 +374,14 @@ const index = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').replac
   /(<a class="doc" href="([^"]+\.pdf)"[\s\S]*?<span class="label">)[^<]*(<\/span>)/g,
   (m, head, pdf, tail) => { labels++; return head + pdfLabel(path.join(SITE, pdf)) + tail; });
 if (labels !== 3) fail('expected 3 PDF labels on the cover page, found ' + labels);
-/* the row of facts and the per-module lines, from the counts in 4b */
-let facts = 0, mods = 0;
-let cover = index.replace(/(<b data-fact="([a-z]+)">)[^<]*(<\/b>)/g, (m, head, k, tail) => {
+/* the row of facts, from the counts in 4b */
+let facts = 0;
+const cover = index.replace(/(<b data-fact="([a-z]+)">)[^<]*(<\/b>)/g, (m, head, k, tail) => {
   if (FACTS.total[k] == null) fail('the cover names a fact the artifact does not count: ' + k);
   facts++; return head + FACTS.total[k] + tail; });
-cover = cover.replace(/(<p class="meta" data-mod="(M\d)">)[^<]*(<\/p>)/g, (m, head, id, tail) => {
-  if (!FACTS.per[id]) fail('the cover names an unknown module ' + id);
-  mods++; return head + moduleLine(FACTS.per[id]) + tail; });
 if (facts !== 4) fail('expected 4 facts on the cover page, found ' + facts);
-if (mods !== Object.keys(FACTS.per).length) fail('expected a line for each of ' + Object.keys(FACTS.per).length + ' modules on the cover, found ' + mods);
 fs.writeFileSync(path.join(SITE, 'index.html'), cover);
-log('  · index.html  (' + facts + ' facts, ' + mods + ' module lines from the artifact)');
+log('  · index.html  (' + facts + ' facts from the artifact)');
 log('  · index.html  (' + labels + ' PDF labels from the PDFs)');
 for (const f of ['backdrop.js', 'fig.js'])
   copy(path.join(__dirname, f), f);
