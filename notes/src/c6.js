@@ -215,7 +215,13 @@ window.C6 = [
  ['Given','Edges with delays in ms: $\\{A,B\\}\\,4$, $\\{A,C\\}\\,2$, $\\{B,C\\}\\,1$, $\\{B,D\\}\\,5$, $\\{C,D\\}\\,8$, $\\{C,E\\}\\,10$, $\\{D,E\\}\\,2$, $\\{D,F\\}\\,6$, $\\{E,F\\}\\,3$, $\\{E,G\\}\\,5$, $\\{F,G\\}\\,1$.'],
  ['Find','The shortest route from $A$ to $G$.'],
  ['Method','Dijkstra’s algorithm from $A$. It fits because every delay is non-negative, so each permanent label is final.'],
- ['Solution','$A$ labels $B$ with $4$ and $C$ with $2$. $C$ becomes permanent. $B$ falls to $2+1=3$, $D$ gets $2+8=10$ and $E$ gets $2+10=12$. $B$ becomes permanent with $3$, and $D$ falls to $3+5=8$. $D$ becomes permanent with $8$. $E$ falls to $8+2=10$ and $F$ gets $8+6=14$. $E$ becomes permanent with $10$. $F$ falls to $10+3=13$ and $G$ gets $10+5=15$. $F$ becomes permanent with $13$, and $G$ falls to $13+1=14$. The route is $A\\to C\\to B\\to D\\to E\\to F\\to G$, of length $2+1+5+2+3+1=14$.'],
+ ['Step 1','$A$ is permanent with $0$. Each neighbour gets the delay of its edge, with predecessor $A$. $$\\begin{aligned}d_B&=4\\\\d_C&=2\\end{aligned}$$'],
+ ['Step 2','$C$ has the smallest tentative label, so it becomes permanent with $2$. Its neighbours are updated through $C$. $$\\begin{aligned}d_B&=\\min\\{4,\\,2+1\\}=3\\\\d_D&=2+8=10\\\\d_E&=2+10=12\\end{aligned}$$'],
+ ['Step 3','$B$ becomes permanent with $3$. $$d_D=\\min\\{10,\\,3+5\\}=8$$'],
+ ['Step 4','$D$ becomes permanent with $8$. $$\\begin{aligned}d_E&=\\min\\{12,\\,8+2\\}=10\\\\d_F&=8+6=14\\end{aligned}$$'],
+ ['Step 5','$E$ becomes permanent with $10$. $$\\begin{aligned}d_F&=\\min\\{14,\\,10+3\\}=13\\\\d_G&=10+5=15\\end{aligned}$$'],
+ ['Step 6','$F$ becomes permanent with $13$. Then $G$ becomes permanent with the label below. $$d_G=\\min\\{15,\\,13+1\\}=14$$'],
+ ['Solution','Read the predecessors back from $G$. $$\\begin{aligned}G&\\leftarrow F\\leftarrow E\\leftarrow D\\leftarrow B\\leftarrow C\\leftarrow A\\\\d_G&=2+1+5+2+3+1=14\\end{aligned}$$ The route is $A\\to C\\to B\\to D\\to E\\to F\\to G$.'],
  ['Check','$G$ has two links. Through $F$ the length is $13+1=14$, and through $E$ it is $10+5=15$. If $\\{F,G\\}$ rises from $1$ to $3$, the route through $F$ costs $13+3=16$. Then $G$ keeps $15$, by $A\\to C\\to B\\to D\\to E\\to G$.']
 ]},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: make a node permanent as soon as it gets a label. Only the smallest tentative label is final.'},
@@ -256,7 +262,14 @@ window.C6 = [
  ['Given','Eight sites and link costs $\\{A,B\\}\\,4$, $\\{A,C\\}\\,7$, $\\{B,C\\}\\,3$, $\\{B,D\\}\\,6$, $\\{C,E\\}\\,5$, $\\{D,E\\}\\,2$, $\\{D,F\\}\\,8$, $\\{E,F\\}\\,4$, $\\{E,G\\}\\,9$, $\\{F,G\\}\\,3$, $\\{F,H\\}\\,7$, $\\{G,H\\}\\,2$.'],
  ['Find','A cheapest set of links that reaches all eight sites.'],
  ['Method','Prim from $A$, adding the cheapest link that leaves the tree. A cheapest connected design is a spanning tree, so it fits. No tie occurs in this run.'],
- ['Solution','From $A$: $\\{A,B\\}\\,4$ beats $\\{A,C\\}\\,7$. From $\\{A,B\\}$: $\\{B,C\\}\\,3$ beats $6$ and $7$. Then $\\{C,E\\}\\,5$ beats $\\{B,D\\}\\,6$. Then $\\{D,E\\}\\,2$ beats $4$, $6$ and $9$. Then $\\{E,F\\}\\,4$ beats $8$ and $9$. Then $\\{F,G\\}\\,3$ beats $7$ and $9$. Last, $\\{G,H\\}\\,2$ beats $7$. The cost is $4+3+5+2+4+3+2=23$.'],
+ ['Step 1','The edges leaving $\\{A\\}$ are $AB\\,4$ and $AC\\,7$. Add $\\{A,B\\}$. The total is $4$.'],
+ ['Step 2','The edges leaving $\\{A,B\\}$ are $BC\\,3$, $BD\\,6$ and $AC\\,7$. Add $\\{B,C\\}$. The total is $7$.'],
+ ['Step 3','The edges leaving $\\{A,B,C\\}$ are $CE\\,5$ and $BD\\,6$. $AC$ now joins two tree nodes, so it is out. Add $\\{C,E\\}$. The total is $12$.'],
+ ['Step 4','The edges leaving the tree are $DE\\,2$, $EF\\,4$, $BD\\,6$ and $EG\\,9$. Add $\\{D,E\\}$. The total is $14$.'],
+ ['Step 5','The edges leaving the tree are $EF\\,4$, $DF\\,8$ and $EG\\,9$. Add $\\{E,F\\}$. The total is $18$.'],
+ ['Step 6','The edges leaving the tree are $FG\\,3$, $FH\\,7$ and $EG\\,9$. Add $\\{F,G\\}$. The total is $21$.'],
+ ['Step 7','The edges leaving the tree are $GH\\,2$ and $FH\\,7$. Add $\\{G,H\\}$. The total is $23$.'],
+ ['Solution','The seven edges reach all eight sites. $$4+3+5+2+4+3+2=23$$'],
  ['Check','Kruskal takes $\\{D,E\\}\\,2$, $\\{G,H\\}\\,2$, $\\{B,C\\}\\,3$, $\\{F,G\\}\\,3$, $\\{A,B\\}\\,4$, $\\{E,F\\}\\,4$ and $\\{C,E\\}\\,5$: the same seven links. If $\\{D,F\\}$ falls from $8$ to $3$, it closes the cycle $D,E,F$ and replaces $\\{E,F\\}\\,4$. The cost becomes $23-4+3=22$.']
 ]},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: in Prim, add the cheapest edge out of the last node added. Prim takes the cheapest edge out of the whole tree.'},
@@ -309,8 +322,13 @@ window.C6 = [
  ['Given','Arcs with capacities in Gb/s: $(A,B)\\,6$, $(A,C)\\,7$, $(B,D)\\,4$, $(B,E)\\,5$, $(C,E)\\,3$, $(C,F)\\,4$, $(D,G)\\,3$, $(E,G)\\,5$, $(E,H)\\,4$, $(F,H)\\,3$, $(G,T)\\,4$, $(H,T)\\,5$.'],
  ['Find','A maximum flow from $A$ to $T$.'],
  ['Method','Ford–Fulkerson along five augmenting paths, reading the residuals before each push. It fits because every capacity is an integer, so each $\\delta$ is an integer too.'],
- ['Solution','$A\\to B\\to D\\to G\\to T$: residuals $6,4,3,4$, so $\\delta=3$. $A\\to B\\to E\\to G\\to T$: $3,5,5,1$, so $\\delta=1$. $A\\to B\\to E\\to H\\to T$: $2,4,4,5$, so $\\delta=2$. $A\\to C\\to E\\to H\\to T$: $7,3,2,3$, so $\\delta=2$. $A\\to C\\to F\\to H\\to T$: $5,4,3,1$, so $\\delta=1$. The value is $3+1+2+2+1=9$.'],
- ['Check','The final flows are $f_{AB}=6$, $f_{AC}=3$, $f_{BD}=3$, $f_{BE}=3$, $f_{CE}=2$, $f_{CF}=1$, $f_{DG}=3$, $f_{EG}=1$, $f_{EH}=4$, $f_{FH}=1$, $f_{GT}=4$ and $f_{HT}=5$. Both arcs into $T$ are full, and $4+5=9$.']
+ ['Step 1','Path $A\\to B\\to D\\to G\\to T$ has residuals $6,4,3,4$. So $\\delta=3$, and the value is $3$.'],
+ ['Step 2','Path $A\\to B\\to E\\to G\\to T$ has residuals $3,5,5,1$. So $\\delta=1$, and the value is $4$.'],
+ ['Step 3','Path $A\\to B\\to E\\to H\\to T$ has residuals $2,4,4,5$. So $\\delta=2$, and the value is $6$.'],
+ ['Step 4','Path $A\\to C\\to E\\to H\\to T$ has residuals $7,3,2,3$. So $\\delta=2$, and the value is $8$.'],
+ ['Step 5','Path $A\\to C\\to F\\to H\\to T$ has residuals $5,4,3,1$. So $\\delta=1$, and the value is $9$.'],
+ ['Solution','No augmenting path is left. $$v=3+1+2+2+1=9$$ The final flows are $f_{AB}=6$, $f_{AC}=3$, $f_{BD}=3$, $f_{BE}=3$, $f_{CE}=2$, $f_{CF}=1$, $f_{DG}=3$, $f_{EG}=1$, $f_{EH}=4$, $f_{FH}=1$, $f_{GT}=4$ and $f_{HT}=5$.'],
+ ['Check','Both arcs into $T$ are full, and $4+5=9$. Each inner node passes on what it gets, inflow on the left. $$\\begin{aligned}B&:\\ 6=3+3\\\\C&:\\ 3=2+1\\\\E&:\\ 3+2=1+4\\\\G&:\\ 3+1=4\\\\H&:\\ 4+1=5\\end{aligned}$$ $D$ and $F$ pass on $3$ and $1$.']
 ]},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: search only forward arcs. A backward arc can carry an augmenting path that forward arcs cannot.'},
 
@@ -337,8 +355,12 @@ window.C6 = [
  ['Given','The final flow of Example 6.3, of value $9$.'],
  ['Find','The minimum cut, and a check that it equals the flow.'],
  ['Method','Mark every node reachable from $A$ along positive residuals. Then add the capacities of the arcs that leave the marked set.'],
- ['Solution','$(A,B)$ is full, but $r_{AC}=4$ reaches $C$. From $C$, $r_{CE}=1$ reaches $E$ and $r_{CF}=3$ reaches $F$. From $E$, $r_{EG}=4$ reaches $G$, and the backward residual $r_{EB}=f_{BE}=3$ reaches $B$. From $B$, $r_{BD}=1$ reaches $D$, and from $F$, $r_{FH}=2$ reaches $H$. Only $T$ is left out. The arcs out of $X$ are $(G,T)$ and $(H,T)$: $4+5=9$.'],
- ['Check','The cut capacity equals the flow value $9$, so both are optimal. Raising $(E,H)$ from $4$ to $5$ leaves this cut at $9$, so the maximum stays $9$. Raising $(H,T)$ from $5$ to $6$ lets $A\\to C\\to F\\to H\\to T$ carry one more unit, with residuals $4,3,2,1$. The maximum becomes $10$.']
+ ['Step 1','$(A,B)$ is full, but $r_{AC}=4$ reaches $C$.'],
+ ['Step 2','From $C$, $r_{CE}=1$ reaches $E$ and $r_{CF}=3$ reaches $F$.'],
+ ['Step 3','From $E$, $r_{EG}=4$ reaches $G$. The backward residual $r_{EB}=f_{BE}=3$ reaches $B$.'],
+ ['Step 4','From $B$, $r_{BD}=1$ reaches $D$. From $F$, $r_{FH}=2$ reaches $H$. Only $T$ is left out.'],
+ ['Solution','$X=\\{A,B,C,D,E,F,G,H\\}$. Only the arcs $(G,T)$ and $(H,T)$ leave it, and both are full. $$u(X,\\bar X)=4+5=9$$'],
+ ['Check','The cut capacity equals the flow value $9$, so both are optimal. The cut $X=\\{A\\}$ holds $6+7=13$, more than $9$. Raising $(E,H)$ from $4$ to $5$ leaves the minimum cut at $9$, so the maximum stays $9$. Raising $(H,T)$ from $5$ to $6$ lets $A\\to C\\to F\\to H\\to T$ carry one more unit, with residuals $4,3,2,1$. The maximum becomes $10$.']
 ]},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: add the arcs into $X$ to the cut capacity. Only arcs from $X$ to $\\bar X$ count.'}
 

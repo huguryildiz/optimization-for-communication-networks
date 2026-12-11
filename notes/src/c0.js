@@ -150,7 +150,9 @@ window.C0 = [
  ['Given','Maximize $z=3x_1+2x_2$ subject to $x_1+x_2\\le4$, $x_1+3x_2\\le6$, $x_1\\le3.5$ and $x_1,x_2\\ge0$.'],
  ['Find','The optimal choice $(x_1,x_2)$ and the optimal value $z^{*}$.'],
  ['Method','With two variables the feasible region can be drawn. Its optimum lies at a corner, so it is enough to evaluate $z$ at every corner. Chapter 2 shows why.'],
- ['Solution','The corners are $(0,0)$, $(3.5,0)$, $(3.5,0.5)$, $(3,1)$ and $(0,2)$. There $z$ takes the values $0$, $10.5$, $11.5$, $11$ and $4$. The largest is $z^{*}=11.5$ at $(3.5,0.5)$.'],
+ ['Step 1','A corner where two lines cross holds both with equality. $$\\begin{aligned}x_1=3.5,\\ x_1+x_2=4&\\ \\Rightarrow\\ (3.5,0.5)\\\\(x_1+3x_2)-(x_1+x_2)=6-4&\\ \\Rightarrow\\ x_2=1,\\ x_1=3\\\\x_1=0,\\ x_1+3x_2=6&\\ \\Rightarrow\\ (0,2)\\end{aligned}$$'],
+ ['Step 2','With the origin and $(3.5,0)$ on the axes, the corners are $(0,0)$, $(3.5,0)$, $(3.5,0.5)$, $(3,1)$ and $(0,2)$. Evaluate $z=3x_1+2x_2$ at each corner. $$\\begin{aligned}z(3.5,0)&=10.5,\\quad z(3.5,0.5)=10.5+1=11.5\\\\z(3,1)&=9+2=11,\\quad z(0,2)=4,\\quad z(0,0)=0\\end{aligned}$$'],
+ ['Solution','The largest is $z^{*}=11.5$ at $(3.5,0.5)$.'],
  ['Check','At $(3.5,0.5)$: $x_1+x_2=4\\le4$, $x_1+3x_2=5\\le6$ and $x_1=3.5\\le3.5$. Every constraint holds, so the point is feasible.']
 ]},
 {t:'p', text:'The corner $(3.5,0.5)$ comes from two constraints met with equality. Solve $x_1=3.5$ and $x_1+x_2=4$ together.'},

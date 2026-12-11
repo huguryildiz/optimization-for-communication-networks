@@ -307,8 +307,30 @@ for (zz, RR, e, r, want), lines in [((z0, R0, 2, 0, [3, -40, 2, 1]), ['R_1\\left
     nsaid(*lines)
 nsaid('$240/3=80$', '$160/2=80$', '$200/1=200$', '$80\\div\\tfrac13=240$', '$0\\div\\tfrac13=0$', '$120\\div\\tfrac53=72$',
       '$80/1=80$', '$120/2=60$', '$20\\div\\tfrac32=\\tfrac{40}{3}$', '$60\\div\\tfrac12=120$',
-      '$6-3=3$', '160-2(80)=0', '10\\times60=600', '5\\times\\tfrac{40}{3}=\\tfrac{200}{3}', '$240\\le240$', '$\\tfrac{440}{3}\\le160$',
-      '$200\\le200$', '160-\\tfrac{440}{3}=\\tfrac{40}{3}', 's=(0,\\tfrac{40}{3},0)', 'z^{*}=\\tfrac{11600}{3}')
+      '$6-3=3$', '160-2(80)=0', '10\\times60=600', '5\\times\\tfrac{40}{3}=\\tfrac{200}{3}', '=240\\le240', '=\\tfrac{440}{3}\\le160',
+      '=200\\le200', '20\\cdot\\tfrac{160}{3}+30\\cdot\\tfrac{280}{3}=\\tfrac{11600}{3}', '160-\\tfrac{440}{3}=\\tfrac{40}{3}', 's=(0,\\tfrac{40}{3},0)', 'z^{*}=\\tfrac{11600}{3}')
+# notes Example 3.2: the x_2-first path, its ratios, row operations and corners
+zP, RP, BP = tableau(*MIX)
+for e, r, mult, corner, zz in [(1, 1, {0: 10, 3: -1}, (0, 3), 30), (0, 2, {0: 15, 1: -1}, (1, 3), 45), (3, 0, {0: 5, 2: -1, 3: 1}, (2, 2), 50)]:
+    got = {0: -zP[e]} | {i + 1: -RP[i][e] for i in range(3) if i != r and RP[i][e] != 0}
+    eq(f"notes c3 Ex 3.2 · pivot on row {r + 1}: pivot 1 and multipliers", (RP[r][e], got), (1, mult))
+    zP, RP, BP = pivot(zP, RP, BP, e, r)
+    x = [next((RP[i][-1] for i in range(3) if BP[i] == j), 0) for j in (0, 1)]
+    eq(f"notes c3 Ex 3.2 · corner and z after the pivot", (tuple(x), zP[-1]), (corner, zz))
+chk("notes c3 Ex 3.2 · ends optimal (no negative entry in row 0)", min(zP[:-1]) >= 0)
+nsaid('R_0\\leftarrowR_0+10R_2', 'R_3\\leftarrowR_3-R_2', 'R_0\\leftarrowR_0+15R_3', 'R_1\\leftarrowR_1-R_3',
+      'R_0\\leftarrowR_0+5R_1', 'R_2\\leftarrowR_2-R_1', 'R_3\\leftarrowR_3+R_1', '(0,0)\\to(0,3)\\to(1,3)\\to(2,2)',
+      '$1\\le2$, $3\\le3$ and $3+3=6\\le6$', 'z=15(1)+10(3)=45', 'x_1&=2&&\\text{no bound}', 'z=30+10(2)=50')
+# notes Example 3.2: every ratio the steps state comes from the tableau before the pivot
+NAMES = ['x_1', 'x_2', 's_1', 's_2', 's_3']
+zP, RP, BP = tableau(*MIX)
+for e, r in [(1, 1), (0, 2), (3, 0)]:
+    for i in range(3):
+        if RP[i][e] > 0:
+            q = RP[i][-1] / RP[i][e]
+            nsaid(f"${RP[i][-1]}/{RP[i][e]}={q}$for${NAMES[BP[i]]}$")
+    eq(f"notes c3 Ex 3.2 · leaving row {r + 1} has the least ratio", r, min((RP[i][-1] / RP[i][e], i) for i in range(3) if RP[i][e] > 0)[1])
+    zP, RP, BP = pivot(zP, RP, BP, e, r)
 ZV = {k: zof(S3[0], v) for k, v in PV.items()}
 eq("notes c3 · corner values V1..V7", [ZV[f'V{i}'] for i in range(1, 8)], [3800, 3200, Fr(11600, 3), 3600, 3200, 2000, 0])
 nsaid("['$V_1$','$(60,60,20)$','$3800$']", "['$V_2$','$(0,0,80)$','$3200$']", "'$\\tfrac{11600}{3}$']",

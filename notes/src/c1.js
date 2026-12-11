@@ -129,7 +129,9 @@ window.C1 = [
 {t:'p', text:'The decisions are $x_1$, the GB of images, and $x_2$, the GB of telemetry. The goal is the value of the pass. There is one constraint for the time and one for the disk.'},
 {t:'eqbox', cap:'The satellite-pass model', tex:'\\begin{aligned}\\max\\ z&=5x_1+3x_2\\\\\\text{s.t.}\\quad 2x_1+x_2&\\le 10\\quad\\text{(time)}\\\\x_1+x_2&\\le 6\\quad\\text{(disk)}\\\\x_1,\\,x_2&\\ge 0\\end{aligned}',
  after:'The model is in the canonical form of the course: a maximization with $\\le$ constraints and non-negative variables.'},
-{t:'p', text:'A solver returns $(4,2)$ with $z^{*}=5(4)+3(2)=26$. Common sense suggests filling the pass with images first: $x_1=10/2=5$ and $x_2=0$, worth $25$. That plan leaves $1$ GB of disk unused. One GB less of images frees $2$ minutes for $2$ GB of telemetry, worth $6$ instead of $5$.'},
+{t:'p', text:'A solver returns $(4,2)$. Common sense suggests plan A: fill the pass with images first. Plan B is the solver’s plan. Their values follow from the objective.'},
+{t:'eq', tex:'\\begin{aligned}\\text{A: } x_1&=10/2=5,\\ x_2=0,\\ z=25\\\\\\text{B: } z&=5(4)+3(2)=26\\end{aligned}'},
+{t:'p', text:'Plan A leaves $1$ GB of disk unused. One GB less of images frees $2$ minutes for $2$ GB of telemetry, worth $6$ instead of $5$.'},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: trust a common-sense plan without a model. Here it loses $1$ unit of value on every pass.'},
 
 /* ---------------------------------------------------------------- 1.2 */
@@ -149,23 +151,29 @@ window.C1 = [
  ['Given','The code returns $(6,0)$ with $z=30$ for the satellite-pass model.'],
  ['Find','The error in the code.'],
  ['Method','Substitute the plan into each row of the written model.'],
- ['Solution','Time gives $2(6)+0=12>10$, disk gives $6+0=6\\le6$. The time row breaks: the code had written it as $x_1+2x_2\\le10$. With the row corrected the code returns $(4,2)$ and $z^{*}=26$.'],
- ['Check','The new plan meets both rows: $2(4)+2=10\\le10$ and $4+2=6\\le6$.']
+ ['Step 1','Substitute $(6,0)$ into the time row and the disk row. $$\\begin{aligned}\\text{time: } 2(6)+0&=12>10\\\\\\text{disk: } 6+0&=6\\le 6\\end{aligned}$$ The time row breaks.'],
+ ['Solution','The code wrote the time row as $x_1+2x_2\\le10$. With $2x_1+x_2\\le10$ it returns $(4,2)$ and $z^{*}=26$.'],
+ ['Check','The new plan meets both rows: $2(4)+2=10\\le10$ and $4+2=6\\le6$. It matches the plan found by hand.']
 ]},
 {t:'p', text:'<b>Validation</b> checks that the model describes the real problem. The plan $(4,2)$ sends $2$ GB of telemetry, but the operator needs at least $3$ GB every pass. The code is right and the model is not, so the model gains the constraint $x_2\\ge3$.'},
 {t:'ex', hd:'Example 1.2 &middot; Refining the model', rows:[
  ['Given','The satellite-pass model with the added rule $x_2\\ge3$.'],
  ['Find','The new plan and what the rule costs.'],
  ['Method','Solve the refined model and test the plan against every row.'],
- ['Solution','The solver returns $(3,3)$ with $z^{*}=5(3)+3(3)=24$. The rule costs $26-24=2$ units of value.'],
- ['Check','Time $2(3)+3=9\\le10$, disk $3+3=6\\le6$, telemetry $3\\ge3$.']
+ ['Step 1','Add the rule as one more row. $$\\begin{aligned}\\max\\ z&=5x_1+3x_2\\\\\\text{s.t.}\\quad 2x_1+x_2&\\le 10,\\quad x_1+x_2\\le 6\\\\x_2&\\ge 3,\\quad x_1\\ge 0\\end{aligned}$$'],
+ ['Solution','The solver returns $(3,3)$ with $z^{*}=5(3)+3(3)=24$. The rule costs $26-24=2$ units of value. Telemetry stays at its minimum, because images earn more per GB of disk.'],
+ ['Check','Time $2(3)+3=9\\le10$, disk $3+3=6\\le6$, telemetry $3\\ge3$. Every row of the refined model holds.']
 ]},
 {t:'fig', svg:()=>narrow(figPass(),62), cap:'The satellite-pass region, its plan $(4,2)$, and the telemetry rule (dashed) that moves the plan to $(3,3)$.', short:'The satellite-pass region and its two plans.'},
-{t:'p', text:'<b>Sensitivity analysis</b> changes one input and solves again. Let the image value be $c_1$ instead of $5$. Three plans compete, and their values are lines in $c_1$: $z(0,6)=18$, $z(4,2)=4c_1+6$ and $z(5,0)=5c_1$.'},
+{t:'p', text:'<b>Sensitivity analysis</b> changes one input and solves again. Let the image value be $c_1$ instead of $5$. The best plan is one of the corners $(0,6)$, $(4,2)$, $(5,0)$. The origin gives $0$. Only the value of an image changes, so each plan value is a line in $c_1$.'},
+{t:'eq', tex:'\\begin{aligned}z(0,6)&=c_1(0)+3(6)=18\\\\z(4,2)&=c_1(4)+3(2)=4c_1+6\\\\z(5,0)&=c_1(5)+3(0)=5c_1\\end{aligned}'},
+{t:'p', text:'The plan changes where two lines cross. Compare $(4,2)$ with each of the others.'},
 {t:'eq', tex:'\\begin{aligned}4c_1+6\\ge 18&\\iff c_1\\ge 3\\\\4c_1+6\\ge 5c_1&\\iff c_1\\le 6\\end{aligned}'},
 {t:'p', text:'So the plan $(4,2)$ stays best for $3\\le c_1\\le6$, and only its value $4c_1+6$ changes. Below $3$ the plan becomes $(0,6)$, above $6$ it becomes $(5,0)$.'},
+{t:'p', text:'Put each scenario of $c_1$ into the three lines. In each column the largest value wins.'},
 {t:'table', cap:'The best plan for four scenarios of the image value.', short:'Scenarios of the image value.', head:['$c_1$','$2$','$4$','$5$','$7$'],
- rows:[['plan','$(0,6)$','$(4,2)$','$(4,2)$','$(5,0)$'],['$z^{*}$','$18$','$22$','$26$','$35$']]},
+ rows:[['$z(0,6)$','$18$','$18$','$18$','$18$'],['$z(4,2)$','$14$','$22$','$26$','$34$'],['$z(5,0)$','$10$','$20$','$25$','$35$'],
+       ['plan','$(0,6)$','$(4,2)$','$(4,2)$','$(5,0)$'],['$z^{*}$','$18$','$22$','$26$','$35$']]},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: solve once with the best guess and report one plan. Report the range of data over which the plan holds.'},
 
 /* ---------------------------------------------------------------- 1.4 */
@@ -180,7 +188,10 @@ window.C1 = [
  ['Given','The satellite bandwidth model above.'],
  ['Find','The best lease and its value.'],
  ['Method','Power is the only limit shared by the services. So each watt should go to the service that earns the most per watt, up to its cap.'],
- ['Solution','Per watt, TV earns $58/50=1.16$, internet $43/55\\approx0.78$ and IoT $5/40=0.125$. TV at its cap uses $50(70)=3500$ W, and internet at its cap $55(80)=4400$ W. That leaves $10\\,000-3500-4400=2100$ W, so $x_3=2100/40=52.5$. The plan is $(70,80,52.5)$ with $z^{*}=4060+3440+262.5=7762.5$.'],
+ ['Step 1','Rank the services by value per watt. $$58/50=1.16,\\quad 43/55\\approx0.78,\\quad 5/40=0.125$$'],
+ ['Step 2','Fill TV, then internet, to their caps. $$\\begin{aligned}\\text{TV: }&50(70)=3500\\ \\text{W}\\\\\\text{internet: }&55(80)=4400\\ \\text{W}\\end{aligned}$$'],
+ ['Step 3','IoT gets the power that is left. $$\\begin{aligned}10\\,000-3500-4400&=2100\\ \\text{W}\\\\x_3=2100/40&=52.5\\end{aligned}$$'],
+ ['Solution','The plan is $(70,80,52.5)$ with $z^{*}=4060+3440+262.5=7762.5$.'],
  ['Check','A solver returns the same plan. All three caps at once need $50(70)+55(80)+40(65)=10\\,500$ W, more than the $10\\,000$ W on board.']
 ]},
 {t:'p', text:'A <b>network model</b> has nodes joined by arcs, and a flow on each arc within its capacity $u_{ij}$. What enters an inner node leaves it. In Figure 1.3, units go by rail from Stuttgart (ST) to the ports RO, BO and LI. Ships take them to NY or NO, and trucks to Los Angeles (LA).'},
@@ -200,7 +211,9 @@ window.C1 = [
  ['Given','A packet goes from $S$ through stage $A$ and stage $B$ to $T$, with the arc costs of Figure 1.5.'],
  ['Find','The cheapest route.'],
  ['Method','Backward recursion from $T$, where $f(T)=0$.'],
- ['Solution','$f(B_1)=4$, $f(B_2)=6$. Then $f(A_1)=\\min\\{7+4,\\,3+6\\}=9$, $f(A_2)=\\min\\{1+4,\\,5+6\\}=5$ and $f(S)=\\min\\{2+9,\\,4+5\\}=9$. The route is $S,A_2,B_1,T$.'],
+ ['Step 1','Stage $B$ has one arc each to $T$. So $f(B_1)=4$ and $f(B_2)=6$.'],
+ ['Step 2','Each earlier node takes the best arc plus the cost still to go. $$\\begin{aligned}f(A_1)&=\\min\\{7+4,\\,3+6\\}=9\\\\f(A_2)&=\\min\\{1+4,\\,5+6\\}=5\\\\f(S)&=\\min\\{2+9,\\,4+5\\}=9\\end{aligned}$$'],
+ ['Solution','Follow the minimizing arcs from $S$. The route is $S,A_2,B_1,T$, with cost $9$.'],
  ['Check','Taking the cheapest next arc gives $2+3+6=11$, more than $9$. The four routes cost $9$, $11$, $13$ and $15$.']
 ]},
 {t:'fig', svg:()=>narrow(figStages(),66), cap:'A stage graph. The cheapest route $S,A_2,B_1,T$ costs $9$.', short:'A stage graph and its cheapest route.'},

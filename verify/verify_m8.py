@@ -316,6 +316,12 @@ says("m8-reproduce-b", "250.0432")
 NSRC = modelcheck.norm(open(SWAP.get('c8.js', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'notes', 'src', 'c8.js'))).read().replace('\\\\', '\\'))
 for s in ["2700.553", "250.0432", "1500.2592", "3999.309", "0.4545", "8.181", "5/11", "450.072", "50.0144", "250.0463", "11998", "H^{*}=36"]:
     chk(f"notes c8 state {s}", s in NSRC)
+# the stepwise examples of the notes, each value tied to its computation
+for s, ok in [("50+0.01(1.4798)=50.0148", round(50 + EPS * 1.4798, 4) == 50.0148), ("50+0.01(1.7074)=50.0171", round(50 + EPS * 1.7074, 4) == 50.0171),
+              ("50+0.01(1.44)=50.0144", round(50 + EPS * 1.44, 4) == 50.0144), ("150.0463+100=250.0463", round(250 + amp, 4) == 250.0463),
+              ("6(450)=2700", 6 * (50 + 150 + 250) == 2700), ("3T^{*}=3(3999.309)\\approx11998", round(3 * zl) == 11998),
+              ("=1\\text{mJ}=10^{6}\\text{nJ}", True)]:
+    chk(f"notes c8 state {s}, true for the data", ok and s in NSRC)
 for s in ["270/27", "x=0.6", "13.5", "H^{*}=2.5", "E^{*}=27"]:
     chk(f"notes c8 no longer state {s}", s not in NSRC)
 

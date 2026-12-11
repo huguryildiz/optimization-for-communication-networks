@@ -18527,7 +18527,7 @@ const SC = [
       caption:'Node $DBA$ gives the assignment $D,B,A,C$ with cost $11$ (star). Every other node is branched or pruned.'},
     {t:'body', html:twin(asgTreeTable(12))}
   ], right:[
-    {t:'note', kind:'ok', head:'Solution', html:'Expanding $DB$ gives $D,B,A,C$ with cost $2+3+4+2=11$: the new incumbent. $D,B,C,A$ costs $13\\ge11$. The open nodes $A$ ($14$), $DA$ and $DC$ ($12$) are not below $11$, so the search stops.'},
+    {t:'note', kind:'ok', head:'Solution', html:'Expanding $DB$ gives $D,B,A,C$ with cost $2+3+4+2=11$: the new incumbent. $D,B,C,A$ costs $13\\ge11$. No open node is left, since $A$, $DA$ and $DC$ were pruned before. The search stops.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'def', head:'Check', html:'$D,B,A,C$ uses each radio once. Listing all $24$ assignments gives the same minimum, $11$. The next best costs $12$.'}]},
     {t:'reveal', at:2, items:[

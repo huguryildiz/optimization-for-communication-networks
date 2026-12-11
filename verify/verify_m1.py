@@ -373,5 +373,14 @@ for j, ops in JOB.items():
     row = "['$%d$'," % j + ",".join("'M%d: $%d$'" % (m, e - s_) for m, s_, e in ops) + "]"
     nsaid(row)
 
+# the scenario table of the notes: each plan value at each c_1, and the winner
+NV = {c: {(0, 6): 18, (4, 2): 4 * c + 6, (5, 0): 5 * c} for c in (2, 4, 5, 7)}
+for p_, lab in (((0, 6), 'z(0,6)'), ((4, 2), 'z(4,2)'), ((5, 0), 'z(5,0)')):
+    nsaid("['$%s$'," % lab + ",".join("'$%d$'" % NV[c][p_] for c in (2, 4, 5, 7)) + "]")
+nsaid("['plan'," + ",".join("'$(%d,%d)$'" % max(NV[c], key=NV[c].get) for c in (2, 4, 5, 7)) + "]")
+nsaid("['$z^{*}$'," + ",".join("'$%d$'" % max(NV[c].values()) for c in (2, 4, 5, 7)) + "]")
+nsaid('z(0,6)&=c_1(0)+3(6)=18', 'z(4,2)&=c_1(4)+3(2)=4c_1+6', 'z(5,0)&=c_1(5)+3(0)=5c_1', 'x_1&=10/2=5', 'z&=5(4)+3(2)=26',
+      'f(A_1)&=\\min\\{7+4,\\,3+6\\}=9', 'f(A_2)&=\\min\\{1+4,\\,5+6\\}=5', 'f(S)&=\\min\\{2+9,\\,4+5\\}=9')
+
 print(f"\n{len(P)} passed, {len(F)} failed")
 sys.exit(1 if F else 0)

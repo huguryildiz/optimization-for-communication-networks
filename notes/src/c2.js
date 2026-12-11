@@ -145,8 +145,13 @@ window.C2 = [
 {t:'ex', hd:'Example 2.1 &middot; A minimization drawn', rows:[
  ['Given','Minimize $z=3x_1+2x_2$ subject to $x_1+x_2\\ge4$, $x_1+3x_2\\ge6$ and $x_1,x_2\\ge0$.'],
  ['Find','The cheapest plan and its cost.'],
- ['Method','Two variables, so draw the region. Both constraints are of the $\\ge$ type, so the region lies away from the origin. The iso-cost line moves towards the origin as $z$ falls.'],
- ['Solution','The two lines cross where $(x_1+3x_2)-(x_1+x_2)=6-4$, so $2x_2=2$, $x_2=1$ and $x_1=3$. The corners are $(0,4)$, $(3,1)$ and $(6,0)$, with costs $8$, $11$ and $18$. The minimum is $z^{*}=3(0)+2(4)=8$ at $(0,4)$.'],
+ ['Method','Draw each line and find its allowed side. Then find the corners and compare their costs.'],
+ ['Step 1','Set $x_2=0$ for the $x_1$-axis and $x_1=0$ for the $x_2$-axis. $$\\begin{aligned}x_1+x_2=4&:\\ \\ (4,0),\\ (0,4)\\\\x_1+3x_2=6&:\\ \\ (6,0),\\ (0,2)\\end{aligned}$$'],
+ ['Step 2','Test the origin. $$(0,0):\\quad 0\\not\\ge4,\\quad 0\\not\\ge6$$ The origin breaks both rows, so each allowed side is away from the origin.'],
+ ['Step 3','On an axis both rows must hold, so the larger lower bound counts. $$\\begin{aligned}x_1=0&:\\ \\ x_2\\ge4\\ \\text{and}\\ x_2\\ge2\\ \\Rightarrow\\ (0,4)\\\\x_2=0&:\\ \\ x_1\\ge4\\ \\text{and}\\ x_1\\ge6\\ \\Rightarrow\\ (6,0)\\end{aligned}$$ The intercepts $(0,2)$ and $(4,0)$ break one row each.'],
+ ['Step 4','Both lines hold with equality at the inner corner. Subtract the first equation from the second to remove $x_1$. $$\\begin{aligned}(x_1+3x_2)-(x_1+x_2)&=6-4\\\\2x_2&=2\\;\\Rightarrow\\;x_2=1\\\\x_1&=4-1=3\\end{aligned}$$'],
+ ['Step 5','Evaluate the cost at each corner. $$\\begin{aligned}z(0,4)&=3(0)+2(4)=8\\\\z(3,1)&=3(3)+2(1)=11\\\\z(6,0)&=3(6)+2(0)=18\\end{aligned}$$ The region has no upper edge, but the costs are positive and $x\\ge0$, so $z\\ge0$. A finite minimum exists, and it sits at a corner.'],
+ ['Solution','The smallest cost is at $(0,4)$: $\\mathbf x^{*}=(0,4)$ and $z^{*}=8$.'],
  ['Check','At $(0,4)$: $0+4=4\\ge4$ and $0+12=12\\ge6$. The iso-cost line has slope $-1.5$, steeper than the edge $x_1+x_2=4$ of slope $-1$, so it touches the region only at $(0,4)$.']
 ]},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: shade the side of a $\\ge$ constraint that contains the origin. Test the origin: $0+3(0)=0$ is not at least $6$, so the feasible side is the other one.'},
@@ -178,9 +183,13 @@ window.C2 = [
 {t:'ex', hd:'Example 2.2 &middot; A model with no feasible plan', rows:[
  ['Given','Servings $x_1,x_2,x_3\\ge0$ cost $4$, $3$ and $2$. Protein needs $30x_1+10x_2+5x_3\\ge180$. Carbohydrate needs $20x_1+40x_2+10x_3=200$. Vitamins allow $5x_1+2x_2+8x_3\\le30$.'],
  ['Find','The cheapest plan, or a proof that none exists.'],
- ['Method','Three variables cannot be drawn. The equality removes one: divide it by $20$ and solve for $x_1$. Then two variables remain.'],
- ['Solution','From the equality, $x_1=10-2x_2-0.5x_3$. Substituting gives protein $300-50x_2-10x_3\\ge180$, so $5x_2+x_3\\le12$. Vitamins give $50-8x_2+5.5x_3\\le30$, so $8x_2-5.5x_3\\ge20$. With $x_3\\ge0$ these read $x_2\\le2.4-0.2x_3\\le2.4$ and $x_2\\ge2.5+0.6875x_3\\ge2.5$. Since $2.5>2.4$, no plan exists.'],
- ['Check','A solver reports the status Infeasible. With a protein need of $175$ instead, the plan $x_1=5$, $x_2=2.5$, $x_3=0$ meets all three requirements.']
+ ['Method','Three variables cannot be drawn. The equality removes one: solve it for $x_1$. Then two variables remain.'],
+ ['Step 1','Move the $x_2$ and $x_3$ terms of the carbohydrate row to the right, then divide by $20$. $$\\begin{aligned}20x_1&=200-40x_2-10x_3\\\\x_1&=10-2x_2-0.5x_3\\end{aligned}$$'],
+ ['Step 2','Replace $x_1$ in the protein row, expand, then collect the $x_2$ and $x_3$ terms. $$\\begin{aligned}30(10-2x_2-0.5x_3)+10x_2+5x_3&\\ge180\\\\300-60x_2-15x_3+10x_2+5x_3&\\ge180\\\\300-50x_2-10x_3&\\ge180\\end{aligned}$$'],
+ ['Step 3','The same three moves for the vitamin row. $$\\begin{aligned}5(10-2x_2-0.5x_3)+2x_2+8x_3&\\le30\\\\50-10x_2-2.5x_3+2x_2+8x_3&\\le30\\\\50-8x_2+5.5x_3&\\le30\\end{aligned}$$'],
+ ['Step 4','Protein: subtract $180$, add $50x_2+10x_3$, divide by $10$. Vitamins: subtract $50$, then multiply by $-1$, which reverses the inequality. $$\\begin{aligned}50x_2+10x_3\\le120&\\;\\Rightarrow\\;5x_2+x_3\\le12\\\\-8x_2+5.5x_3\\le-20&\\;\\Rightarrow\\;8x_2-5.5x_3\\ge20\\end{aligned}$$'],
+ ['Solution','Divide the first row by $5$ and the second by $8$. Both use $x_3\\ge0$. $$\\begin{aligned}x_2&\\le 2.4-0.2\\,x_3\\le 2.4\\\\x_2&\\ge 2.5+0.6875\\,x_3\\ge 2.5\\end{aligned}$$ Since $2.5>2.4$, no plan meets all three requirements. The model is infeasible.'],
+ ['Check','A solver reports the status Infeasible. With a protein need of $175$ instead, the gap closes. At $x_1=5$, $x_2=2.5$, $x_3=0$: protein $150+25=175\\ge175$, carbohydrate $100+100=200$, vitamins $25+5=30\\le30$.']
 ]},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: read an empty region as a drawing mistake and widen it by hand. An empty region is a result. It says the requirements contradict each other.'},
 
@@ -214,9 +223,12 @@ window.C2 = [
 {t:'ex', hd:'Example 2.3 &middot; Conversion to standard form', rows:[
  ['Given','Minimize $z=4x_1-x_2$ subject to $-x_1+2x_2\\ge-3$, $x_1+x_2\\le5$, $x_1\\ge0$ and $x_2$ free.'],
  ['Find','The program in standard form, and its optimum.'],
- ['Method','Maximize $w=-z$. Multiply the $\\ge$ row by $-1$. Split the free variable into two non-negative parts.'],
- ['Solution','The standard form is $\\max w=-4x_1+x_2^{+}-x_2^{-}$ subject to $x_1-2x_2^{+}+2x_2^{-}\\le3$, $x_1+x_2^{+}-x_2^{-}\\le5$ and $x_1,x_2^{+},x_2^{-}\\ge0$. The original region has corners $(0,5)$, $(13/3,2/3)$ and $(0,-1.5)$, with $z=-5$, $50/3$ and $1.5$. The minimum is $z^{*}=-5$ at $(0,5)$.'],
- ['Check','In the standard form, $x_2^{+}=5$ and $x_2^{-}=0$ give $x_2=5$ and $w^{*}=5=-z^{*}$. Both forms give the same plan.']
+ ['Method','Apply the three moves one at a time, then substitute.'],
+ ['Step 1','Standard form maximizes. The plan that makes $z$ smallest makes $-z$ largest, so the optimal plan does not change. $$\\min\\ z=4x_1-x_2\\;\\Longleftrightarrow\\;\\max\\ w=-z=-4x_1+x_2$$'],
+ ['Step 2','Multiply both sides of the $\\ge$ row by $-1$. A negative factor reverses the inequality. $$-x_1+2x_2\\ge-3\\;\\Longleftrightarrow\\;x_1-2x_2\\le3$$'],
+ ['Step 3','Any real number is a difference of two non-negative numbers. $$x_2=x_2^{+}-x_2^{-},\\qquad x_2^{+},\\,x_2^{-}\\ge0$$'],
+ ['Solution','Replace $x_2$ and expand. All three variables are $\\ge0$. $$\\begin{aligned}w&=-4x_1+(x_2^{+}-x_2^{-})=-4x_1+x_2^{+}-x_2^{-}\\\\x_1-2(x_2^{+}-x_2^{-})&=x_1-2x_2^{+}+2x_2^{-}\\le3\\\\x_1+(x_2^{+}-x_2^{-})&=x_1+x_2^{+}-x_2^{-}\\le5\\end{aligned}$$'],
+ ['Check','The standard form gives $x_1=0$, $x_2^{+}=5$, $x_2^{-}=0$, so $x_2=5-0=5$. Rows: $0-10\\le3$ and $0+5\\le5$. Then $w^{*}=-4(0)+5-0=5$ and $z^{*}=-w^{*}=-5$. It is optimal: row $2$ gives $x_2\\le5-x_1$, so $z=4x_1-x_2\\ge5x_1-5\\ge-5$.']
 ]},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: report $w^{*}$ as the minimum. The standard form maximizes $w=-z$, so the minimum cost is $z^{*}=-5$, not $5$.'}
 

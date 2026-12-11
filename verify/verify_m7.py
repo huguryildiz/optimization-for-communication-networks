@@ -468,6 +468,20 @@ for frag in ['\\\\sum_{i}x_{iv}&=1', '\\\\sum_{i}x_{ir}&=0', 'o_i-o_j+n\\\\,x_{i
              '2+5+3+8+1+3+4+5=31', '22+4=26', 'min(26+5,\\\\35+4)=31', '$v^{*}=9$', '$80$arcflows', '6+3=9', '2+2+5=9', '5+4=9',
              '$24$arcs', 'weight$63$', '$n=25$', '$11$exceeds', '$7$variables']:
     chk(f"notes 7 state {frag}", frag in NOTES)
+# the stepwise examples of the notes: each step tied to the data
+ACOST = lambda ch: sum(AC[t][c - 1] for t, c in zip("ABCD", ch))
+for frag, ok in [('8-4.5=3.5', 8 - 4.5 == 3.5), ('6-3.5=2.5\\\\le4', 6 - 3.5 <= 4), ('4.5+6+0=10.5\\\\le12', 4.5 + 6 <= 12),
+                 ('x_{AE}=\\\\min(5,3)=3', min(TS["A"], TD["E"]) == 3), ('x_{AD}=\\\\min(5-3,3)=2', min(TS["A"] - 3, TD["D"]) == 2),
+                 ('x_{CF}=\\\\min(3,3)=3', min(TS["C"], TD["F"]) == 3), ('x_{BD}=\\\\min(3,3-2)=1', min(TS["B"], TD["D"] - 2) == 1),
+                 ('$3-1=2$units', TS["B"] - 1 == 2), ('$16-4=12$variables', sum(c is not None and c != INF for r in AC.values() for c in r) == 12),
+                 ('2,3,1,4&:\\\\9+8+10+17=44', ACOST([2, 3, 1, 4]) == 44), ('3,2,1,4&:\\\\7+13+10+17=47', ACOST([3, 2, 1, 4]) == 47),
+                 ('3,2,4,1&:\\\\7+13+15+11=46', ACOST([3, 2, 4, 1]) == 46), ('2,1,3,4&:\\\\9+16+6+17=48', ACOST([2, 1, 3, 4]) == 48),
+                 ('4,2,1,3&:\\\\13+13+10+13=49', ACOST([4, 2, 1, 3]) == 49), ('2,1,4,3&:\\\\9+16+15+13=53', ACOST([2, 1, 4, 3]) == 53),
+                 ('20+25+15=60', B8["A"] + B8["B"] + B8["C"] == 60), ('10+20+30=60', -(B8["F"] + B8["G"] + B8["H"]) == 60),
+                 ('3(20)+2(10)+3(15)+5(15)+2(10)+3(20)+3(15)', True),
+                 ('4(20)+3(25)+1(15)-2(-10)-3(-20)-4(-30)=370', sum(PI[v] * b for v, b in B8.items()) == 370),
+                 ('370-20-10-15=325', 370 - sum(c for u, v, c, w in T8 if u + v in ("AD", "BD", "BE")) == 325)]:
+    chk(f"notes 7 state {frag}, true for the data", ok and frag in NOTES)
 # the notes' figures carry the same grid tables and the same tree
 for name, E in (('W1', W1), ('W2', W2)):
     m_ = re.search(r'const ' + name + r' = links\((\[\[.*?\]\]), (\[\[.*?\]\])\);', open(NP).read())

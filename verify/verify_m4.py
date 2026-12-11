@@ -221,5 +221,38 @@ for k, c in case.items():
         ok = r.get('status') == want and (want != 'optimal' or abs(r.get('obj') - float(c['ans']['z'])) < 1e-9)
         chk(f"lab P4 {k}: 41_lp.js {meth} {want}" + (f" z* = {c['ans']['z']}" if want == 'optimal' else ''), ok, r)
 
+SCN4 = {s['id']: s for s in DATA['scenes']}
+# ---- the notes chapter: row operations of the worked runs, from the scene tableaux ----
+NSRC4 = modelcheck.norm(open(os.path.join(HERE, '..', 'notes', 'src', 'c4.js')).read().replace('\\\\', '\\'))
+def ntex(v):
+    """A fraction as the notes write it: 3, \\tfrac{2}{3}."""
+    v = Fr(v)
+    return str(v.numerator) if v.denominator == 1 else f"\\tfrac{{{v.numerator}}}{{{v.denominator}}}"
+def nops(t, cols):
+    """The notes' row operations of the pivot after tableau t."""
+    cols = [c for c in cols if not (t.get('ph') == 2 and c.startswith('a_'))]
+    cell = lambda r: [Fr(v) for v in r.replace('|', ' ').split()]
+    j, r = cols.index(t['e']), t['B'].index(t['l'])
+    R = [cell(x) for x in t['R']]
+    p, Rn, out = R[r][j], f"R_{r + 1}", []
+    if p != 1: out.append(f"{Rn}\\leftarrow{Rn}\\div{ntex(p)}")
+    term = lambda name, f: f"{name}\\leftarrow{name}{'-' if f > 0 else '+'}{'' if abs(f) == 1 else ntex(abs(f))}{Rn}"
+    if t.get('w') and cell(t['w'])[j]: out.append(term('R_W', cell(t['w'])[j]))
+    if cell(t['z'])[j]: out.append(term('R_0', cell(t['z'])[j]))
+    out += [term(f"R_{i + 1}", R[i][j]) for i in range(len(R)) if i != r and R[i][j]]
+    return out
+for sid in ('m4-ex-min', 'm4-ex-min-b', 'm4-ex-infeas'):
+    for c in SCN4[sid]['checks']:
+        for t in c['tabs']:
+            if t.get('e'):
+                for line in nops(t, c['cols']):
+                    chk(f"notes c4 · {sid} pivot {t['e']} for {t['l']}: {line}", modelcheck.norm(line) in NSRC4)
+for s in ['$4/1=4$ and $6/3=2$', '2\\div\\tfrac{2}{3}=3', '2\\div\\tfrac{1}{3}=6', '3\\div\\tfrac{1}{2}=6', 'z=3(3)+2(1)=11',
+          '$2/1=2$ for $s_1$ and $6/1=6$ for $a_1$', '$3/1=3$ for $s_2$ and $4/1=4$ for $a_1$', 'W=a_1=6-0-0=6',
+          '-W-2x_1-4x_2+s_1+s_2&=-10', '-W-x_1-x_2+s_3&=-6', 'x_1+x_2-s_2+a_2&=4', '\\max\\ (-W)=-a_1-a_2']:
+    chk(f"notes c4 · states {s}", modelcheck.norm(s) in NSRC4)
+eq("notes c4 · Example 4.2 Phase I values W, read from the scene tableaux", [-Fr(t['w'].split('|')[1]) for t in SCN4['m4-ex-min']['checks'][0]['tabs']], [10, 2, 0])
+[chk(f"notes c4 · states {s}", modelcheck.norm(s) in NSRC4) for s in ('$(0,2)$ with $W=2$', 'Now $W=0$', '$W=4$ at $(2,0)$', '$W=1$ at $(2,3)$')]
+
 print(f"\n{len(P)} passed, {len(F)} failed")
 sys.exit(1 if F else 0)

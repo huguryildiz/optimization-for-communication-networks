@@ -259,5 +259,29 @@ for k, (c, R, (wst, wz)) in LAB.items():
 eq("lab mix: optimal corner", best(*LAB['mix'][:2]), (50, [P2(2, 2)]))
 eq("lab tie: optimal edge", best(*LAB['tie'][:2]), (40, [P2(1, 3), P2(2, 2)]))
 
+# ---- notes chapters 0 and 2: the worked examples state the same steps ----------
+from fractions import Fraction as _Fr
+def _nsrc(f):
+    return modelcheck.norm(open(os.path.join(HERE, '..', 'notes', 'src', f)).read().replace('\\\\', '\\'))
+N0, N2 = _nsrc('c0.js'), _nsrc('c2.js')
+def nsaid(src, tag, *tex):
+    """Each TeX fragment appears in the notes chapter."""
+    for t in tex:
+        chk(f"notes {tag} · states {t}", modelcheck.norm(t) in src)
+# Example 0.1: corners of max 3x1+2x2, x1+x2<=4, x1+3x2<=6, x1<=3.5, and z there
+Z0 = {p: 3 * p[0] + 2 * p[1] for p in [(0, 0), (_Fr(7, 2), 0), (_Fr(7, 2), _Fr(1, 2)), (3, 1), (0, 2)]}
+chk("notes c0 · every listed corner is feasible", all(x + y <= 4 and x + 3 * y <= 6 and x <= _Fr(7, 2) for x, y in Z0))
+eq("notes c0 · z at the corners", sorted(Z0.values()), [0, 4, _Fr(21, 2), 11, _Fr(23, 2)])
+nsaid(N0, 'c0', '(3.5,0.5)', 'x_2=1,x_1=3', 'z(3.5,0.5)=10.5+1=11.5', 'z(3,1)&=9+2=11', 'z^{*}=11.5')
+# Examples 2.1-2.3: the steps of the graphical minimization, meal plan and conversion
+nsaid(N2, 'c2', 'x_1+x_2=4&:(4,0),(0,4)', 'x_1+3x_2=6&:(6,0),(0,2)', '(0,0):0\\not\\ge4,0\\not\\ge6',
+      'x_1=4-1=3', 'z(0,4)&=3(0)+2(4)=8', 'z(3,1)&=3(3)+2(1)=11', 'z(6,0)&=3(6)+2(0)=18',
+      'x_1&=10-2x_2-0.5x_3', '300-50x_2-10x_3&\\ge180', '50-8x_2+5.5x_3&\\le30', '5x_2+x_3\\le12', '8x_2-5.5x_3\\ge20',
+      'x_2&\\le2.4-0.2x_3\\le2.4', 'x_2&\\ge2.5+0.6875x_3\\ge2.5', '150+25=175\\ge175', '100+100=200', '25+5=30\\le30',
+      '\\max\\ w=-z=-4x_1+x_2', 'x_1-2x_2\\le3', 'x_1-2x_2^{+}+2x_2^{-}\\le3', 'x_1+x_2^{+}-x_2^{-}\\le5',
+      'w^{*}=-4(0)+5-0=5', 'z=4x_1-x_2\\ge5x_1-5\\ge-5')
+eq("notes c2 · meal plan bounds at x3 = 0 (12/5, 20/8)", (_Fr(12, 5), _Fr(20, 8)), (_Fr(12, 5), _Fr(5, 2)))
+eq("notes c2 · 0.6875 = 5.5/8", _Fr(55, 80), _Fr(6875, 10000))
+
 print(f"\n{len(P)} passed, {len(F)} failed")
 sys.exit(1 if F else 0)

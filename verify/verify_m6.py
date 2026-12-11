@@ -332,6 +332,34 @@ for frag, ok in [("2+1+5+2+3+1=14", length(w7, "ACBDEFG") == 14), ("9+3=12", d8[
                  ("1-1+0=0", 1 - g1["CD"] == 0), ("1-0+1=2", 1 + g1["CD"] == 2),
                  ("10+5=15", d7["E"] + 5 == 15), ("13+3=16", d7["F"] + 3 == 16)]:
     chk(f"notes c6 state {frag}, true for the data", ok and frag in NOTES)
+# the stepwise examples of the notes: Dijkstra labels, Prim totals, path values, conservation
+inflow = lambda v: [f9[(i, j)] for i, j, _ in F9 if j == v and f9[(i, j)]]
+outflow = lambda v: [f9[(i, j)] for i, j, _ in F9 if i == v and f9[(i, j)]]
+PRIM = [4, 3, 5, 2, 4, 3, 2]
+for frag, ok in [("d_B&=\\\\min\\\\{4,\\\\,2+1\\\\}=3", d7["B"] == 3), ("d_D=\\\\min\\\\{10,\\\\,3+5\\\\}=8", d7["D"] == 8),
+                 ("d_E&=\\\\min\\\\{12,\\\\,8+2\\\\}=10", d7["E"] == 10), ("d_F&=\\\\min\\\\{14,\\\\,10+3\\\\}=13", d7["F"] == 13),
+                 ("d_G=\\\\min\\\\{15,\\\\,13+1\\\\}=14", d7["G"] == 14), ("6+7=13", cap(F9, {"A"}) == 13),
+                 ("B&:\\\\6=3+3", (inflow("B"), outflow("B")) == ([6], [3, 3])), ("C&:\\\\3=2+1", (inflow("C"), outflow("C")) == ([3], [2, 1])),
+                 ("E&:\\\\3+2=1+4", (inflow("E"), outflow("E")) == ([3, 2], [1, 4])), ("G&:\\\\3+1=4", (inflow("G"), outflow("G")) == ([3, 1], [4])),
+                 ("H&:\\\\4+1=5", (inflow("H"), outflow("H")) == ([4, 1], [5]))] + \
+                [(f"Thetotalis${t}$", t == sum(PRIM[:k + 1])) for k, t in enumerate([4, 7, 12, 14, 18, 21, 23])] + \
+                [(f"andthevalueis${v}$", v == sum(x for _, x in out9[:k + 1])) for k, v in enumerate([3, 4, 6, 8, 9])]:
+    chk(f"notes c6 state {frag}, true for the data", ok and frag in NOTES)
+# Prim in notes Example 6.2: each step lists exactly the edges leaving the tree and adds the cheapest
+prim_rows = re.findall(r"\['Step(\d)','Theedgesleaving(.*?)'\]", NOTES[NOTES.index('Example6.2'):NOTES.index('Example6.3')])
+tree, total, sim = {"A"}, 0, []
+while len(tree) < 8:
+    leave = {e: w for e, w in wt.items() if len(e & tree) == 1}
+    best = min(leave, key=leave.get)
+    tree |= best; total += leave[best]
+    sim.append(({"".join(sorted(e)): w for e, w in leave.items()}, "".join(sorted(best)), total))
+got = []
+for _, body in prim_rows:
+    listed = {a + b: int(w) for a, b, w in re.findall(r"\$([A-H])([A-H])\\\\,(\d+)\$", body.split('Add')[0])}
+    add = "".join(sorted(re.search(r"Add\$\\\\\{([A-H]),([A-H])\\\\\}\$", body).groups()))
+    t = int(re.search(r"Thetotalis\$(\d+)\$", body).group(1))
+    got.append(({"".join(sorted(k)): v for k, v in listed.items()}, add, t))
+eq("notes c6 Ex 6.2 · edges leaving the tree, edge added and total at each Prim step", got, sim)
 # the city map in the notes: its drawn links and every number of its paragraphs
 NE = {frozenset((u, v)): float(w) for u, v, w in re.findall(r"\['(\w+)','(\w+)',([\d.]+),-?\d+\]", NOTES[NOTES.index('constMAPE='):])}
 eq("notes c6: drawn city tree = the minimum tree, with its lengths", NE, {e: KM[e] for e in TK})

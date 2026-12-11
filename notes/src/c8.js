@@ -181,15 +181,15 @@ window.C8 = [
  ['Given','The route $14\\to8\\to2\\to1$ with $d_{14,8}^{2}=1.4798$, $d_{8,2}^{2}=1.7074$, $d_{2,1}^{2}=1.44$. Also $e_{\\text{el}}=50$ nJ and $\\varepsilon=0.01$ nJ.'],
  ['Find','The energy the network spends to deliver the packet of node $14$.'],
  ['Method','Energy adds along a route, so count one send on each arc and one receive at each relay. The sink receives for free.'],
- ['Solution','The route has three sends and two receives. Split the cost into electronics and amplifier.'
-   + '$$\\begin{aligned}\\text{electronics}&=3\\cdot50+2\\cdot50=250\\\\\\text{amplifier}&=0.01\\,(1.4798+1.7074+1.44)\\\\&=0.01\\cdot4.6272=0.0463\\end{aligned}$$'
-   + 'The packet costs $250+0.0463=250.0463$ nJ.'],
- ['Check','Add the three transmit energies first: $50.0148+50.0171+50.0144=150.0463$. The two receives add $2\\cdot50=100$, which again gives $250.0463$ nJ.']
+ ['Step 1','Each send pays the electronics and the amplifier, $e^{\\text{tx}}_{ij}=e_{\\text{el}}+\\varepsilon\\,d_{ij}^{2}$. Values are to four decimals. $$\\begin{aligned}e^{\\text{tx}}_{14,8}&=50+0.01(1.4798)=50.0148\\\\e^{\\text{tx}}_{8,2}&=50+0.01(1.7074)=50.0171\\\\e^{\\text{tx}}_{2,1}&=50+0.01(1.44)=50.0144\\end{aligned}$$'],
+ ['Step 2','The relays $8$ and $2$ each receive the packet once, at $e^{\\text{rx}}=50$ nJ. The sink pays nothing to receive. $$\\begin{aligned}E&=50.0148+50.0171+50.0144+2\\cdot50\\\\&=150.0463+100=250.0463\\end{aligned}$$'],
+ ['Solution','The packet costs $250.0463$ nJ.'],
+ ['Check','Split the cost into electronics and amplifier. $$\\begin{aligned}\\text{electronics}&=3\\cdot50+2\\cdot50=250\\\\\\text{amplifier}&=0.01\\,(1.4798+1.7074+1.44)\\\\&=0.01\\cdot4.6272=0.0463\\end{aligned}$$ Again $250+0.0463=250.0463$ nJ.']
 ]},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: leave out the receive cost at the relays. The three sends alone give only $150.0463$ nJ.'},
 {t:'p', text:'The same count holds for any packet. A packet from ring $k$ crosses $k$ arcs and is received by $k-1$ relays. Its electronics cost is'},
 {t:'eq', tex:'50k+50\\,(k-1)=100k-50\\ \\text{nJ}'},
-{t:'p', text:'A packet from ring $1$, $2$ or $3$ costs about $50$, $150$ or $250$ nJ. Each extra hop adds about $100$ nJ.'},
+{t:'p', text:'The amplifier adds less than $0.02$ nJ a hop, so it is left out of the rule. A packet from ring $1$, $2$ or $3$ costs about $50$, $150$ or $250$ nJ. Each extra hop adds about $100$ nJ.'},
 {t:'h3', text:'The energy of a node'},
 {t:'p', text:'Let $f_{ij}\\ge0$ be the packets a round on arc $(i,j)$. A node pays to send on every arc out and to receive on every arc in.'},
 {t:'eq', tex:'E_i=\\sum_{j:\\,(i,j)\\in\\mathcal A}e^{\\text{tx}}_{ij}f_{ij}+e^{\\text{rx}}\\sum_{k:\\,(k,i)\\in\\mathcal A}f_{ki}'},
@@ -213,14 +213,15 @@ window.C8 = [
 {t:'eq', tex:'\\begin{aligned}\\min\\ &\\textstyle\\sum_{i\\ne s}E_i\\\\\\text{s.t. }&\\text{balance at every node}\\\\&f_{ij}\\le B_{ij},\\quad f_{ij}\\ge0\\end{aligned}'},
 {t:'p', text:'Here every $B_{ij}$ lies between $11$ and $25$ packets a round. The model has $60$ flows and $18$ energies, so $60+18=78$ variables.'},
 {t:'p', text:'Substitute each $E_i$ into the objective. Each arc then has one cost: $e^{\\text{tx}}_{ij}+e^{\\text{rx}}$, or $e^{\\text{tx}}_{ij}$ alone on an arc into the sink. The model is a minimum-cost flow.'},
-{t:'p', text:'With no binding bandwidth, a minimum-cost flow sends each packet on its cheapest route. Each extra hop adds about $100$ nJ, far more than any amplifier saving. So the cheapest route of a ring-$k$ packet has $k$ hops.'},
+{t:'p', text:'With no binding bandwidth, a minimum-cost flow sends each packet on its cheapest route. Example 8.2 finds that route and its cost.'},
 {t:'ex', hd:'Example 8.2 &middot; Least total energy', rows:[
  ['Given','The network, one packet per node, and every $B_{ij}$ at least $11$.'],
  ['Find','The least total energy $z^{*}$ in a round.'],
  ['Method','Send each packet on its cheapest route and add the costs. This fits because the model is a minimum-cost flow whose bandwidths do not bind.'],
- ['Solution','A ring-$k$ packet has $k$ sends and $k-1$ receives. Its squared lengths add to $1.44$ on ring $1$, $1.7074+1.44=3.1474$ on ring $2$, and $1.4798+3.1474=4.6272$ on ring $3$. Each ring has six packets.'
-   + '$$\\begin{aligned}\\text{electronics}&=6\\,(50+150+250)=2700\\\\\\text{amplifier}&=0.06\\,(1.44+3.1474+4.6272)\\\\&=0.06\\cdot9.2146=0.553\\\\z^{*}&=2700+0.553=2700.553\\ \\text{nJ}\\end{aligned}$$'
-   + 'That is about $2.701$ $\\mu$J. The amplifier adds only $0.02\\%$.'],
+ ['Step 1','With no binding bandwidth, each packet takes its cheapest route. Each extra hop adds $100$ nJ of electronics, and the amplifier adds less than $0.02$ nJ a hop. So the cheapest route has the fewest hops: $k$ sends and $k-1$ receives. $$\\text{ring }k:\\quad 50k+50(k-1)=100k-50\\ \\text{nJ}$$'],
+ ['Step 2','Each ring holds six nodes, and each node sends one packet. $$\\begin{aligned}6(50)+6(150)+6(250)&=6(50+150+250)\\\\&=6(450)=2700\\end{aligned}$$'],
+ ['Step 3','The squared lengths of a cheapest route add to $1.44$ on ring $1$, $1.7074+1.44=3.1474$ on ring $2$, and $1.4798+3.1474=4.6272$ on ring $3$. Six packets at $\\varepsilon=0.01$ give the factor $0.06$. $$\\begin{aligned}0.06\\,(1.44+3.1474+4.6272)&=0.06\\cdot9.2146\\\\&=0.553\\end{aligned}$$'],
+ ['Solution','$$z^{*}=2700+0.553=2700.553\\ \\text{nJ}$$ That is about $2.701$ $\\mu$J. The amplifier adds only $0.02\\%$.'],
  ['Check','Charge the balanced routing node by node. A ring-$2$ node spends $2\\cdot50.01707+50=150.0341$, and a ring-$3$ node $50.0148$. The total is $6\\,(250.0432+150.0341+50.0148)=6\\cdot450.0921=2700.553$ nJ. In any least-total routing no arc carries more than $5$ packets a round, below every $B_{ij}$.']
 ]},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: charge the sink a receive cost. It adds $18\\cdot50=900$ nJ that no node spends.'},
@@ -277,9 +278,10 @@ window.C8 = [
  ['Given','$E_0=1$ mJ for every node, and $f_{ij}\\le T\\,B_{ij}$ with every $B_{ij}$ at least $11$. From Example 8.3, $E^{*}=250.0432$ nJ.'],
  ['Find','The lifetime $T^{*}$ and the lifetime flows.'],
  ['Method','Use $T^{*}=E_0/E^{*}$ with both energies in nJ. The lifetime flows are the min-max flows times $T^{*}$.'],
- ['Solution','First, $1$ mJ $=10^{6}$ nJ. Then'
-   + '$$T^{*}=\\frac{10^{6}}{250.0432}=3999.309\\ \\text{rounds}$$'
-   + 'Each sink arc carries $f_{2,1}=3T^{*}\\approx11998$ packets. Each other arc of the balanced routing carries $T^{*}\\approx3999$.'],
+ ['Step 1','The energies of a round are in nJ, so the battery is written in nJ too. $$E_0=1\\ \\text{mJ}=10^{6}\\ \\text{nJ}$$'],
+ ['Step 2','Divide the battery by the min-max energy of one round. $T^{*}$ counts rounds. $$T^{*}=\\frac{E_0}{E^{*}}=\\frac{10^{6}}{250.0432}=3999.309$$'],
+ ['Step 3','Each round repeats the balanced routing $g_{ij}$, so the lifetime flows are $T^{*}$ times it. $$f_{ij}=T^{*}g_{ij},\\qquad f_{2,1}=3T^{*}=3(3999.309)\\approx11998$$'],
+ ['Solution','$T^{*}=3999.309$ rounds. Each sink arc carries about $11998$ packets, and each other arc of the balanced routing about $3999$.'],
  ['Check','A ring-$1$ battery is exactly empty: $E_2=T^{*}\\cdot250.0432=10^{6}$ nJ. Over the lifetime a ring-$2$ node spends about $600.03$ $\\mu$J and a ring-$3$ node $200.02$ $\\mu$J. The bandwidth holds: $f_{2,1}=3T^{*}\\le11\\,T^{*}\\le T^{*}B_{2,1}$.']
 ]},
 {t:'p', text:'The six ring-$1$ batteries empty together, in every optimal routing. In the balanced routing the other nodes carry less and keep part of their charge.'},

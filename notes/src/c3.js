@@ -214,18 +214,20 @@ window.C3 = [
 {t:'p', text:'The rule compares rates, not total gains. Moving along $x_1$ gains $15\\times2=30$, and moving along $x_2$ would gain $10\\times3=30$. The total gains are equal, so only the rate can decide. Both choices still lead to the same optimum.'},
 {t:'h3', text:'Pick the leaving variable'},
 {t:'p', text:'Raise $x_1$ from $0$ and keep $x_2=0$. Each basic variable changes with it.'},
-{t:'eq', tex:'\\begin{aligned}s_1&=2-x_1\\ge0&&\\Rightarrow x_1\\le 2\\\\s_2&=3&&\\text{no limit}\\\\s_3&=4-x_1\\ge0&&\\Rightarrow x_1\\le 4\\end{aligned}'},
+{t:'eq', tex:'\\begin{aligned}s_1&=2-x_1\\ge0&&\\Rightarrow x_1\\le 2\\\\s_2&=3&&\\text{no bound}\\\\s_3&=4-x_1\\ge0&&\\Rightarrow x_1\\le 4\\end{aligned}'},
 {t:'p', text:'The tightest limit wins. This is the <b>minimum-ratio test</b>. Divide each right-hand side by the entry of the entering column, over rows with a positive entry only. Then take the smallest ratio.'},
-{t:'eqbox', cap:'Minimum-ratio test', tex:'\\theta=\\min_{i\\,:\\,a_{iq}>0}\\ \\frac{b_i}{a_{iq}}', after:'Here $q$ is the entering column. A row with $a_{iq}\\le0$ never reaches zero as $x_q$ grows, so it gives no limit.'},
+{t:'eqbox', cap:'Minimum-ratio test', tex:'\\theta=\\min_{i\\,:\\,a_{iq}>0}\\ \\frac{b_i}{a_{iq}}', after:'Here $q$ is the entering column. A row with $a_{iq}\\le0$ never reaches zero as $x_q$ grows, so it gives no bound.'},
 {t:'p', text:'For $x_1$ the ratios are $2$ for $s_1$ and $4$ for $s_3$. So $x_1=2$, $s_1$ falls to $0$ and leaves the basis. The new corner is $(2,0)$ with $z=30$.'},
 {t:'ex', hd:'Example 3.1 &middot; The second move', rows:[
  ['Given','The corner $(2,0)$ with basis $\\{x_1,s_2,s_3\\}$. In terms of the nonbasic variables, $z=30+10x_2-15s_1$.'],
  ['Find','The entering variable, the leaving variable and the next corner.'],
  ['Method','Pick the nonbasic variable with a positive rate. Then apply the ratio test to the basic variables, with $s_1=0$ held.'],
- ['Solution','Only $x_2$ raises $z$, at rate $10$. With $s_1=0$ the basic variables are $x_1=2$, $s_2=3-x_2$ and $s_3=2-x_2$. The limits are $3$ and $2$, so $s_3$ leaves at $x_2=2$. The next corner is $(2,2)$ with $z=30+10(2)=50$.'],
- ['Check','At $(2,2)$: $2\\le2$, $2\\le3$, $2+2=4\\le4$. The value $15(2)+10(2)=50$ agrees.']
+ ['Step 1','Only $x_2$ has a positive rate, $+10$. Raising $s_1$ lowers $z$. So $x_2$ enters.'],
+ ['Step 2','Hold $s_1=0$ and raise $x_2$. Row $x_1$ does not contain $x_2$, so it gives no bound. $$\\begin{aligned}x_1&=2&&\\text{no bound}\\\\s_2&=3-x_2&&\\Rightarrow x_2\\le 3\\\\s_3&=2-x_2&&\\Rightarrow x_2\\le 2\\end{aligned}$$'],
+ ['Solution','$s_3$ leaves at $x_2=2$. The new corner is $(2,2)$ with $z=30+10(2)=50$.'],
+ ['Check','At $(2,2)$: $2\\le2$, $2\\le3$ and $2+2=4\\le4$. The slacks are $s_1=0$, $s_2=1$, $s_3=0$. The value $15(2)+10(2)=50$ agrees.']
 ]},
-{t:'box', kind:'err', hd:'Common error', html:'Common error: take a ratio over a row with a zero or negative entry. Such a row puts no limit on the entering variable.'},
+{t:'box', kind:'err', hd:'Common error', html:'Common error: take a ratio over a row with a zero or negative entry. Such a row gives no bound on the entering variable.'},
 
 /* ---------------------------------------------------------------- 3.3 */
 {t:'h2', num:'3.3', text:'The simplex tableau'},
@@ -250,9 +252,12 @@ tab(C5, MIX[2], 'Final tableau. Row $0$ has no negative entry, so the corner $(2
 {t:'ex', hd:'Example 3.2 &middot; Another path', rows:[
  ['Given','The traffic mix, with $x_2$ chosen to enter first.'],
  ['Find','The corners the method visits and the number of pivots.'],
- ['Method','After the first pivot, follow the most-negative rule. Each pivot uses the ratio test.'],
- ['Solution','$x_2$ enters with ratios $3$ for $s_2$ and $4$ for $s_3$, so $s_2$ leaves and the corner is $(0,3)$ with $z=30$. Next $x_1$ enters, $s_3$ leaves, and the corner is $(1,3)$ with $z=45$. Then $s_2$ enters, $s_1$ leaves, and the corner is $(2,2)$ with $z=50$.'],
- ['Check','Three pivots instead of two, and the same optimum $z^{*}=50$. The path walks along the other side of the region.']
+ ['Method','Any column with a negative entry in row $0$ may enter. Take $x_2$ first, then follow the most-negative rule. Each pivot uses the ratio test, then clears the entering column.'],
+ ['Step 1','$x_2$ enters. The ratios are $3/1=3$ for $s_2$ and $4/1=4$ for $s_3$, so $s_2$ leaves on the pivot $1$. $$\\begin{aligned}R_0&\\leftarrow R_0+10R_2\\\\R_3&\\leftarrow R_3-R_2\\end{aligned}$$ The corner is $(0,3)$ with $z=30$. Row $0$ now reads $-15$ under $x_1$, its only negative entry.'],
+ ['Step 2','$x_1$ enters. Row $x_2$ has $0$ under $x_1$, so it gives no bound. The ratios are $2/1=2$ for $s_1$ and $1/1=1$ for $s_3$, so $s_3$ leaves on the pivot $1$. $$\\begin{aligned}R_0&\\leftarrow R_0+15R_3\\\\R_1&\\leftarrow R_1-R_3\\end{aligned}$$ The corner is $(1,3)$ with $z=45$. Row $0$ now reads $-5$ under the slack $s_2$.'],
+ ['Step 3','$s_2$ enters, so $x_2$ may fall below $3$. The ratios are $1/1=1$ for $s_1$ and $3/1=3$ for $x_2$, so $s_1$ leaves. Row $x_1$ has $-1$, so it gives no bound. $$\\begin{aligned}R_0&\\leftarrow R_0+5R_1\\\\R_2&\\leftarrow R_2-R_1\\\\R_3&\\leftarrow R_3+R_1\\end{aligned}$$'],
+ ['Solution','The corner is $(2,2)$ and row $0$ has no negative entry, so $z^{*}=50$. The walk is $(0,0)\\to(0,3)\\to(1,3)\\to(2,2)$.'],
+ ['Check','Three pivots instead of two, and the same optimum $z^{*}=50$. The final tableau is the final tableau of the two-pivot path, with its rows in another order.']
 ]},
 {t:'h3', text:'A program with three variables'},
 {t:'p', text:'The tableau works the same way with more variables. A drawing is no longer needed, and the region becomes a solid.'},
@@ -261,7 +266,7 @@ tab(C5, MIX[2], 'Final tableau. Row $0$ has no negative entry, so the corner $(2
  ['Find','The optimal plan, the slacks and $z^{*}$.'],
  ['Method','The simplex tableau. Three slacks give six variables in three equations, so $6-3=3$ variables are nonbasic at each corner. The run starts at the origin with the slacks basic.'],
  ['Solution','Four pivots, in Tables 3.5 to 3.9 below. The optimum is $\\mathbf x^{*}=(\\tfrac{160}{3},\\tfrac{280}{3},0)$ with $z^{*}=\\tfrac{11600}{3}$.'],
- ['Check','At $\\mathbf x^{*}$ the rows give $240\\le240$, $\\tfrac{440}{3}\\le160$ and $200\\le200$. The second row has room $160-\\tfrac{440}{3}=\\tfrac{40}{3}$, which is $s_2$.']
+ ['Check','Substitute $\\mathbf x^{*}$. $$\\begin{aligned}\\tfrac{160}{3}+2\\cdot\\tfrac{280}{3}&=240\\le240\\\\\\tfrac{160}{3}+\\tfrac{280}{3}&=\\tfrac{440}{3}\\le160\\\\2\\cdot\\tfrac{160}{3}+\\tfrac{280}{3}&=200\\le200\\\\20\\cdot\\tfrac{160}{3}+30\\cdot\\tfrac{280}{3}&=\\tfrac{11600}{3}\\end{aligned}$$ The second row has room $160-\\tfrac{440}{3}=\\tfrac{40}{3}$, which is $s_2$.']
 ]},
 {t:'p', text:'Row $0$ starts with $-20$, $-30$ and $-40$. The most negative entry is under $x_3$, so $x_3$ enters.'},
 tab(C6, T3[0], 'First tableau of the three-variable program. $x_3$ enters with $-40$. Rows $s_1$ and $s_2$ tie at the ratio $80$, and the upper row, $s_1$, leaves.', 'Three variables, first tableau.'),
@@ -301,6 +306,7 @@ tab(C5, DEG[1], 'After the first pivot $s_3$ is basic with value $0$. The ratio 
 tab(C5, DEG[2], 'Third tableau, still at $(2,0)$. $s_1$ enters with $-15$, and $s_2$ leaves with the smallest ratio $1$.', 'Degenerate variant, third tableau.'),
 {t:'eq', tex:'\\begin{aligned}R_2&\\leftarrow R_2\\div3\\\\R_0&\\leftarrow R_0+15R_2\\\\R_1&\\leftarrow R_1-R_2\\\\R_3&\\leftarrow R_3+3R_2\\end{aligned}'},
 tab(C5, DEG[3], 'Final tableau of the degenerate variant: $(1,3)$ with $z^{*}=45$.', 'Degenerate variant, final tableau.'),
+{t:'p', text:'Check the corner. At $(1,3)$: $1\\le2$, $3\\le3$ and $3+3=6\\le6$. The value is $z=15(1)+10(3)=45$.'},
 {t:'fig', svg:()=>narrow(figDeg(),62), cap:'The degenerate variant. Three lines meet at $(2,0)$, so the path spends two tableaux there before it moves to $(1,3)$.', short:'The degenerate variant.'},
 {t:'h3', text:'Cycling'},
 {t:'p', text:'A run of degenerate pivots can return to a basis it has already visited. The method then <b>cycles</b> for ever without moving. It is rare in practice. Two standard remedies prevent it.'},

@@ -195,7 +195,11 @@ window.C5 = [
  ['Given','Radios $A$–$D$ go to channels $1$–$4$, one radio a channel. The interference costs, radio by channel, are $A$: $9,5,4,5$; $B$: $4,3,5,6$; $C$: $3,1,3,2$; $D$: $2,4,2,6$.'],
  ['Find','The assignment of least total cost.'],
  ['Method','Best-first branch and bound. Level $k$ fixes the radio on channel $k$. The bound gives each open channel its cheapest radio not yet fixed, even if radios repeat.'],
- ['Solution','The root chooses $D,C,D,C$: bound $2+1+2+2=7$. Its children $A$, $B$, $C$, $D$ choose $A,C,D,C$, $B,C,D,C$, $C,B,D,A$ and $D,C,C,C$, with bounds $14$, $9$, $13$ and $8$. Node $C$ uses each radio once: incumbent $13$, which prunes $A$. Best-first expands $D$: $DA$ has $12$, $DB$ has $10$, $DC$ has $12$. It then expands $B$: $BA$ gives $B,A,D,C$ with $13$, no better. $BC$ gives $B,C,D,A$ with $4+1+2+5=12$, the new incumbent, which prunes $BD$ ($13$), $DA$ and $DC$. Expanding $DB$ gives $D,B,A,C$ with $2+3+4+2=11$, the new incumbent, and $D,B,C,A$ with $13$. No open node is below $11$.'],
+ ['Step 1','The root chooses the cheapest radio on every channel. $$\\text{root}\\ \\ D,C,D,C:\\ 2+1+2+2=7$$ Its four children fix channel $1$. $$\\begin{aligned}A\\ \\ A,C,D,C&:\\ 9+1+2+2=14\\\\B\\ \\ B,C,D,C&:\\ 4+1+2+2=9\\\\C\\ \\ C,B,D,A&:\\ 3+3+2+5=13\\\\D\\ \\ D,C,C,C&:\\ 2+1+3+2=8\\end{aligned}$$ Radios repeat at the root, so $7$ is only a lower bound. Node $C$ uses each radio once: the first incumbent, $13$. Node $A$ is pruned, $14\\ge13$.'],
+ ['Step 2','Expand $D$, the smallest bound $8$. $$\\begin{aligned}DA\\ \\ D,A,C,C&:\\ 2+5+3+2=12\\\\DB\\ \\ D,B,C,C&:\\ 2+3+3+2=10\\\\DC\\ \\ D,C,A,A&:\\ 2+1+4+5=12\\end{aligned}$$'],
+ ['Step 3','Expand $B$, bound $9$. $$\\begin{aligned}BA\\ \\ B,A,D,C&:\\ 4+5+2+2=13\\\\BC\\ \\ B,C,D,A&:\\ 4+1+2+5=12\\\\BD\\ \\ B,D,C,C&:\\ 4+4+3+2=13\\end{aligned}$$ $B,A,D,C$ costs $13$, not below $13$. $B,C,D,A$ costs $12$: the new incumbent. $BD$ ($13$), $DA$ and $DC$ ($12$) are not below $12$: pruned.'],
+ ['Step 4','Expand $DB$, the only open node below $12$. $$\\begin{aligned}DBA\\ \\ D,B,A,C&:\\ 2+3+4+2=11\\\\DBC\\ \\ D,B,C,A&:\\ 2+3+3+5=13\\end{aligned}$$ $D,B,A,C$ is the new incumbent, $11$. $D,B,C,A$ costs $13\\ge11$. No open node is left, since $A$, $DA$ and $DC$ were pruned before. The search stops.'],
+ ['Solution','The assignment $D,B,A,C$ with cost $11$. The search created $13$ nodes.'],
  ['Check','$D,B,A,C$ uses each radio once. Listing all $4!=24$ assignments gives the same minimum, $11$. The next best costs $12$.']
 ]},
 {t:'fig', svg:()=>narrow(figAsg(),96), cap:'The best-first tree of Example 5.1. Each box shows the fixed radios and the bound. A crossed node is not below the final incumbent $11$. The star marks the optimal assignment.', short:'The channel-assignment tree.'},
@@ -216,8 +220,13 @@ window.C5 = [
  ['Given','$\\min z=3x_1+5x_2+6x_3+9x_4+10x_5+10x_6$ subject to $(1)\\ -2x_1+6x_2-3x_3+4x_4+x_5-2x_6\\ge2$, $(2)\\ -5x_1-3x_2+x_3+3x_4-2x_5+x_6\\ge-2$, $(3)\\ 5x_1-x_2+4x_3-2x_4+2x_5-x_6\\ge3$, $x_j\\in\\{0,1\\}$.'],
  ['Find','The cheapest plan.'],
  ['Method','The program is in Balas form: minimize, $\\ge$ rows, costs $3\\le5\\le6\\le9\\le10\\le10$. Run the additive algorithm.'],
- ['Solution','The root proposes all zeros, which break rows $1$ and $3$. The children propose $(1,0,0,0,0,0)$ with $b=3$ and $(0,1,0,0,0,0)$ with $b=5$. Under $x_1=1$, node $(1,1)$ is impossible: row $2$ reaches at most $-5-3+1+3+1=-3<-2$. Node $(1,0)$ proposes $(1,0,1,0,0,0)$ with $b=9$ and is branched. Node $(1,0,1)$ is impossible: row $1$ reaches at most $-2-3+4+1=0<2$. Node $(1,0,0)$ proposes $(1,0,0,1,0,0)$, which meets every row: incumbent $12$. Under $x_1=0$, node $(0,1)$ has $b=5$ and node $(0,0)$ has $b=6$. Node $(0,1,1)$ proposes $(0,1,1,0,0,0)$ with cost $11<12$: the new incumbent. Node $(0,1,0)$ is pruned, $14\\ge11$. Node $(0,0,0)$ is impossible: row $3$ reaches at most $2<3$. Node $(0,0,1)$ is branched, and its children have $b=15$ and $b=16$, both pruned.'],
- ['Check','At $\\mathbf x^{*}=(0,1,1,0,0,0)$ the rows give $6-3=3\\ge2$, $-3+1=-2\\ge-2$ and $-1+4=3\\ge3$. The search created $15$ nodes. Listing all $64$ plans gives the same minimum, $11$.']
+ ['Step 1','The root proposes all zeros. $$\\begin{aligned}\\mathbf x=(0,0,0,0,0,0):&\\ \\ (1)\\ 0<2,\\ (2)\\ 0\\ge-2,\\ (3)\\ 0<3\\\\b&=0,\\ \\text{rows 1 and 3 broken}\\end{aligned}$$'],
+ ['Step 2','Branch on $x_1$. $$\\begin{aligned}x_1=1:&\\ \\ (1,0,0,0,0,0),\\ b=3,\\ \\text{rows }-2,\\,-5,\\,5\\\\x_1=0:&\\ \\ (0,1,0,0,0,0),\\ b=5,\\ \\text{rows }6,\\,-3,\\,-1\\end{aligned}$$ The first child breaks rows $1$ and $2$, the second rows $2$ and $3$. Neither node is impossible. The $1$-child has the smaller bound, so it goes first.'],
+ ['Step 3','Under $x_1=1$. Node $(1,1)$, $b=8$: row $2$ reaches at most $-5-3+1+3+1=-3<-2$. Impossible. Node $(1,0)$ proposes $(1,0,1,0,0,0)$, $b=3+6=9$. Rows $1$ and $2$ fail, so it is branched. Node $(1,0,1)$, $b=9$: row $1$ reaches at most $-2-3+4+1=0<2$. Impossible. Node $(1,0,0)$ proposes $(1,0,0,1,0,0)$, $b=3+9=12$. Rows: $2\\ge2$, $-2\\ge-2$, $3\\ge3$. Incumbent $12$.'],
+ ['Step 4','Under $x_1=0$. Node $(0,1)$ proposes $(0,1,0,0,0,0)$, $b=5$. Node $(0,0)$ proposes $(0,0,1,0,0,0)$, $b=6$. Both break a row and neither is impossible. Node $(0,1)$ goes first. Node $(0,1,1)$ proposes $(0,1,1,0,0,0)$, $b=5+6=11$. Rows: $3\\ge2$, $-2\\ge-2$, $3\\ge3$. Incumbent $11$. Node $(0,1,0)$ proposes $(0,1,0,1,0,0)$, $b=5+9=14\\ge11$. Pruned.'],
+ ['Step 5','Node $(0,0,1)$ proposes $(0,0,1,0,0,0)$, $b=6$. Row $1$ gives $-3<2$ but can still reach $-3+4+1=2$. Branched. Node $(0,0,0)$, $b=9$: row $3$ reaches at most $2<3$. Impossible. The children of $(0,0,1)$ have $b=6+9=15$ and $b=6+10=16$, both $\\ge11$. Pruned.'],
+ ['Solution','$\\mathbf x^{*}=(0,1,1,0,0,0)$ and $z^{*}=5+6=11$, after $15$ nodes.'],
+ ['Check','At $\\mathbf x^{*}=(0,1,1,0,0,0)$ the rows give $6-3=3\\ge2$, $-3+1=-2\\ge-2$ and $-1+4=3\\ge3$. Listing all $64$ plans gives the same minimum, $11$.']
 ]},
 {t:'fig', svg:()=>narrow(figBal(),96), cap:'The Balas tree of Example 5.2. Each box shows the fixed values and the bound $b$. Crossed nodes end by a test. The star marks the optimum.', short:'The Balas tree of Example 5.2.'},
 
@@ -235,7 +244,11 @@ window.C5 = [
  ['Given','$\\max z=8x_1+5x_2$ subject to $x_1+x_2\\le6$, $9x_1+5x_2\\le45$, $x\\ge0$ and integer.'],
  ['Find','The integer optimum by Dakin’s method, breadth-first.'],
  ['Method','Solve each node LP graphically at a corner of its region, then branch, bound or prune.'],
- ['Solution','Node $1$: $(9x_1+5x_2)-5(x_1+x_2)=45-30$ gives $4x_1=15$, so $(3.75,2.25)$ with $z=41.25$. Node $2$, $x_1\\le3$: $x_2=6-3=3$, $z=39$, integral: incumbent $39$. Node $3$, $x_1\\ge4$: $x_2=(45-36)/5=1.8$, $z=41$. Node $4$, $x_2\\le1$: $x_1=(45-5)/9=40/9\\approx4.444$, $z=365/9\\approx40.556$. Node $5$, $x_2\\ge2$ with $x_1\\ge4$: $9(4)+5(2)=46>45$, empty. Node $6$, $x_1\\le4$: $(4,1)$, $z=37\\le39$, pruned. Node $7$, $x_1\\ge5$: $(5,0)$, $z=40$, integral: the new incumbent.'],
+ ['Step 1','Node $1$ is the relaxation. Its optimum is the crossing of the two rows. $$\\begin{aligned}(9x_1+5x_2)-5(x_1+x_2)&=45-30\\\\4x_1=15\\ \\Rightarrow\\ x_1&=3.75\\\\x_2&=6-3.75=2.25\\\\z&=8(3.75)+5(2.25)=41.25\\end{aligned}$$ $x_1$ is the first fractional variable, so branch on $x_1\\le3$ or $x_1\\ge4$. No integer plan earns more than $41.25$.'],
+ ['Step 2','Nodes $2$ and $3$. $$\\begin{aligned}x_1\\le3:&\\ \\ x_2=6-3=3,\\ z=24+15=39\\\\x_1\\ge4:&\\ \\ x_2=(45-36)/5=1.8,\\ z=32+9=41\\end{aligned}$$ Node $2$ gives $(3,3)$, integral: the first incumbent, $39$. Node $3$ gives $(4,1.8)$: branch on $x_2$.'],
+ ['Step 3','Nodes $4$ and $5$. Node $4$ adds $x_2\\le1$. $$x_1=(45-5)/9\\approx4.444,\\quad z=320/9+5\\approx40.556$$ So node $4$ branches on $x_1$. Node $5$ adds $x_2\\ge2$ to $x_1\\ge4$, and $9(4)+5(2)=46>45$. Its region is empty.'],
+ ['Step 4','Nodes $6$ and $7$. $$\\begin{aligned}x_1\\le4:&\\ \\ (4,1),\\ z=37\\le39\\\\x_1\\ge5:&\\ \\ x_1=45/9=5,\\ x_2=0,\\ z=40\\end{aligned}$$ Node $6$ is integral but pruned by bound. Node $7$ is integral and beats $39$: the new incumbent.'],
+ ['Solution','The integer optimum is $(5,0)$ with $z^{*}=40$, after $7$ nodes.'],
  ['Check','At $(5,0)$: $5\\le6$ and $45\\le45$. Depth-first solves the same $7$ nodes in the order $1,2,3,4,6,7,5$. Best-first keeps the order $1$ to $7$. Of the $25$ integer plans none earns more than $40$.']
 ]},
 {t:'fig', svg:()=>narrow(figDak(),88), cap:'The tree of Example 5.3, numbered as the nodes are created. Each edge carries the bound it adds.', short:'The Dakin tree of Example 5.3.'},
@@ -263,8 +276,10 @@ window.C5 = [
 {t:'ex', hd:'Example 5.4 &middot; Two links with set-up costs', rows:[
  ['Given','Send $9$ units from $s$ to $t$. Link $1$ costs $20$ to set up and $3$ a unit. Link $2$ costs $32$ and $2$ a unit. Each carries at most $10$.'],
  ['Find','The cheapest plan.'],
- ['Method','A flow $x_i\\ge0$ and a binary $y_i$ for each link. Then $\\min z=20y_1+32y_2+3x_1+2x_2$ with $x_1+x_2\\ge9$, $x_1\\le10y_1$, $x_2\\le10y_2$.'],
- ['Solution','With $\\mathbf y$ fixed the rest is a small LP. $(1,0)$: $20+3(9)=47$. $(0,1)$: $32+2(9)=50$. $(1,1)$: $52+2(9)=70$. $(0,0)$ carries nothing. Open link $1$ only: $x_1=9$, $z^{*}=47$.'],
+ ['Method','A flow $x_i\\ge0$ and a binary $y_i$ for each link. The cost is the set-up cost times $y_i$ plus the unit cost times $x_i$. Add the demand row, and $x_i\\le10y_i$ with $M=10$, the capacity.'],
+ ['Step 1','The model. $$\\begin{aligned}\\min\\ z&=20y_1+32y_2+3x_1+2x_2\\\\x_1+x_2&\\ge 9\\\\x_1\\le10y_1,\\ \\ x_2&\\le10y_2\\\\x_i\\ge0,\\ \\ y_i&\\in\\{0,1\\}\\end{aligned}$$'],
+ ['Step 2','With $\\mathbf y$ fixed the rest is a small LP. Send all $9$ units on the cheaper open link. $$\\begin{aligned}(1,0):&\\ \\ 20+3(9)=47\\\\(0,1):&\\ \\ 32+2(9)=50\\\\(1,1):&\\ \\ 52+2(9)=70\\end{aligned}$$ The choice $(0,0)$ carries nothing.'],
+ ['Solution','Open link $1$ only: $x_1=9$, $x_2=0$, $\\mathbf y=(1,0)$, $z^{*}=47$. The cheaper unit cost of link $2$ does not pay back its set-up cost.'],
  ['Check','The relaxation gives $z=45$ with $y_1=0.9$: it pays only $90\\%$ of the set-up cost. $45\\le47$, as a relaxation bound must.']
 ]},
 {t:'h3', text:'Logical AND and OR'},
