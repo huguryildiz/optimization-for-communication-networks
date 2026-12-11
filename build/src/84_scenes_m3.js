@@ -686,12 +686,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-iter1', module:'M3', nav:'First iteration · the pivot', title:'First iteration: choosing the pivot',
+{ id:'m3-iter1', module:'M3', nav:'First iteration (1/2)', title:'First iteration (1/2)',
   objective:'Pick the entering column, run the ratio test and mark the pivot element.',
   keywords:'first iteration pivot column pivot row pivot element most negative ratio',
   src:'CH3 s.22–23', slide:true, steps:2, checks:[RUN('iteration 1', [15,10], MIXR, TMIX.slice(0,1), {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'First iteration: choosing the pivot'},
+  {t:'title', text:'First iteration (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figRay,
       caption:'The pivot chooses the move: $x_1$ grows along the axis until $s_1$ reaches $0$ at $x_1=2$.'}
@@ -707,12 +707,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-iter1-b', module:'M3', nav:'First iteration · row operations', title:'First iteration: the row operations',
+{ id:'m3-iter1-b', module:'M3', nav:'First iteration (2/2)', title:'First iteration (2/2)',
   objective:'Pivot on the chosen element with row operations and read the new corner.',
   keywords:'row operations pivot Gauss-Jordan new tableau corner (2,0) z 30',
   src:'CH3 s.22–24', slide:true, steps:2, checks:[RUN('iteration 1', [15,10], MIXR, TMIX.slice(0,2), {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'First iteration: the row operations'},
+  {t:'title', text:'First iteration (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figIter(1, false),
       caption:'After the pivot the tableau describes the corner $(2,0)$ with $z=30$.'}
@@ -793,12 +793,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-path', module:'M3', nav:'Worked example · another path', title:'Worked example: another entering choice',
-  objective:'Run the simplex method with x2 entering first and compare the paths.',
-  keywords:'worked example another path x2 first three pivots same optimum 50',
-  src:'CH3 s.33', slide:true, steps:3, checks:[RUN('x2 first', [15,10], MIXR, TMIX2, {x:[2,2], z:50})], blocks:[
+{ id:'m3-ex-path', module:'M3', nav:'Worked example · another path (1/3)', title:'Worked example: another entering choice (1/3)',
+  objective:'Run the simplex method with x2 entering first: the first pivot.',
+  keywords:'worked example another path x2 first pivot s2 leaves (0,3) z 30',
+  src:'CH3 s.33', slide:true, steps:2, checks:[RUN('x2 first', [15,10], MIXR, TMIX2, {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Worked example: another entering choice'},
+  {t:'title', text:'Worked example: another entering choice (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figPath2,
       caption:'With $x_2$ first, the walk is $(0,0)\\to(0,3)\\to(1,3)\\to(2,2)$: three pivots instead of two.'}
@@ -807,21 +807,59 @@ const SC = [
       ask:{key:'m3-ex-path', choices:['$(0,3)$','$(0,4)$','$(1,3)$'], answer:0,
         why:'The ratios are $3$ for $s_2$ and $4$ for $s_3$, so $x_2=3$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution · three pivots', tex:'\\begin{aligned}x_2\\text{ in},\\ s_2\\text{ out}&:\\ (0,3),\\ z=30\\\\x_1\\text{ in},\\ s_3\\text{ out}&:\\ (1,3),\\ z=45\\\\s_2\\text{ in},\\ s_1\\text{ out}&:\\ (2,2),\\ z=50\\end{aligned}'}]},
-    {t:'reveal', at:2, items:[
-      {t:'note', kind:'warn', head:'A slack enters', html:'At $(1,3)$ row $0$ has $-5$ under $s_2$. A slack may enter: the move frees the data limit $x_2\\le3$.'}]},
-    {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Check', html:'The final tableau is the same as on the two-pivot path, with $z^{*}=50$ at $(2,2)$.'}]}
+      {t:'eq', label:'Step 1 · first pivot', tex:ops(TMIX2[0]),
+        note:'Any column with a negative entry in row $0$ may enter. This run takes $x_2$. Ratios $3/1=3$ for $s_2$ and $4/1=4$ for $s_3$, so $s_2$ leaves on the pivot $1$.'}]},
+    {t:'reveal', at:2, items:[ tab(TMIX2[1], {drop:true}) ]}
+  ]}
+]},
+
+{ id:'m3-ex-path-b', module:'M3', nav:'Worked example · another path (2/3)', title:'Worked example: another entering choice (2/3)',
+  objective:'The second pivot of the run with x2 first.',
+  keywords:'worked example another path second pivot x1 enters s3 leaves (1,3) z 45',
+  src:'CH3 s.33', slide:true, steps:2, checks:[RUN('x2 first', [15,10], MIXR, TMIX2, {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: another entering choice (2/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:figPath2,
+      caption:'The second pivot moves from $(0,3)$ to $(1,3)$. The value rises from $30$ to $45$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'At $(0,3)$ row $0$ holds $-15$ under $x_1$, its only negative entry.<div class="nsep"></div>Which basic variable leaves?',
+      ask:{key:'m3-ex-path-b', choices:['$s_1$','$s_3$'], answer:1,
+        why:'The ratios are $2/1=2$ for $s_1$ and $1/1=1$ for $s_3$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 2 · second pivot', tex:ops(TMIX2[1]),
+        note:'$x_1$ enters. Row $x_2$ has $0$ under $x_1$, so it gives no bound. Ratios $2/1=2$ for $s_1$ and $1/1=1$ for $s_3$, so $s_3$ leaves on the pivot $1$.'}]},
+    {t:'reveal', at:2, items:[ tab(TMIX2[2], {drop:true}) ]}
+  ]}
+]},
+
+{ id:'m3-ex-path-c', module:'M3', nav:'Worked example · another path (3/3)', title:'Worked example: another entering choice (3/3)',
+  objective:'The third pivot, in which a slack variable enters, and a check against the two-pivot path.',
+  keywords:'worked example another path third pivot slack enters s2 s1 leaves (2,2) z 50 same optimum',
+  src:'CH3 s.33', slide:true, steps:2, checks:[RUN('x2 first', [15,10], MIXR, TMIX2, {x:[2,2], z:50})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: another entering choice (3/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:figPath2,
+      caption:'The third pivot reaches $(2,2)$. Row $0$ then has no negative entry: $z^{*}=50$, the same optimum as on the two-pivot path.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'At $(1,3)$ row $0$ holds $-5$ under the slack $s_2$.<div class="nsep"></div>May it enter?',
+      ask:{key:'m3-ex-path-c', choices:['Yes','No'], answer:0,
+        why:'Any nonbasic variable with a negative entry may enter. Here $x_2$ may then fall below $3$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · third pivot', tex:ops(TMIX2[2]),
+        note:'$s_2$ enters. Ratios $1/1=1$ for $s_1$ and $3/1=3$ for $x_2$, so $s_1$ leaves. Row $x_1$ has $-1$, so it gives no bound.'}]},
+    {t:'reveal', at:2, items:[ tab(TMIX2[3]) ]}
   ]}
 ]},
 
 /* ---- the three-variable program: one scene per pivot ---------------------- */
-{ id:'m3-ex-three', module:'M3', nav:'Worked example · three variables', title:'Worked example: three variables',
+{ id:'m3-ex-three', module:'M3', nav:'Worked example · three variables (1/6)', title:'Worked example: three variables (1/6)',
   objective:'Set up the first tableau of a three-variable program and run its first ratio test.',
   keywords:'worked example three variables polyhedron first tableau x3 enters ratio tie 80',
   src:'CH3 s.29', slide:true, steps:3, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,1), ANS3, COLS6, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Worked example: three variables'},
+  {t:'title', text:'Worked example: three variables (1/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>fig3(0),
       caption:'The feasible region is now a solid with seven corners, $V_1$ to $V_7$. The search starts at the origin $V_7$, where $z=0$.'}
@@ -837,12 +875,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-three-b', module:'M3', nav:'Three variables · first pivot', title:'Three variables: the first pivot',
+{ id:'m3-ex-three-b', module:'M3', nav:'Worked example · three variables (2/6)', title:'Worked example: three variables (2/6)',
   objective:'Pivot on the tied row and read the degenerate corner it gives.',
   keywords:'three variables first pivot row operations degenerate basic variable zero ratio 0',
   src:'CH3 s.29–30', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,2), ANS3, COLS6, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Three variables: the first pivot'},
+  {t:'title', text:'Worked example: three variables (2/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>fig3(1),
       caption:'$x_3$ grows along its axis until $s_1$ and $s_2$ reach $0$ together, at $V_2=(0,0,80)$ with $z=40\\times80=3200$.'}
@@ -858,12 +896,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-three-c', module:'M3', nav:'Three variables · degenerate pivot', title:'Three variables: a degenerate pivot',
+{ id:'m3-ex-three-c', module:'M3', nav:'Worked example · three variables (3/6)', title:'Worked example: three variables (3/6)',
   objective:'Run a pivot with step length zero: the basis changes and the corner stays.',
   keywords:'three variables degenerate pivot step length zero basis changes z 3200 x2 enters',
   src:'CH3 s.30', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,3), ANS3, COLS6, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Three variables: a degenerate pivot'},
+  {t:'title', text:'Worked example: three variables (3/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>fig3(2),
       caption:'$x_1$ enters at the value $0$. The basis changes, but the search stays at $V_2$ with $z=3200$.'}
@@ -880,12 +918,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-three-d', module:'M3', nav:'Three variables · third pivot', title:'Three variables: the third pivot',
+{ id:'m3-ex-three-d', module:'M3', nav:'Worked example · three variables (4/6)', title:'Worked example: three variables (4/6)',
   objective:'Pivot to the corner V1 and see a slack variable enter the basis.',
   keywords:'three variables third pivot s3 leaves z 3800 slack enters s2 ratio 40/3',
   src:'CH3 s.30–31', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,4), ANS3, COLS6, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Three variables: the third pivot'},
+  {t:'title', text:'Worked example: three variables (4/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>fig3(3),
       caption:'$x_2$ enters and the search leaves $V_2$ for $V_1=(60,60,20)$, where $z=3800$.'}
@@ -902,12 +940,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-three-e', module:'M3', nav:'Three variables · optimal tableau', title:'Three variables: the optimal tableau',
+{ id:'m3-ex-three-e', module:'M3', nav:'Worked example · three variables (5/6)', title:'Worked example: three variables (5/6)',
   objective:'Run the last pivot and read the optimal plan, the slacks and z* from the tableau.',
   keywords:'three variables optimal tableau 160/3 280/3 11600/3 slack 40/3 V3',
   src:'CH3 s.31', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3, ANS3, COLS6, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Three variables: the optimal tableau'},
+  {t:'title', text:'Worked example: three variables (5/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>fig3(4),
       caption:'The last pivot moves the search to $V_3$. Row $0$ has no negative entry, so $V_3$ is optimal.'}
@@ -924,12 +962,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-three-f', module:'M3', nav:'Three variables · the path', title:'Three variables: the path on the polyhedron',
+{ id:'m3-ex-three-f', module:'M3', nav:'Worked example · three variables (6/6)', title:'Worked example: three variables (6/6)',
   objective:'Follow the four pivots on the polyhedron and check the optimum in every constraint.',
   keywords:'three variables polyhedron corners V1 V7 path degenerate check optimum',
   src:'CH3 s.32', slide:true, steps:2, checks:[POLY3], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Three variables: the path on the polyhedron'},
+  {t:'title', text:'Worked example: three variables (6/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>fig3(4),
       caption:'The search visits $V_7$, $V_2$ twice, $V_1$ and $V_3$. It never needs $V_4=(0,120,0)$, $V_5=(80,0,40)$ or $V_6=(100,0,0)$.'}
@@ -987,23 +1025,43 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-degen', module:'M3', nav:'Worked example · a degenerate pivot', title:'Worked example: a degenerate pivot',
+{ id:'m3-ex-degen', module:'M3', nav:'Worked example · a degenerate pivot (1/2)', title:'Worked example: a degenerate pivot (1/2)',
   objective:'Run a pivot with ratio zero and see the basis change while the corner stays.',
-  keywords:'worked example degenerate pivot ratio zero basis changes corner stays z 30 45',
-  src:'CH3 s.34', slide:true, steps:3, checks:[RUN('degenerate', [15,10], DEGR, TDEG, {x:[1,3], z:45})], blocks:[
+  keywords:'worked example degenerate pivot ratio zero basis changes corner stays z 30',
+  src:'CH3 s.34', slide:true, steps:2, checks:[RUN('degenerate', [15,10], DEGR, TDEG, {x:[1,3], z:45}, null, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB4},
-  {t:'title', text:'Worked example: a degenerate pivot'},
+  {t:'title', text:'Worked example: a degenerate pivot (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['at $(2,0)$, $z=30$','degenerate pivot: still $(2,0)$','to $(1,3)$, $z^{*}=45$']},
-      svg:v=>figDeg(Math.max(1, Math.round(v ? v.frame : 0) + 1)),
-      caption:'The second pivot changes the basis but not the corner. The third pivot leaves $(2,0)$ and reaches the optimum.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figDeg(2),
+      caption:'The pivot changes the basis but not the corner: the search stays at $(2,0)$ with $z=30$.'}
   ], right:[
     {t:'note', kind:'def', head:'Given', html:'At $(2,0)$, $x_2$ enters. Row $3$ has RHS $0$ and entry $1$.<div class="nsep"></div>What is its ratio?',
       ask:{key:'m3-ex-degen', choices:['$0$','$1$','no limit'], answer:0,
         why:'$0/1=0$, a positive entry, so the ratio counts and wins.'}},
-    {t:'reveal', at:1, items:[ tab(TDEG[1]) ]},
-    {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$s_3$ leaves with ratio $0$: $z$ stays $30$. Then $s_1$ enters with $-15$. Its ratios are $2/1=2$ and $3/3=1$, so $s_2$ leaves and the pivot is $3$. $z$ rises by $15(1)$ to $z^{*}=45$ at $(1,3)$.'}]},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 1 · the degenerate pivot', tex:ops(TDEG[1]),
+        note:'$x_2$ enters with $-10$. Ratios $3/1=3$ for $s_2$ and $0/1=0$ for $s_3$, so $s_3$ leaves on the pivot $1$. The step length is $0$, so $z$ stays $30$.'}]},
+    {t:'reveal', at:2, items:[ tab(TDEG[2], {drop:true}) ]}
+  ]}
+]},
+
+{ id:'m3-ex-degen-b', module:'M3', nav:'Worked example · a degenerate pivot (2/2)', title:'Worked example: a degenerate pivot (2/2)',
+  objective:'Make the pivot that leaves the degenerate corner and reach the optimum.',
+  keywords:'worked example degenerate pivot s1 enters s2 leaves pivot 3 (1,3) z 45',
+  src:'CH3 s.34', slide:true, steps:3, checks:[RUN('degenerate', [15,10], DEGR, TDEG, {x:[1,3], z:45})], blocks:[
+  {t:'eyebrow', text:EB4},
+  {t:'title', text:'Worked example: a degenerate pivot (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figDeg(3),
+      caption:'The next pivot leaves $(2,0)$ and reaches the optimum $(1,3)$, with $z^{*}=45$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Row $0$ now holds $-15$ under $s_1$, its only negative entry.<div class="nsep"></div>Which basic variable leaves?',
+      ask:{key:'m3-ex-degen-b', choices:['$x_1$','$s_2$'], answer:1,
+        why:'The ratios are $2/1=2$ for $x_1$ and $3/3=1$ for $s_2$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 2 · leave the corner', tex:ops(TDEG[2]),
+        note:'$s_1$ enters. Row $x_2$ has $-3$, so it gives no bound. Ratios $2/1=2$ for $x_1$ and $3/3=1$ for $s_2$, so $s_2$ leaves on the pivot $3$. $z$ rises by $15(1)$ to $45$.'}]},
+    {t:'reveal', at:2, items:[ tab(TDEG[3]) ]},
     {t:'reveal', at:3, items:[
       {t:'note', kind:'def', head:'Check', html:'At $(1,3)$: $1\\le2$, $3\\le3$ and $3+3=6\\le6$. $z=15(1)+10(3)=45$.'}]}
   ]}

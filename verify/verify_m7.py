@@ -47,7 +47,7 @@ TEXT = {s['id']: modelcheck.norm(s['text']) for s in DATA['scenes']}
 n1 = modelcheck.run_all(DATA['scenes'], chk)
 labs = [l for l in DATA['labs'] if l['lab'] == 'T7']
 n2 = modelcheck.run_all(labs, chk)
-chk(f"scene models checked: {n1}, laboratory cases: {n2}", n1 == 9 and n2 == 3)
+chk(f"scene models checked: {n1}, laboratory cases: {n2}", n1 == 12 and n2 == 3)
 def says(sid, *tex):
     """Each TeX fragment appears in the scene text (spacing removed)."""
     for s in tex:
@@ -219,7 +219,17 @@ def tpok(pl):
 eq("m7-ex-transport: the stated plan is feasible and costs 22", tpok(PL1), (True, 22))
 eq("m7-ex-transport: gateway B keeps", TS["B"] - 1, 2)
 eq("m7-ex-transport: cost terms", [TC[k] * v for k, v in PL1.items()], [6, 3, 4, 9])
-says("m7-ex-transport", "x_{AD}=2", "x_{AE}=3", "x_{BD}=1", "x_{CF}=3", "3(2)+1(3)+4(1)+3(3)=22")
+says("m7-ex-transport-plan", "x_{AD}=2", "x_{AE}=3", "x_{BD}=1", "x_{CF}=3", "3(2)+1(3)+4(1)+3(3)=22", "3-1=2")
+# the plan built by taking links in order of cost, each gets min(supply left, demand left)
+left_s, left_d, built = dict(TS), dict(TD), {}
+for k in sorted(TC, key=lambda k: (TC[k], k)):
+    q = min(left_s[k[0]], left_d[k[1]])
+    if q > 0:
+        built[k] = q; left_s[k[0]] -= q; left_d[k[1]] -= q
+eq("m7-ex-transport-plan: cheapest-link-first plan", built, PL1)
+eq("m7-ex-transport-plan: link order by cost", sorted(TC, key=lambda k: (TC[k], k)), ["AE", "BE", "AD", "CE", "CF", "BD", "BF"])
+says("m7-ex-transport-plan", "\\min(5,3)=3", "\\min(5-3,3)=2", "\\min(3,3)=3", "\\min(3,3-2)=1")
+says("m7-ex-transport", "x_{AD}+x_{AE}\\le5", "x_{BF}+x_{CF}=3", "5+3+3=11")
 eq("m7-ex-transport-b: second optimal plan feasible, cost 22", tpok(PL2), (True, 22))
 says("m7-ex-transport-b", "x_{AD}=3", "x_{AE}=2", "x_{BE}=1", "x_{CF}=3")
 cyc = {"BE": TC["BE"] - TC["AE"] + TC["AD"] - TC["BD"], "BF": TC["BF"] - TC["CF"],
@@ -243,7 +253,12 @@ perms = sorted((sum(AC[i][p[n]] for n, i in enumerate("ABCD")), tuple(x + 1 for 
 eq("m7-ex-assign: allowed assignments and their costs", [v for v, _ in perms], [43, 43, 44, 46, 47, 48, 49, 53])
 eq("m7-ex-assign: the two optima", sorted(p for v, p in perms if v == 43), [(2, 3, 4, 1), (4, 2, 3, 1)])
 eq("m7-ex-assign: variables", sum(v is not None for r in AC.values() for v in r), 12)
-says("m7-ex-assign", "x_{A4}=x_{B2}=x_{C3}=x_{D1}=1", "13+13+6+11=43", "9+8+15+11=43", "16-4=12", "4!=24")
+says("m7-ex-assign", "16-4=12", "4!=24")
+says("m7-ex-assign-b", "x_{A4}=x_{B2}=x_{C3}=x_{D1}=1", "13+13+6+11=43", "9+8+15+11=43")
+eq("m7-ex-assign: rows list the allowed pairs of each transmitter and channel",
+   ([[j + 1 for j, v in enumerate(AC[i]) if v is not None] for i in "ABCD"], [[i for i in "ABCD" if AC[i][j] is not None] for j in range(4)]),
+   ([[2, 3, 4], [1, 2, 3], [1, 3, 4], [1, 3, 4]], [["B", "C", "D"], ["A", "B"], ["A", "B", "C", "D"], ["A", "C", "D"]]))
+eq("m7-ex-assign-b: next cheapest after 43", sorted(v for v, _ in perms)[2], 44)
 for v, p in perms:
     s = '+'.join(str(AC[i][p[n] - 1]) for n, i in enumerate("ABCD"))
     says("m7-ex-assign", f"{s}={v}" if v != 43 else f"{s}=\\mathbf{{{v}}}")
@@ -268,8 +283,24 @@ ok = all(0 <= FT.get(a[0] + a[1], 0) <= a[2] for a in T8) and all(
 chk("m7-ex-transship: the stated flow meets every capacity and balance", ok)
 eq("m7-ex-transship: cost terms of the stated flow", [FT[a[0] + a[1]] * a[3] for a in T8 if a[0] + a[1] in FT], [60, 20, 45, 75, 20, 60, 45])
 eq("m7-ex-transship: their sum", 60 + 20 + 45 + 75 + 20 + 60 + 45, 325)
-says("m7-ex-transship", "f_{AD}=20", "f_{BD}=10", "f_{BE}=15", "f_{CH}=15", "f_{DF}=10", "f_{DG}=20", "f_{EH}=15",
-     "3(20)+2(10)+3(15)+5(15)+2(10)+3(20)+3(15)", "60+20+45+75+20+60+45=325", "20+25+15=60", "10+20+30=60", "2+3=5")
+says("m7-ex-transship-b", "f_{AD}=20", "f_{BD}=10", "f_{BE}=15", "f_{CH}=15", "f_{DF}=10", "f_{DG}=20", "f_{EH}=15",
+     "3(20)+2(10)+3(15)+5(15)+2(10)+3(20)+3(15)", "60+20+45+75+20+60+45=325", "2+3=5")
+says("m7-ex-transship", "20+25+15=60", "10+20+30=60")
+# 7.3 transshipment lower bound from node prices
+PI = dict(zip("ABCDEFGH", (4, 3, 1, 0, -1, -2, -3, -4)))
+eq("m7-ex-transship-c: sum of pi_v b_v", sum(PI[v] * b for v, b in B8.items()), 370)
+eq("m7-ex-transship-c: nonzero reduced arc costs w - pi_i + pi_j", {u + v: w - PI[u] + PI[v] for u, v, c, w in T8 if w - PI[u] + PI[v]}, {"AD": -1, "BD": -1, "BE": -1, "GF": 2})
+eq("m7-ex-transship-c: bound 370 minus the full capacities", 370 - 20 - 10 - 15, 325)
+eq("m7-ex-transship-c: the capacities used are those of AD, BD, BE", [c for u, v, c, w in T8 if u + v in ("AD", "BD", "BE")], [20, 10, 15])
+says("m7-ex-transship-c", "4(20)+3(25)+1(15)-2(-10)-3(-20)-4(-30)=370", "370-20-10-15=325")
+# every balance row the scene writes: out-arcs with +, in-arcs with -, = b
+ROWS = {v: (sorted(a[0] + a[1] for a in T8 if a[0] == v), sorted(a[0] + a[1] for a in T8 if a[1] == v), b) for v, b in B8.items()}
+eq("m7-ex-transship: balance rows (out, in, b)", ROWS, {
+    "A": (["AB", "AD", "AF"], [], 20), "B": (["BD", "BE"], ["AB"], 25), "C": (["CE", "CH"], [], 15),
+    "D": (["DF", "DG"], ["AD", "BD"], 0), "E": (["EG", "EH"], ["BE", "CE"], 0), "F": ([], ["AF", "DF", "GF"], -10),
+    "G": (["GF"], ["DG", "EG"], -20), "H": ([], ["CH", "EH"], -30)})
+says("m7-ex-transship", "f_{AB}+f_{AD}+f_{AF}=20", "f_{BD}+f_{BE}-f_{AB}=25", "f_{DF}+f_{DG}-f_{AD}-f_{BD}=0",
+     "f_{EG}+f_{EH}-f_{BE}-f_{CE}=0", "-f_{AF}-f_{DF}-f_{GF}=-10", "f_{GF}-f_{DG}-f_{EG}=-20", "-f_{CH}-f_{EH}=-30")
 eq("m7-ex-transship: range of f_CE and f_CH over the optimal flows", [(t8lp(sense=1, k=k, zcap=325), t8lp(sense=-1, k=k, zcap=325)) for k in ("CE", "CH")], [(0, 5), (10, 15)])
 eq("m7-ex-transship: f_AD, f_BD, f_DF, f_DG are the same in every optimum",
    [(t8lp(sense=1, k=k, zcap=325), t8lp(sense=-1, k=k, zcap=325)) for k in ("AD", "BD", "DF", "DG")], [(20, 20), (10, 10), (10, 10), (20, 20)])

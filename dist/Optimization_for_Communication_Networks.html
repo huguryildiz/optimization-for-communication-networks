@@ -13867,13 +13867,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m1-ex-model', module:'M1', nav:'Worked example · one satellite pass', title:'Worked example: one satellite pass',
+{ id:'m1-ex-model', module:'M1', nav:'Worked example · one satellite pass (1/2)', title:'Worked example: one satellite pass (1/2)',
   objective:'Write the running example as an optimization model.',
   keywords:'worked example formulation satellite pass ground station images telemetry time disk model',
   checks:[{label:'model', model:{sense:'max', c:[5,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[4,2], z:26}, text:{x:false, z:false}}],
   slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 1 · Worked example'},
-  {t:'title', text:'Worked example: one satellite pass'},
+  {t:'title', text:'Worked example: one satellite pass (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figPass(),
       caption:'Each line is one limit. A plan in the shaded area meets both limits and downloads no negative amount.'}
@@ -13888,13 +13888,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m1-ex-model-b', module:'M1', nav:'Worked example · the solver’s plan', title:'Worked example: the solver’s plan',
+{ id:'m1-ex-model-b', module:'M1', nav:'Worked example · one satellite pass (2/2)', title:'Worked example: one satellite pass (2/2)',
   objective:'Compare a common-sense plan with the plan a solver returns.',
   keywords:'worked example solver plan common sense images first value 26 25',
   checks:[{label:'solver plan', model:{sense:'max', c:[5,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[4,2], z:26}, text:{model:false}}],
   slide:true, steps:3, blocks:[
   {t:'eyebrow', text:'Module 1 · Worked example'},
-  {t:'title', text:'Worked example: the solver’s plan'},
+  {t:'title', text:'Worked example: one satellite pass (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figPass({verts:[{p:[5,0], kind:'current', label:'\\text{images first}', dx:-8, dy:-24, anchor:'end'},
         {p:[4,2], kind:'opt', label:'(4,2)', dx:14, dy:-8}]}),
@@ -14137,13 +14137,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m1-ex-sens', module:'M1', nav:'Worked example · scenario analysis', title:'Worked example: scenario analysis',
-  objective:'Solve the model for several values of an uncertain input.',
-  keywords:'worked example scenario analysis what if image value range plan changes',
-  checks:[{label:'c1=2', model:{sense:'max', c:[2,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[0,6], z:18}, text:{model:false}}, {label:'c1=4', model:{sense:'max', c:[4,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[4,2], z:22}, text:{model:false}}, {label:'c1=5', model:{sense:'max', c:[5,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[4,2], z:26}, text:{model:false}}, {label:'c1=7', model:{sense:'max', c:[7,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[5,0], z:35}, text:{model:false}}],
-  slide:true, steps:3, blocks:[
+{ id:'m1-ex-sens', module:'M1', nav:'Worked example · scenario analysis (1/2)', title:'Worked example: scenario analysis (1/2)',
+  objective:'Write the value of each corner plan as a function of an uncertain input and find where the best plan changes.',
+  keywords:'worked example scenario analysis what if image value corner values range plan changes',
+  slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 1 · Worked example'},
-  {t:'title', text:'Worked example: scenario analysis'},
+  {t:'title', text:'Worked example: scenario analysis (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figScen,
       caption:'The best value $z^{*}$ against $c_1$. Each dashed line is the value of one plan. The solid line follows the best of them.'}
@@ -14152,10 +14151,32 @@ const SC = [
       ask:{key:'m1-ex-sens', q:'Predict the plan for $c_1=7$.', choices:['$(4,2)$','$(5,0)$','$(0,6)$'], answer:1,
         why:'$z(5,0)=35$ beats $z(4,2)=4(7)+6=34$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution · four scenarios', tex:'\\begin{array}{c|cccc}c_1&2&4&5&7\\\\\\hline \\text{plan}&(0,6)&(4,2)&(4,2)&(5,0)\\\\z^{*}&{18}&{22}&{26}&{35}\\end{array}'}]},
+      {t:'eq', label:'Step 1 · value of each corner', tex:'\\begin{aligned}z(0,6)&=c_1(0)+3(6)=18\\\\z(4,2)&=c_1(4)+3(2)=4c_1+6\\\\z(5,0)&=c_1(5)+3(0)=5c_1\\end{aligned}',
+        note:'The best plan is one of the corners $(0,6)$, $(4,2)$, $(5,0)$. The origin gives $0$. Only the value of an image changes, so each plan value is a line in $c_1$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'eq', label:'Step · where the plan changes', tex:'\\begin{aligned}4c_1+6\\ge 18&\\iff c_1\\ge 3\\\\4c_1+6\\ge 5c_1&\\iff c_1\\le 6\\end{aligned}'}]},
-    {t:'reveal', at:3, items:[
+      {t:'eq', label:'Step 2 · where the plan changes', tex:'\\begin{aligned}4c_1+6\\ge 18&\\iff c_1\\ge 3\\\\4c_1+6\\ge 5c_1&\\iff c_1\\le 6\\end{aligned}',
+        note:'$(4,2)$ beats $(0,6)$ for $c_1\\ge3$ and beats $(5,0)$ for $c_1\\le6$.'}]}
+  ]}
+]},
+
+{ id:'m1-ex-sens-b', module:'M1', nav:'Worked example · scenario analysis (2/2)', title:'Worked example: scenario analysis (2/2)',
+  objective:'Solve the model for four values of an uncertain input.',
+  keywords:'worked example scenario analysis four scenarios best plan table',
+  checks:[{label:'c1=2', model:{sense:'max', c:[2,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[0,6], z:18}, text:{model:false}}, {label:'c1=4', model:{sense:'max', c:[4,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[4,2], z:22}, text:{model:false}}, {label:'c1=5', model:{sense:'max', c:[5,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[4,2], z:26}, text:{model:false}}, {label:'c1=7', model:{sense:'max', c:[7,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[5,0], z:35}, text:{model:false}}],
+  slide:true, steps:2, blocks:[
+  {t:'eyebrow', text:'Module 1 · Worked example'},
+  {t:'title', text:'Worked example: scenario analysis (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:figScen,
+      caption:'The best value $z^{*}$ against $c_1$. The plan changes at $c_1=3$ and at $c_1=6$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'$z(0,6)=18$, $z(4,2)=4c_1+6$ and $z(5,0)=5c_1$.<div class="nsep"></div>Which plan is best at $c_1=5$?',
+      ask:{key:'m1-ex-sens-b', choices:['$(0,6)$','$(4,2)$','$(5,0)$'], answer:1,
+        why:'$4(5)+6=26$ beats $5(5)=25$ and $18$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Solution · four scenarios', tex:'\\begin{array}{c|cccc}c_1&2&4&5&7\\\\\\hline z(0,6)&18&18&18&18\\\\z(4,2)&14&22&26&34\\\\z(5,0)&10&20&25&35\\\\\\hline \\text{plan}&(0,6)&(4,2)&(4,2)&(5,0)\\\\z^{*}&{18}&{22}&{26}&{35}\\end{array}',
+        note:'Put each $c_1$ into the three lines of Step 1. In each column the largest value wins.'}]},
+    {t:'reveal', at:2, items:[
       {t:'note', kind:'err', head:'Common error', html:'Solving once with the best guess and reporting one plan. Report the range of data over which the plan holds.'}]}
   ]}
 ]},
@@ -14683,7 +14704,7 @@ const CONV = [{a:[1,-2], rel:'<=', b:3, d:{label:'x_1-2x_2\\le 3', at:[5.6,1.3],
               {a:[1,1], rel:'<=', b:5, d:{label:'x_1+x_2\\le 5', at:[2.2,2.8], dx:14}}];
 function figConv(){
   return lp({xr:[0,6], yr:[-2.5,6], cons:CONV, extra:CONV.concat([{a:[-1,0], rel:'<=', b:0}]),
-    axes:{ystep:1}, c:[4,-1], isos:[{z:-5, solid:true, label:'z=-5', at:[0.25,6], anchor:'start', dx:12, dy:22, fixed:true}],
+    axes:{ystep:1}, c:[4,-1], isos:[{z:-5, solid:true, label:'z=-5', at:[0.25,6], anchor:'start', dx:14, dy:4, fixed:true}],
     verts:[{p:[0,5], kind:'opt', label:'(0,5)', dx:14, dy:4}, {p:[13/3,2/3], label:'(13/3,\\,2/3)', dx:10, dy:-12},
            {p:[0,-1.5], label:'(0,-1.5)', dx:12, dy:16}]});
 }
@@ -14832,13 +14853,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m2-ex-mix', module:'M2', nav:'Worked example · traffic-mix model', title:'Worked example: the traffic-mix model',
+{ id:'m2-ex-mix', module:'M2', nav:'Worked example · traffic-mix model (1/2)', title:'Worked example: the traffic-mix model (1/2)',
   objective:'Formulate the running example as a linear program.',
   keywords:'worked example formulation traffic mix model link video data revenue',
   src:'CH2 s.9–10', slide:true, steps:2, checks:[{label:'model', model:MIXM(), ans:{}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: the traffic-mix model'},
+  {t:'title', text:'Worked example: the traffic-mix model (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figMix(),
       caption:'The three constraint lines and the sign constraints fence the shaded set of allowed plans.'}
@@ -14853,13 +14874,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m2-ex-mix-b', module:'M2', nav:'Worked example · a common-sense plan', title:'Worked example: a common-sense plan',
+{ id:'m2-ex-mix-b', module:'M2', nav:'Worked example · traffic-mix model (2/2)', title:'Worked example: the traffic-mix model (2/2)',
   objective:'Find a plan by common sense and use it to test the model.',
   keywords:'worked example common sense plan revenue 50 check intuition',
   src:'CH2 s.11', slide:true, steps:2, checks:[{label:'plan', model:MIXM(), ans:{x:[2,2], z:50}, text:{model:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: a common-sense plan'},
+  {t:'title', text:'Worked example: the traffic-mix model (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figMix({verts:[{p:[2,0], label:'\\text{fill video}', dx:12, dy:-12}, {p:[2,2], kind:'current', label:'(2,2)'}]}),
       caption:'Fill the higher-revenue class first, then use the spare capacity for data. The plan ends at $(2,2)$.'}
@@ -14963,13 +14984,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m2-ex-graph', module:'M2', nav:'Worked example · a minimization', title:'Worked example: a graphical minimization',
-  objective:'Set up a minimization graphically and find its corner points.',
-  keywords:'worked example minimization graphical corner intersection unbounded region cost',
-  src:'CH2 s.12–16', slide:true, steps:2, checks:[{label:'min', model:MODEL('min', MINX.c, MINX.cons), ans:{x:[0,4], z:8, corners:[[0,4],[3,1],[6,0]]}}],
+{ id:'m2-ex-graph', module:'M2', nav:'Worked example · a minimization (1/3)', title:'Worked example: a graphical minimization (1/3)',
+  objective:'Draw the two constraint lines of a minimization and find the side of each that is allowed.',
+  keywords:'worked example minimization graphical intercepts half-plane origin test region',
+  src:'CH2 s.12–16', slide:true, steps:3, checks:[{label:'min', model:MODEL('min', MINX.c, MINX.cons), ans:{x:[0,4], z:8, corners:[[0,4],[3,1],[6,0]]}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: a graphical minimization'},
+  {t:'title', text:'Worked example: a graphical minimization (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figMin(false),
       caption:'Both constraints are of the $\\ge$ type, so the region lies away from the origin and has no upper edge.'}
@@ -14978,19 +14999,46 @@ const SC = [
       ask:{key:'m2-ex-graph', q:'Predict the cheapest corner.', choices:['$(0,4)$','$(3,1)$','$(6,0)$'], answer:0,
         why:'Its cost is $8$, against $11$ and $18$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Method', html:'<ol class="steps"><li>Draw both lines from their intercepts.</li><li>Find the corners.</li><li>Slide the iso-cost line towards smaller $z$.</li></ol>'}]},
+      {t:'note', kind:'def', head:'Method', html:'<ol class="steps"><li>Draw each line and find its allowed side.</li><li>Find the corners and compare their costs.</li></ol>'}]},
     {t:'reveal', at:2, items:[
-      {t:'eq', label:'Step · the inner corner', tex:'\\begin{aligned}(x_1+3x_2)-(x_1+x_2)&=6-4\\\\2x_2&=2\\;\\Rightarrow\\;x_2=1\\\\x_1&=4-1=3\\end{aligned}'}]}
+      {t:'eq', label:'Step 1 · intercepts', tex:'\\begin{aligned}x_1+x_2=4&:\\ \\ (4,0),\\ (0,4)\\\\x_1+3x_2=6&:\\ \\ (6,0),\\ (0,2)\\end{aligned}',
+        note:'Set $x_2=0$ for the $x_1$-axis and $x_1=0$ for the $x_2$-axis. For example, $x_1=0$ in the second line gives $3x_2=6$, so $x_2=2$.'}]},
+    {t:'reveal', at:3, items:[
+      {t:'eq', label:'Step 2 · test the origin', tex:'(0,0):\\quad 0\\not\\ge4,\\quad 0\\not\\ge6',
+        note:'The origin breaks both rows, so each allowed side is away from the origin.'}]}
   ]}
 ]},
 
-{ id:'m2-ex-graph-b', module:'M2', nav:'Worked example · the cheapest corner', title:'Worked example: the cheapest corner',
-  objective:'Finish the minimization and check the answer.',
-  keywords:'worked example minimization cost 8 corner check unbounded region finite minimum',
-  src:'CH2 s.12–16', slide:true, steps:2, checks:[{label:'min', model:MODEL('min', MINX.c, MINX.cons), ans:{x:[0,4], z:8, corners:[[0,4],[3,1],[6,0]]}, text:{model:false}}],
+{ id:'m2-ex-graph-corner', module:'M2', nav:'Worked example · a minimization (2/3)', title:'Worked example: a graphical minimization (2/3)',
+  objective:'Find the three corners of the minimization region.',
+  keywords:'worked example minimization corners intersection axis corner inner corner',
+  src:'CH2 s.12–16', slide:true, steps:2, checks:[{label:'min', model:MODEL('min', MINX.c, MINX.cons), ans:{x:[0,4], z:8, corners:[[0,4],[3,1],[6,0]]}, text:{model:false, z:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: the cheapest corner'},
+  {t:'title', text:'Worked example: a graphical minimization (2/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figMin(false),
+      caption:'The region has three corners: one on each axis and one where the two lines cross.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'The intercepts $(4,0)$, $(0,4)$ of the first line and $(6,0)$, $(0,2)$ of the second.<div class="nsep"></div>Is $(0,2)$ a corner of the region?',
+      ask:{key:'m2-ex-graph-corner', choices:['Yes','No'], answer:1,
+        why:'At $(0,2)$, $x_1+x_2=2<4$: the first row is broken.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · corners on the axes', tex:'\\begin{aligned}x_1=0&:\\ \\ x_2\\ge4\\ \\text{and}\\ x_2\\ge2\\ \\Rightarrow\\ (0,4)\\\\x_2=0&:\\ \\ x_1\\ge4\\ \\text{and}\\ x_1\\ge6\\ \\Rightarrow\\ (6,0)\\end{aligned}',
+        note:'On an axis both rows must hold, so the larger lower bound is the one that counts. The intercepts $(0,2)$ and $(4,0)$ break one row each.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Step 4 · the inner corner', tex:'\\begin{aligned}(x_1+3x_2)-(x_1+x_2)&=6-4\\\\2x_2&=2\\;\\Rightarrow\\;x_2=1\\\\x_1&=4-1=3\\end{aligned}',
+        note:'Both lines hold with equality at the crossing. Subtract the first equation from the second to remove $x_1$. The crossing is $(3,1)$.'}]}
+  ]}
+]},
+
+{ id:'m2-ex-graph-b', module:'M2', nav:'Worked example · a minimization (3/3)', title:'Worked example: a graphical minimization (3/3)',
+  objective:'Compare the cost at the corners, finish the minimization and check the answer.',
+  keywords:'worked example minimization cost 8 corner check unbounded region finite minimum',
+  src:'CH2 s.12–16', slide:true, steps:3, checks:[{label:'min', model:MODEL('min', MINX.c, MINX.cons), ans:{x:[0,4], z:8, corners:[[0,4],[3,1],[6,0]]}, text:{model:false}}],
+  blocks:[
+  {t:'eyebrow', text:'Module 2 · Worked example'},
+  {t:'title', text:'Worked example: a graphical minimization (3/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figMin(true),
       caption:'The iso-cost line moves down towards the origin and last touches the region at $(0,4)$.'}
@@ -14999,8 +15047,11 @@ const SC = [
       ask:{key:'m2-ex-graph-b', choices:['$9$','$11$','$13$'], answer:1,
         why:'$3(3)+2(1)=11$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'The costs are $8$, $11$ and $18$. The optimum is $\\mathbf x^{*}=(0,4)$ with $z^{*}=3(0)+2(4)=8$.'}]},
+      {t:'eq', label:'Step 5 · cost at each corner', tex:'\\begin{aligned}z(0,4)&=3(0)+2(4)=8\\\\z(3,1)&=3(3)+2(1)=11\\\\z(6,0)&=3(6)+2(0)=18\\end{aligned}',
+        note:'The region has no upper edge, but the costs $3$ and $2$ are positive and $x\\ge0$, so $z\\ge0$. A finite minimum exists, and it sits at a corner.'}]},
     {t:'reveal', at:2, items:[
+      {t:'note', kind:'ok', head:'Solution', html:'The smallest cost is at $(0,4)$: $\\mathbf x^{*}=(0,4)$ and $z^{*}=8$.'}]},
+    {t:'reveal', at:3, items:[
       {t:'note', kind:'def', head:'Check', html:'At $(0,4)$: $0+4=4\\ge4$ and $0+12=12\\ge6$. The line $3x_1+2x_2=8$ is steeper than the edge $x_1+x_2=4$, so it touches only at $(0,4)$.'}]}
   ]}
 ]},
@@ -15119,14 +15170,14 @@ const SC = [
   ]}
 ]},
 
-{ id:'m2-ex-diet', module:'M2', nav:'Worked example · a meal plan', title:'Worked example: a meal plan',
-  objective:'Reduce a three-variable model with an equality to two variables.',
-  keywords:'worked example meal plan diet protein carbohydrate vitamin equality eliminate',
+{ id:'m2-ex-diet', module:'M2', nav:'Worked example · a meal plan (1/3)', title:'Worked example: a meal plan (1/3)',
+  objective:'Use the equality of a three-variable model to remove one variable from the protein row.',
+  keywords:'worked example meal plan diet protein carbohydrate vitamin equality eliminate substitute',
   src:'CH2 s.31–33', slide:true, steps:2, checks:[{label:'protein 180', model:MODEL('min', [4,3,2], [{a:[30,10,5], rel:'>=', b:180}, {a:[20,40,10], rel:'=', b:200}, {a:[5,2,8], rel:'<=', b:30}]),
     ans:{status:'infeasible'}, text:{obj:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: a meal plan'},
+  {t:'title', text:'Worked example: a meal plan (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figDiet,
       caption:'After $x_1$ is removed, the two remaining limits on $x_2$ leave a gap at $x_3=0$ that only grows with $x_3$.'}
@@ -15135,21 +15186,46 @@ const SC = [
       ask:{key:'m2-ex-diet', q:'Predict the outcome.', choices:['A plan near $x_1=5$','No feasible plan'], answer:1,
         why:'The next steps show that the protein and vitamin limits cannot both hold.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Step 1 · use the equality', tex:'x_1=10-2x_2-0.5x_3',
-        note:'Divide the carbohydrate equality by $20$ and solve it for $x_1$.'}]},
+      {t:'eq', label:'Step 1 · use the equality', tex:'\\begin{aligned}20x_1&=200-40x_2-10x_3\\\\x_1&=10-2x_2-0.5x_3\\end{aligned}',
+        note:'Move the $x_2$ and $x_3$ terms of the carbohydrate row to the right, then divide by $20$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'eq', label:'Step 2 · substitute', tex:'\\begin{aligned}\\text{protein:}\\quad 300-50x_2-10x_3&\\ge180\\\\\\text{vitamins:}\\quad 50-8x_2+5.5x_3&\\le30\\end{aligned}'}]}
+      {t:'eq', label:'Step 2 · substitute into protein', tex:'\\begin{aligned}30(10-2x_2-0.5x_3)+10x_2+5x_3&\\ge180\\\\300-60x_2-15x_3+10x_2+5x_3&\\ge180\\\\300-50x_2-10x_3&\\ge180\\end{aligned}',
+        note:'Replace $x_1$, expand the product, then collect the $x_2$ and $x_3$ terms.'}]}
   ]}
 ]},
 
-{ id:'m2-ex-diet-b', module:'M2', nav:'Worked example · no feasible plan', title:'Worked example: no feasible plan',
+{ id:'m2-ex-diet-rows', module:'M2', nav:'Worked example · a meal plan (2/3)', title:'Worked example: a meal plan (2/3)',
+  objective:'Substitute into the vitamin row and bring both rows to a simple form.',
+  keywords:'worked example meal plan vitamin row substitute multiply by minus one reverse inequality',
+  src:'CH2 s.31–33', slide:true, steps:2, checks:[{label:'protein 180', model:MODEL('min', [4,3,2], [{a:[30,10,5], rel:'>=', b:180}, {a:[20,40,10], rel:'=', b:200}, {a:[5,2,8], rel:'<=', b:30}]),
+    ans:{status:'infeasible'}, text:{model:false}}],
+  blocks:[
+  {t:'eyebrow', text:'Module 2 · Worked example'},
+  {t:'title', text:'Worked example: a meal plan (2/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:figDiet,
+      caption:'The protein row and the vitamin row, each written in $x_2$ and $x_3$ only.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'$x_1=10-2x_2-0.5x_3$ and the vitamin row $5x_1+2x_2+8x_3\\le30$.<div class="nsep"></div>A row is multiplied by $-1$. What happens to $\\le$?',
+      ask:{key:'m2-ex-diet-rows', choices:['It stays $\\le$','It becomes $\\ge$'], answer:1,
+        why:'Multiplying both sides by a negative number reverses the inequality.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · substitute into vitamins', tex:'\\begin{aligned}5(10-2x_2-0.5x_3)+2x_2+8x_3&\\le30\\\\50-10x_2-2.5x_3+2x_2+8x_3&\\le30\\\\50-8x_2+5.5x_3&\\le30\\end{aligned}',
+        note:'The same three moves as for protein: replace, expand, collect.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Step 4 · move the constants', tex:'\\begin{aligned}50x_2+10x_3\\le120&\\;\\Rightarrow\\;5x_2+x_3\\le12\\\\-8x_2+5.5x_3\\le-20&\\;\\Rightarrow\\;8x_2-5.5x_3\\ge20\\end{aligned}',
+        note:'Protein: subtract $180$, add $50x_2+10x_3$, divide by $10$. Vitamins: subtract $50$, then multiply by $-1$.'}]}
+  ]}
+]},
+
+{ id:'m2-ex-diet-b', module:'M2', nav:'Worked example · a meal plan (3/3)', title:'Worked example: a meal plan (3/3)',
   objective:'Show that the meal plan is infeasible and check it.',
   keywords:'worked example meal plan infeasible bounds x2 2.4 2.5 check solver',
   src:'CH2 s.31–33', slide:true, steps:2, checks:[{label:'protein 175', model:MODEL('min', [4,3,2], [{a:[30,10,5], rel:'>=', b:175}, {a:[20,40,10], rel:'=', b:200}, {a:[5,2,8], rel:'<=', b:30}]),
     ans:{x:[5,2.5,0]}, text:{model:false, x:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: no feasible plan'},
+  {t:'title', text:'Worked example: a meal plan (3/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figDiet,
       caption:'Protein needs a point left of the first line. Vitamins need a point right of the second. No point is both.'}
@@ -15159,9 +15235,9 @@ const SC = [
         why:'$5x_2\\le12$ gives $x_2\\le2.4$, and $8x_2\\ge20$ gives $x_2\\ge2.5$.'}},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Solution · two bounds on $x_2$', tex:'\\begin{aligned}x_2&\\le 2.4-0.2\\,x_3\\le 2.4\\\\x_2&\\ge 2.5+0.6875\\,x_3\\ge 2.5\\end{aligned}',
-        note:'Both use $x_3\\ge0$. Since $2.5>2.4$, no plan meets all three requirements: the model is infeasible.'}]},
+        note:'Divide the first row by $5$ and the second by $8$. Both use $x_3\\ge0$. Since $2.5>2.4$, no plan meets all three requirements: the model is infeasible.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Check', html:'A solver reports the status Infeasible. With a protein need of $175$ g instead, the gap closes: $x_2=2.5$, $x_3=0$, $x_1=5$ meets every requirement.'}]}
+      {t:'note', kind:'def', head:'Check', html:'A solver reports the status Infeasible. With a protein need of $175$ g instead, the gap closes. At $x_1=5$, $x_2=2.5$, $x_3=0$: protein $150+25=175\\ge175$, carbohydrate $100+100=200$, vitamins $25+5=30\\le30$.'}]}
   ]}
 ]},
 
@@ -15339,14 +15415,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m2-ex-convert', module:'M2', nav:'Worked example · converting a model', title:'Worked example: converting a model',
-  objective:'Convert a minimization with a free variable and check both forms agree.',
-  keywords:'worked example convert standard form free variable minimization check same plan',
-  src:'CH2 s.24', slide:true, steps:3, checks:[{label:'original', model:MODEL('min', [4,-1], [{a:[-1,2], rel:'>=', b:-3}, {a:[1,1], rel:'<=', b:5}], {free:[1]}), ans:{x:[0,5], z:-5}},
-    {label:'standard form', model:MODEL('max', [-4,1,-1], [{a:[1,-2,2], rel:'<=', b:3}, {a:[1,1,-1], rel:'<=', b:5}]), ans:{x:[0,5,0], z:5}, text:{model:false, x:false}}],
+{ id:'m2-ex-convert', module:'M2', nav:'Worked example · converting a model (1/2)', title:'Worked example: converting a model (1/2)',
+  objective:'Convert a minimization with a $\\ge$ row and a free variable to standard form, one move at a time.',
+  keywords:'worked example convert standard form free variable minimization negate objective flip inequality',
+  src:'CH2 s.24', slide:true, steps:3, checks:[{label:'original', model:MODEL('min', [4,-1], [{a:[-1,2], rel:'>=', b:-3}, {a:[1,1], rel:'<=', b:5}], {free:[1]}), ans:{x:[0,5], z:-5}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: converting a model'},
+  {t:'title', text:'Worked example: converting a model (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figConv,
       caption:'The original model, with $x_2$ free to go below zero. Its optimum is $(0,5)$ with $z^{*}=-5$.'}
@@ -15355,9 +15430,37 @@ const SC = [
       ask:{key:'m2-ex-convert', q:'How many variables does the standard form have?', choices:['$2$','$3$','$4$'], answer:1,
         why:'$x_1$, and $x_2$ split into $x_2^{+}$ and $x_2^{-}$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution', tex:'\\begin{aligned}\\max\\ w&=-4x_1+x_2^{+}-x_2^{-}\\\\x_1-2x_2^{+}+2x_2^{-}&\\le3\\\\x_1+x_2^{+}-x_2^{-}&\\le5\\\\x_1,\\,x_2^{+},\\,x_2^{-}&\\ge0\\end{aligned}'}]},
+      {t:'eq', label:'Step 1 · minimize to maximize', tex:'\\min\\ z=4x_1-x_2\\;\\Longleftrightarrow\\;\\max\\ w=-z=-4x_1+x_2',
+        note:'Standard form maximizes. The plan that makes $z$ smallest makes $-z$ largest, so the optimal plan does not change.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Check', html:'Both forms give the same plan: $x_2^{+}=5$, $x_2^{-}=0$, so $x_2=5$. Then $w^{*}=5=-z^{*}$.'}]},
+      {t:'eq', label:'Step 2 · turn $\\ge$ into $\\le$', tex:'-x_1+2x_2\\ge-3\\;\\Longleftrightarrow\\;x_1-2x_2\\le3',
+        note:'Multiply both sides by $-1$. A negative factor reverses the inequality.'}]},
+    {t:'reveal', at:3, items:[
+      {t:'eq', label:'Step 3 · split the free variable', tex:'x_2=x_2^{+}-x_2^{-},\\qquad x_2^{+},\\,x_2^{-}\\ge0',
+        note:'Any real number is a difference of two non-negative numbers. Now every variable has a sign constraint.'}]}
+  ]}
+]},
+
+{ id:'m2-ex-convert-b', module:'M2', nav:'Worked example · converting a model (2/2)', title:'Worked example: converting a model (2/2)',
+  objective:'Assemble the standard form and check that both forms give the same plan.',
+  keywords:'worked example standard form substitute check same plan flip objective back',
+  src:'CH2 s.24', slide:true, steps:3, checks:[{label:'original', model:MODEL('min', [4,-1], [{a:[-1,2], rel:'>=', b:-3}, {a:[1,1], rel:'<=', b:5}], {free:[1]}), ans:{x:[0,5], z:-5}, text:{model:false}},
+    {label:'standard form', model:MODEL('max', [-4,1,-1], [{a:[1,-2,2], rel:'<=', b:3}, {a:[1,1,-1], rel:'<=', b:5}]), ans:{x:[0,5,0], z:5}, text:{model:false, x:false}}],
+  blocks:[
+  {t:'eyebrow', text:'Module 2 · Worked example'},
+  {t:'title', text:'Worked example: converting a model (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:figConv,
+      caption:'The original model, with $x_2$ free to go below zero. Its optimum is $(0,5)$ with $z^{*}=-5$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'$w=-4x_1+x_2$, the rows $x_1-2x_2\\le3$ and $x_1+x_2\\le5$, and $x_2=x_2^{+}-x_2^{-}$.<div class="nsep"></div>Which coefficient does $x_2^{-}$ take in $w$?',
+      ask:{key:'m2-ex-convert-b', choices:['$+1$','$-1$'], answer:1,
+        why:'$x_2$ has coefficient $+1$, and $x_2^{-}$ enters $x_2$ with a minus sign.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Solution · substitute $x_2$', tex:'\\begin{aligned}w&=-4x_1+(x_2^{+}-x_2^{-})=-4x_1+x_2^{+}-x_2^{-}\\\\x_1-2(x_2^{+}-x_2^{-})&=x_1-2x_2^{+}+2x_2^{-}\\le3\\\\x_1+(x_2^{+}-x_2^{-})&=x_1+x_2^{+}-x_2^{-}\\le5\\end{aligned}',
+        note:'Replace $x_2$ and expand. All three variables are $\\ge0$.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'def', head:'Check', html:'The standard form gives $x_1=0$, $x_2^{+}=5$, $x_2^{-}=0$, so $x_2=5-0=5$. Rows: $0-10\\le3$ and $0+5\\le5$. Then $w^{*}=-4(0)+5-0=5$ and $z^{*}=-w^{*}=-5$. It is optimal: row $2$ gives $x_2\\le5-x_1$, so $z=4x_1-x_2\\ge5x_1-5\\ge-5$.'}]},
     {t:'reveal', at:3, items:[
       {t:'note', kind:'err', head:'Common error', html:'Forgetting to flip the objective back. The minimum cost is $z^{*}=-5$, not $5$.'}]}
   ]}
@@ -16170,12 +16273,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-iter1', module:'M3', nav:'First iteration · the pivot', title:'First iteration: choosing the pivot',
+{ id:'m3-iter1', module:'M3', nav:'First iteration (1/2)', title:'First iteration (1/2)',
   objective:'Pick the entering column, run the ratio test and mark the pivot element.',
   keywords:'first iteration pivot column pivot row pivot element most negative ratio',
   src:'CH3 s.22–23', slide:true, steps:2, checks:[RUN('iteration 1', [15,10], MIXR, TMIX.slice(0,1), {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'First iteration: choosing the pivot'},
+  {t:'title', text:'First iteration (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figRay,
       caption:'The pivot chooses the move: $x_1$ grows along the axis until $s_1$ reaches $0$ at $x_1=2$.'}
@@ -16191,12 +16294,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-iter1-b', module:'M3', nav:'First iteration · row operations', title:'First iteration: the row operations',
+{ id:'m3-iter1-b', module:'M3', nav:'First iteration (2/2)', title:'First iteration (2/2)',
   objective:'Pivot on the chosen element with row operations and read the new corner.',
   keywords:'row operations pivot Gauss-Jordan new tableau corner (2,0) z 30',
   src:'CH3 s.22–24', slide:true, steps:2, checks:[RUN('iteration 1', [15,10], MIXR, TMIX.slice(0,2), {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'First iteration: the row operations'},
+  {t:'title', text:'First iteration (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figIter(1, false),
       caption:'After the pivot the tableau describes the corner $(2,0)$ with $z=30$.'}
@@ -16277,12 +16380,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-path', module:'M3', nav:'Worked example · another path', title:'Worked example: another entering choice',
-  objective:'Run the simplex method with x2 entering first and compare the paths.',
-  keywords:'worked example another path x2 first three pivots same optimum 50',
-  src:'CH3 s.33', slide:true, steps:3, checks:[RUN('x2 first', [15,10], MIXR, TMIX2, {x:[2,2], z:50})], blocks:[
+{ id:'m3-ex-path', module:'M3', nav:'Worked example · another path (1/3)', title:'Worked example: another entering choice (1/3)',
+  objective:'Run the simplex method with x2 entering first: the first pivot.',
+  keywords:'worked example another path x2 first pivot s2 leaves (0,3) z 30',
+  src:'CH3 s.33', slide:true, steps:2, checks:[RUN('x2 first', [15,10], MIXR, TMIX2, {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Worked example: another entering choice'},
+  {t:'title', text:'Worked example: another entering choice (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figPath2,
       caption:'With $x_2$ first, the walk is $(0,0)\\to(0,3)\\to(1,3)\\to(2,2)$: three pivots instead of two.'}
@@ -16291,21 +16394,59 @@ const SC = [
       ask:{key:'m3-ex-path', choices:['$(0,3)$','$(0,4)$','$(1,3)$'], answer:0,
         why:'The ratios are $3$ for $s_2$ and $4$ for $s_3$, so $x_2=3$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution · three pivots', tex:'\\begin{aligned}x_2\\text{ in},\\ s_2\\text{ out}&:\\ (0,3),\\ z=30\\\\x_1\\text{ in},\\ s_3\\text{ out}&:\\ (1,3),\\ z=45\\\\s_2\\text{ in},\\ s_1\\text{ out}&:\\ (2,2),\\ z=50\\end{aligned}'}]},
-    {t:'reveal', at:2, items:[
-      {t:'note', kind:'warn', head:'A slack enters', html:'At $(1,3)$ row $0$ has $-5$ under $s_2$. A slack may enter: the move frees the data limit $x_2\\le3$.'}]},
-    {t:'reveal', at:3, items:[
-      {t:'note', kind:'def', head:'Check', html:'The final tableau is the same as on the two-pivot path, with $z^{*}=50$ at $(2,2)$.'}]}
+      {t:'eq', label:'Step 1 · first pivot', tex:ops(TMIX2[0]),
+        note:'Any column with a negative entry in row $0$ may enter. This run takes $x_2$. Ratios $3/1=3$ for $s_2$ and $4/1=4$ for $s_3$, so $s_2$ leaves on the pivot $1$.'}]},
+    {t:'reveal', at:2, items:[ tab(TMIX2[1], {drop:true}) ]}
+  ]}
+]},
+
+{ id:'m3-ex-path-b', module:'M3', nav:'Worked example · another path (2/3)', title:'Worked example: another entering choice (2/3)',
+  objective:'The second pivot of the run with x2 first.',
+  keywords:'worked example another path second pivot x1 enters s3 leaves (1,3) z 45',
+  src:'CH3 s.33', slide:true, steps:2, checks:[RUN('x2 first', [15,10], MIXR, TMIX2, {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: another entering choice (2/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:figPath2,
+      caption:'The second pivot moves from $(0,3)$ to $(1,3)$. The value rises from $30$ to $45$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'At $(0,3)$ row $0$ holds $-15$ under $x_1$, its only negative entry.<div class="nsep"></div>Which basic variable leaves?',
+      ask:{key:'m3-ex-path-b', choices:['$s_1$','$s_3$'], answer:1,
+        why:'The ratios are $2/1=2$ for $s_1$ and $1/1=1$ for $s_3$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 2 · second pivot', tex:ops(TMIX2[1]),
+        note:'$x_1$ enters. Row $x_2$ has $0$ under $x_1$, so it gives no bound. Ratios $2/1=2$ for $s_1$ and $1/1=1$ for $s_3$, so $s_3$ leaves on the pivot $1$.'}]},
+    {t:'reveal', at:2, items:[ tab(TMIX2[2], {drop:true}) ]}
+  ]}
+]},
+
+{ id:'m3-ex-path-c', module:'M3', nav:'Worked example · another path (3/3)', title:'Worked example: another entering choice (3/3)',
+  objective:'The third pivot, in which a slack variable enters, and a check against the two-pivot path.',
+  keywords:'worked example another path third pivot slack enters s2 s1 leaves (2,2) z 50 same optimum',
+  src:'CH3 s.33', slide:true, steps:2, checks:[RUN('x2 first', [15,10], MIXR, TMIX2, {x:[2,2], z:50})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: another entering choice (3/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:figPath2,
+      caption:'The third pivot reaches $(2,2)$. Row $0$ then has no negative entry: $z^{*}=50$, the same optimum as on the two-pivot path.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'At $(1,3)$ row $0$ holds $-5$ under the slack $s_2$.<div class="nsep"></div>May it enter?',
+      ask:{key:'m3-ex-path-c', choices:['Yes','No'], answer:0,
+        why:'Any nonbasic variable with a negative entry may enter. Here $x_2$ may then fall below $3$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · third pivot', tex:ops(TMIX2[2]),
+        note:'$s_2$ enters. Ratios $1/1=1$ for $s_1$ and $3/1=3$ for $x_2$, so $s_1$ leaves. Row $x_1$ has $-1$, so it gives no bound.'}]},
+    {t:'reveal', at:2, items:[ tab(TMIX2[3]) ]}
   ]}
 ]},
 
 /* ---- the three-variable program: one scene per pivot ---------------------- */
-{ id:'m3-ex-three', module:'M3', nav:'Worked example · three variables', title:'Worked example: three variables',
+{ id:'m3-ex-three', module:'M3', nav:'Worked example · three variables (1/6)', title:'Worked example: three variables (1/6)',
   objective:'Set up the first tableau of a three-variable program and run its first ratio test.',
   keywords:'worked example three variables polyhedron first tableau x3 enters ratio tie 80',
   src:'CH3 s.29', slide:true, steps:3, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,1), ANS3, COLS6, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Worked example: three variables'},
+  {t:'title', text:'Worked example: three variables (1/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>fig3(0),
       caption:'The feasible region is now a solid with seven corners, $V_1$ to $V_7$. The search starts at the origin $V_7$, where $z=0$.'}
@@ -16321,12 +16462,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-three-b', module:'M3', nav:'Three variables · first pivot', title:'Three variables: the first pivot',
+{ id:'m3-ex-three-b', module:'M3', nav:'Worked example · three variables (2/6)', title:'Worked example: three variables (2/6)',
   objective:'Pivot on the tied row and read the degenerate corner it gives.',
   keywords:'three variables first pivot row operations degenerate basic variable zero ratio 0',
   src:'CH3 s.29–30', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,2), ANS3, COLS6, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Three variables: the first pivot'},
+  {t:'title', text:'Worked example: three variables (2/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>fig3(1),
       caption:'$x_3$ grows along its axis until $s_1$ and $s_2$ reach $0$ together, at $V_2=(0,0,80)$ with $z=40\\times80=3200$.'}
@@ -16342,12 +16483,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-three-c', module:'M3', nav:'Three variables · degenerate pivot', title:'Three variables: a degenerate pivot',
+{ id:'m3-ex-three-c', module:'M3', nav:'Worked example · three variables (3/6)', title:'Worked example: three variables (3/6)',
   objective:'Run a pivot with step length zero: the basis changes and the corner stays.',
   keywords:'three variables degenerate pivot step length zero basis changes z 3200 x2 enters',
   src:'CH3 s.30', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,3), ANS3, COLS6, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Three variables: a degenerate pivot'},
+  {t:'title', text:'Worked example: three variables (3/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>fig3(2),
       caption:'$x_1$ enters at the value $0$. The basis changes, but the search stays at $V_2$ with $z=3200$.'}
@@ -16364,12 +16505,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-three-d', module:'M3', nav:'Three variables · third pivot', title:'Three variables: the third pivot',
+{ id:'m3-ex-three-d', module:'M3', nav:'Worked example · three variables (4/6)', title:'Worked example: three variables (4/6)',
   objective:'Pivot to the corner V1 and see a slack variable enter the basis.',
   keywords:'three variables third pivot s3 leaves z 3800 slack enters s2 ratio 40/3',
   src:'CH3 s.30–31', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,4), ANS3, COLS6, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Three variables: the third pivot'},
+  {t:'title', text:'Worked example: three variables (4/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>fig3(3),
       caption:'$x_2$ enters and the search leaves $V_2$ for $V_1=(60,60,20)$, where $z=3800$.'}
@@ -16386,12 +16527,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-three-e', module:'M3', nav:'Three variables · optimal tableau', title:'Three variables: the optimal tableau',
+{ id:'m3-ex-three-e', module:'M3', nav:'Worked example · three variables (5/6)', title:'Worked example: three variables (5/6)',
   objective:'Run the last pivot and read the optimal plan, the slacks and z* from the tableau.',
   keywords:'three variables optimal tableau 160/3 280/3 11600/3 slack 40/3 V3',
   src:'CH3 s.31', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3, ANS3, COLS6, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Three variables: the optimal tableau'},
+  {t:'title', text:'Worked example: three variables (5/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>fig3(4),
       caption:'The last pivot moves the search to $V_3$. Row $0$ has no negative entry, so $V_3$ is optimal.'}
@@ -16408,12 +16549,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-three-f', module:'M3', nav:'Three variables · the path', title:'Three variables: the path on the polyhedron',
+{ id:'m3-ex-three-f', module:'M3', nav:'Worked example · three variables (6/6)', title:'Worked example: three variables (6/6)',
   objective:'Follow the four pivots on the polyhedron and check the optimum in every constraint.',
   keywords:'three variables polyhedron corners V1 V7 path degenerate check optimum',
   src:'CH3 s.32', slide:true, steps:2, checks:[POLY3], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Three variables: the path on the polyhedron'},
+  {t:'title', text:'Worked example: three variables (6/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>fig3(4),
       caption:'The search visits $V_7$, $V_2$ twice, $V_1$ and $V_3$. It never needs $V_4=(0,120,0)$, $V_5=(80,0,40)$ or $V_6=(100,0,0)$.'}
@@ -16471,23 +16612,43 @@ const SC = [
   ]}
 ]},
 
-{ id:'m3-ex-degen', module:'M3', nav:'Worked example · a degenerate pivot', title:'Worked example: a degenerate pivot',
+{ id:'m3-ex-degen', module:'M3', nav:'Worked example · a degenerate pivot (1/2)', title:'Worked example: a degenerate pivot (1/2)',
   objective:'Run a pivot with ratio zero and see the basis change while the corner stays.',
-  keywords:'worked example degenerate pivot ratio zero basis changes corner stays z 30 45',
-  src:'CH3 s.34', slide:true, steps:3, checks:[RUN('degenerate', [15,10], DEGR, TDEG, {x:[1,3], z:45})], blocks:[
+  keywords:'worked example degenerate pivot ratio zero basis changes corner stays z 30',
+  src:'CH3 s.34', slide:true, steps:2, checks:[RUN('degenerate', [15,10], DEGR, TDEG, {x:[1,3], z:45}, null, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB4},
-  {t:'title', text:'Worked example: a degenerate pivot'},
+  {t:'title', text:'Worked example: a degenerate pivot (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['at $(2,0)$, $z=30$','degenerate pivot: still $(2,0)$','to $(1,3)$, $z^{*}=45$']},
-      svg:v=>figDeg(Math.max(1, Math.round(v ? v.frame : 0) + 1)),
-      caption:'The second pivot changes the basis but not the corner. The third pivot leaves $(2,0)$ and reaches the optimum.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figDeg(2),
+      caption:'The pivot changes the basis but not the corner: the search stays at $(2,0)$ with $z=30$.'}
   ], right:[
     {t:'note', kind:'def', head:'Given', html:'At $(2,0)$, $x_2$ enters. Row $3$ has RHS $0$ and entry $1$.<div class="nsep"></div>What is its ratio?',
       ask:{key:'m3-ex-degen', choices:['$0$','$1$','no limit'], answer:0,
         why:'$0/1=0$, a positive entry, so the ratio counts and wins.'}},
-    {t:'reveal', at:1, items:[ tab(TDEG[1]) ]},
-    {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$s_3$ leaves with ratio $0$: $z$ stays $30$. Then $s_1$ enters with $-15$. Its ratios are $2/1=2$ and $3/3=1$, so $s_2$ leaves and the pivot is $3$. $z$ rises by $15(1)$ to $z^{*}=45$ at $(1,3)$.'}]},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 1 · the degenerate pivot', tex:ops(TDEG[1]),
+        note:'$x_2$ enters with $-10$. Ratios $3/1=3$ for $s_2$ and $0/1=0$ for $s_3$, so $s_3$ leaves on the pivot $1$. The step length is $0$, so $z$ stays $30$.'}]},
+    {t:'reveal', at:2, items:[ tab(TDEG[2], {drop:true}) ]}
+  ]}
+]},
+
+{ id:'m3-ex-degen-b', module:'M3', nav:'Worked example · a degenerate pivot (2/2)', title:'Worked example: a degenerate pivot (2/2)',
+  objective:'Make the pivot that leaves the degenerate corner and reach the optimum.',
+  keywords:'worked example degenerate pivot s1 enters s2 leaves pivot 3 (1,3) z 45',
+  src:'CH3 s.34', slide:true, steps:3, checks:[RUN('degenerate', [15,10], DEGR, TDEG, {x:[1,3], z:45})], blocks:[
+  {t:'eyebrow', text:EB4},
+  {t:'title', text:'Worked example: a degenerate pivot (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figDeg(3),
+      caption:'The next pivot leaves $(2,0)$ and reaches the optimum $(1,3)$, with $z^{*}=45$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Row $0$ now holds $-15$ under $s_1$, its only negative entry.<div class="nsep"></div>Which basic variable leaves?',
+      ask:{key:'m3-ex-degen-b', choices:['$x_1$','$s_2$'], answer:1,
+        why:'The ratios are $2/1=2$ for $x_1$ and $3/3=1$ for $s_2$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 2 · leave the corner', tex:ops(TDEG[2]),
+        note:'$s_1$ enters. Row $x_2$ has $-3$, so it gives no bound. Ratios $2/1=2$ for $x_1$ and $3/3=1$ for $s_2$, so $s_2$ leaves on the pivot $3$. $z$ rises by $15(1)$ to $45$.'}]},
+    {t:'reveal', at:2, items:[ tab(TDEG[3]) ]},
     {t:'reveal', at:3, items:[
       {t:'note', kind:'def', head:'Check', html:'At $(1,3)$: $1\\le2$, $3\\le3$ and $3+3=6\\le6$. $z=15(1)+10(3)=45$.'}]}
   ]}
@@ -17156,33 +17317,72 @@ const SC = [
   ]}
 ]},
 
-{ id:'m4-ex-min', module:'M4', nav:'Worked example · a minimization, Phase I', title:'Worked example: a minimization, Phase I',
-  objective:'Run Phase I on the minimization of Module 2.',
-  keywords:'worked example minimization phase I two artificials max -z',
+{ id:'m4-ex-min', module:'M4', nav:'Worked example · a minimization (1/4)', title:'Worked example: a minimization (1/4)',
+  objective:'Set up the first Phase I tableau of the minimization of Module 2.',
+  keywords:'worked example minimization phase I two artificials max -z proper form row W',
   src:'CH4 s.6–10', slide:true, steps:2, checks:[RUN('Phase I', MMIN, CMIN, TMIN.slice(0,3), {x:[0,4], z:8}, {model:true, x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Worked example: a minimization, Phase I'},
+  {t:'title', text:'Worked example: a minimization (1/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['start: $W=10$','first pivot: $W=2$','second pivot: $W=0$']},
-      svg:v=>figMin(Math.round(v ? v.frame : 0)),
-      caption:'Phase I goes $(0,0)\\to(0,2)\\to(3,1)$. Then $W=0$, and $(3,1)$ is the first feasible corner, with $z=11$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figMin(0),
+      caption:'Phase I starts at the origin. The origin violates both $\\ge$ constraints, so both artificials are positive.'}
   ], right:[
     {t:'note', kind:'def', head:'Given', html:'$\\min z=3x_1+2x_2$ with $x_1+x_2\\ge4$, $x_1+3x_2\\ge6$, $x\\ge0$. Both rows take a surplus and an artificial.<div class="nsep"></div>What is $W$ at the origin?',
       ask:{key:'m4-ex-min', choices:['$4$','$6$','$10$'], answer:2,
         why:'$W=a_1+a_2=4+6=10$.'}},
-    tab(TMIN[0], CMIN, {zl:'-z'}),
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Step · two pivots', tex:'\\begin{aligned}x_2\\text{ in},\\ a_2\\text{ out}&:\\ \\text{ratios }4,\\ 2;\\ (0,2),\\ W=2\\\\x_1\\text{ in},\\ a_1\\text{ out}&:\\ \\text{ratios }3,\\ 6;\\ (3,1),\\ W=0\\end{aligned}'}]},
+      {t:'eq', label:'Step 1 · the two objective rows', tex:'\\begin{aligned}\\max\\ (-z)&=-3x_1-2x_2\\\\-W+a_1+a_2&=0\\\\-W-2x_1-4x_2+s_1+s_2&=-10\\end{aligned}',
+        note:'Phase II maximizes $-z$. Row $-W$ must hold $0$ under the basic $a_1$ and $a_2$, so subtract both constraint rows from it: $R_W\\leftarrow R_W-R_1-R_2$.'}]},
+    {t:'reveal', at:2, items:[ tab(TMIN[0], CMIN, {zl:'-z', drop:true}) ]}
+  ]}
+]},
+
+{ id:'m4-ex-min-p1', module:'M4', nav:'Worked example · a minimization (2/4)', title:'Worked example: a minimization (2/4)',
+  objective:'Make the first Phase I pivot of the minimization.',
+  keywords:'worked example minimization phase I first pivot x2 enters a2 leaves W 2',
+  src:'CH4 s.6–10', slide:true, steps:2, checks:[RUN('Phase I', MMIN, CMIN, TMIN.slice(0,3), {x:[0,4], z:8}, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: a minimization (2/4)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figMin(1),
+      caption:'The first pivot moves from the origin to $(0,2)$. $W$ falls from $10$ to $2$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Row $-W$ holds $-2$ under $x_1$ and $-4$ under $x_2$, so $x_2$ enters.<div class="nsep"></div>Which basic variable leaves?',
+      ask:{key:'m4-ex-min-p1', choices:['$a_1$','$a_2$'], answer:1,
+        why:'The ratios are $4/1=4$ and $6/3=2$. The smaller is in row $a_2$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 2 · first pivot', tex:ops(TMIN[0], CMIN, '-z'),
+        note:'$x_2$ enters: $-4$ is the most negative entry of row $-W$. Ratios $4/1=4$ and $6/3=2$, so $a_2$ leaves on the pivot $3$.'}]},
+    {t:'reveal', at:2, items:[ tab(TMIN[1], CMIN, {zl:'-z', drop:true}) ]}
+  ]}
+]},
+
+{ id:'m4-ex-min-p1b', module:'M4', nav:'Worked example · a minimization (3/4)', title:'Worked example: a minimization (3/4)',
+  objective:'Make the second Phase I pivot and reach the first feasible corner.',
+  keywords:'worked example minimization phase I second pivot x1 enters a1 leaves W 0 feasible corner',
+  src:'CH4 s.6–10', slide:true, steps:2, checks:[RUN('Phase I', MMIN, CMIN, TMIN.slice(0,3), {x:[0,4], z:8}, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: a minimization (3/4)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figMin(2),
+      caption:'Phase I goes $(0,0)\\to(0,2)\\to(3,1)$. Then $W=0$: $(3,1)$ is the first feasible corner, with $z=3(3)+2(1)=11$. Phase II starts here.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'After the first pivot, $x_1$ enters.<div class="nsep"></div>What is $W$ after this pivot?',
+      ask:{key:'m4-ex-min-p1b', choices:['$0$','$1$','$2$'], answer:0,
+        why:'$a_1$ leaves, and $a_2$ is already nonbasic, so $W=a_1+a_2=0$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · second pivot', tex:ops(TMIN[1], CMIN, '-z'),
+        note:'Row $-W$ holds $-\\tfrac{2}{3}$ under $x_1$ and $-\\tfrac{1}{3}$ under $s_2$. The more negative, $x_1$, enters. Ratios $2\\div\\tfrac{2}{3}=3$ and $2\\div\\tfrac{1}{3}=6$, so $a_1$ leaves on the pivot $\\tfrac{2}{3}$.'}]},
     {t:'reveal', at:2, items:[ tab(TMIN[2], CMIN, {zl:'-z'}) ]}
   ]}
 ]},
 
-{ id:'m4-ex-min-b', module:'M4', nav:'Worked example · a minimization, Phase II', title:'Worked example: a minimization, Phase II',
+{ id:'m4-ex-min-b', module:'M4', nav:'Worked example · a minimization (4/4)', title:'Worked example: a minimization (4/4)',
   objective:'Finish the minimization by Phase II and recover the minimum.',
   keywords:'worked example minimization phase II surplus enters recover z star 8',
   src:'CH4 s.11', slide:true, steps:3, checks:[RUN('two-phase run', MMIN, CMIN, TMIN, {x:[0,4], z:8})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Worked example: a minimization, Phase II'},
+  {t:'title', text:'Worked example: a minimization (4/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figMin(3),
       caption:'Phase II moves along $x_1+x_2=4$ from $(3,1)$ to $(0,4)$, the optimum Module 2 found by drawing.'}
@@ -17219,26 +17419,65 @@ const SC = [
   ]}
 ]},
 
-{ id:'m4-ex-infeas', module:'M4', nav:'Worked example · an infeasible program', title:'Worked example: an infeasible program',
-  objective:'Run Phase I on an infeasible program and read the shortfall.',
-  keywords:'worked example infeasible phase I W 1 shortfall x1 + x2 6',
-  src:'CH4 s.13', slide:true, steps:3, checks:[RUN('Phase I', MINF, CINF, TINF, {status:'infeasible', W:1}, {model:true})], blocks:[
+{ id:'m4-ex-infeas', module:'M4', nav:'Worked example · an infeasible program (1/3)', title:'Worked example: an infeasible program (1/3)',
+  objective:'Set up the first Phase I tableau of an infeasible program.',
+  keywords:'worked example infeasible phase I W 6 proper form artificial',
+  src:'CH4 s.13', slide:true, steps:2, checks:[RUN('Phase I', MINF, CINF, TINF, {status:'infeasible', W:1}, {model:true})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Worked example: an infeasible program'},
+  {t:'title', text:'Worked example: an infeasible program (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['start: $W=6$','first pivot: $W=4$','second pivot: $W=1$']},
-      svg:v=>figInf(Math.round(v ? v.frame : 0), 'W'),
+    {t:'fig', frame:true, grow:true, svg:()=>figInf(0, 'W'),
       caption:'Phase I reaches $(2,3)$ and stops there. The plan falls short of $x_1+x_2\\ge6$ by $W=1$.'}
   ], right:[
     {t:'note', kind:'def', head:'Given', html:'$\\max z=15x_1+10x_2$ with $x_1\\le2$, $x_2\\le3$, $x_1+x_2\\ge6$. The $\\ge$ row takes a surplus and an artificial.<div class="nsep"></div>What is $W$ at the origin?',
       ask:{key:'m4-ex-infeas', choices:['$1$','$5$','$6$'], answer:2,
         why:'$W=a_1=6-0-0=6$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Step · two pivots', tex:'\\begin{aligned}x_1\\text{ in},\\ s_1\\text{ out}&:\\ \\text{ratios }2,\\ 6;\\ W=4\\\\x_2\\text{ in},\\ s_2\\text{ out}&:\\ \\text{ratios }3,\\ 4;\\ W=1\\end{aligned}',
-        note:'Row $-W$ ties at $-1$ under $x_1$ and $x_2$. This run takes the smaller index, $x_1$.'}]},
+      {t:'eq', label:'Step 1 · the row $-W$', tex:'\\begin{aligned}-W+a_1&=0\\\\-W-x_1-x_2+s_3&=-6\\end{aligned}',
+        note:'Row $-W$ must hold $0$ under the basic $a_1$. Subtract row $3$, the row of $a_1$: $R_W\\leftarrow R_W-R_3$.'}]},
+    {t:'reveal', at:2, items:[ tab(TINF[0], CINF, {drop:true}) ]}
+  ]}
+]},
+
+{ id:'m4-ex-infeas-p1', module:'M4', nav:'Worked example · an infeasible program (2/3)', title:'Worked example: an infeasible program (2/3)',
+  objective:'Make the first Phase I pivot of the infeasible program.',
+  keywords:'worked example infeasible phase I first pivot tie x1 enters s1 leaves W 4',
+  src:'CH4 s.13', slide:true, steps:2, checks:[RUN('Phase I', MINF, CINF, TINF, {status:'infeasible', W:1})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: an infeasible program (2/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figInf(1, 'W'),
+      caption:'The first pivot moves from the origin to $(2,0)$. $W$ falls from $6$ to $4$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Row $-W$ holds $-1$ under both $x_1$ and $x_2$.<div class="nsep"></div>Which variable enters in this run?',
+      ask:{key:'m4-ex-infeas-p1', choices:['$x_1$','$x_2$'], answer:0,
+        why:'A tie goes to the smaller index, $x_1$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 2 · first pivot', tex:ops(TINF[0], CINF),
+        note:'$x_1$ enters. Ratios $2/1=2$ for $s_1$ and $6/1=6$ for $a_1$, so $s_1$ leaves on the pivot $1$.'}]},
+    {t:'reveal', at:2, items:[ tab(TINF[1], CINF, {drop:true}) ]}
+  ]}
+]},
+
+{ id:'m4-ex-infeas-b', module:'M4', nav:'Worked example · an infeasible program (3/3)', title:'Worked example: an infeasible program (3/3)',
+  objective:'Make the second Phase I pivot and read the shortfall.',
+  keywords:'worked example infeasible phase I second pivot W 1 shortfall x1 + x2 6',
+  src:'CH4 s.13', slide:true, steps:3, checks:[RUN('Phase I', MINF, CINF, TINF, {status:'infeasible', W:1})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: an infeasible program (3/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figInf(2, 'W'),
+      caption:'Phase I reaches $(2,3)$ and stops there. The plan falls short of $x_1+x_2\\ge6$ by $W=1$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'$x_2$ enters: its $-1$ is the only negative entry of row $-W$.<div class="nsep"></div>Which basic variable leaves?',
+      ask:{key:'m4-ex-infeas-b', choices:['$s_2$','$a_1$'], answer:0,
+        why:'The ratios are $3/1=3$ for $s_2$ and $4/1=4$ for $a_1$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · second pivot', tex:ops(TINF[1], CINF),
+        note:'$x_2$ enters and $s_2$ leaves, on the pivot $1$.'}]},
     {t:'reveal', at:2, items:[ tab(TINF[2], CINF) ]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'Row $-W$ has no negative entry, but its RHS is $-1$: $W^{*}=1>0$. The program is infeasible.'}]}
+      {t:'note', kind:'ok', head:'Solution', html:'No entry of row $-W$ is negative, so $W^{*}=1>0$: infeasible.'}]}
   ]}
 ]},
 
@@ -17286,26 +17525,45 @@ const SC = [
   ]}
 ]},
 
-{ id:'m4-bigm-run', module:'M4', nav:'The Big-M run', title:'The Big-M run',
-  objective:'Run the Big-M method on the running model with M kept symbolic.',
-  keywords:'big-M run pivots symbolic M tie constant part z 50 shadow price',
-  src:'CH4 s.14', slide:true, steps:2, checks:[RUN('Big-M run', MRUN, CRUN, TRUNM, {x:[2,2], z:50})], blocks:[
+{ id:'m4-bigm-run', module:'M4', nav:'The Big-M run (1/2)', title:'The Big-M run (1/2)',
+  objective:'Make the first pivot of the Big-M method on the running model with M kept symbolic.',
+  keywords:'big-M run first pivot symbolic M x1 enters s1 leaves 30-2M',
+  src:'CH4 s.14', slide:true, steps:2, checks:[RUN('Big-M run', MRUN, CRUN, TRUNM, {x:[2,2], z:50}, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB4},
-  {t:'title', text:'The Big-M run'},
+  {t:'title', text:'The Big-M run (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['start: $z=-4M$','$x_1$ in: $z=30-2M$','$x_2$ in: $z^{*}=50$']},
-      svg:v=>figBigM(Math.round(v ? v.frame : 0)),
+    {t:'fig', frame:true, grow:true, svg:()=>figBigM(1),
+      caption:'The first pivot moves from the origin to $(2,0)$. The value of $z$ is now $30-2M$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Row $0$ holds $-M-15$ under $x_1$ and $-M-10$ under $x_2$.<div class="nsep"></div>Which variable enters?',
+      ask:{key:'m4-bigm-run', choices:['$x_1$','$x_2$'], answer:0,
+        why:'For every $M$, $-M-15<-M-10$. The constant parts break the tie of the $M$ parts.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 1 · first pivot', tex:ops(TRUNM[0], CRUN),
+        note:'$x_1$ enters. Ratios $2/1=2$ for $s_1$ and $4/1=4$ for $a_1$, so $s_1$ leaves on the pivot $1$.'}]},
+    {t:'reveal', at:2, items:[ tab(TRUNM[1], CRUN, {drop:true}) ]}
+  ]}
+]},
+
+{ id:'m4-bigm-run-b', module:'M4', nav:'The Big-M run (2/2)', title:'The Big-M run (2/2)',
+  objective:'Make the second Big-M pivot and read the optimum.',
+  keywords:'big-M run second pivot x2 enters a1 leaves M drops out z 50 shadow price',
+  src:'CH4 s.14', slide:true, steps:3, checks:[RUN('Big-M run', MRUN, CRUN, TRUNM, {x:[2,2], z:50})], blocks:[
+  {t:'eyebrow', text:EB4},
+  {t:'title', text:'The Big-M run (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figBigM(2),
       caption:'Two pivots, one fewer than two-phase. Once $a_1$ leaves, $M$ drops out of the value of $z$.'}
   ], right:[
-    {t:'eq', label:'Step · the two pivots', tex:'\\begin{aligned}x_1\\text{ in},\\ s_1\\text{ out}&:\\ R_0\\leftarrow R_0+(M+15)R_1\\\\x_2\\text{ in},\\ a_1\\text{ out}&:\\ R_0\\leftarrow R_0+(M+10)R_3\\end{aligned}',
-      note:'First pivot: ratios $2/1=2$ for $s_1$ and $4/1=4$ for $a_1$. Second pivot: ratios $3/1=3$ for $s_2$ and $2/1=2$ for $a_1$.'},
-    tab(TRUNM[2], CRUN),
+    {t:'note', kind:'def', head:'Given', html:'After the first pivot row $0$ has RHS $30-2M$, with $a_1=2$.<div class="nsep"></div>Why does $-2M$ appear?',
+      ask:{key:'m4-bigm-run-b', choices:['$a_1=2$ costs $2M$','$M$ is negative'], answer:0,
+        why:'$z=15(2)+10(0)-M(2)=30-2M$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'No entry is negative: $\\mathbf x^{*}=(2,2)$ and $z^{*}=50$. The column $a_1$ holds $M+10$, positive, so $a_1$ never returns.'}]},
-    {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'After the first pivot row $0$ has RHS $30-2M$, with $a_1=2$.<div class="nsep"></div>Why does $-2M$ appear?',
-        ask:{key:'m4-bigm-run', choices:['$a_1=2$ costs $2M$','$M$ is negative'], answer:0,
-          why:'$z=15(2)+10(0)-M(2)=30-2M$.'}}]}
+      {t:'eq', label:'Step 2 · second pivot', tex:ops(TRUNM[1], CRUN),
+        note:'$x_2$ enters with $-M-10$, the only negative entry. Ratios $3/1=3$ for $s_2$ and $2/1=2$ for $a_1$, so $a_1$ leaves on the pivot $1$.'}]},
+    {t:'reveal', at:2, items:[ tab(TRUNM[2], CRUN) ]},
+    {t:'reveal', at:3, items:[
+      {t:'note', kind:'ok', head:'Solution', html:'No entry is negative: $\\mathbf x^{*}=(2,2)$ and $z^{*}=50$. The column $a_1$ holds $M+10$, positive, so $a_1$ never returns.'}]}
   ]}
 ]},
 
@@ -17929,13 +18187,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-round', module:'M5', nav:'Worked example · rounding', title:'Worked example: rounding the relaxation',
+{ id:'m5-ex-round', module:'M5', nav:'Worked example · rounding (1/2)', title:'Worked example: rounding the relaxation (1/2)',
   objective:'Round the relaxation optimum up and down and test each point.',
   keywords:'worked example rounding round up round down infeasible non-optimal integer point',
   src:'CH5 s.3', slide:true, steps:2, checks:[{label:'relaxation', model:RNDM(), ans:{x:[2,1.8], z:11}, text:{model:false, z:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: rounding the relaxation'},
+  {t:'title', text:'Worked example: rounding the relaxation (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figRound({verts:[{p:[2,1.8], kind:'current', label:'\\text{LP}', dx:12, dy:20},
       {p:[2,2], kind:'hollow', label:'\\text{up}', dx:12, dy:-10}, {p:[2,1], label:'\\text{down: }z=7', dx:12, dy:20}]}),
@@ -17952,14 +18210,14 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-round-b', module:'M5', nav:'Worked example · the integer optimum', title:'Worked example: the integer optimum',
+{ id:'m5-ex-round-b', module:'M5', nav:'Worked example · rounding (2/2)', title:'Worked example: rounding the relaxation (2/2)',
   objective:'Find the integer optimum and compare it with the rounded point.',
   keywords:'worked example integer optimum far from LP optimum rounding fails 10',
   src:'CH5 s.3', slide:true, steps:2,
   checks:[{label:'integer program', model:MODEL('max', RND.c, RND.cons, {int:true}), ans:{x:[0,2], z:10}, text:{model:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the integer optimum'},
+  {t:'title', text:'Worked example: rounding the relaxation (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figRound({c:RND.c, isos:[{z:10, solid:true, label:'z=10', at:[2.6,1.48], dx:6, dy:18}],
       verts:[{p:[2,1.8], kind:'current', label:'\\text{LP}', dx:12, dy:20},
@@ -18193,12 +18451,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-assign', module:'M5', nav:'Worked example · channel assignment', title:'Worked example: channel assignment',
+{ id:'m5-ex-assign', module:'M5', nav:'Worked example · channel assignment (1/3)', title:'Worked example: channel assignment (1/3)',
   objective:'Set up the assignment problem and compute the root bound.',
   keywords:'worked example assignment radios channels interference bound relaxation root 7 permutations 24',
   src:'CH5 s.16–17', slide:true, steps:1, checks:[ASGCHK], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: channel assignment'},
+  {t:'title', text:'Worked example: channel assignment (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['root','its four children']},
       svg:v=>figAsg(Math.round(v ? v.frame : 0) ? 4 : 0),
@@ -18214,12 +18472,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-assign-b', module:'M5', nav:'Worked example · a better incumbent', title:'Worked example: a better incumbent',
+{ id:'m5-ex-assign-b', module:'M5', nav:'Worked example · channel assignment (2/3)', title:'Worked example: channel assignment (2/3)',
   objective:'Expand the best bud nodes and improve the incumbent.',
   keywords:'worked example assignment incumbent best-first expand D B BCDA 12 complete assignment',
   src:'CH5 s.18–19', slide:true, steps:1, checks:[ASGCHK], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: a better incumbent'},
+  {t:'title', text:'Worked example: channel assignment (2/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['children of the root','node $D$ expanded','node $B$ expanded']},
       svg:v=>figAsg([4, 7, 10][Math.round(v ? v.frame : 0)]),
@@ -18234,12 +18492,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-assign-c', module:'M5', nav:'Worked example · the optimal assignment', title:'Worked example: the optimal assignment',
+{ id:'m5-ex-assign-c', module:'M5', nav:'Worked example · channel assignment (3/3)', title:'Worked example: channel assignment (3/3)',
   objective:'Finish the search and prove the incumbent optimal.',
   keywords:'worked example assignment optimal DBAC 11 stop prune open nodes check',
   src:'CH5 s.19–20', slide:true, steps:2, checks:[ASGCHK], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the optimal assignment'},
+  {t:'title', text:'Worked example: channel assignment (3/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figAsg(12),
       caption:'Node $DBA$ gives the assignment $D,B,A,C$ with cost $11$ (star). Every other node is branched or pruned.'},
@@ -18352,12 +18610,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-balas', module:'M5', nav:'Worked example · Balas setup', title:'Worked example: Balas at the root',
+{ id:'m5-ex-balas', module:'M5', nav:'Worked example · Balas enumeration (1/4)', title:'Worked example: Balas enumeration (1/4)',
   objective:'Check the form, test the root and create its two children.',
   keywords:'worked example balas root proposal rows broken children bound 3 5',
   src:'CH5 s.26–27', slide:true, steps:2, checks:[TXT(BALCHK, {z:false, x:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: Balas at the root'},
+  {t:'title', text:'Worked example: Balas enumeration (1/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['root','its two children']},
       svg:v=>figBal(Math.round(v ? v.frame : 0) ? 2 : 0),
@@ -18374,12 +18632,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-balas-b', module:'M5', nav:'Worked example · first incumbent', title:'Worked example: the first Balas incumbent',
+{ id:'m5-ex-balas-b', module:'M5', nav:'Worked example · Balas enumeration (2/4)', title:'Worked example: Balas enumeration (2/4)',
   objective:'Search the branch x1 = 1 and find the first incumbent.',
   keywords:'worked example balas first incumbent 12 impossible row 2 row 1',
   src:'CH5 s.28–29', slide:true, steps:1, checks:[TXT(BALCHK, {model:false, z:false, x:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the first Balas incumbent'},
+  {t:'title', text:'Worked example: Balas enumeration (2/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['node 1 expanded','node 4 expanded']},
       svg:v=>figBal(Math.round(v ? v.frame : 0) ? 6 : 4),
@@ -18394,12 +18652,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-balas-c', module:'M5', nav:'Worked example · a better incumbent', title:'Worked example: a better Balas incumbent',
+{ id:'m5-ex-balas-c', module:'M5', nav:'Worked example · Balas enumeration (3/4)', title:'Worked example: Balas enumeration (3/4)',
   objective:'Search the branch x1 = 0 and improve the incumbent.',
   keywords:'worked example balas improved incumbent 11 bound 14 prune branch x1 = 0',
   src:'CH5 s.30–31', slide:true, steps:1, checks:[TXT(BALCHK, {model:false, z:false, x:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: a better Balas incumbent'},
+  {t:'title', text:'Worked example: Balas enumeration (3/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['node 2 expanded','node 7 expanded']},
       svg:v=>figBal(Math.round(v ? v.frame : 0) ? 10 : 8),
@@ -18414,12 +18672,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-balas-d', module:'M5', nav:'Worked example · Balas optimum', title:'Worked example: the Balas optimum',
+{ id:'m5-ex-balas-d', module:'M5', nav:'Worked example · Balas enumeration (4/4)', title:'Worked example: Balas enumeration (4/4)',
   objective:'Close the last branch, stop and check the optimum.',
   keywords:'worked example balas optimum 11 stop impossible row 3 bounds 15 16 enumeration 64 check',
   src:'CH5 s.32–33', slide:true, steps:2, checks:[TXT(BALCHK, {model:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the Balas optimum'},
+  {t:'title', text:'Worked example: Balas enumeration (4/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['node 8 expanded','node 11 expanded']},
       svg:v=>figBal(Math.round(v ? v.frame : 0) ? 14 : 12),
@@ -18511,14 +18769,14 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-dakin', module:'M5', nav:'Worked example · the root LP', title:'Worked example: the root relaxation',
+{ id:'m5-ex-dakin', module:'M5', nav:'Worked example · Dakin’s method (1/4)', title:'Worked example: Dakin’s method (1/4)',
   objective:'Solve the root relaxation graphically and choose the branching variable.',
   keywords:'worked example dakin root relaxation graphical corner 3.75 2.25 41.25',
   src:'CH5 s.41', slide:true, steps:2, checks:[{label:'root', model:DAKM(), ans:{x:[3.75,2.25], z:41.25,
     corners:[[0,0],[5,0],[3.75,2.25],[0,6]]}, text:{corners:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the root relaxation'},
+  {t:'title', text:'Worked example: Dakin’s method (1/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figDakNode([], ['15/4','9/4'], {raw:a => a.iso(DAK.c, 41.25, {solid:true, label:'z=41.25', at:[0.6,7.29], dx:10})}),
       caption:'The iso-profit line $8x_1+5x_2=41.25$ last touches the region where the two constraint lines cross.'}
@@ -18534,12 +18792,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-dakin-b', module:'M5', nav:'Worked example · the Dakin tree', title:'Worked example: the Dakin tree',
+{ id:'m5-ex-dakin-b', module:'M5', nav:'Worked example · Dakin’s method (2/4)', title:'Worked example: Dakin’s method (2/4)',
   objective:'Grow the Dakin tree breadth-first to the integer optimum.',
   keywords:'worked example dakin tree breadth-first incumbent 39 40 bound infeasible integral',
   src:'CH5 s.42–43', slide:true, steps:1, checks:[DAKCHK('bfs', BFS)], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the Dakin tree'},
+  {t:'title', text:'Worked example: Dakin’s method (2/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:BFS.map(n => `node $${n.k}$`)},
       svg:v=>figDak(BFS, v ? v.frame : 0, {h:440}),
@@ -18554,12 +18812,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-dakin-c', module:'M5', nav:'Worked example · the subproblems', title:'Worked example: the subproblems drawn',
+{ id:'m5-ex-dakin-c', module:'M5', nav:'Worked example · Dakin’s method (3/4)', title:'Worked example: Dakin’s method (3/4)',
   objective:'Draw the region of each node and read its relaxation from the figure.',
   keywords:'worked example dakin node region branching bounds subproblem drawn 39 41 40.556 empty',
   src:'CH5 s.42', slide:true, steps:2, checks:[TXT(DAKCHK('bfs', BFS), {model:false, z:false, x:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the subproblems drawn'},
+  {t:'title', text:'Worked example: Dakin’s method (3/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['node 2: $x_1\\le3$','node 3: $x_1\\ge4$','node 4: $x_2\\le1$','node 7: $x_1\\ge5$']},
       svg:v=>{ const f = Math.round(v ? v.frame : 0);
@@ -18578,12 +18836,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-dakin-d', module:'M5', nav:'Worked example · other node orders', title:'Worked example: depth-first and best-first',
+{ id:'m5-ex-dakin-d', module:'M5', nav:'Worked example · Dakin’s method (4/4)', title:'Worked example: Dakin’s method (4/4)',
   objective:'Run the same example depth-first and best-first and compare the order.',
   keywords:'worked example dakin depth-first best-first order node selection comparison check enumeration',
   src:'CH5 s.10–11, s.43', slide:true, steps:1, checks:[DAKCHK('dfs', DFS), DAKCHK('best', BFS)], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: depth-first and best-first'},
+  {t:'title', text:'Worked example: Dakin’s method (4/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figDak(DFS, 6, {ring:false}),
       caption:'Depth-first keeps the node numbers but solves node $5$ last. It finds $40$ at node $7$ while node $5$ is still open.'},
@@ -18761,12 +19019,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-fixed', module:'M5', nav:'Worked example · two links', title:'Worked example: two links with set-up costs',
+{ id:'m5-ex-fixed', module:'M5', nav:'Worked example · two links (1/2)', title:'Worked example: two links with set-up costs (1/2)',
   objective:'Write a fixed-charge model of two links from a description.',
   keywords:'worked example fixed charge two links set-up cost demand capacity formulation',
   src:'CH5 s.38', slide:true, steps:2, checks:[{label:'fixed charge model', model:FC, ans:{x:[9,0,1,0], z:47}, text:{model:false, z:false, x:false}}], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: two links with set-up costs'},
+  {t:'title', text:'Worked example: two links with set-up costs (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>P.graph({w:560, h:360, r:30, nodes:{s:[90,180], t:[470,180]},
       names:{s:'s', t:'t'}, edges:[{u:'s', v:'t', dir:true, bend:-90, label:'20+3x_1', off:18},
@@ -18784,12 +19042,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-fixed-b', module:'M5', nav:'Worked example · the cheapest plan', title:'Worked example: the cheapest plan',
+{ id:'m5-ex-fixed-b', module:'M5', nav:'Worked example · two links (2/2)', title:'Worked example: two links with set-up costs (2/2)',
   objective:'Solve the fixed-charge model by its binary choices and compare with the relaxation.',
   keywords:'worked example fixed charge solve enumerate y 47 relaxation 45 fractional y 0.9',
   src:'CH5 s.38', slide:true, steps:3, checks:[FCCHK, FCLP], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the cheapest plan'},
+  {t:'title', text:'Worked example: two links with set-up costs (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>P.tree({w:560, h:360, bw:110, bh:56, nodes:[
       {id:0, parent:null, lines:['\\text{choose }\\mathbf y']},
@@ -19517,13 +19775,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m6-ex-sp', module:'M6', nav:'Worked example · a shortest route', title:'Worked example: a shortest route',
+{ id:'m6-ex-sp', module:'M6', nav:'Worked example · a shortest route (1/2)', title:'Worked example: a shortest route (1/2)',
   objective:'Run Dijkstra’s algorithm by hand on a second graph.',
   keywords:'worked example dijkstra edges delay table labels 14',
   src:'CH6 s.24–25', slide:true, steps:2, checks:[SP(R7, 'A', 'G', WANS, {path:false})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
-  {t:'title', text:'Worked example: a shortest route'},
+  {t:'title', text:'Worked example: a shortest route (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:DJW.map((S, k) => k ? `step $${k}$: $${S.cur}$ permanent` : 'start')},
       svg:v=>figDijk(R7, DJW, Math.round(v ? v.frame : 0)),
@@ -19539,7 +19797,7 @@ const SC = [
   ]}
 ]},
 
-{ id:'m6-ex-sp-b', module:'M6', nav:'Worked example · the route and its check', title:'Worked example: the route and its check',
+{ id:'m6-ex-sp-b', module:'M6', nav:'Worked example · a shortest route (2/2)', title:'Worked example: a shortest route (2/2)',
   objective:'Recover the route, check it and see the effect of a slower link.',
   keywords:'worked example backtrack check route 14 delay change',
   src:'CH6 s.24–25', slide:true, steps:3, checks:[SP(R7, 'A', 'G', WANS),
@@ -19547,7 +19805,7 @@ const SC = [
      ans:{len:15, path:['A','C','B','D','E','G']}, text:{path:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
-  {t:'title', text:'Worked example: the route and its check'},
+  {t:'title', text:'Worked example: a shortest route (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figDijk(R7, DJW, DJW.length - 1, {t:'G', noring:true}),
       caption:'The route $A\\to C\\to B\\to D\\to E\\to F\\to G$ in the flow colour. It reaches $B$ through $C$, not by the direct edge $\\{A,B\\}$.'}
@@ -19694,13 +19952,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m6-ex-mst', module:'M6', nav:'Worked example · a spanning tree', title:'Worked example: a spanning tree',
+{ id:'m6-ex-mst', module:'M6', nav:'Worked example · a spanning tree (1/2)', title:'Worked example: a spanning tree (1/2)',
   objective:'Find a minimum spanning tree with Prim’s algorithm.',
   keywords:'worked example prim cheapest edge leaving tree total weight 23',
   src:'CH6 s.37–38', slide:true, steps:2, checks:[MST(T8, {weight:23, edges:[['A','B'],['B','C'],['C','E'],['D','E'],['E','F'],['F','G'],['G','H']], count:1}, {weight:false})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
-  {t:'title', text:'Worked example: a spanning tree'},
+  {t:'title', text:'Worked example: a spanning tree (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:PT.map((S, k) => k ? `step $${k}$: $\\{${S.add[0]},${S.add[1]}\\}$` : 'start at $A$')},
       svg:v=>figTree(T8, PT[Math.round(v ? v.frame : 0)], {prim:true}),
@@ -19716,14 +19974,14 @@ const SC = [
   ]}
 ]},
 
-{ id:'m6-ex-mst-b', module:'M6', nav:'Worked example · the tree and its check', title:'Worked example: the tree and its check',
+{ id:'m6-ex-mst-b', module:'M6', nav:'Worked example · a spanning tree (2/2)', title:'Worked example: a spanning tree (2/2)',
   objective:'Total the tree, check it with Kruskal and see the effect of a cheaper link.',
   keywords:'worked example kruskal check same tree 23 cheaper link 22',
   src:'CH6 s.37–38', slide:true, steps:3, checks:[MST(T8, {weight:23, count:1}),
     {label:'cheaper {D,F}', model:{kind:'mst', nodes:nodesOf(T8), arcs:T8.edges.map(a => a[0]==='D' && a[1]==='F' ? ['D','F',3] : a)}, ans:{weight:22}, text:{}}],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
-  {t:'title', text:'Worked example: the tree and its check'},
+  {t:'title', text:'Worked example: a spanning tree (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figTree(T8, PT[PT.length - 1], {prim:true, nodim:true}),
       caption:'The tree found by Prim: seven thick edges, total weight $23$.'}
@@ -19916,13 +20174,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m6-ex-flow', module:'M6', nav:'Worked example · a maximum flow', title:'Worked example: a maximum flow',
+{ id:'m6-ex-flow', module:'M6', nav:'Worked example · a maximum flow (1/2)', title:'Worked example: a maximum flow (1/2)',
   objective:'Find a maximum flow by hand, path by path.',
   keywords:'worked example maximum flow augmenting path bottleneck diamond 9',
   src:'CH6 s.50–51', slide:true, steps:2, checks:[FLOW(F9, 'A', 'T', FXANS, {cut:false})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
-  {t:'title', text:'Worked example: a maximum flow'},
+  {t:'title', text:'Worked example: a maximum flow (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:FX.steps.map((S, k) => k ? `path $${k}$, $\\delta=${S.delta}$` : 'start, $f=0$')},
       svg:v=>figFlow(F9, FX, Math.round(v ? v.frame : 0)),
@@ -19938,14 +20196,14 @@ const SC = [
   ]}
 ]},
 
-{ id:'m6-ex-flow-b', module:'M6', nav:'Worked example · the flow and its check', title:'Worked example: the flow and its check',
+{ id:'m6-ex-flow-b', module:'M6', nav:'Worked example · a maximum flow (2/2)', title:'Worked example: a maximum flow (2/2)',
   objective:'Check the final flow and see the effect of a larger capacity.',
   keywords:'worked example final flow check conservation 9 capacity change cut',
   src:'CH6 s.50–51, s.55', slide:true, steps:3, checks:[FLOW(F9, 'A', 'T', {value:9}),
     {label:'larger (E,H)', model:{kind:'flow', nodes:nodesOf(F9), arcs:F9.arcs.map(a => a[0]==='E' && a[1]==='H' ? ['E','H',5] : a), s:'A', t:'T'}, ans:{value:9}, text:{}}],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
-  {t:'title', text:'Worked example: the flow and its check'},
+  {t:'title', text:'Worked example: a maximum flow (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figFlow(F9, FX, FX.steps.length - 1, {path:false, aria:'The maximum flow of value 9'}),
       caption:'The final flow. Thick arcs are saturated: $(A,B)$, $(D,G)$, $(E,H)$, $(G,T)$ and $(H,T)$.'}
@@ -20362,12 +20620,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m7-ex-lp', module:'M7', nav:'Worked example · writing the flow LP', title:'Worked example: writing the flow LP',
+{ id:'m7-ex-lp', module:'M7', nav:'Worked example · the flow LP (1/3)', title:'Worked example: the flow LP (1/3)',
   objective:'Write the objective and the bounds of the flow network.',
   keywords:'worked example formulate network flow linear program objective bounds outside arc substitution',
   src:'CH6 s.59–60', slide:true, steps:3, blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
-  {t:'title', text:'Worked example: writing the flow LP'},
+  {t:'title', text:'Worked example: the flow LP (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('luc', {aria:'The labelled flow network'}),
       caption:'The labelled network is the whole model. $f_{\\to A}$ enters at $A$. $f_{C\\to}$ and $f_{D\\to}$ leave at $C$ and $D$.'}
@@ -20385,12 +20643,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m7-ex-lp-b', module:'M7', nav:'Worked example · the balance rows', title:'Worked example: the balance rows',
+{ id:'m7-ex-lp-b', module:'M7', nav:'Worked example · the flow LP (2/3)', title:'Worked example: the flow LP (2/3)',
   objective:'Write one balance row per node, with the range each outside arc allows.',
   keywords:'worked example balance rows conservation range outside arc check incidence',
   src:'CH6 s.60', slide:true, steps:3, blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
-  {t:'title', text:'Worked example: the balance rows'},
+  {t:'title', text:'Worked example: the flow LP (2/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('luc', {xhi:['A','C','D'], aria:'The flow network with its three outside arcs marked'}),
       caption:'Each node gives one row: outflow minus inflow over the inner arcs. An outside arc turns its row into a range.'}
@@ -20407,14 +20665,14 @@ const SC = [
   ]}
 ]},
 
-{ id:'m7-ex-lp-c', module:'M7', nav:'Worked example · the least-cost flow', title:'Worked example: the least-cost flow',
+{ id:'m7-ex-lp-c', module:'M7', nav:'Worked example · the flow LP (3/3)', title:'Worked example: the flow LP (3/3)',
   objective:'Solve the flow network by comparing the cost of each route to D.',
   keywords:'worked example least cost flow route cost per unit 54.8 lower bound sell outside arc',
   src:'CH6 s.59–60', slide:true, steps:3,
   checks:[MCF(F4O(F4.arcs), {z:F4.z}, {}, 'the flow network')],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
-  {t:'title', text:'Worked example: the least-cost flow'},
+  {t:'title', text:'Worked example: the flow LP (3/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('f', {aria:'The least-cost flow of the network'}),
       caption:'The least-cost flow. Thick arcs carry flow, and the dashed arc $(A,D)$ carries none.'}
@@ -20532,16 +20790,16 @@ const SC = [
     {t:'fig', frame:true, grow:true, svg:()=>NET.figF4('f', {f:F4.half.opt, x:F4.half.xopt, aria:'The least-cost flow when arc (B,D) must carry at least 4.5'}),
       caption:'The same network with $\\ell_{BD}=4.5$. Five flows now end in a half.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'The flow network with the lower bound of $(B,D)$ raised from $4$ to $4.5$.<div class="nsep"></div>Find the least-cost flow. Is it integral?',
+    {t:'note', kind:'def', head:'Given', html:'The lower bound $\\ell_{BD}$ is raised from $4$ to $4.5$.<div class="nsep"></div>Find the least-cost flow. Is it integral?',
       ask:{key:'m7-ex-tu', q:'Is the matrix still TU?', choices:['Yes','No'], answer:0,
         why:'Only a bound changed. The matrix is the same incidence matrix.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'The routes keep their order. $f_{AB}=f_{BD}=4.5$, so $f_{CD}=8-4.5=3.5$. Arc $(A,C)$ is filled, $f_{AC}=6$, and $f_{C\\to}=2.5$ is sold.'},
-      {t:'eq', tex:'\\begin{aligned}z^{*}&=4.5(8.7)+3.5(5.5)+2.5(-1)\\\\&=39.15+19.25-2.5=55.9\\end{aligned}'}]},
+      {t:'note', kind:'ok', head:'Solution', html:'The route costs do not change. The route via $C$ costs $5.5$, the direct arc $7.5$, the route via $B$ $8.7$. So $B$ carries only its bound, $f_{AB}=f_{BD}=4.5$. The route via $C$ carries the rest, $f_{CD}=8-4.5=3.5$. A unit sold at $C$ costs $5$ at $A$ and earns $6$, so $f_{AC}=6$ and $f_{C\\to}=6-3.5=2.5$.'},
+      {t:'eq', tex:'z^{*}=4.5(8.7)+3.5(5.5)+2.5(-1)=39.15+19.25-2.5=55.9'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Check', html:'At $D$: $0+4.5+3.5=8$. At $C$: $6-3.5=2.5\\le4$. At $A$: $f_{\\to A}=4.5+6+0=10.5\\le12$.'}]},
+      {t:'note', kind:'def', head:'Check', html:'At $D$: $0+4.5+3.5=8$. At $C$: $6-3.5=2.5\\le4$. At $A$: $4.5+6+0=10.5\\le12$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Stating that a network LP always has an integral optimum. TU gives integral corners only when $\\mathbf b$, $\\boldsymbol\\ell$ and $\\mathbf u$ are integral.'}]}
+      {t:'note', kind:'err', head:'Common error', html:'Expecting an integral optimum from TU alone. The data $\\mathbf b$, $\\boldsymbol\\ell$, $\\mathbf u$ must be integral too.'}]}
   ]}
 ]},
 
@@ -20568,35 +20826,60 @@ const SC = [
   ]}
 ]},
 
-{ id:'m7-ex-transport', module:'M7', nav:'Worked example · a transportation plan', title:'Worked example: a transportation plan',
-  objective:'Formulate and solve a transportation problem with spare supply.',
-  keywords:'worked example transportation plan cost 22 spare supply two optimal plans',
-  src:'CH6 s.64–68', slide:true, steps:2, checks:[TP(TP3, {z:TP3.z})],
+{ id:'m7-ex-transport', module:'M7', nav:'Worked example · a transportation plan (1/3)', title:'Worked example: a transportation plan (1/3)',
+  objective:'Write the linear program of a transportation problem with spare supply.',
+  keywords:'worked example transportation model variables supply rows demand rows spare supply',
+  src:'CH6 s.64–68', slide:true, steps:3, checks:[TP(TP3, {z:TP3.z}, {z:false})],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
-  {t:'title', text:'Worked example: a transportation plan'},
+  {t:'title', text:'Worked example: a transportation plan (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(TP3, {x:TP3.x, aria:'An optimal plan: four links used'}),
-      caption:'An optimal plan. Four links are used, thick and labelled with their amount. Dashed links carry nothing.'}
+    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(TP3, {cost:true, aria:'Three gateways, three cells and the cost of each link'}),
+      caption:'Each link carries its cost per unit. $A$ has no link to $F$, and $C$ has none to $D$.'}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'Costs, supplies and demands in the table. Each cell shows cost $|$ amount, and a dash marks a missing link.<div class="nsep"></div>Find a least-cost plan.',
+    {t:'note', kind:'def', head:'Given', html:'Gateways $A$, $B$, $C$ hold $5$, $3$, $3$ units. Cells $D$, $E$, $F$ need $3$ each.<div class="nsep"></div>Write the LP.',
       ask:{key:'m7-ex-transport', q:'How many variables does the LP have?', choices:['$7$','$9$'], answer:0,
         why:'One $x_{ij}$ per link. Two of the $3\\cdot3=9$ pairs have no link.'}},
-    {t:'body', html:tpTab(TP3, TP3.x)},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution', tex:'z^{*}=3(2)+1(3)+4(1)+3(3)=22',
-        note:'The LP returns $x_{AD}=2$, $x_{AE}=3$, $x_{BD}=1$, $x_{CF}=3$. Gateway $B$ keeps $2$ units. Every amount is whole.'}]},
+      {t:'eq', label:'Step 1 · the cost', tex:'\\min\\ z=3x_{AD}+x_{AE}+4x_{BD}+2x_{BE}+4x_{BF}+3x_{CE}+3x_{CF}',
+        note:'One term per link: cost per unit times the amount on that link.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Writing every supply row as an equality. Supply $11$ cannot equal demand $9$, so that model has no feasible plan.'}]}
+      {t:'eq', label:'Step 2 · supply and demand rows', tex:'\\begin{aligned}x_{AD}+x_{AE}&\\le5 &\\quad x_{AD}+x_{BD}&=3\\\\x_{BD}+x_{BE}+x_{BF}&\\le3 &\\quad x_{AE}+x_{BE}+x_{CE}&=3\\\\x_{CE}+x_{CF}&\\le3 &\\quad x_{BF}+x_{CF}&=3\\end{aligned}',
+        note:'Supply $5+3+3=11$ is more than demand $9$, so a supply row is $\\le$. A demand row is $=$. All $x_{ij}\\ge0$.'}]},
+    {t:'reveal', at:3, items:[
+      {t:'note', kind:'err', head:'Common error', html:'Writing the supply rows as equalities. Supply $11$ cannot equal demand $9$, so no plan is feasible.'}]}
   ]}
 ]},
 
-{ id:'m7-ex-transport-b', module:'M7', nav:'Worked example · the cycle test', title:'Worked example: the cycle test',
+{ id:'m7-ex-transport-plan', module:'M7', nav:'Worked example · a transportation plan (2/3)', title:'Worked example: a transportation plan (2/3)',
+  objective:'Build a plan by filling the cheapest open link first and find its cost.',
+  keywords:'worked example transportation least cost first plan cost 22 spare supply',
+  src:'CH6 s.64–68', slide:true, steps:2, checks:[TP(TP3, {z:TP3.z}, {})],
+  blocks:[
+  {t:'eyebrow', text:'Module 7 · Worked example'},
+  {t:'title', text:'Worked example: a transportation plan (2/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(TP3, {x:TP3.x, aria:'The plan: four links used'}),
+      caption:'The plan. Four links are used, thick and labelled with their amount. Dashed links carry nothing.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'The costs per unit are $1$ on $AE$, $2$ on $BE$, $3$ on $AD$, $CE$, $CF$, and $4$ on $BD$, $BF$.<div class="nsep"></div>Which link is filled first?',
+      ask:{key:'m7-ex-transport-plan', choices:['$AE$','$AD$','$CF$'], answer:0,
+        why:'$AE$ has the lowest cost, $1$ per unit.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · cheapest open link first', tex:'\\begin{aligned}AE\\ (1)&:\\ x_{AE}=\\min(5,3)=3\\\\AD\\ (3)&:\\ x_{AD}=\\min(5-3,3)=2\\\\CF\\ (3)&:\\ x_{CF}=\\min(3,3)=3\\\\BD\\ (4)&:\\ x_{BD}=\\min(3,3-2)=1\\end{aligned}',
+        note:'Take the links in order of cost. Each gets the smaller of what its gateway has left and what its cell still needs. $BE$, $CE$ and $BF$ get $0$: their cell is already full.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Solution · the cost', tex:'z=3(2)+1(3)+4(1)+3(3)=22',
+        note:'Plan $x_{AD}=2$, $x_{AE}=3$, $x_{BD}=1$, $x_{CF}=3$. Gateway $B$ keeps $3-1=2$ units. The next part shows that no plan is cheaper.'}]}
+  ]}
+]},
+
+{ id:'m7-ex-transport-b', module:'M7', nav:'Worked example · a transportation plan (3/3)', title:'Worked example: a transportation plan (3/3)',
   objective:'Check a transportation plan by moving one unit onto each unused link.',
   keywords:'worked example cycle test stepping stone unused link cost change tie second optimal plan',
   src:'CH6 s.68', slide:true, steps:3, blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
-  {t:'title', text:'Worked example: the cycle test'},
+  {t:'title', text:'Worked example: a transportation plan (3/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['use $x_{BE}$','use $x_{BF}$','use $x_{CE}$']},
       svg:v=>{ const k = Math.round(v ? v.frame : 0);
@@ -20639,16 +20922,16 @@ const SC = [
   ]}
 ]},
 
-{ id:'m7-ex-assign', module:'M7', nav:'Worked example · an assignment', title:'Worked example: an assignment',
-  objective:'Solve a four-by-four assignment and check it by listing every allowed assignment.',
-  keywords:'worked example assignment permutation enumeration greedy conflict cost 43 two optima',
-  src:'CH6 s.72–74', slide:true, steps:3, checks:[ASG(A44, {z:A44.z})],
+{ id:'m7-ex-assign', module:'M7', nav:'Worked example · an assignment (1/2)', title:'Worked example: an assignment (1/2)',
+  objective:'Write the rows of a four-by-four assignment and list every allowed assignment with its cost.',
+  keywords:'worked example assignment rows permutation enumeration allowed pairs cost',
+  src:'CH6 s.72–74', slide:true, steps:2, checks:[ASG(A44, {z:A44.z}, {z:false})],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
-  {t:'title', text:'Worked example: an assignment'},
+  {t:'title', text:'Worked example: an assignment (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(A44, {h:380, x:[[0,0,0,1],[0,1,0,0],[0,0,1,0],[1,0,0,0]], xfmt:() => null, aria:'An optimal assignment: A to 4, B to 2, C to 3, D to 1'}),
-      caption:'An optimal assignment: $A\\to4$, $B\\to2$, $C\\to3$, $D\\to1$. Each used arc carries exactly one unit.'},
+    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(A44, {h:380, aria:'Four transmitters, four channels and an arc for each allowed pair'}),
+      caption:'Each arc is an allowed pair. Four pairs are not allowed, so they have no arc and no variable.'},
     {t:'reveal', at:2, items:[
       {t:'body', html:asgTab()}]}
   ], right:[
@@ -20656,12 +20939,34 @@ const SC = [
       ask:{key:'m7-ex-assign', q:'How many variables does the LP have?', choices:['$12$','$16$'], answer:0,
         why:'One $x_{ij}$ per allowed pair: $16-4=12$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution · two optima', tex:'\\begin{aligned}A4,\\ B2,\\ C3,\\ D1&:\\ 13+13+6+11=43\\\\A2,\\ B3,\\ C4,\\ D1&:\\ 9+8+15+11=43\\end{aligned}',
-        note:'The LP returns $x_{A4}=x_{B2}=x_{C3}=x_{D1}=1$, the first row. The second plan costs the same.'}]},
+      {t:'eq', label:'Step 1 · one row per transmitter and per channel', tex:'\\begin{aligned}A&:\\ x_{A2}+x_{A3}+x_{A4}=1 & 1&:\\ x_{B1}+x_{C1}+x_{D1}=1\\\\B&:\\ x_{B1}+x_{B2}+x_{B3}=1 & 2&:\\ x_{A2}+x_{B2}=1\\\\C&:\\ x_{C1}+x_{C3}+x_{C4}=1 & 3&:\\ x_{A3}+x_{B3}+x_{C3}+x_{D3}=1\\\\D&:\\ x_{D1}+x_{D3}+x_{D4}=1 & 4&:\\ x_{A4}+x_{C4}+x_{D4}=1\\end{aligned}',
+        note:'A pair that is not allowed has no variable. The objective adds $c_{ij}x_{ij}$ over the $12$ allowed pairs.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Check · every allowed assignment', html:'Eight of the $4!=24$ assignments use only allowed pairs. The table lists them, and two reach $43$.'}]},
+      {t:'note', kind:'def', head:'Step 2 · list the allowed assignments', html:'Only $A$ and $B$ may use channel $2$, so one of them takes it. Try each channel for the other three in turn. Eight of the $4!=24$ assignments use only allowed pairs. The table gives each with its cost.'}]}
+  ]}
+]},
+
+{ id:'m7-ex-assign-b', module:'M7', nav:'Worked example · an assignment (2/2)', title:'Worked example: an assignment (2/2)',
+  objective:'Read the least-cost assignments from the list and check them against the LP.',
+  keywords:'worked example assignment two optima cost 43 LP relaxation integral greedy conflict',
+  src:'CH6 s.72–74', slide:true, steps:3, checks:[ASG(A44, {z:A44.z})],
+  blocks:[
+  {t:'eyebrow', text:'Module 7 · Worked example'},
+  {t:'title', text:'Worked example: an assignment (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>NET.bip(A44, {h:380, x:[[0,0,0,1],[0,1,0,0],[0,0,1,0],[1,0,0,0]], xfmt:() => null, aria:'An optimal assignment: A to 4, B to 2, C to 3, D to 1'}),
+      caption:'An optimal assignment: $A\\to4$, $B\\to2$, $C\\to3$, $D\\to1$. Each used arc carries exactly one unit.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Each transmitter takes its cheapest channel: $A\\to3$, $B\\to3$, $C\\to3$, $D\\to1$.<div class="nsep"></div>Is that an assignment?',
+      ask:{key:'m7-ex-assign-b', choices:['Yes','No'], answer:1,
+        why:'$A$, $B$ and $C$ all take channel $3$, which breaks the row of channel $3$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Solution · two optima', tex:'\\begin{aligned}A4,\\ B2,\\ C3,\\ D1&:\\ 13+13+6+11=43\\\\A2,\\ B3,\\ C4,\\ D1&:\\ 9+8+15+11=43\\end{aligned}',
+        note:'These are the two cheapest rows of the list. Every other allowed assignment costs $44$ or more.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'def', head:'Check · the LP', html:'An LP solver returns $x_{A4}=x_{B2}=x_{C3}=x_{D1}=1$ and $z^{*}=43$: the first optimum. The matrix is TU, so the LP corner is already $0$ or $1$.'}]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'err', head:'Common error', html:'Giving each transmitter its cheapest channel. $A$, $B$ and $C$ would all take channel $3$, which breaks the row of channel $3$.'}]}
+      {t:'note', kind:'err', head:'Common error', html:'Giving each transmitter its cheapest channel. Two transmitters may then share a channel.'}]}
   ]}
 ]},
 
@@ -20685,27 +20990,74 @@ const SC = [
   ]}
 ]},
 
-{ id:'m7-ex-transship', module:'M7', nav:'Worked example · a transshipment network', title:'Worked example: a transshipment network',
-  objective:'Solve a transshipment network and check the flow at every node.',
+{ id:'m7-ex-transship', module:'M7', nav:'Worked example · a transshipment network (1/3)', title:'Worked example: a transshipment network (1/3)',
+  objective:'Write the balance row of every node of a transshipment network.',
+  keywords:'worked example transshipment balance rows sources routers sinks capacity bounds',
+  src:'CH6 s.77', slide:true, steps:2, checks:[MCF({nodes:nodesOf(TS8), arcs:TS8.arcs, b:TS8.b}, {z:TS8.z}, {z:false}, 'transshipment')],
+  blocks:[
+  {t:'eyebrow', text:'Module 7 · Worked example'},
+  {t:'title', text:'Worked example: a transshipment network (1/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figTS8('uc', {ring:['D','E'], aria:'Three sources, two routers and three sinks. Each arc carries its capacity and cost'}),
+      caption:'Each arc carries its capacity and its cost per unit. The routers $D$ and $E$ are ringed.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Supplies $20$, $25$, $15$ at $A$, $B$, $C$. Demands $10$, $20$, $30$ at $F$, $G$, $H$. Capacities and costs on the arcs.<div class="nsep"></div>Find the flow of least cost.',
+      ask:{key:'m7-ex-transship', q:'Must every supply leave its source?', choices:['Yes','No'], answer:0,
+        why:'Supply $20+25+15=60$ equals demand $10+20+30=60$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 1 · sources and routers', tex:'\\begin{aligned}A&:\\ f_{AB}+f_{AD}+f_{AF}=20\\\\B&:\\ f_{BD}+f_{BE}-f_{AB}=25\\\\C&:\\ f_{CE}+f_{CH}=15\\\\D&:\\ f_{DF}+f_{DG}-f_{AD}-f_{BD}=0\\\\E&:\\ f_{EG}+f_{EH}-f_{BE}-f_{CE}=0\\end{aligned}',
+        note:'Outflow minus inflow $=b_i$: the supply at a source, $0$ at a router, minus the demand at a sink.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Step 2 · sinks and bounds', tex:'\\begin{aligned}F&:\\ -f_{AF}-f_{DF}-f_{GF}=-10\\\\G&:\\ f_{GF}-f_{DG}-f_{EG}=-20\\\\H&:\\ -f_{CH}-f_{EH}=-30\\\\0&\\le f_{ij}\\le u_{ij}\\end{aligned}'}]}
+  ]}
+]},
+
+{ id:'m7-ex-transship-b', module:'M7', nav:'Worked example · a transshipment network (2/3)', title:'Worked example: a transshipment network (2/3)',
+  objective:'Read the least-cost flow, add up its cost and check the flow at every node.',
   keywords:'worked example transshipment optimal flow 325 conservation capacity tie check',
   src:'CH6 s.77', slide:true, steps:3, checks:[MCF({nodes:nodesOf(TS8), arcs:TS8.arcs, b:TS8.b}, {z:TS8.z}, {}, 'transshipment')],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
-  {t:'title', text:'Worked example: a transshipment network'},
+  {t:'title', text:'Worked example: a transshipment network (2/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>NET.figTS8('f', {aria:'An optimal flow of the transshipment network'}),
       caption:'An optimal flow. Seven arcs carry flow, labelled with their amount. Dashed arcs carry none.'},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Check', html:'$D$: in $20+10$, out $10+20$. $E$: in $15$, out $15$. $H$: in $15+15=30$. Route $C\\to E\\to H$ costs $2+3=5$, the same as $(C,H)$, so up to $5$ units may move there at cost $325$.'}]}
   ], right:[
-    {t:'note', kind:'def', head:'Given', html:'Supplies $20$, $25$, $15$ at $A$, $B$, $C$. Demands $10$, $20$, $30$ at $F$, $G$, $H$. Capacities and costs on the arcs.<div class="nsep"></div>Find the flow of least cost.',
-      ask:{key:'m7-ex-transship', q:'Must every supply leave its source?', choices:['Yes','No'], answer:0,
-        why:'Supply $20+25+15=60$ equals demand $10+20+30=60$.'}},
+    {t:'note', kind:'def', head:'Given', html:'Arc $(C,H)$ costs $5$. Route $C\\to E\\to H$ costs $2+3$.<div class="nsep"></div>Which is cheaper per unit?',
+      ask:{key:'m7-ex-transship-b', choices:['$(C,H)$','$C\\to E\\to H$','They cost the same'], answer:2,
+        why:'$2+3=5$. Units may move between them without changing the cost.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$f_{AD}=20$, $f_{BD}=10$, $f_{BE}=15$, $f_{CH}=15$, $f_{DF}=10$, $f_{DG}=20$, $f_{EH}=15$.'},
+      {t:'note', kind:'ok', head:'Solution', html:'The least-cost flow is $f_{AD}=20$, $f_{BD}=10$, $f_{BE}=15$, $f_{CH}=15$, $f_{DF}=10$, $f_{DG}=20$, $f_{EH}=15$.'},
       {t:'eq', tex:'\\begin{aligned}z^{*}&=3(20)+2(10)+3(15)+5(15)+2(10)+3(20)+3(15)\\\\&=60+20+45+75+20+60+45=325\\end{aligned}'}]},
     {t:'reveal', at:3, items:[
       {t:'note', kind:'err', head:'Common error', html:'Leaving the routers out of the model. A router gets the balance row outflow $-$ inflow $=0$.'}]}
+  ]}
+]},
+
+{ id:'m7-ex-transship-c', module:'M7', nav:'Worked example · a transshipment network (3/3)', title:'Worked example: a transshipment network (3/3)',
+  objective:'Show with node prices that no flow costs less than 325.',
+  keywords:'worked example transshipment lower bound node price balance row optimal 325 370',
+  src:'CH6 s.77', slide:true, steps:3, blocks:[
+  {t:'eyebrow', text:'Module 7 · Worked example'},
+  {t:'title', text:'Worked example: a transshipment network (3/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>NET.figTS8('f', {aria:'The optimal flow of the transshipment network'}),
+      caption:'The flow of the last scene. Arcs $AD$, $BD$ and $BE$ are full.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Node prices for $A$ to $H$: $\\pi=(4,3,1,0,-1,-2,-3,-4)$.<div class="nsep"></div>What is $\\sum_v\\pi_v b_v$?',
+      ask:{key:'m7-ex-transship-c', choices:['$370$','$325$','$0$'], answer:0,
+        why:'$4(20)+3(25)+1(15)-2(-10)-3(-20)-4(-30)=370$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 1', tex:'\\sum_v\\pi_v(\\text{out}_v-\\text{in}_v)=\\sum_{(i,j)}(\\pi_i-\\pi_j)f_{ij}=370',
+        note:'Arc $(i,j)$ appears in rows $i$ and $j$.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Step 2', tex:'z=370+\\sum_{(i,j)}(w_{ij}-\\pi_i+\\pi_j)f_{ij}',
+        note:'Subtract Step 1 from $z$. The bracket is $0$ except $-1$ on $AD$, $BD$, $BE$ and $2$ on $GF$.'}]},
+    {t:'reveal', at:3, items:[
+      {t:'eq', label:'Step 3', tex:'\\begin{aligned}z&=370-f_{AD}-f_{BD}-f_{BE}+2f_{GF}\\\\&\\ge370-20-10-15=325\\end{aligned}',
+        note:'Use $f\\le$ capacity and $f_{GF}\\ge0$. The flow shown reaches $325$, so it is optimal.'}]}
   ]}
 ]},
 
@@ -21165,12 +21517,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m8-ex-energy', module:'M8', nav:'Worked example · the energy of one packet', title:'Worked example: the energy of one packet',
+{ id:'m8-ex-energy', module:'M8', nav:'Worked example · the energy of one packet (1/2)', title:'Worked example: the energy of one packet (1/2)',
   objective:'Add up the energy the network spends to carry one packet from ring 3 to the sink.',
   keywords:'worked example energy per packet route three hops electronics amplifier receive cost',
-  src:'CH6 s.92–93', slide:true, steps:3, blocks:[
+  src:'CH6 s.92–93', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Worked example'},
-  {t:'title', text:'Worked example: the energy of one packet'},
+  {t:'title', text:'Worked example: the energy of one packet (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>net({f:{'14-8':1, '8-2':1, '2-1':1}, hi:['14-8', '8-2', '2-1'], peak:[8, 2],
       lab:k => ({'14-8':'50.0148', '8-2':'50.0171', '2-1':'50.0144'})[k],
@@ -21181,10 +21533,33 @@ const SC = [
       ask:{key:'m8-ex-energy', q:'Which term makes up most of it?', choices:['The electronics','The amplifier'], answer:0,
         why:'Each hop pays $50$ nJ to the electronics and less than $0.02$ nJ to the amplifier.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Method · three sends, two receives', tex:'\\begin{aligned}\\text{electronics}&=3\\cdot50+2\\cdot50=250\\\\\\text{amplifier}&=0.01\\,(1.4798+1.7074+1.44)=0.0463\\end{aligned}'}]},
+      {t:'eq', label:'Step 1 · the three sends', tex:'\\begin{aligned}e^{\\text{tx}}_{14,8}&=50+0.01(1.4798)=50.0148\\\\e^{\\text{tx}}_{8,2}&=50+0.01(1.7074)=50.0171\\\\e^{\\text{tx}}_{2,1}&=50+0.01(1.44)=50.0144\\end{aligned}',
+        note:'Each send pays the electronics and the amplifier: $e^{\\text{tx}}_{ij}=e_{\\text{el}}+\\varepsilon\\,d_{ij}^{2}$. Values to four decimals.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'The packet costs $250+0.0463=250.0463$ nJ. A packet that crosses $k$ arcs costs about $100k-50$ nJ: the sink pays nothing to receive.'}]},
-    {t:'reveal', at:3, items:[
+      {t:'eq', label:'Step 2 · add the two receives', tex:'\\begin{aligned}E&=50.0148+50.0171+50.0144+2\\cdot50\\\\&=150.0463+100=250.0463\\end{aligned}',
+        note:'The relays $8$ and $2$ each receive the packet once, at $e^{\\text{rx}}=50$ nJ. The sink pays nothing to receive.'}]}
+  ]}
+]},
+
+{ id:'m8-ex-energy-b', module:'M8', nav:'Worked example · the energy of one packet (2/2)', title:'Worked example: the energy of one packet (2/2)',
+  objective:'Turn the energy of one packet into a rule for a packet from any ring.',
+  keywords:'worked example energy per packet ring k sends receives 100k-50 rule',
+  src:'CH6 s.92–93', slide:true, steps:2, blocks:[
+  {t:'eyebrow', text:'Module 8 · Worked example'},
+  {t:'title', text:'Worked example: the energy of one packet (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>net({f:{'14-8':1, '8-2':1, '2-1':1}, hi:['14-8', '8-2', '2-1'], peak:[8, 2],
+      lab:k => ({'14-8':'50.0148', '8-2':'50.0171', '2-1':'50.0144'})[k],
+      aria:'The packet of node 14 crosses three arcs. The relays 8 and 2 each receive it once'}),
+      caption:'A packet from ring $3$ makes three sends and two receives.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'A packet from ring $k$ crosses $k$ arcs: $k$ sends and $k-1$ receives.<div class="nsep"></div>About how much does a ring-2 packet cost?',
+      ask:{key:'m8-ex-energy-b', choices:['$100$ nJ','$150$ nJ','$200$ nJ'], answer:1,
+        why:'Two sends and one receive: $3\\cdot50=150$ nJ, plus a small amplifier term.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · a packet from ring $k$', tex:'50k+50(k-1)=100k-50',
+        note:'The amplifier adds less than $0.02$ nJ a hop, so it is left out of the rule. Ring $1$ gives $50$, ring $2$ gives $150$, ring $3$ gives $250$ nJ.'}]},
+    {t:'reveal', at:2, items:[
       {t:'note', kind:'err', head:'Common error', html:'Forgetting the receive cost at the relays. The three sends alone give only $150.0463$ nJ.'}]}
   ]}
 ]},
@@ -21211,13 +21586,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m8-ex-total', module:'M8', nav:'Worked example · least total energy', title:'Worked example: least total energy',
-  objective:'Find the least total energy of the network by sending every packet on its cheapest route.',
-  keywords:'worked example minimum total energy shortest route fewest hops electronics amplifier 2700.553',
-  src:'CH6 s.93–95', slide:true, steps:3, checks:[WSN('total', O.total)],
+{ id:'m8-ex-total', module:'M8', nav:'Worked example · least total energy (1/2)', title:'Worked example: least total energy (1/2)',
+  objective:'Find the electronics part of the least total energy by sending every packet on its cheapest route.',
+  keywords:'worked example minimum total energy shortest route fewest hops electronics 2700',
+  src:'CH6 s.93–95', slide:true, steps:2, checks:[WSN('total', O.total, {text:{z:false}})],
   blocks:[
   {t:'eyebrow', text:'Module 8 · Worked example'},
-  {t:'title', text:'Worked example: least total energy'},
+  {t:'title', text:'Worked example: least total energy (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>net({f:G.BAL, aria:'One routing of least total energy: every packet takes a route with the fewest hops'}),
       caption:'One routing of least total energy. A packet from ring $k$ crosses $k$ arcs. Each arc carries its flow in packets.'}
@@ -21226,8 +21601,31 @@ const SC = [
       ask:{key:'m8-ex-total', q:'Does a bandwidth limit change the answer?', choices:['Yes','No'], answer:1,
         why:'No arc needs more than $5$ packets a round, below every $B_{ij}$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Method · cheapest route of each packet', tex:'\\begin{aligned}\\text{electronics}&=6\\,(50+150+250)=2700\\\\\\text{amplifier}&=0.06\\,(1.44+3.1474+4.6272)=0.553\\end{aligned}',
-        note:'With no binding bandwidth, a minimum-cost flow sends each packet on its cheapest route. A route from ring $k$ has $k$ sends and $k-1$ receives.'}]},
+      {t:'eq', label:'Step 1 · each packet on its cheapest route', tex:'\\text{ring }k:\\quad 50k+50(k-1)=100k-50\\ \\text{nJ}',
+        note:'With no binding bandwidth, each packet takes its cheapest route. Each extra hop adds $100$ nJ of electronics, and the amplifier part of a route is below $0.05$ nJ. So the cheapest route has the fewest hops: $k$ sends and $k-1$ receives.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Step 2 · the electronics', tex:'\\begin{aligned}6(50)+6(150)+6(250)&=6(50+150+250)\\\\&=6(450)=2700\\end{aligned}',
+        note:'Each ring holds six nodes, and each node sends one packet.'}]}
+  ]}
+]},
+
+{ id:'m8-ex-total-b', module:'M8', nav:'Worked example · least total energy (2/2)', title:'Worked example: least total energy (2/2)',
+  objective:'Add the amplifier part and read the least total energy.',
+  keywords:'worked example minimum total energy amplifier 0.553 2700.553 sink receive',
+  src:'CH6 s.93–95', slide:true, steps:3, checks:[WSN('total', O.total)],
+  blocks:[
+  {t:'eyebrow', text:'Module 8 · Worked example'},
+  {t:'title', text:'Worked example: least total energy (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>net({f:G.BAL, aria:'One routing of least total energy: every packet takes a route with the fewest hops'}),
+      caption:'The six nodes of a ring sit alike, so their cheapest routes have the same $d^{2}$ sum.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'The cheapest route from ring $1$, $2$, $3$ has $d^{2}$ sum $1.44$, $3.1474$, $4.6272$. Six packets start in each ring.<div class="nsep"></div>Which factor multiplies these sums?',
+      ask:{key:'m8-ex-total-b', choices:['$0.01$','$0.06$'], answer:1,
+        why:'$\\varepsilon=0.01$ for each of the $6$ packets: $6\\cdot0.01=0.06$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · the amplifier', tex:'\\begin{aligned}0.06(1.44+3.1474+4.6272)&=0.06(9.2146)\\\\&=0.553\\end{aligned}',
+        note:'The ring-3 sum is the route of the previous example: $1.4798+1.7074+1.44=4.6272$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'ok', head:'Solution', html:'$z^{*}=2700+0.553=2700.553$ nJ, about $2.701\\ \\mu$J. The amplifier adds only $0.02\\%$.'}]},
     {t:'reveal', at:3, items:[
@@ -21347,13 +21745,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m8-ex-life', module:'M8', nav:'Worked example · lifetime', title:'Worked example: lifetime',
-  objective:'Solve the maximum-lifetime model of the network and check every battery.',
-  keywords:'worked example maximum lifetime T 3999 rounds battery 1 mJ flows check units',
-  src:'CH6 s.99–101', slide:true, steps:3, checks:[WSN('life', O.life, {E0:O.E0life})],
+{ id:'m8-ex-life', module:'M8', nav:'Worked example · lifetime (1/2)', title:'Worked example: lifetime (1/2)',
+  objective:'Find the maximum lifetime of the network from its min-max energy.',
+  keywords:'worked example maximum lifetime T 3999 rounds battery 1 mJ units min-max energy',
+  src:'CH6 s.99–101', slide:true, steps:2, checks:[WSN('life', O.life, {E0:O.E0life})],
   blocks:[
   {t:'eyebrow', text:'Module 8 · Worked example'},
-  {t:'title', text:'Worked example: lifetime'},
+  {t:'title', text:'Worked example: lifetime (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>W.bars19(lifeE(), {peak:RING1, E0:1, E0lab:'1', unit:'\\text{mJ}', ystep:0.2, dec:1,
       aria:'Energy over the lifetime: the ring-1 nodes reach the battery 1 mJ, ring 2 about 0.6 mJ, ring 3 about 0.2 mJ'}),
@@ -21363,7 +21761,32 @@ const SC = [
       ask:{key:'m8-ex-life', q:'Which battery rows are tight in every optimal routing?', choices:['The six ring-1 rows','All $18$ rows'], answer:0,
         why:'The ring-1 nodes carry all the relaying. The others can stay below $E_0$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$T^{*}=E_0/E^{*}=10^{6}/250.0432=3999.309$ rounds. The lifetime flows are the balanced flows times $T^{*}$, so $f_{2,1}=3T^{*}\\approx11998$.'}]},
+      {t:'eq', label:'Step 1 · one unit', tex:'E_0=1\\ \\text{mJ}=10^{6}\\ \\text{nJ}',
+        note:'The energies of a round are in nJ, so the battery is written in nJ too.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Step 2 · the lifetime', tex:'T^{*}=E_0/E^{*}=10^{6}/250.0432=3999.309',
+        note:'Lifetime and min-max gave $T^{*}=E_0/E^{*}$, where $E^{*}=250.0432$ nJ is the min-max energy of one round. $T^{*}$ counts rounds.'}]}
+  ]}
+]},
+
+{ id:'m8-ex-life-b', module:'M8', nav:'Worked example · lifetime (2/2)', title:'Worked example: lifetime (2/2)',
+  objective:'Find the lifetime flows and check every battery and bandwidth.',
+  keywords:'worked example maximum lifetime flows T times balanced routing check battery bandwidth units',
+  src:'CH6 s.99–101', slide:true, steps:3, checks:[WSN('life', O.life, {E0:O.E0life})],
+  blocks:[
+  {t:'eyebrow', text:'Module 8 · Worked example'},
+  {t:'title', text:'Worked example: lifetime (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>W.bars19(lifeE(), {peak:RING1, E0:1, E0lab:'1', unit:'\\text{mJ}', ystep:0.2, dec:1,
+      aria:'Energy over the lifetime: the ring-1 nodes reach the battery 1 mJ, ring 2 about 0.6 mJ, ring 3 about 0.2 mJ'}),
+      caption:'Energy over the lifetime, in mJ. The ring-1 nodes empty their batteries together. Values rounded.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'In the balanced routing node $2$ sends $3$ packets a round to the sink.<div class="nsep"></div>About how many does it send over the lifetime?',
+      ask:{key:'m8-ex-life-b', choices:['$3$','About $12000$'], answer:1,
+        why:'$3$ packets a round for $3999.309$ rounds.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · the lifetime flows', tex:'f_{ij}=T^{*}g_{ij},\\qquad f_{2,1}=3T^{*}=3(3999.309)\\approx11998',
+        note:'$g_{ij}$ is the balanced routing of one round. Each round repeats it.'}]},
     {t:'reveal', at:2, items:[
       {t:'eq', label:'Check · a ring-1 battery and a bandwidth', tex:'\\begin{aligned}E_2&=T^{*}\\cdot250.0432=10^{6}\\ \\text{nJ}\\\\f_{2,1}&=3T^{*}\\le11\\,T^{*}\\le T^{*}B_{2,1}\\end{aligned}'}]},
     {t:'reveal', at:3, items:[
@@ -21789,33 +22212,33 @@ CONTENT.SECTIONS = {
     { n:'1.0', title:'Opening', ids:['m1-open'] },
     { n:'1.1', title:'Optimization and its models', ids:['m1-what','m1-history','m1-heuristic','m1-ex-model','m1-ex-model-b','m1-code-model'] },
     { n:'1.2', title:'The optimization cycle', ids:['m1-process','m1-cycle','m1-analysis','m1-data','m1-numerics','m1-code-cycle'] },
-    { n:'1.3', title:'Verification, validation and sensitivity', ids:['m1-verify','m1-ex-verify','m1-validate','m1-ex-validate','m1-sens','m1-ex-sens','m1-code-check'] },
+    { n:'1.3', title:'Verification, validation and sensitivity', ids:['m1-verify','m1-ex-verify','m1-validate','m1-ex-validate','m1-sens','m1-ex-sens','m1-ex-sens-b','m1-code-check'] },
     { n:'1.4', title:'Model families', ids:['m1-families','m1-lp','m1-network','m1-ip','m1-dp','m1-ex-classify','m1-code-families'] },
     { n:'1.5', title:'Summary', ids:['m1-quick','m1-synth'] }
   ],
   M2: [
     { n:'2.0', title:'Opening', ids:['m2-open'] },
     { n:'2.1', title:'Elements of a linear program', ids:['m2-elements','m2-variables','m2-objective','m2-constraints','m2-linear','m2-ex-mix','m2-ex-mix-b','m2-code-model'] },
-    { n:'2.2', title:'Feasible region and iso-profit lines', ids:['m2-halfplane','m2-region','m2-iso','m2-slide','m2-ex-graph','m2-ex-graph-b','m2-code-graph'] },
-    { n:'2.3', title:'The corner-point principle', ids:['m2-corner','m2-corner-search','m2-multiple','m2-unbounded','m2-infeasible','m2-ex-diet','m2-ex-diet-b','m2-lab-graph','m2-code-corner'] },
+    { n:'2.2', title:'Feasible region and iso-profit lines', ids:['m2-halfplane','m2-region','m2-iso','m2-slide','m2-ex-graph','m2-ex-graph-corner','m2-ex-graph-b','m2-code-graph'] },
+    { n:'2.3', title:'The corner-point principle', ids:['m2-corner','m2-corner-search','m2-multiple','m2-unbounded','m2-infeasible','m2-ex-diet','m2-ex-diet-rows','m2-ex-diet-b','m2-lab-graph','m2-code-corner'] },
     { n:'2.4', title:'Assumptions of linear programming', ids:['m2-assume','m2-additive','m2-divisible','m2-certainty','m2-code-assume'] },
-    { n:'2.5', title:'Standard form', ids:['m2-standard','m2-standard-ex','m2-origin','m2-convert','m2-ex-convert','m2-code-standard'] },
+    { n:'2.5', title:'Standard form', ids:['m2-standard','m2-standard-ex','m2-origin','m2-convert','m2-ex-convert','m2-ex-convert-b','m2-code-standard'] },
     { n:'2.6', title:'Summary', ids:['m2-quick','m2-synth'] }
   ],
   M3: [
     { n:'3.0', title:'Opening', ids:['m3-open'] },
     { n:'3.1', title:'Corners and basic feasible solutions', ids:['m3-corners','m3-properties','m3-search','m3-slack','m3-equations','m3-basic','m3-bfs','m3-ex-bfs','m3-code-bfs'] },
     { n:'3.2', title:'Entering variable and minimum-ratio test', ids:['m3-enter','m3-rate','m3-ratio','m3-mrt','m3-ex-mrt','m3-swap','m3-code-ratio'] },
-    { n:'3.3', title:'The simplex tableau', ids:['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path','m3-ex-three','m3-ex-three-b','m3-ex-three-c','m3-ex-three-d','m3-ex-three-e','m3-ex-three-f','m3-lab-simplex','m3-code-tableau'] },
-    { n:'3.4', title:'Ties, degeneracy and unboundedness', ids:['m3-tie','m3-degenerate','m3-ex-degen','m3-cycling','m3-unbounded','m3-multiple','m3-code-special'] },
+    { n:'3.3', title:'The simplex tableau', ids:['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path','m3-ex-path-b','m3-ex-path-c','m3-ex-three','m3-ex-three-b','m3-ex-three-c','m3-ex-three-d','m3-ex-three-e','m3-ex-three-f','m3-lab-simplex','m3-code-tableau'] },
+    { n:'3.4', title:'Ties, degeneracy and unboundedness', ids:['m3-tie','m3-degenerate','m3-ex-degen','m3-ex-degen-b','m3-cycling','m3-unbounded','m3-multiple','m3-code-special'] },
     { n:'3.5', title:'Summary', ids:['m3-quick','m3-synth'] }
   ],
   M4: [
     { n:'4.0', title:'Opening', ids:['m4-open'] },
     { n:'4.1', title:'Converting a general linear program', ids:['m4-general','m4-min','m4-equality','m4-geq','m4-negrhs','m4-ex-convert','m4-code-convert'] },
     { n:'4.2', title:'Phase I', ids:['m4-artificial','m4-phase1','m4-proper','m4-p1-iter1','m4-p1-iter2','m4-code-phase1'] },
-    { n:'4.3', title:'Phase II and infeasibility', ids:['m4-phase2','m4-p2-iter','m4-ex-min','m4-ex-min-b','m4-infeasible','m4-ex-infeas','m4-code-phase2'] },
-    { n:'4.4', title:'The Big-M method', ids:['m4-bigm','m4-bigm-row','m4-bigm-run','m4-bigm-infeas','m4-lab-phase','m4-code-bigm'] },
+    { n:'4.3', title:'Phase II and infeasibility', ids:['m4-phase2','m4-p2-iter','m4-ex-min','m4-ex-min-p1','m4-ex-min-p1b','m4-ex-min-b','m4-infeasible','m4-ex-infeas','m4-ex-infeas-p1','m4-ex-infeas-b','m4-code-phase2'] },
+    { n:'4.4', title:'The Big-M method', ids:['m4-bigm','m4-bigm-row','m4-bigm-run','m4-bigm-run-b','m4-bigm-infeas','m4-lab-phase','m4-code-bigm'] },
     { n:'4.5', title:'Sensitivity and linear programming in practice', ids:['m4-sens','m4-sens-rhs','m4-sens-obj','m4-algos','m4-practice','m4-code-sens'] },
     { n:'4.6', title:'Summary', ids:['m4-quick','m4-synth'] }
   ],
@@ -21841,15 +22264,15 @@ CONTENT.SECTIONS = {
     { n:'7.0', title:'Opening', ids:['m7-open'] },
     { n:'7.1', title:'Network flow linear programs', ids:['m7-mcf','m7-balance','m7-bounds','m7-incidence','m7-ex-lp','m7-ex-lp-b','m7-ex-lp-c','m7-code-flowlp'] },
     { n:'7.2', title:'Total unimodularity', ids:['m7-tu','m7-tu-net','m7-integral','m7-side','m7-ex-tu','m7-code-tu'] },
-    { n:'7.3', title:'Transportation, assignment and transshipment', ids:['m7-transport','m7-ex-transport','m7-ex-transport-b','m7-assign','m7-ex-assign','m7-transship','m7-ex-transship','m7-lab-transport','m7-code-transport'] },
+    { n:'7.3', title:'Transportation, assignment and transshipment', ids:['m7-transport','m7-ex-transport','m7-ex-transport-plan','m7-ex-transport-b','m7-assign','m7-ex-assign','m7-ex-assign-b','m7-transship','m7-ex-transship','m7-ex-transship-b','m7-ex-transship-c','m7-lab-transport','m7-code-transport'] },
     { n:'7.4', title:'Network problems as linear programs', ids:['m7-sp-lp','m7-ex-sp','m7-mf-lp','m7-ex-mf','m7-cut-lp','m7-mst-milp','m7-code-classic'] },
     { n:'7.5', title:'Summary', ids:['m7-quick','m7-synth'] }
   ],
   M8: [
     { n:'8.0', title:'Opening', ids:['m8-open'] },
-    { n:'8.1', title:'The energy model of a multi-hop network', ids:['m8-wsn','m8-range','m8-energy','m8-node-energy','m8-balance','m8-ex-energy','m8-code-energy'] },
-    { n:'8.2', title:'Minimum total energy and min-max energy', ids:['m8-total','m8-ex-total','m8-hotspot','m8-minmax','m8-ex-minmax','m8-code-minmax'] },
-    { n:'8.3', title:'Lifetime, throughput and hop count', ids:['m8-life','m8-life-lp','m8-ex-life','m8-thr','m8-ex-thr','m8-hop','m8-ex-hop','m8-side','m8-lab-wireless','m8-code-life'] },
+    { n:'8.1', title:'The energy model of a multi-hop network', ids:['m8-wsn','m8-range','m8-energy','m8-node-energy','m8-balance','m8-ex-energy','m8-ex-energy-b','m8-code-energy'] },
+    { n:'8.2', title:'Minimum total energy and min-max energy', ids:['m8-total','m8-ex-total','m8-ex-total-b','m8-hotspot','m8-minmax','m8-ex-minmax','m8-code-minmax'] },
+    { n:'8.3', title:'Lifetime, throughput and hop count', ids:['m8-life','m8-life-lp','m8-ex-life','m8-ex-life-b','m8-thr','m8-ex-thr','m8-hop','m8-ex-hop','m8-side','m8-lab-wireless','m8-code-life'] },
     { n:'8.4', title:'Solvers and modelling languages in practice', ids:['m8-solvers','m8-modelling','m8-status','m8-code-practice'] },
     { n:'8.5', title:'Reproducing a paper’s model', ids:['m8-paper','m8-ex-paper','m8-reproduce','m8-reproduce-b','m8-code-reproduce'] },
     { n:'8.6', title:'Summary', ids:['m8-quick','m8-synth'] }
@@ -21865,7 +22288,7 @@ CONTENT.BOOK = (function(){
      model, the graphical method, corner points, multiple optima, the
      assumptions and standard form. Looked up in the book, chapter by name. */
   const m2 = ['m2-elements','m2-variables','m2-objective','m2-constraints','m2-linear','m2-ex-mix','m2-ex-mix-b',
-    'm2-halfplane','m2-region','m2-iso','m2-slide','m2-ex-graph','m2-ex-graph-b',
+    'm2-halfplane','m2-region','m2-iso','m2-slide','m2-ex-graph','m2-ex-graph-corner','m2-ex-graph-b',
     'm2-corner','m2-corner-search','m2-multiple','m2-unbounded','m2-infeasible',
     'm2-assume','m2-additive','m2-divisible','m2-certainty','m2-standard','m2-standard-ex','m2-origin','m2-convert'];
   /* Chapter 1 of the book develops the optimization cycle, verification,
@@ -21873,7 +22296,7 @@ CONTENT.BOOK = (function(){
      the book, chapter by name. */
   const m1 = ['m1-what','m1-history','m1-heuristic','m1-ex-model','m1-ex-model-b',
     'm1-process','m1-cycle','m1-analysis','m1-data','m1-numerics',
-    'm1-verify','m1-ex-verify','m1-validate','m1-ex-validate','m1-sens','m1-ex-sens',
+    'm1-verify','m1-ex-verify','m1-validate','m1-ex-validate','m1-sens','m1-ex-sens','m1-ex-sens-b',
     'm1-families','m1-lp','m1-network','m1-ip','m1-dp','m1-ex-classify'];
   /* Module 3: chapter 3 of the book develops corner points, slack variables,
      basic solutions, the entering variable and the ratio test; chapter 4
@@ -21881,9 +22304,9 @@ CONTENT.BOOK = (function(){
      chapter by name. */
   const m3a = ['m3-corners','m3-properties','m3-search','m3-slack','m3-equations','m3-basic','m3-bfs','m3-ex-bfs',
     'm3-enter','m3-rate','m3-ratio','m3-mrt','m3-ex-mrt','m3-swap'];
-  const m3b = ['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path',
+  const m3b = ['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path','m3-ex-path-b','m3-ex-path-c',
     'm3-ex-three','m3-ex-three-b','m3-ex-three-c','m3-ex-three-d','m3-ex-three-e','m3-ex-three-f',
-    'm3-tie','m3-degenerate','m3-ex-degen','m3-cycling','m3-unbounded','m3-multiple'];
+    'm3-tie','m3-degenerate','m3-ex-degen','m3-ex-degen-b','m3-cycling','m3-unbounded','m3-multiple'];
   /* Chapter 8 of the book develops the graph terms, the shortest route and
      the minimum spanning tree of Module 6; Chapter 9 the maximum flow and
      the minimum cut. Looked up in the book, chapter by name. */
@@ -21911,7 +22334,7 @@ CONTENT.BOOK = (function(){
      Looked up in the book, chapter by name. */
   const m7 = ['m7-mcf','m7-balance','m7-bounds','m7-incidence','m7-ex-lp','m7-ex-lp-b','m7-ex-lp-c',
     'm7-tu','m7-tu-net','m7-integral','m7-side','m7-ex-tu',
-    'm7-transport','m7-ex-transport','m7-ex-transport-b','m7-assign','m7-ex-assign','m7-transship','m7-ex-transship',
+    'm7-transport','m7-ex-transport','m7-ex-transport-plan','m7-ex-transport-b','m7-assign','m7-ex-assign','m7-ex-assign-b','m7-transship','m7-ex-transship','m7-ex-transship-b','m7-ex-transship-c',
     'm7-sp-lp','m7-ex-sp','m7-mf-lp','m7-ex-mf','m7-cut-lp'];
   const out = {};
   m7.forEach(id => { out[id] = '10'; });
@@ -21928,8 +22351,8 @@ CONTENT.BOOK = (function(){
      Big-M; chapter 6 sensitivity; chapter 7 the algorithms and solver
      techniques of practice. Looked up in the book, chapter by name. */
   ['m4-general','m4-min','m4-equality','m4-geq','m4-negrhs','m4-ex-convert','m4-artificial','m4-phase1','m4-proper',
-   'm4-p1-iter1','m4-p1-iter2','m4-phase2','m4-p2-iter','m4-ex-min','m4-ex-min-b','m4-infeasible','m4-ex-infeas',
-   'm4-bigm','m4-bigm-row','m4-bigm-run','m4-bigm-infeas'].forEach(id => { out[id] = '5'; });
+   'm4-p1-iter1','m4-p1-iter2','m4-phase2','m4-p2-iter','m4-ex-min','m4-ex-min-p1','m4-ex-min-p1b','m4-ex-min-b','m4-infeasible','m4-ex-infeas','m4-ex-infeas-p1','m4-ex-infeas-b',
+   'm4-bigm','m4-bigm-row','m4-bigm-run','m4-bigm-run-b','m4-bigm-infeas'].forEach(id => { out[id] = '5'; });
   ['m4-sens','m4-sens-rhs','m4-sens-obj'].forEach(id => { out[id] = '6'; });
   ['m4-algos','m4-practice'].forEach(id => { out[id] = '7'; });
   return out;

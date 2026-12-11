@@ -345,13 +345,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-round', module:'M5', nav:'Worked example · rounding', title:'Worked example: rounding the relaxation',
+{ id:'m5-ex-round', module:'M5', nav:'Worked example · rounding (1/2)', title:'Worked example: rounding the relaxation (1/2)',
   objective:'Round the relaxation optimum up and down and test each point.',
   keywords:'worked example rounding round up round down infeasible non-optimal integer point',
   src:'CH5 s.3', slide:true, steps:2, checks:[{label:'relaxation', model:RNDM(), ans:{x:[2,1.8], z:11}, text:{model:false, z:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: rounding the relaxation'},
+  {t:'title', text:'Worked example: rounding the relaxation (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figRound({verts:[{p:[2,1.8], kind:'current', label:'\\text{LP}', dx:12, dy:20},
       {p:[2,2], kind:'hollow', label:'\\text{up}', dx:12, dy:-10}, {p:[2,1], label:'\\text{down: }z=7', dx:12, dy:20}]}),
@@ -368,14 +368,14 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-round-b', module:'M5', nav:'Worked example · the integer optimum', title:'Worked example: the integer optimum',
+{ id:'m5-ex-round-b', module:'M5', nav:'Worked example · rounding (2/2)', title:'Worked example: rounding the relaxation (2/2)',
   objective:'Find the integer optimum and compare it with the rounded point.',
   keywords:'worked example integer optimum far from LP optimum rounding fails 10',
   src:'CH5 s.3', slide:true, steps:2,
   checks:[{label:'integer program', model:MODEL('max', RND.c, RND.cons, {int:true}), ans:{x:[0,2], z:10}, text:{model:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the integer optimum'},
+  {t:'title', text:'Worked example: rounding the relaxation (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figRound({c:RND.c, isos:[{z:10, solid:true, label:'z=10', at:[2.6,1.48], dx:6, dy:18}],
       verts:[{p:[2,1.8], kind:'current', label:'\\text{LP}', dx:12, dy:20},
@@ -609,12 +609,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-assign', module:'M5', nav:'Worked example · channel assignment', title:'Worked example: channel assignment',
+{ id:'m5-ex-assign', module:'M5', nav:'Worked example · channel assignment (1/3)', title:'Worked example: channel assignment (1/3)',
   objective:'Set up the assignment problem and compute the root bound.',
   keywords:'worked example assignment radios channels interference bound relaxation root 7 permutations 24',
   src:'CH5 s.16–17', slide:true, steps:1, checks:[ASGCHK], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: channel assignment'},
+  {t:'title', text:'Worked example: channel assignment (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['root','its four children']},
       svg:v=>figAsg(Math.round(v ? v.frame : 0) ? 4 : 0),
@@ -630,12 +630,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-assign-b', module:'M5', nav:'Worked example · a better incumbent', title:'Worked example: a better incumbent',
+{ id:'m5-ex-assign-b', module:'M5', nav:'Worked example · channel assignment (2/3)', title:'Worked example: channel assignment (2/3)',
   objective:'Expand the best bud nodes and improve the incumbent.',
   keywords:'worked example assignment incumbent best-first expand D B BCDA 12 complete assignment',
   src:'CH5 s.18–19', slide:true, steps:1, checks:[ASGCHK], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: a better incumbent'},
+  {t:'title', text:'Worked example: channel assignment (2/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['children of the root','node $D$ expanded','node $B$ expanded']},
       svg:v=>figAsg([4, 7, 10][Math.round(v ? v.frame : 0)]),
@@ -650,12 +650,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-assign-c', module:'M5', nav:'Worked example · the optimal assignment', title:'Worked example: the optimal assignment',
+{ id:'m5-ex-assign-c', module:'M5', nav:'Worked example · channel assignment (3/3)', title:'Worked example: channel assignment (3/3)',
   objective:'Finish the search and prove the incumbent optimal.',
   keywords:'worked example assignment optimal DBAC 11 stop prune open nodes check',
   src:'CH5 s.19–20', slide:true, steps:2, checks:[ASGCHK], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the optimal assignment'},
+  {t:'title', text:'Worked example: channel assignment (3/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figAsg(12),
       caption:'Node $DBA$ gives the assignment $D,B,A,C$ with cost $11$ (star). Every other node is branched or pruned.'},
@@ -768,12 +768,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-balas', module:'M5', nav:'Worked example · Balas setup', title:'Worked example: Balas at the root',
+{ id:'m5-ex-balas', module:'M5', nav:'Worked example · Balas enumeration (1/4)', title:'Worked example: Balas enumeration (1/4)',
   objective:'Check the form, test the root and create its two children.',
   keywords:'worked example balas root proposal rows broken children bound 3 5',
   src:'CH5 s.26–27', slide:true, steps:2, checks:[TXT(BALCHK, {z:false, x:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: Balas at the root'},
+  {t:'title', text:'Worked example: Balas enumeration (1/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['root','its two children']},
       svg:v=>figBal(Math.round(v ? v.frame : 0) ? 2 : 0),
@@ -790,12 +790,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-balas-b', module:'M5', nav:'Worked example · first incumbent', title:'Worked example: the first Balas incumbent',
+{ id:'m5-ex-balas-b', module:'M5', nav:'Worked example · Balas enumeration (2/4)', title:'Worked example: Balas enumeration (2/4)',
   objective:'Search the branch x1 = 1 and find the first incumbent.',
   keywords:'worked example balas first incumbent 12 impossible row 2 row 1',
   src:'CH5 s.28–29', slide:true, steps:1, checks:[TXT(BALCHK, {model:false, z:false, x:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the first Balas incumbent'},
+  {t:'title', text:'Worked example: Balas enumeration (2/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['node 1 expanded','node 4 expanded']},
       svg:v=>figBal(Math.round(v ? v.frame : 0) ? 6 : 4),
@@ -810,12 +810,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-balas-c', module:'M5', nav:'Worked example · a better incumbent', title:'Worked example: a better Balas incumbent',
+{ id:'m5-ex-balas-c', module:'M5', nav:'Worked example · Balas enumeration (3/4)', title:'Worked example: Balas enumeration (3/4)',
   objective:'Search the branch x1 = 0 and improve the incumbent.',
   keywords:'worked example balas improved incumbent 11 bound 14 prune branch x1 = 0',
   src:'CH5 s.30–31', slide:true, steps:1, checks:[TXT(BALCHK, {model:false, z:false, x:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: a better Balas incumbent'},
+  {t:'title', text:'Worked example: Balas enumeration (3/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['node 2 expanded','node 7 expanded']},
       svg:v=>figBal(Math.round(v ? v.frame : 0) ? 10 : 8),
@@ -830,12 +830,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-balas-d', module:'M5', nav:'Worked example · Balas optimum', title:'Worked example: the Balas optimum',
+{ id:'m5-ex-balas-d', module:'M5', nav:'Worked example · Balas enumeration (4/4)', title:'Worked example: Balas enumeration (4/4)',
   objective:'Close the last branch, stop and check the optimum.',
   keywords:'worked example balas optimum 11 stop impossible row 3 bounds 15 16 enumeration 64 check',
   src:'CH5 s.32–33', slide:true, steps:2, checks:[TXT(BALCHK, {model:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the Balas optimum'},
+  {t:'title', text:'Worked example: Balas enumeration (4/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['node 8 expanded','node 11 expanded']},
       svg:v=>figBal(Math.round(v ? v.frame : 0) ? 14 : 12),
@@ -927,14 +927,14 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-dakin', module:'M5', nav:'Worked example · the root LP', title:'Worked example: the root relaxation',
+{ id:'m5-ex-dakin', module:'M5', nav:'Worked example · Dakin’s method (1/4)', title:'Worked example: Dakin’s method (1/4)',
   objective:'Solve the root relaxation graphically and choose the branching variable.',
   keywords:'worked example dakin root relaxation graphical corner 3.75 2.25 41.25',
   src:'CH5 s.41', slide:true, steps:2, checks:[{label:'root', model:DAKM(), ans:{x:[3.75,2.25], z:41.25,
     corners:[[0,0],[5,0],[3.75,2.25],[0,6]]}, text:{corners:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the root relaxation'},
+  {t:'title', text:'Worked example: Dakin’s method (1/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figDakNode([], ['15/4','9/4'], {raw:a => a.iso(DAK.c, 41.25, {solid:true, label:'z=41.25', at:[0.6,7.29], dx:10})}),
       caption:'The iso-profit line $8x_1+5x_2=41.25$ last touches the region where the two constraint lines cross.'}
@@ -950,12 +950,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-dakin-b', module:'M5', nav:'Worked example · the Dakin tree', title:'Worked example: the Dakin tree',
+{ id:'m5-ex-dakin-b', module:'M5', nav:'Worked example · Dakin’s method (2/4)', title:'Worked example: Dakin’s method (2/4)',
   objective:'Grow the Dakin tree breadth-first to the integer optimum.',
   keywords:'worked example dakin tree breadth-first incumbent 39 40 bound infeasible integral',
   src:'CH5 s.42–43', slide:true, steps:1, checks:[DAKCHK('bfs', BFS)], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the Dakin tree'},
+  {t:'title', text:'Worked example: Dakin’s method (2/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:BFS.map(n => `node $${n.k}$`)},
       svg:v=>figDak(BFS, v ? v.frame : 0, {h:440}),
@@ -970,12 +970,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-dakin-c', module:'M5', nav:'Worked example · the subproblems', title:'Worked example: the subproblems drawn',
+{ id:'m5-ex-dakin-c', module:'M5', nav:'Worked example · Dakin’s method (3/4)', title:'Worked example: Dakin’s method (3/4)',
   objective:'Draw the region of each node and read its relaxation from the figure.',
   keywords:'worked example dakin node region branching bounds subproblem drawn 39 41 40.556 empty',
   src:'CH5 s.42', slide:true, steps:2, checks:[TXT(DAKCHK('bfs', BFS), {model:false, z:false, x:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the subproblems drawn'},
+  {t:'title', text:'Worked example: Dakin’s method (3/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:['node 2: $x_1\\le3$','node 3: $x_1\\ge4$','node 4: $x_2\\le1$','node 7: $x_1\\ge5$']},
       svg:v=>{ const f = Math.round(v ? v.frame : 0);
@@ -994,12 +994,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-dakin-d', module:'M5', nav:'Worked example · other node orders', title:'Worked example: depth-first and best-first',
+{ id:'m5-ex-dakin-d', module:'M5', nav:'Worked example · Dakin’s method (4/4)', title:'Worked example: Dakin’s method (4/4)',
   objective:'Run the same example depth-first and best-first and compare the order.',
   keywords:'worked example dakin depth-first best-first order node selection comparison check enumeration',
   src:'CH5 s.10–11, s.43', slide:true, steps:1, checks:[DAKCHK('dfs', DFS), DAKCHK('best', BFS)], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: depth-first and best-first'},
+  {t:'title', text:'Worked example: Dakin’s method (4/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figDak(DFS, 6, {ring:false}),
       caption:'Depth-first keeps the node numbers but solves node $5$ last. It finds $40$ at node $7$ while node $5$ is still open.'},
@@ -1177,12 +1177,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-fixed', module:'M5', nav:'Worked example · two links', title:'Worked example: two links with set-up costs',
+{ id:'m5-ex-fixed', module:'M5', nav:'Worked example · two links (1/2)', title:'Worked example: two links with set-up costs (1/2)',
   objective:'Write a fixed-charge model of two links from a description.',
   keywords:'worked example fixed charge two links set-up cost demand capacity formulation',
   src:'CH5 s.38', slide:true, steps:2, checks:[{label:'fixed charge model', model:FC, ans:{x:[9,0,1,0], z:47}, text:{model:false, z:false, x:false}}], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: two links with set-up costs'},
+  {t:'title', text:'Worked example: two links with set-up costs (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>P.graph({w:560, h:360, r:30, nodes:{s:[90,180], t:[470,180]},
       names:{s:'s', t:'t'}, edges:[{u:'s', v:'t', dir:true, bend:-90, label:'20+3x_1', off:18},
@@ -1200,12 +1200,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m5-ex-fixed-b', module:'M5', nav:'Worked example · the cheapest plan', title:'Worked example: the cheapest plan',
+{ id:'m5-ex-fixed-b', module:'M5', nav:'Worked example · two links (2/2)', title:'Worked example: two links with set-up costs (2/2)',
   objective:'Solve the fixed-charge model by its binary choices and compare with the relaxation.',
   keywords:'worked example fixed charge solve enumerate y 47 relaxation 45 fractional y 0.9',
   src:'CH5 s.38', slide:true, steps:3, checks:[FCCHK, FCLP], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
-  {t:'title', text:'Worked example: the cheapest plan'},
+  {t:'title', text:'Worked example: two links with set-up costs (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>P.tree({w:560, h:360, bw:110, bh:56, nodes:[
       {id:0, parent:null, lines:['\\text{choose }\\mathbf y']},

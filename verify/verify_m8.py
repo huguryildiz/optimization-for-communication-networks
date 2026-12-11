@@ -45,7 +45,7 @@ TEXT = {s['id']: modelcheck.norm(s['text']) for s in DATA['scenes']}
 n1 = modelcheck.run_all(DATA['scenes'], chk)
 labs = [l for l in DATA['labs'] if l['lab'] == 'W8']
 n2 = modelcheck.run_all(labs, chk)
-chk(f"scene models checked: {n1}, laboratory cases: {n2}", n1 == 5 and n2 == 5)
+chk(f"scene models checked: {n1}, laboratory cases: {n2}", n1 == 7 and n2 == 5)
 def says(sid, *tex):
     """Each TeX fragment appears in the scene text (spacing removed)."""
     for s in tex:
@@ -182,7 +182,11 @@ amp = EPS * sum(d(*a) ** 2 for a in route)
 eq("m8-ex-energy: route 14-8-2-1 is three arcs", all(a in A for a in route), True)
 eq("m8-ex-energy: electronics, amplifier, total, sends only (4 decimals)",
    (3 * 50 + 2 * 50, round(amp, 4), round(250 + amp, 4), round(sum(etx(a) for a in route), 4)), (250, 0.0463, 250.0463, 150.0463))
-says("m8-ex-energy", "3\\cdot50+2\\cdot50=250", "0.01(1.4798+1.7074+1.44)=0.0463", "250+0.0463=250.0463", "100k-50", "150.0463")
+says("m8-ex-energy", "50+0.01(1.4798)=50.0148", "50+0.01(1.7074)=50.0171", "50+0.01(1.44)=50.0144", "150.0463+100=250.0463")
+eq("m8-ex-energy: the three sends and their sum (4 decimals)", [round(etx(a), 4) for a in [(14, 8), (8, 2), (2, 1)]] + [round(sum(etx(a) for a in [(14, 8), (8, 2), (2, 1)]), 4)], [50.0148, 50.0171, 50.0144, 150.0463])
+eq("m8-ex-energy: total with two receives (4 decimals)", round(sum(etx(a) for a in [(14, 8), (8, 2), (2, 1)]) + 2 * EEL, 4), 250.0463)
+eq("m8-ex-energy-b: 50k + 50(k-1) for k = 1, 2, 3", [50 * k + 50 * (k - 1) for k in (1, 2, 3)], [50, 150, 250])
+says("m8-ex-energy-b", "50k+50(k-1)=100k-50", "150.0463")
 chk("m8-ex-energy: every hop pays less than 0.02 to the amplifier", max(EPS * d(*a) ** 2 for a in A) < 0.02)
 
 # 8.2 least total energy
@@ -211,7 +215,11 @@ eq("m8-ex-total: amplifier 0.06 * 9.2146", round(0.06 * (1.44 + 3.1474 + 4.6272)
 eq("m8-ex-total: the receive charge at the sink", 18 * 50, 900)
 lo, hi = zip(*[face(mt, frow(a)) for a in A])
 eq("m8-ex-total: no arc carries more than 5 at any least-total optimum, every B1 at least 11", (round(max(hi), 6), min(B1.values())), (5.0, 11))
-says("m8-ex-total", "6(50+150+250)=2700", "0.06(1.44+3.1474+4.6272)=0.553", "z^{*}=2700+0.553=2700.553", "2.701", "18\\cdot50=900", "$11$", "$5$")
+says("m8-ex-total", "6(50+150+250)", "6(450)=2700", "$11$", "$5$")
+says("m8-ex-total-b", "0.06(1.44+3.1474+4.6272)", "0.06(9.2146)", "z^{*}=2700+0.553=2700.553", "2.701", "18\\cdot50=900", "1.4798+1.7074+1.44=4.6272")
+eq("m8-ex-total-b: 1.44 + 3.1474 + 4.6272", round(1.44 + 3.1474 + 4.6272, 4), 9.2146)
+cheap = sorted(round(cheapest(v), 6) for v in NS)
+eq("m8-ex-total-b: the six nodes of each ring have the same cheapest route cost", [len(set(cheap[6 * r:6 * r + 6])) for r in range(3)], [1, 1, 1])
 # the hotspot routing: feasible, least total, and the range of a ring-1 node over the optimal face
 chk("m8-hotspot: the hotspot routing is feasible", feasible(HOT, B=B1))
 near("m8-hotspot: its total is the least total", sum(EH.values()), zt, 1e-7)
@@ -248,7 +256,10 @@ eq("m8-ex-life: lifetime energy of ring 1, 2, 3 under the balanced routing (mJ, 
    tuple(round(EB[v] * zl / 1e6, 1) for v in (2, 8, 14)), (1.0, 0.6, 0.2))
 eq("m8-ex-life: the units slip 1 / 250.0432 (3 decimals)", round(1 / 250.0432, 3), 0.004)
 eq("m8-ex-life: B_21 at least 11", B1[(2, 1)] >= 11, True)
-says("m8-ex-life", "T^{*}=E_0/E^{*}=10^{6}/250.0432=3999.309", "f_{2,1}=3T^{*}\\approx11998", "E_2=T^{*}\\cdot250.0432=10^{6}", "11T^{*}", "T^{*}=0.004")
+says("m8-ex-life", "T^{*}=E_0/E^{*}=10^{6}/250.0432=3999.309", "10^{6}")
+says("m8-ex-life-b", "f_{2,1}=3T^{*}=3(3999.309)\\approx11998", "E_2=T^{*}\\cdot250.0432=10^{6}", "11T^{*}", "T^{*}=0.004")
+eq("m8-ex-life-b: f_21 = 3 T* from the LP lifetime", round(3 * zl), 11998)
+chk("m8-ex-total: an extra hop (100 nJ) outweighs any amplifier part (< 0.05 nJ per route)", max(EPS * sum(d(*a) ** 2 for a in [(14, 8), (8, 2), (2, 1)][3 - r:]) for r in (1, 2, 3)) < 0.05)
 # 8.3 throughput
 mth = model('thr', B2, 150)
 zth = solve(mth)
@@ -332,10 +343,10 @@ import re
 ASK = {m.group(1): (re.findall(r"'((?:[^'\\]|\\.)*)'", m.group(2)), int(m.group(3)))
        for m in re.finditer(r"ask:\{key:'([\w-]+)'(?:, q:'(?:[^'\\]|\\.)*')?, choices:\[(.*?)\], answer:(\d)", SRC, re.S)}
 WANT = {'m8-wsn': f'${len(NS)}$', 'm8-range': 'No' if d(9, 1) > RMAX else 'Yes', 'm8-energy': f'${round(EPS * 1.44, 4)}$ nJ',
-        'm8-node-energy': f'${round(EB[2], 4)}$', 'm8-balance': f'$-{len(NS)}$', 'm8-ex-energy': 'The electronics',
-        'm8-total': f'${len(A) + len(NS)}$', 'm8-ex-total': 'No' if max(hi) < min(B1.values()) else 'Yes',
+        'm8-node-energy': f'${round(EB[2], 4)}$', 'm8-balance': f'$-{len(NS)}$', 'm8-ex-energy': 'The electronics', 'm8-ex-energy-b': f'${50 * 2 + 50 * 1}$ nJ',
+        'm8-total': f'${len(A) + len(NS)}$', 'm8-ex-total': 'No' if max(hi) < min(B1.values()) else 'Yes', 'm8-ex-total-b': f'${round(6 * EPS, 2)}$',
         'm8-hotspot': 'Nodes $2,4,6$', 'm8-minmax': f'Yes, to ${round(EH[2], 3)}$', 'm8-ex-minmax': 'The ring-1 nodes',
-        'm8-life': 'Packets over the lifetime', 'm8-life-lp': f'${math.floor(10 ** 6 / 250.0432)}$', 'm8-ex-life': 'The six ring-1 rows',
+        'm8-life': 'Packets over the lifetime', 'm8-life-lp': f'${math.floor(10 ** 6 / 250.0432)}$', 'm8-ex-life': 'The six ring-1 rows', 'm8-ex-life-b': f'About ${round(3 * 10 ** 6 / 250.0432, -3):.0f}$',
         'm8-thr': f'${int(18 * 0.5)}$', 'm8-ex-thr': 'No' if sum(B2[(v, 1)] for v in range(2, 8)) < 18 else 'Yes',
         'm8-hop': f'${6 * 1 + 6 * 2 + 6 * 3}$', 'm8-ex-hop': 'No', 'm8-side': 'A mixed-integer program', 'm8-solvers': 'Branch and bound',
         'm8-modelling': 'The sets and parameters', 'm8-status': 'Optimal', 'm8-paper': 'Mark $E_0$ as missing', 'm8-ex-paper': 'A variable',

@@ -284,7 +284,7 @@ const CONV = [{a:[1,-2], rel:'<=', b:3, d:{label:'x_1-2x_2\\le 3', at:[5.6,1.3],
               {a:[1,1], rel:'<=', b:5, d:{label:'x_1+x_2\\le 5', at:[2.2,2.8], dx:14}}];
 function figConv(){
   return lp({xr:[0,6], yr:[-2.5,6], cons:CONV, extra:CONV.concat([{a:[-1,0], rel:'<=', b:0}]),
-    axes:{ystep:1}, c:[4,-1], isos:[{z:-5, solid:true, label:'z=-5', at:[0.25,6], anchor:'start', dx:12, dy:22, fixed:true}],
+    axes:{ystep:1}, c:[4,-1], isos:[{z:-5, solid:true, label:'z=-5', at:[0.25,6], anchor:'start', dx:14, dy:4, fixed:true}],
     verts:[{p:[0,5], kind:'opt', label:'(0,5)', dx:14, dy:4}, {p:[13/3,2/3], label:'(13/3,\\,2/3)', dx:10, dy:-12},
            {p:[0,-1.5], label:'(0,-1.5)', dx:12, dy:16}]});
 }
@@ -433,13 +433,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m2-ex-mix', module:'M2', nav:'Worked example · traffic-mix model', title:'Worked example: the traffic-mix model',
+{ id:'m2-ex-mix', module:'M2', nav:'Worked example · traffic-mix model (1/2)', title:'Worked example: the traffic-mix model (1/2)',
   objective:'Formulate the running example as a linear program.',
   keywords:'worked example formulation traffic mix model link video data revenue',
   src:'CH2 s.9–10', slide:true, steps:2, checks:[{label:'model', model:MIXM(), ans:{}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: the traffic-mix model'},
+  {t:'title', text:'Worked example: the traffic-mix model (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figMix(),
       caption:'The three constraint lines and the sign constraints fence the shaded set of allowed plans.'}
@@ -454,13 +454,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m2-ex-mix-b', module:'M2', nav:'Worked example · a common-sense plan', title:'Worked example: a common-sense plan',
+{ id:'m2-ex-mix-b', module:'M2', nav:'Worked example · traffic-mix model (2/2)', title:'Worked example: the traffic-mix model (2/2)',
   objective:'Find a plan by common sense and use it to test the model.',
   keywords:'worked example common sense plan revenue 50 check intuition',
   src:'CH2 s.11', slide:true, steps:2, checks:[{label:'plan', model:MIXM(), ans:{x:[2,2], z:50}, text:{model:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: a common-sense plan'},
+  {t:'title', text:'Worked example: the traffic-mix model (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figMix({verts:[{p:[2,0], label:'\\text{fill video}', dx:12, dy:-12}, {p:[2,2], kind:'current', label:'(2,2)'}]}),
       caption:'Fill the higher-revenue class first, then use the spare capacity for data. The plan ends at $(2,2)$.'}
@@ -564,13 +564,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m2-ex-graph', module:'M2', nav:'Worked example · a minimization', title:'Worked example: a graphical minimization',
-  objective:'Set up a minimization graphically and find its corner points.',
-  keywords:'worked example minimization graphical corner intersection unbounded region cost',
-  src:'CH2 s.12–16', slide:true, steps:2, checks:[{label:'min', model:MODEL('min', MINX.c, MINX.cons), ans:{x:[0,4], z:8, corners:[[0,4],[3,1],[6,0]]}}],
+{ id:'m2-ex-graph', module:'M2', nav:'Worked example · a minimization (1/3)', title:'Worked example: a graphical minimization (1/3)',
+  objective:'Draw the two constraint lines of a minimization and find the side of each that is allowed.',
+  keywords:'worked example minimization graphical intercepts half-plane origin test region',
+  src:'CH2 s.12–16', slide:true, steps:3, checks:[{label:'min', model:MODEL('min', MINX.c, MINX.cons), ans:{x:[0,4], z:8, corners:[[0,4],[3,1],[6,0]]}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: a graphical minimization'},
+  {t:'title', text:'Worked example: a graphical minimization (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figMin(false),
       caption:'Both constraints are of the $\\ge$ type, so the region lies away from the origin and has no upper edge.'}
@@ -579,19 +579,46 @@ const SC = [
       ask:{key:'m2-ex-graph', q:'Predict the cheapest corner.', choices:['$(0,4)$','$(3,1)$','$(6,0)$'], answer:0,
         why:'Its cost is $8$, against $11$ and $18$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Method', html:'<ol class="steps"><li>Draw both lines from their intercepts.</li><li>Find the corners.</li><li>Slide the iso-cost line towards smaller $z$.</li></ol>'}]},
+      {t:'note', kind:'def', head:'Method', html:'<ol class="steps"><li>Draw each line and find its allowed side.</li><li>Find the corners and compare their costs.</li></ol>'}]},
     {t:'reveal', at:2, items:[
-      {t:'eq', label:'Step · the inner corner', tex:'\\begin{aligned}(x_1+3x_2)-(x_1+x_2)&=6-4\\\\2x_2&=2\\;\\Rightarrow\\;x_2=1\\\\x_1&=4-1=3\\end{aligned}'}]}
+      {t:'eq', label:'Step 1 · intercepts', tex:'\\begin{aligned}x_1+x_2=4&:\\ \\ (4,0),\\ (0,4)\\\\x_1+3x_2=6&:\\ \\ (6,0),\\ (0,2)\\end{aligned}',
+        note:'Set $x_2=0$ for the $x_1$-axis and $x_1=0$ for the $x_2$-axis. For example, $x_1=0$ in the second line gives $3x_2=6$, so $x_2=2$.'}]},
+    {t:'reveal', at:3, items:[
+      {t:'eq', label:'Step 2 · test the origin', tex:'(0,0):\\quad 0\\not\\ge4,\\quad 0\\not\\ge6',
+        note:'The origin breaks both rows, so each allowed side is away from the origin.'}]}
   ]}
 ]},
 
-{ id:'m2-ex-graph-b', module:'M2', nav:'Worked example · the cheapest corner', title:'Worked example: the cheapest corner',
-  objective:'Finish the minimization and check the answer.',
-  keywords:'worked example minimization cost 8 corner check unbounded region finite minimum',
-  src:'CH2 s.12–16', slide:true, steps:2, checks:[{label:'min', model:MODEL('min', MINX.c, MINX.cons), ans:{x:[0,4], z:8, corners:[[0,4],[3,1],[6,0]]}, text:{model:false}}],
+{ id:'m2-ex-graph-corner', module:'M2', nav:'Worked example · a minimization (2/3)', title:'Worked example: a graphical minimization (2/3)',
+  objective:'Find the three corners of the minimization region.',
+  keywords:'worked example minimization corners intersection axis corner inner corner',
+  src:'CH2 s.12–16', slide:true, steps:2, checks:[{label:'min', model:MODEL('min', MINX.c, MINX.cons), ans:{x:[0,4], z:8, corners:[[0,4],[3,1],[6,0]]}, text:{model:false, z:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: the cheapest corner'},
+  {t:'title', text:'Worked example: a graphical minimization (2/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figMin(false),
+      caption:'The region has three corners: one on each axis and one where the two lines cross.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'The intercepts $(4,0)$, $(0,4)$ of the first line and $(6,0)$, $(0,2)$ of the second.<div class="nsep"></div>Is $(0,2)$ a corner of the region?',
+      ask:{key:'m2-ex-graph-corner', choices:['Yes','No'], answer:1,
+        why:'At $(0,2)$, $x_1+x_2=2<4$: the first row is broken.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · corners on the axes', tex:'\\begin{aligned}x_1=0&:\\ \\ x_2\\ge4\\ \\text{and}\\ x_2\\ge2\\ \\Rightarrow\\ (0,4)\\\\x_2=0&:\\ \\ x_1\\ge4\\ \\text{and}\\ x_1\\ge6\\ \\Rightarrow\\ (6,0)\\end{aligned}',
+        note:'On an axis both rows must hold, so the larger lower bound is the one that counts. The intercepts $(0,2)$ and $(4,0)$ break one row each.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Step 4 · the inner corner', tex:'\\begin{aligned}(x_1+3x_2)-(x_1+x_2)&=6-4\\\\2x_2&=2\\;\\Rightarrow\\;x_2=1\\\\x_1&=4-1=3\\end{aligned}',
+        note:'Both lines hold with equality at the crossing. Subtract the first equation from the second to remove $x_1$. The crossing is $(3,1)$.'}]}
+  ]}
+]},
+
+{ id:'m2-ex-graph-b', module:'M2', nav:'Worked example · a minimization (3/3)', title:'Worked example: a graphical minimization (3/3)',
+  objective:'Compare the cost at the corners, finish the minimization and check the answer.',
+  keywords:'worked example minimization cost 8 corner check unbounded region finite minimum',
+  src:'CH2 s.12–16', slide:true, steps:3, checks:[{label:'min', model:MODEL('min', MINX.c, MINX.cons), ans:{x:[0,4], z:8, corners:[[0,4],[3,1],[6,0]]}, text:{model:false}}],
+  blocks:[
+  {t:'eyebrow', text:'Module 2 · Worked example'},
+  {t:'title', text:'Worked example: a graphical minimization (3/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figMin(true),
       caption:'The iso-cost line moves down towards the origin and last touches the region at $(0,4)$.'}
@@ -600,8 +627,11 @@ const SC = [
       ask:{key:'m2-ex-graph-b', choices:['$9$','$11$','$13$'], answer:1,
         why:'$3(3)+2(1)=11$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'The costs are $8$, $11$ and $18$. The optimum is $\\mathbf x^{*}=(0,4)$ with $z^{*}=3(0)+2(4)=8$.'}]},
+      {t:'eq', label:'Step 5 · cost at each corner', tex:'\\begin{aligned}z(0,4)&=3(0)+2(4)=8\\\\z(3,1)&=3(3)+2(1)=11\\\\z(6,0)&=3(6)+2(0)=18\\end{aligned}',
+        note:'The region has no upper edge, but the costs $3$ and $2$ are positive and $x\\ge0$, so $z\\ge0$. A finite minimum exists, and it sits at a corner.'}]},
     {t:'reveal', at:2, items:[
+      {t:'note', kind:'ok', head:'Solution', html:'The smallest cost is at $(0,4)$: $\\mathbf x^{*}=(0,4)$ and $z^{*}=8$.'}]},
+    {t:'reveal', at:3, items:[
       {t:'note', kind:'def', head:'Check', html:'At $(0,4)$: $0+4=4\\ge4$ and $0+12=12\\ge6$. The line $3x_1+2x_2=8$ is steeper than the edge $x_1+x_2=4$, so it touches only at $(0,4)$.'}]}
   ]}
 ]},
@@ -720,14 +750,14 @@ const SC = [
   ]}
 ]},
 
-{ id:'m2-ex-diet', module:'M2', nav:'Worked example · a meal plan', title:'Worked example: a meal plan',
-  objective:'Reduce a three-variable model with an equality to two variables.',
-  keywords:'worked example meal plan diet protein carbohydrate vitamin equality eliminate',
+{ id:'m2-ex-diet', module:'M2', nav:'Worked example · a meal plan (1/3)', title:'Worked example: a meal plan (1/3)',
+  objective:'Use the equality of a three-variable model to remove one variable from the protein row.',
+  keywords:'worked example meal plan diet protein carbohydrate vitamin equality eliminate substitute',
   src:'CH2 s.31–33', slide:true, steps:2, checks:[{label:'protein 180', model:MODEL('min', [4,3,2], [{a:[30,10,5], rel:'>=', b:180}, {a:[20,40,10], rel:'=', b:200}, {a:[5,2,8], rel:'<=', b:30}]),
     ans:{status:'infeasible'}, text:{obj:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: a meal plan'},
+  {t:'title', text:'Worked example: a meal plan (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figDiet,
       caption:'After $x_1$ is removed, the two remaining limits on $x_2$ leave a gap at $x_3=0$ that only grows with $x_3$.'}
@@ -736,21 +766,46 @@ const SC = [
       ask:{key:'m2-ex-diet', q:'Predict the outcome.', choices:['A plan near $x_1=5$','No feasible plan'], answer:1,
         why:'The next steps show that the protein and vitamin limits cannot both hold.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Step 1 · use the equality', tex:'x_1=10-2x_2-0.5x_3',
-        note:'Divide the carbohydrate equality by $20$ and solve it for $x_1$.'}]},
+      {t:'eq', label:'Step 1 · use the equality', tex:'\\begin{aligned}20x_1&=200-40x_2-10x_3\\\\x_1&=10-2x_2-0.5x_3\\end{aligned}',
+        note:'Move the $x_2$ and $x_3$ terms of the carbohydrate row to the right, then divide by $20$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'eq', label:'Step 2 · substitute', tex:'\\begin{aligned}\\text{protein:}\\quad 300-50x_2-10x_3&\\ge180\\\\\\text{vitamins:}\\quad 50-8x_2+5.5x_3&\\le30\\end{aligned}'}]}
+      {t:'eq', label:'Step 2 · substitute into protein', tex:'\\begin{aligned}30(10-2x_2-0.5x_3)+10x_2+5x_3&\\ge180\\\\300-60x_2-15x_3+10x_2+5x_3&\\ge180\\\\300-50x_2-10x_3&\\ge180\\end{aligned}',
+        note:'Replace $x_1$, expand the product, then collect the $x_2$ and $x_3$ terms.'}]}
   ]}
 ]},
 
-{ id:'m2-ex-diet-b', module:'M2', nav:'Worked example · no feasible plan', title:'Worked example: no feasible plan',
+{ id:'m2-ex-diet-rows', module:'M2', nav:'Worked example · a meal plan (2/3)', title:'Worked example: a meal plan (2/3)',
+  objective:'Substitute into the vitamin row and bring both rows to a simple form.',
+  keywords:'worked example meal plan vitamin row substitute multiply by minus one reverse inequality',
+  src:'CH2 s.31–33', slide:true, steps:2, checks:[{label:'protein 180', model:MODEL('min', [4,3,2], [{a:[30,10,5], rel:'>=', b:180}, {a:[20,40,10], rel:'=', b:200}, {a:[5,2,8], rel:'<=', b:30}]),
+    ans:{status:'infeasible'}, text:{model:false}}],
+  blocks:[
+  {t:'eyebrow', text:'Module 2 · Worked example'},
+  {t:'title', text:'Worked example: a meal plan (2/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:figDiet,
+      caption:'The protein row and the vitamin row, each written in $x_2$ and $x_3$ only.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'$x_1=10-2x_2-0.5x_3$ and the vitamin row $5x_1+2x_2+8x_3\\le30$.<div class="nsep"></div>A row is multiplied by $-1$. What happens to $\\le$?',
+      ask:{key:'m2-ex-diet-rows', choices:['It stays $\\le$','It becomes $\\ge$'], answer:1,
+        why:'Multiplying both sides by a negative number reverses the inequality.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · substitute into vitamins', tex:'\\begin{aligned}5(10-2x_2-0.5x_3)+2x_2+8x_3&\\le30\\\\50-10x_2-2.5x_3+2x_2+8x_3&\\le30\\\\50-8x_2+5.5x_3&\\le30\\end{aligned}',
+        note:'The same three moves as for protein: replace, expand, collect.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Step 4 · move the constants', tex:'\\begin{aligned}50x_2+10x_3\\le120&\\;\\Rightarrow\\;5x_2+x_3\\le12\\\\-8x_2+5.5x_3\\le-20&\\;\\Rightarrow\\;8x_2-5.5x_3\\ge20\\end{aligned}',
+        note:'Protein: subtract $180$, add $50x_2+10x_3$, divide by $10$. Vitamins: subtract $50$, then multiply by $-1$.'}]}
+  ]}
+]},
+
+{ id:'m2-ex-diet-b', module:'M2', nav:'Worked example · a meal plan (3/3)', title:'Worked example: a meal plan (3/3)',
   objective:'Show that the meal plan is infeasible and check it.',
   keywords:'worked example meal plan infeasible bounds x2 2.4 2.5 check solver',
   src:'CH2 s.31–33', slide:true, steps:2, checks:[{label:'protein 175', model:MODEL('min', [4,3,2], [{a:[30,10,5], rel:'>=', b:175}, {a:[20,40,10], rel:'=', b:200}, {a:[5,2,8], rel:'<=', b:30}]),
     ans:{x:[5,2.5,0]}, text:{model:false, x:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: no feasible plan'},
+  {t:'title', text:'Worked example: a meal plan (3/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figDiet,
       caption:'Protein needs a point left of the first line. Vitamins need a point right of the second. No point is both.'}
@@ -760,9 +815,9 @@ const SC = [
         why:'$5x_2\\le12$ gives $x_2\\le2.4$, and $8x_2\\ge20$ gives $x_2\\ge2.5$.'}},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Solution · two bounds on $x_2$', tex:'\\begin{aligned}x_2&\\le 2.4-0.2\\,x_3\\le 2.4\\\\x_2&\\ge 2.5+0.6875\\,x_3\\ge 2.5\\end{aligned}',
-        note:'Both use $x_3\\ge0$. Since $2.5>2.4$, no plan meets all three requirements: the model is infeasible.'}]},
+        note:'Divide the first row by $5$ and the second by $8$. Both use $x_3\\ge0$. Since $2.5>2.4$, no plan meets all three requirements: the model is infeasible.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Check', html:'A solver reports the status Infeasible. With a protein need of $175$ g instead, the gap closes: $x_2=2.5$, $x_3=0$, $x_1=5$ meets every requirement.'}]}
+      {t:'note', kind:'def', head:'Check', html:'A solver reports the status Infeasible. With a protein need of $175$ g instead, the gap closes. At $x_1=5$, $x_2=2.5$, $x_3=0$: protein $150+25=175\\ge175$, carbohydrate $100+100=200$, vitamins $25+5=30\\le30$.'}]}
   ]}
 ]},
 
@@ -940,14 +995,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m2-ex-convert', module:'M2', nav:'Worked example · converting a model', title:'Worked example: converting a model',
-  objective:'Convert a minimization with a free variable and check both forms agree.',
-  keywords:'worked example convert standard form free variable minimization check same plan',
-  src:'CH2 s.24', slide:true, steps:3, checks:[{label:'original', model:MODEL('min', [4,-1], [{a:[-1,2], rel:'>=', b:-3}, {a:[1,1], rel:'<=', b:5}], {free:[1]}), ans:{x:[0,5], z:-5}},
-    {label:'standard form', model:MODEL('max', [-4,1,-1], [{a:[1,-2,2], rel:'<=', b:3}, {a:[1,1,-1], rel:'<=', b:5}]), ans:{x:[0,5,0], z:5}, text:{model:false, x:false}}],
+{ id:'m2-ex-convert', module:'M2', nav:'Worked example · converting a model (1/2)', title:'Worked example: converting a model (1/2)',
+  objective:'Convert a minimization with a $\\ge$ row and a free variable to standard form, one move at a time.',
+  keywords:'worked example convert standard form free variable minimization negate objective flip inequality',
+  src:'CH2 s.24', slide:true, steps:3, checks:[{label:'original', model:MODEL('min', [4,-1], [{a:[-1,2], rel:'>=', b:-3}, {a:[1,1], rel:'<=', b:5}], {free:[1]}), ans:{x:[0,5], z:-5}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · Worked example'},
-  {t:'title', text:'Worked example: converting a model'},
+  {t:'title', text:'Worked example: converting a model (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figConv,
       caption:'The original model, with $x_2$ free to go below zero. Its optimum is $(0,5)$ with $z^{*}=-5$.'}
@@ -956,9 +1010,37 @@ const SC = [
       ask:{key:'m2-ex-convert', q:'How many variables does the standard form have?', choices:['$2$','$3$','$4$'], answer:1,
         why:'$x_1$, and $x_2$ split into $x_2^{+}$ and $x_2^{-}$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution', tex:'\\begin{aligned}\\max\\ w&=-4x_1+x_2^{+}-x_2^{-}\\\\x_1-2x_2^{+}+2x_2^{-}&\\le3\\\\x_1+x_2^{+}-x_2^{-}&\\le5\\\\x_1,\\,x_2^{+},\\,x_2^{-}&\\ge0\\end{aligned}'}]},
+      {t:'eq', label:'Step 1 · minimize to maximize', tex:'\\min\\ z=4x_1-x_2\\;\\Longleftrightarrow\\;\\max\\ w=-z=-4x_1+x_2',
+        note:'Standard form maximizes. The plan that makes $z$ smallest makes $-z$ largest, so the optimal plan does not change.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Check', html:'Both forms give the same plan: $x_2^{+}=5$, $x_2^{-}=0$, so $x_2=5$. Then $w^{*}=5=-z^{*}$.'}]},
+      {t:'eq', label:'Step 2 · turn $\\ge$ into $\\le$', tex:'-x_1+2x_2\\ge-3\\;\\Longleftrightarrow\\;x_1-2x_2\\le3',
+        note:'Multiply both sides by $-1$. A negative factor reverses the inequality.'}]},
+    {t:'reveal', at:3, items:[
+      {t:'eq', label:'Step 3 · split the free variable', tex:'x_2=x_2^{+}-x_2^{-},\\qquad x_2^{+},\\,x_2^{-}\\ge0',
+        note:'Any real number is a difference of two non-negative numbers. Now every variable has a sign constraint.'}]}
+  ]}
+]},
+
+{ id:'m2-ex-convert-b', module:'M2', nav:'Worked example · converting a model (2/2)', title:'Worked example: converting a model (2/2)',
+  objective:'Assemble the standard form and check that both forms give the same plan.',
+  keywords:'worked example standard form substitute check same plan flip objective back',
+  src:'CH2 s.24', slide:true, steps:3, checks:[{label:'original', model:MODEL('min', [4,-1], [{a:[-1,2], rel:'>=', b:-3}, {a:[1,1], rel:'<=', b:5}], {free:[1]}), ans:{x:[0,5], z:-5}, text:{model:false}},
+    {label:'standard form', model:MODEL('max', [-4,1,-1], [{a:[1,-2,2], rel:'<=', b:3}, {a:[1,1,-1], rel:'<=', b:5}]), ans:{x:[0,5,0], z:5}, text:{model:false, x:false}}],
+  blocks:[
+  {t:'eyebrow', text:'Module 2 · Worked example'},
+  {t:'title', text:'Worked example: converting a model (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:figConv,
+      caption:'The original model, with $x_2$ free to go below zero. Its optimum is $(0,5)$ with $z^{*}=-5$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'$w=-4x_1+x_2$, the rows $x_1-2x_2\\le3$ and $x_1+x_2\\le5$, and $x_2=x_2^{+}-x_2^{-}$.<div class="nsep"></div>Which coefficient does $x_2^{-}$ take in $w$?',
+      ask:{key:'m2-ex-convert-b', choices:['$+1$','$-1$'], answer:1,
+        why:'$x_2$ has coefficient $+1$, and $x_2^{-}$ enters $x_2$ with a minus sign.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Solution · substitute $x_2$', tex:'\\begin{aligned}w&=-4x_1+(x_2^{+}-x_2^{-})=-4x_1+x_2^{+}-x_2^{-}\\\\x_1-2(x_2^{+}-x_2^{-})&=x_1-2x_2^{+}+2x_2^{-}\\le3\\\\x_1+(x_2^{+}-x_2^{-})&=x_1+x_2^{+}-x_2^{-}\\le5\\end{aligned}',
+        note:'Replace $x_2$ and expand. All three variables are $\\ge0$.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'def', head:'Check', html:'The standard form gives $x_1=0$, $x_2^{+}=5$, $x_2^{-}=0$, so $x_2=5-0=5$. Rows: $0-10\\le3$ and $0+5\\le5$. Then $w^{*}=-4(0)+5-0=5$ and $z^{*}=-w^{*}=-5$. It is optimal: row $2$ gives $x_2\\le5-x_1$, so $z=4x_1-x_2\\ge5x_1-5\\ge-5$.'}]},
     {t:'reveal', at:3, items:[
       {t:'note', kind:'err', head:'Common error', html:'Forgetting to flip the objective back. The minimum cost is $z^{*}=-5$, not $5$.'}]}
   ]}

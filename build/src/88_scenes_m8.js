@@ -208,12 +208,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m8-ex-energy', module:'M8', nav:'Worked example · the energy of one packet', title:'Worked example: the energy of one packet',
+{ id:'m8-ex-energy', module:'M8', nav:'Worked example · the energy of one packet (1/2)', title:'Worked example: the energy of one packet (1/2)',
   objective:'Add up the energy the network spends to carry one packet from ring 3 to the sink.',
   keywords:'worked example energy per packet route three hops electronics amplifier receive cost',
-  src:'CH6 s.92–93', slide:true, steps:3, blocks:[
+  src:'CH6 s.92–93', slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 8 · Worked example'},
-  {t:'title', text:'Worked example: the energy of one packet'},
+  {t:'title', text:'Worked example: the energy of one packet (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>net({f:{'14-8':1, '8-2':1, '2-1':1}, hi:['14-8', '8-2', '2-1'], peak:[8, 2],
       lab:k => ({'14-8':'50.0148', '8-2':'50.0171', '2-1':'50.0144'})[k],
@@ -224,10 +224,33 @@ const SC = [
       ask:{key:'m8-ex-energy', q:'Which term makes up most of it?', choices:['The electronics','The amplifier'], answer:0,
         why:'Each hop pays $50$ nJ to the electronics and less than $0.02$ nJ to the amplifier.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Method · three sends, two receives', tex:'\\begin{aligned}\\text{electronics}&=3\\cdot50+2\\cdot50=250\\\\\\text{amplifier}&=0.01\\,(1.4798+1.7074+1.44)=0.0463\\end{aligned}'}]},
+      {t:'eq', label:'Step 1 · the three sends', tex:'\\begin{aligned}e^{\\text{tx}}_{14,8}&=50+0.01(1.4798)=50.0148\\\\e^{\\text{tx}}_{8,2}&=50+0.01(1.7074)=50.0171\\\\e^{\\text{tx}}_{2,1}&=50+0.01(1.44)=50.0144\\end{aligned}',
+        note:'Each send pays the electronics and the amplifier: $e^{\\text{tx}}_{ij}=e_{\\text{el}}+\\varepsilon\\,d_{ij}^{2}$. Values to four decimals.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'The packet costs $250+0.0463=250.0463$ nJ. A packet that crosses $k$ arcs costs about $100k-50$ nJ: the sink pays nothing to receive.'}]},
-    {t:'reveal', at:3, items:[
+      {t:'eq', label:'Step 2 · add the two receives', tex:'\\begin{aligned}E&=50.0148+50.0171+50.0144+2\\cdot50\\\\&=150.0463+100=250.0463\\end{aligned}',
+        note:'The relays $8$ and $2$ each receive the packet once, at $e^{\\text{rx}}=50$ nJ. The sink pays nothing to receive.'}]}
+  ]}
+]},
+
+{ id:'m8-ex-energy-b', module:'M8', nav:'Worked example · the energy of one packet (2/2)', title:'Worked example: the energy of one packet (2/2)',
+  objective:'Turn the energy of one packet into a rule for a packet from any ring.',
+  keywords:'worked example energy per packet ring k sends receives 100k-50 rule',
+  src:'CH6 s.92–93', slide:true, steps:2, blocks:[
+  {t:'eyebrow', text:'Module 8 · Worked example'},
+  {t:'title', text:'Worked example: the energy of one packet (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>net({f:{'14-8':1, '8-2':1, '2-1':1}, hi:['14-8', '8-2', '2-1'], peak:[8, 2],
+      lab:k => ({'14-8':'50.0148', '8-2':'50.0171', '2-1':'50.0144'})[k],
+      aria:'The packet of node 14 crosses three arcs. The relays 8 and 2 each receive it once'}),
+      caption:'A packet from ring $3$ makes three sends and two receives.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'A packet from ring $k$ crosses $k$ arcs: $k$ sends and $k-1$ receives.<div class="nsep"></div>About how much does a ring-2 packet cost?',
+      ask:{key:'m8-ex-energy-b', choices:['$100$ nJ','$150$ nJ','$200$ nJ'], answer:1,
+        why:'Two sends and one receive: $3\\cdot50=150$ nJ, plus a small amplifier term.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · a packet from ring $k$', tex:'50k+50(k-1)=100k-50',
+        note:'The amplifier adds less than $0.02$ nJ a hop, so it is left out of the rule. Ring $1$ gives $50$, ring $2$ gives $150$, ring $3$ gives $250$ nJ.'}]},
+    {t:'reveal', at:2, items:[
       {t:'note', kind:'err', head:'Common error', html:'Forgetting the receive cost at the relays. The three sends alone give only $150.0463$ nJ.'}]}
   ]}
 ]},
@@ -254,13 +277,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m8-ex-total', module:'M8', nav:'Worked example · least total energy', title:'Worked example: least total energy',
-  objective:'Find the least total energy of the network by sending every packet on its cheapest route.',
-  keywords:'worked example minimum total energy shortest route fewest hops electronics amplifier 2700.553',
-  src:'CH6 s.93–95', slide:true, steps:3, checks:[WSN('total', O.total)],
+{ id:'m8-ex-total', module:'M8', nav:'Worked example · least total energy (1/2)', title:'Worked example: least total energy (1/2)',
+  objective:'Find the electronics part of the least total energy by sending every packet on its cheapest route.',
+  keywords:'worked example minimum total energy shortest route fewest hops electronics 2700',
+  src:'CH6 s.93–95', slide:true, steps:2, checks:[WSN('total', O.total, {text:{z:false}})],
   blocks:[
   {t:'eyebrow', text:'Module 8 · Worked example'},
-  {t:'title', text:'Worked example: least total energy'},
+  {t:'title', text:'Worked example: least total energy (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>net({f:G.BAL, aria:'One routing of least total energy: every packet takes a route with the fewest hops'}),
       caption:'One routing of least total energy. A packet from ring $k$ crosses $k$ arcs. Each arc carries its flow in packets.'}
@@ -269,8 +292,31 @@ const SC = [
       ask:{key:'m8-ex-total', q:'Does a bandwidth limit change the answer?', choices:['Yes','No'], answer:1,
         why:'No arc needs more than $5$ packets a round, below every $B_{ij}$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Method · cheapest route of each packet', tex:'\\begin{aligned}\\text{electronics}&=6\\,(50+150+250)=2700\\\\\\text{amplifier}&=0.06\\,(1.44+3.1474+4.6272)=0.553\\end{aligned}',
-        note:'With no binding bandwidth, a minimum-cost flow sends each packet on its cheapest route. A route from ring $k$ has $k$ sends and $k-1$ receives.'}]},
+      {t:'eq', label:'Step 1 · each packet on its cheapest route', tex:'\\text{ring }k:\\quad 50k+50(k-1)=100k-50\\ \\text{nJ}',
+        note:'With no binding bandwidth, each packet takes its cheapest route. Each extra hop adds $100$ nJ of electronics, and the amplifier part of a route is below $0.05$ nJ. So the cheapest route has the fewest hops: $k$ sends and $k-1$ receives.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Step 2 · the electronics', tex:'\\begin{aligned}6(50)+6(150)+6(250)&=6(50+150+250)\\\\&=6(450)=2700\\end{aligned}',
+        note:'Each ring holds six nodes, and each node sends one packet.'}]}
+  ]}
+]},
+
+{ id:'m8-ex-total-b', module:'M8', nav:'Worked example · least total energy (2/2)', title:'Worked example: least total energy (2/2)',
+  objective:'Add the amplifier part and read the least total energy.',
+  keywords:'worked example minimum total energy amplifier 0.553 2700.553 sink receive',
+  src:'CH6 s.93–95', slide:true, steps:3, checks:[WSN('total', O.total)],
+  blocks:[
+  {t:'eyebrow', text:'Module 8 · Worked example'},
+  {t:'title', text:'Worked example: least total energy (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>net({f:G.BAL, aria:'One routing of least total energy: every packet takes a route with the fewest hops'}),
+      caption:'The six nodes of a ring sit alike, so their cheapest routes have the same $d^{2}$ sum.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'The cheapest route from ring $1$, $2$, $3$ has $d^{2}$ sum $1.44$, $3.1474$, $4.6272$. Six packets start in each ring.<div class="nsep"></div>Which factor multiplies these sums?',
+      ask:{key:'m8-ex-total-b', choices:['$0.01$','$0.06$'], answer:1,
+        why:'$\\varepsilon=0.01$ for each of the $6$ packets: $6\\cdot0.01=0.06$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · the amplifier', tex:'\\begin{aligned}0.06(1.44+3.1474+4.6272)&=0.06(9.2146)\\\\&=0.553\\end{aligned}',
+        note:'The ring-3 sum is the route of the previous example: $1.4798+1.7074+1.44=4.6272$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'ok', head:'Solution', html:'$z^{*}=2700+0.553=2700.553$ nJ, about $2.701\\ \\mu$J. The amplifier adds only $0.02\\%$.'}]},
     {t:'reveal', at:3, items:[
@@ -390,13 +436,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m8-ex-life', module:'M8', nav:'Worked example · lifetime', title:'Worked example: lifetime',
-  objective:'Solve the maximum-lifetime model of the network and check every battery.',
-  keywords:'worked example maximum lifetime T 3999 rounds battery 1 mJ flows check units',
-  src:'CH6 s.99–101', slide:true, steps:3, checks:[WSN('life', O.life, {E0:O.E0life})],
+{ id:'m8-ex-life', module:'M8', nav:'Worked example · lifetime (1/2)', title:'Worked example: lifetime (1/2)',
+  objective:'Find the maximum lifetime of the network from its min-max energy.',
+  keywords:'worked example maximum lifetime T 3999 rounds battery 1 mJ units min-max energy',
+  src:'CH6 s.99–101', slide:true, steps:2, checks:[WSN('life', O.life, {E0:O.E0life})],
   blocks:[
   {t:'eyebrow', text:'Module 8 · Worked example'},
-  {t:'title', text:'Worked example: lifetime'},
+  {t:'title', text:'Worked example: lifetime (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>W.bars19(lifeE(), {peak:RING1, E0:1, E0lab:'1', unit:'\\text{mJ}', ystep:0.2, dec:1,
       aria:'Energy over the lifetime: the ring-1 nodes reach the battery 1 mJ, ring 2 about 0.6 mJ, ring 3 about 0.2 mJ'}),
@@ -406,7 +452,32 @@ const SC = [
       ask:{key:'m8-ex-life', q:'Which battery rows are tight in every optimal routing?', choices:['The six ring-1 rows','All $18$ rows'], answer:0,
         why:'The ring-1 nodes carry all the relaying. The others can stay below $E_0$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'$T^{*}=E_0/E^{*}=10^{6}/250.0432=3999.309$ rounds. The lifetime flows are the balanced flows times $T^{*}$, so $f_{2,1}=3T^{*}\\approx11998$.'}]},
+      {t:'eq', label:'Step 1 · one unit', tex:'E_0=1\\ \\text{mJ}=10^{6}\\ \\text{nJ}',
+        note:'The energies of a round are in nJ, so the battery is written in nJ too.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'eq', label:'Step 2 · the lifetime', tex:'T^{*}=E_0/E^{*}=10^{6}/250.0432=3999.309',
+        note:'Lifetime and min-max gave $T^{*}=E_0/E^{*}$, where $E^{*}=250.0432$ nJ is the min-max energy of one round. $T^{*}$ counts rounds.'}]}
+  ]}
+]},
+
+{ id:'m8-ex-life-b', module:'M8', nav:'Worked example · lifetime (2/2)', title:'Worked example: lifetime (2/2)',
+  objective:'Find the lifetime flows and check every battery and bandwidth.',
+  keywords:'worked example maximum lifetime flows T times balanced routing check battery bandwidth units',
+  src:'CH6 s.99–101', slide:true, steps:3, checks:[WSN('life', O.life, {E0:O.E0life})],
+  blocks:[
+  {t:'eyebrow', text:'Module 8 · Worked example'},
+  {t:'title', text:'Worked example: lifetime (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>W.bars19(lifeE(), {peak:RING1, E0:1, E0lab:'1', unit:'\\text{mJ}', ystep:0.2, dec:1,
+      aria:'Energy over the lifetime: the ring-1 nodes reach the battery 1 mJ, ring 2 about 0.6 mJ, ring 3 about 0.2 mJ'}),
+      caption:'Energy over the lifetime, in mJ. The ring-1 nodes empty their batteries together. Values rounded.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'In the balanced routing node $2$ sends $3$ packets a round to the sink.<div class="nsep"></div>About how many does it send over the lifetime?',
+      ask:{key:'m8-ex-life-b', choices:['$3$','About $12000$'], answer:1,
+        why:'$3$ packets a round for $3999.309$ rounds.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · the lifetime flows', tex:'f_{ij}=T^{*}g_{ij},\\qquad f_{2,1}=3T^{*}=3(3999.309)\\approx11998',
+        note:'$g_{ij}$ is the balanced routing of one round. Each round repeats it.'}]},
     {t:'reveal', at:2, items:[
       {t:'eq', label:'Check · a ring-1 battery and a bandwidth', tex:'\\begin{aligned}E_2&=T^{*}\\cdot250.0432=10^{6}\\ \\text{nJ}\\\\f_{2,1}&=3T^{*}\\le11\\,T^{*}\\le T^{*}B_{2,1}\\end{aligned}'}]},
     {t:'reveal', at:3, items:[

@@ -336,5 +336,8 @@ for k, (wst, wz) in {'mix': ('optimal', 50), 'deg': ('optimal', 45), 'unb': ('un
     chk(f"lab S3 {k}: 41_lp.js {wst}" + (f" z* = {wz}" if wz else ''),
         r.get('status') == wst and (wz is None or abs(r.get('obj') - wz) < 1e-9), r)
 
+# the ratios the split runs state, tied to their text (tabcheck re-derives each pivot)
+said('m3-ex-path', '3/1=3', '4/1=4'); said('m3-ex-path-b', '2/1=2', '1/1=1'); said('m3-ex-path-c', '1/1=1', '3/1=3')
+said('m3-ex-degen', '3/1=3', '0/1=0'); said('m3-ex-degen-b', '2/1=2', '3/3=1', '15(1)+10(3)=45')
 print(f"\n{len(P)} passed, {len(F)} failed")
 sys.exit(1 if F else 0)

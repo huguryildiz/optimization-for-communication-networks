@@ -142,6 +142,15 @@ st, v, _ = highs([3, 2], MINX, 'min')
 chk("m2-ex-graph: HiGHS optimal 8", st == 'optimal' and abs(v - 8) < 1e-9)
 eq("m2-ex-graph-b: (0,4) LHS", (0 + 4, 0 + 3 * 4), (4, 12))
 chk("m2-ex-graph-b: iso slope -3/2 steeper than edge -1", Fr(-3, 2) < -1)
+eq("m2-ex-graph: intercepts of x1+x2=4 and x1+3x2=6", [(Fr(b, a[0]), Fr(b, a[1])) for a, _, b in MINX], [(4, 4), (6, 2)])
+chk("m2-ex-graph: origin breaks both >= rows", not ok(norm([MINX[0]]), P2(0, 0)) and not ok(norm([MINX[1]]), P2(0, 0)))
+chk("m2-ex-graph-corner: (0,2) and (4,0) infeasible, (0,4) and (6,0) feasible",
+    not ok(norm(MINX), P2(0, 2)) and not ok(norm(MINX), P2(4, 0)) and ok(norm(MINX), P2(0, 4)) and ok(norm(MINX), P2(6, 0)))
+eq("m2-ex-graph-corner: inner corner", (Fr(6 - 4, 2), 4 - Fr(6 - 4, 2)), (1, 3))
+eq("m2-ex-diet: protein and vitamin rows after substitution",
+   ((300, -60 + 10, -15 + 5), (50, -10 + 2, Fr(-5, 2) + 8)), ((300, -50, -10), (50, -8, Fr(11, 2))))
+eq("m2-ex-diet-b: protein 175 check", (30 * 5 + 10 * Fr(5, 2), 20 * 5 + 40 * Fr(5, 2), 5 * 5 + 2 * Fr(5, 2)), (175, 200, 30))
+eq("m2-ex-diet-rows: moved constants", ((300 - 180) / 10, -(30 - 50)), (12, 20))
 
 # ---- 2.3 corner points ---------------------------------------------------
 eq("m2-corner: corners of the mix region", corners(MIX), sorted([P2(0, 0), P2(2, 0), P2(2, 2), P2(1, 3), P2(0, 3)]))
@@ -218,6 +227,10 @@ st, v, x = highs([-4, 1, -1], STD)
 chk("m2-ex-convert: standard form w*=5 with x2+=5, x2-=0",
     st == 'optimal' and abs(v - 5) < 1e-9 and abs(x[1] - x[2] - 5) < 1e-9, f"{st} {v} {x}")
 eq("m2-ex-convert: variables in standard form", len(STD[0][0]), 3)
+eq("m2-ex-convert: >= row times -1", ([-v for v in CONV[0][0]], -CONV[0][2]), ([1, -2], 3))
+eq("m2-ex-convert-b: rows at x1=0, x2+=5, x2-=0", (0 - 2 * 5 + 0, 0 + 5 - 0), (-10, 5))
+chk("m2-ex-convert-b: z >= 5x1-5 >= -5 on the region", all(4 * p[0] - p[1] >= -5 for p in CK))
+eq("m2-ex-convert-b: w* and z*", (-4 * 0 + 5 - 0, -(-4 * 0 + 5 - 0)), (5, -5))
 
 # ---- 2.6 quick check -----------------------------------------------------
 eq("m2-quick: slope of 12x1+4x2", Fr(-12, 4), -3)

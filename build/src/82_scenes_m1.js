@@ -489,13 +489,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m1-ex-model', module:'M1', nav:'Worked example · one satellite pass', title:'Worked example: one satellite pass',
+{ id:'m1-ex-model', module:'M1', nav:'Worked example · one satellite pass (1/2)', title:'Worked example: one satellite pass (1/2)',
   objective:'Write the running example as an optimization model.',
   keywords:'worked example formulation satellite pass ground station images telemetry time disk model',
   checks:[{label:'model', model:{sense:'max', c:[5,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[4,2], z:26}, text:{x:false, z:false}}],
   slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 1 · Worked example'},
-  {t:'title', text:'Worked example: one satellite pass'},
+  {t:'title', text:'Worked example: one satellite pass (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figPass(),
       caption:'Each line is one limit. A plan in the shaded area meets both limits and downloads no negative amount.'}
@@ -510,13 +510,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m1-ex-model-b', module:'M1', nav:'Worked example · the solver’s plan', title:'Worked example: the solver’s plan',
+{ id:'m1-ex-model-b', module:'M1', nav:'Worked example · one satellite pass (2/2)', title:'Worked example: one satellite pass (2/2)',
   objective:'Compare a common-sense plan with the plan a solver returns.',
   keywords:'worked example solver plan common sense images first value 26 25',
   checks:[{label:'solver plan', model:{sense:'max', c:[5,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[4,2], z:26}, text:{model:false}}],
   slide:true, steps:3, blocks:[
   {t:'eyebrow', text:'Module 1 · Worked example'},
-  {t:'title', text:'Worked example: the solver’s plan'},
+  {t:'title', text:'Worked example: one satellite pass (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figPass({verts:[{p:[5,0], kind:'current', label:'\\text{images first}', dx:-8, dy:-24, anchor:'end'},
         {p:[4,2], kind:'opt', label:'(4,2)', dx:14, dy:-8}]}),
@@ -759,13 +759,12 @@ const SC = [
   ]}
 ]},
 
-{ id:'m1-ex-sens', module:'M1', nav:'Worked example · scenario analysis', title:'Worked example: scenario analysis',
-  objective:'Solve the model for several values of an uncertain input.',
-  keywords:'worked example scenario analysis what if image value range plan changes',
-  checks:[{label:'c1=2', model:{sense:'max', c:[2,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[0,6], z:18}, text:{model:false}}, {label:'c1=4', model:{sense:'max', c:[4,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[4,2], z:22}, text:{model:false}}, {label:'c1=5', model:{sense:'max', c:[5,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[4,2], z:26}, text:{model:false}}, {label:'c1=7', model:{sense:'max', c:[7,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[5,0], z:35}, text:{model:false}}],
-  slide:true, steps:3, blocks:[
+{ id:'m1-ex-sens', module:'M1', nav:'Worked example · scenario analysis (1/2)', title:'Worked example: scenario analysis (1/2)',
+  objective:'Write the value of each corner plan as a function of an uncertain input and find where the best plan changes.',
+  keywords:'worked example scenario analysis what if image value corner values range plan changes',
+  slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 1 · Worked example'},
-  {t:'title', text:'Worked example: scenario analysis'},
+  {t:'title', text:'Worked example: scenario analysis (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:figScen,
       caption:'The best value $z^{*}$ against $c_1$. Each dashed line is the value of one plan. The solid line follows the best of them.'}
@@ -774,10 +773,32 @@ const SC = [
       ask:{key:'m1-ex-sens', q:'Predict the plan for $c_1=7$.', choices:['$(4,2)$','$(5,0)$','$(0,6)$'], answer:1,
         why:'$z(5,0)=35$ beats $z(4,2)=4(7)+6=34$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Solution · four scenarios', tex:'\\begin{array}{c|cccc}c_1&2&4&5&7\\\\\\hline \\text{plan}&(0,6)&(4,2)&(4,2)&(5,0)\\\\z^{*}&{18}&{22}&{26}&{35}\\end{array}'}]},
+      {t:'eq', label:'Step 1 · value of each corner', tex:'\\begin{aligned}z(0,6)&=c_1(0)+3(6)=18\\\\z(4,2)&=c_1(4)+3(2)=4c_1+6\\\\z(5,0)&=c_1(5)+3(0)=5c_1\\end{aligned}',
+        note:'The best plan is one of the corners $(0,6)$, $(4,2)$, $(5,0)$. The origin gives $0$. Only the value of an image changes, so each plan value is a line in $c_1$.'}]},
     {t:'reveal', at:2, items:[
-      {t:'eq', label:'Step · where the plan changes', tex:'\\begin{aligned}4c_1+6\\ge 18&\\iff c_1\\ge 3\\\\4c_1+6\\ge 5c_1&\\iff c_1\\le 6\\end{aligned}'}]},
-    {t:'reveal', at:3, items:[
+      {t:'eq', label:'Step 2 · where the plan changes', tex:'\\begin{aligned}4c_1+6\\ge 18&\\iff c_1\\ge 3\\\\4c_1+6\\ge 5c_1&\\iff c_1\\le 6\\end{aligned}',
+        note:'$(4,2)$ beats $(0,6)$ for $c_1\\ge3$ and beats $(5,0)$ for $c_1\\le6$.'}]}
+  ]}
+]},
+
+{ id:'m1-ex-sens-b', module:'M1', nav:'Worked example · scenario analysis (2/2)', title:'Worked example: scenario analysis (2/2)',
+  objective:'Solve the model for four values of an uncertain input.',
+  keywords:'worked example scenario analysis four scenarios best plan table',
+  checks:[{label:'c1=2', model:{sense:'max', c:[2,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[0,6], z:18}, text:{model:false}}, {label:'c1=4', model:{sense:'max', c:[4,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[4,2], z:22}, text:{model:false}}, {label:'c1=5', model:{sense:'max', c:[5,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[4,2], z:26}, text:{model:false}}, {label:'c1=7', model:{sense:'max', c:[7,3], cons:[{a:[2,1], rel:'<=', b:10}, {a:[1,1], rel:'<=', b:6}]}, ans:{x:[5,0], z:35}, text:{model:false}}],
+  slide:true, steps:2, blocks:[
+  {t:'eyebrow', text:'Module 1 · Worked example'},
+  {t:'title', text:'Worked example: scenario analysis (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:figScen,
+      caption:'The best value $z^{*}$ against $c_1$. The plan changes at $c_1=3$ and at $c_1=6$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'$z(0,6)=18$, $z(4,2)=4c_1+6$ and $z(5,0)=5c_1$.<div class="nsep"></div>Which plan is best at $c_1=5$?',
+      ask:{key:'m1-ex-sens-b', choices:['$(0,6)$','$(4,2)$','$(5,0)$'], answer:1,
+        why:'$4(5)+6=26$ beats $5(5)=25$ and $18$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Solution · four scenarios', tex:'\\begin{array}{c|cccc}c_1&2&4&5&7\\\\\\hline z(0,6)&18&18&18&18\\\\z(4,2)&14&22&26&34\\\\z(5,0)&10&20&25&35\\\\\\hline \\text{plan}&(0,6)&(4,2)&(4,2)&(5,0)\\\\z^{*}&{18}&{22}&{26}&{35}\\end{array}',
+        note:'Put each $c_1$ into the three lines of Step 1. In each column the largest value wins.'}]},
+    {t:'reveal', at:2, items:[
       {t:'note', kind:'err', head:'Common error', html:'Solving once with the best guess and reporting one plan. Report the range of data over which the plan holds.'}]}
   ]}
 ]},

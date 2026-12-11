@@ -131,9 +131,20 @@ eq("m4-ex-min: W at (0,0), (0,2), (3,1)", [W(MIN, p) for p in [(0, 0), (0, 2), (
 eq("m4-ex-min: first ratios (a_1, a_2) on x_2", (Fr(4, 1), Fr(6, 3)), (4, 2))
 eq("m4-ex-min: second ratios (a_1, x_2) on x_1", (Fr(2) / Fr(2, 3), Fr(2) / Fr(1, 3)), (3, 6))
 eq("m4-ex-min: z at (3,1)", z([3, 2], (3, 1)), 11)
+R1, R2 = [1, 1, -1, 0, 1, 0, 4], [1, 3, 0, -1, 0, 1, 6]
+eq("m4-ex-min: row -W = (a1 + a2 row) - R1 - R2", [w - u - v for w, u, v in zip([0, 0, 0, 0, 1, 1, 0], R1, R2)], [-2, -4, 1, 1, 0, 0, -10])
+eq("m4-ex-min-p1: pivot on x2 in row a2, ratios 4/1 and 6/3", (R2[1], Fr(R1[6], R1[1]), Fr(R2[6], R2[1])), (3, 4, 2))
+N2 = [Fr(v, 3) for v in R2]                                   # first pivot: R2 / 3
+N1 = [u - v for u, v in zip(R1, N2)]                            # R1 - 1 * R2'
+W1 = [w - u - v for w, u, v in zip([0, 0, 0, 0, 1, 1, 0], R1, R2)]
+W1 = [w + 4 * v for w, v in zip(W1, N2)]                        # R_W + 4 R2'
+eq("m4-ex-min-p1b: row -W after the first pivot: x1 and s2 negative", (W1[0], W1[3]), (Fr(-2, 3), Fr(-1, 3)))
+eq("m4-ex-min-p1b: pivot on x1 in row a1, ratios", (N1[0], N1[6] / N1[0], N2[6] / N2[0]), (Fr(2, 3), 3, 6))
+R3 = [1, 1, 0, 0, -1, 1, 6]
+eq("m4-ex-infeas: row -W = (a1 row) - R3", [w - u for w, u in zip([0, 0, 0, 0, 0, 1, 0], R3)], [-1, -1, 0, 0, 1, 0, -6])
 eq("m4-ex-min-b: ratio 3 / (1/2)", Fr(3) / Fr(1, 2), 6)
 eq("m4-ex-min-b: check rows at (0,4)", (z([1, 1], (0, 4)), z([1, 3], (0, 4))), (4, 12))
-says('m4-ex-min', 'z=11'); says('m4-ex-min-b', '0+12=12\\ge6')
+says('m4-ex-min-p1b', '3(3)+2(1)=11'); says('m4-ex-min-b', '0+12=12\\ge6')
 eq("m4-infeasible: largest x_1+x_2 with x_1<=2, x_2<=3", 2 + 3, 5)
 eq("m4-infeasible: status", resolve('max', C, INF)[0], 'infeasible')
 eq("m4-ex-infeas: W at (0,0), (2,0), (2,3)", [W(INF, p) for p in [(0, 0), (2, 0), (2, 3)]], [6, 4, 1])
@@ -151,7 +162,7 @@ eq("m4-bigm-run: value at (2,2)", (-W(RUN, (2, 2)), z(C, (2, 2))), (0, 50))
 eq("m4-bigm-run: column a_1 at the end, constant part = price of the capacity row",
    resolve('max', C, RUN[:2] + [([1, 1], '=', 5)])[1] - 50, 10)
 eq("m4-bigm-infeas: value at (2,3)", (-W(INF, (2, 3)), z(C, (2, 3))), (-1, 60))
-says('m4-bigm-run', '30-2M'); says('m4-bigm-run', 'M+10'); says('m4-bigm-infeas', '60-M')
+says('m4-bigm-run', '30-2M'); says('m4-bigm-run-b', 'M+10'); says('m4-bigm-infeas', '60-M')
 eq("m4-qc4: -2M+5 before -M-10", lex((-2, 5), (-1, -10)), (-2, 5))
 # 4.5 sensitivity of the running model, by re-solving
 base = resolve('max', C, RUN)[1]

@@ -35,33 +35,33 @@ CONTENT.SECTIONS = {
     { n:'1.0', title:'Opening', ids:['m1-open'] },
     { n:'1.1', title:'Optimization and its models', ids:['m1-what','m1-history','m1-heuristic','m1-ex-model','m1-ex-model-b','m1-code-model'] },
     { n:'1.2', title:'The optimization cycle', ids:['m1-process','m1-cycle','m1-analysis','m1-data','m1-numerics','m1-code-cycle'] },
-    { n:'1.3', title:'Verification, validation and sensitivity', ids:['m1-verify','m1-ex-verify','m1-validate','m1-ex-validate','m1-sens','m1-ex-sens','m1-code-check'] },
+    { n:'1.3', title:'Verification, validation and sensitivity', ids:['m1-verify','m1-ex-verify','m1-validate','m1-ex-validate','m1-sens','m1-ex-sens','m1-ex-sens-b','m1-code-check'] },
     { n:'1.4', title:'Model families', ids:['m1-families','m1-lp','m1-network','m1-ip','m1-dp','m1-ex-classify','m1-code-families'] },
     { n:'1.5', title:'Summary', ids:['m1-quick','m1-synth'] }
   ],
   M2: [
     { n:'2.0', title:'Opening', ids:['m2-open'] },
     { n:'2.1', title:'Elements of a linear program', ids:['m2-elements','m2-variables','m2-objective','m2-constraints','m2-linear','m2-ex-mix','m2-ex-mix-b','m2-code-model'] },
-    { n:'2.2', title:'Feasible region and iso-profit lines', ids:['m2-halfplane','m2-region','m2-iso','m2-slide','m2-ex-graph','m2-ex-graph-b','m2-code-graph'] },
-    { n:'2.3', title:'The corner-point principle', ids:['m2-corner','m2-corner-search','m2-multiple','m2-unbounded','m2-infeasible','m2-ex-diet','m2-ex-diet-b','m2-lab-graph','m2-code-corner'] },
+    { n:'2.2', title:'Feasible region and iso-profit lines', ids:['m2-halfplane','m2-region','m2-iso','m2-slide','m2-ex-graph','m2-ex-graph-corner','m2-ex-graph-b','m2-code-graph'] },
+    { n:'2.3', title:'The corner-point principle', ids:['m2-corner','m2-corner-search','m2-multiple','m2-unbounded','m2-infeasible','m2-ex-diet','m2-ex-diet-rows','m2-ex-diet-b','m2-lab-graph','m2-code-corner'] },
     { n:'2.4', title:'Assumptions of linear programming', ids:['m2-assume','m2-additive','m2-divisible','m2-certainty','m2-code-assume'] },
-    { n:'2.5', title:'Standard form', ids:['m2-standard','m2-standard-ex','m2-origin','m2-convert','m2-ex-convert','m2-code-standard'] },
+    { n:'2.5', title:'Standard form', ids:['m2-standard','m2-standard-ex','m2-origin','m2-convert','m2-ex-convert','m2-ex-convert-b','m2-code-standard'] },
     { n:'2.6', title:'Summary', ids:['m2-quick','m2-synth'] }
   ],
   M3: [
     { n:'3.0', title:'Opening', ids:['m3-open'] },
     { n:'3.1', title:'Corners and basic feasible solutions', ids:['m3-corners','m3-properties','m3-search','m3-slack','m3-equations','m3-basic','m3-bfs','m3-ex-bfs','m3-code-bfs'] },
     { n:'3.2', title:'Entering variable and minimum-ratio test', ids:['m3-enter','m3-rate','m3-ratio','m3-mrt','m3-ex-mrt','m3-swap','m3-code-ratio'] },
-    { n:'3.3', title:'The simplex tableau', ids:['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path','m3-ex-three','m3-ex-three-b','m3-ex-three-c','m3-ex-three-d','m3-ex-three-e','m3-ex-three-f','m3-lab-simplex','m3-code-tableau'] },
-    { n:'3.4', title:'Ties, degeneracy and unboundedness', ids:['m3-tie','m3-degenerate','m3-ex-degen','m3-cycling','m3-unbounded','m3-multiple','m3-code-special'] },
+    { n:'3.3', title:'The simplex tableau', ids:['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path','m3-ex-path-b','m3-ex-path-c','m3-ex-three','m3-ex-three-b','m3-ex-three-c','m3-ex-three-d','m3-ex-three-e','m3-ex-three-f','m3-lab-simplex','m3-code-tableau'] },
+    { n:'3.4', title:'Ties, degeneracy and unboundedness', ids:['m3-tie','m3-degenerate','m3-ex-degen','m3-ex-degen-b','m3-cycling','m3-unbounded','m3-multiple','m3-code-special'] },
     { n:'3.5', title:'Summary', ids:['m3-quick','m3-synth'] }
   ],
   M4: [
     { n:'4.0', title:'Opening', ids:['m4-open'] },
     { n:'4.1', title:'Converting a general linear program', ids:['m4-general','m4-min','m4-equality','m4-geq','m4-negrhs','m4-ex-convert','m4-code-convert'] },
     { n:'4.2', title:'Phase I', ids:['m4-artificial','m4-phase1','m4-proper','m4-p1-iter1','m4-p1-iter2','m4-code-phase1'] },
-    { n:'4.3', title:'Phase II and infeasibility', ids:['m4-phase2','m4-p2-iter','m4-ex-min','m4-ex-min-b','m4-infeasible','m4-ex-infeas','m4-code-phase2'] },
-    { n:'4.4', title:'The Big-M method', ids:['m4-bigm','m4-bigm-row','m4-bigm-run','m4-bigm-infeas','m4-lab-phase','m4-code-bigm'] },
+    { n:'4.3', title:'Phase II and infeasibility', ids:['m4-phase2','m4-p2-iter','m4-ex-min','m4-ex-min-p1','m4-ex-min-p1b','m4-ex-min-b','m4-infeasible','m4-ex-infeas','m4-ex-infeas-p1','m4-ex-infeas-b','m4-code-phase2'] },
+    { n:'4.4', title:'The Big-M method', ids:['m4-bigm','m4-bigm-row','m4-bigm-run','m4-bigm-run-b','m4-bigm-infeas','m4-lab-phase','m4-code-bigm'] },
     { n:'4.5', title:'Sensitivity and linear programming in practice', ids:['m4-sens','m4-sens-rhs','m4-sens-obj','m4-algos','m4-practice','m4-code-sens'] },
     { n:'4.6', title:'Summary', ids:['m4-quick','m4-synth'] }
   ],
@@ -87,15 +87,15 @@ CONTENT.SECTIONS = {
     { n:'7.0', title:'Opening', ids:['m7-open'] },
     { n:'7.1', title:'Network flow linear programs', ids:['m7-mcf','m7-balance','m7-bounds','m7-incidence','m7-ex-lp','m7-ex-lp-b','m7-ex-lp-c','m7-code-flowlp'] },
     { n:'7.2', title:'Total unimodularity', ids:['m7-tu','m7-tu-net','m7-integral','m7-side','m7-ex-tu','m7-code-tu'] },
-    { n:'7.3', title:'Transportation, assignment and transshipment', ids:['m7-transport','m7-ex-transport','m7-ex-transport-b','m7-assign','m7-ex-assign','m7-transship','m7-ex-transship','m7-lab-transport','m7-code-transport'] },
+    { n:'7.3', title:'Transportation, assignment and transshipment', ids:['m7-transport','m7-ex-transport','m7-ex-transport-plan','m7-ex-transport-b','m7-assign','m7-ex-assign','m7-ex-assign-b','m7-transship','m7-ex-transship','m7-ex-transship-b','m7-ex-transship-c','m7-lab-transport','m7-code-transport'] },
     { n:'7.4', title:'Network problems as linear programs', ids:['m7-sp-lp','m7-ex-sp','m7-mf-lp','m7-ex-mf','m7-cut-lp','m7-mst-milp','m7-code-classic'] },
     { n:'7.5', title:'Summary', ids:['m7-quick','m7-synth'] }
   ],
   M8: [
     { n:'8.0', title:'Opening', ids:['m8-open'] },
-    { n:'8.1', title:'The energy model of a multi-hop network', ids:['m8-wsn','m8-range','m8-energy','m8-node-energy','m8-balance','m8-ex-energy','m8-code-energy'] },
-    { n:'8.2', title:'Minimum total energy and min-max energy', ids:['m8-total','m8-ex-total','m8-hotspot','m8-minmax','m8-ex-minmax','m8-code-minmax'] },
-    { n:'8.3', title:'Lifetime, throughput and hop count', ids:['m8-life','m8-life-lp','m8-ex-life','m8-thr','m8-ex-thr','m8-hop','m8-ex-hop','m8-side','m8-lab-wireless','m8-code-life'] },
+    { n:'8.1', title:'The energy model of a multi-hop network', ids:['m8-wsn','m8-range','m8-energy','m8-node-energy','m8-balance','m8-ex-energy','m8-ex-energy-b','m8-code-energy'] },
+    { n:'8.2', title:'Minimum total energy and min-max energy', ids:['m8-total','m8-ex-total','m8-ex-total-b','m8-hotspot','m8-minmax','m8-ex-minmax','m8-code-minmax'] },
+    { n:'8.3', title:'Lifetime, throughput and hop count', ids:['m8-life','m8-life-lp','m8-ex-life','m8-ex-life-b','m8-thr','m8-ex-thr','m8-hop','m8-ex-hop','m8-side','m8-lab-wireless','m8-code-life'] },
     { n:'8.4', title:'Solvers and modelling languages in practice', ids:['m8-solvers','m8-modelling','m8-status','m8-code-practice'] },
     { n:'8.5', title:'Reproducing a paper’s model', ids:['m8-paper','m8-ex-paper','m8-reproduce','m8-reproduce-b','m8-code-reproduce'] },
     { n:'8.6', title:'Summary', ids:['m8-quick','m8-synth'] }
@@ -111,7 +111,7 @@ CONTENT.BOOK = (function(){
      model, the graphical method, corner points, multiple optima, the
      assumptions and standard form. Looked up in the book, chapter by name. */
   const m2 = ['m2-elements','m2-variables','m2-objective','m2-constraints','m2-linear','m2-ex-mix','m2-ex-mix-b',
-    'm2-halfplane','m2-region','m2-iso','m2-slide','m2-ex-graph','m2-ex-graph-b',
+    'm2-halfplane','m2-region','m2-iso','m2-slide','m2-ex-graph','m2-ex-graph-corner','m2-ex-graph-b',
     'm2-corner','m2-corner-search','m2-multiple','m2-unbounded','m2-infeasible',
     'm2-assume','m2-additive','m2-divisible','m2-certainty','m2-standard','m2-standard-ex','m2-origin','m2-convert'];
   /* Chapter 1 of the book develops the optimization cycle, verification,
@@ -119,7 +119,7 @@ CONTENT.BOOK = (function(){
      the book, chapter by name. */
   const m1 = ['m1-what','m1-history','m1-heuristic','m1-ex-model','m1-ex-model-b',
     'm1-process','m1-cycle','m1-analysis','m1-data','m1-numerics',
-    'm1-verify','m1-ex-verify','m1-validate','m1-ex-validate','m1-sens','m1-ex-sens',
+    'm1-verify','m1-ex-verify','m1-validate','m1-ex-validate','m1-sens','m1-ex-sens','m1-ex-sens-b',
     'm1-families','m1-lp','m1-network','m1-ip','m1-dp','m1-ex-classify'];
   /* Module 3: chapter 3 of the book develops corner points, slack variables,
      basic solutions, the entering variable and the ratio test; chapter 4
@@ -127,9 +127,9 @@ CONTENT.BOOK = (function(){
      chapter by name. */
   const m3a = ['m3-corners','m3-properties','m3-search','m3-slack','m3-equations','m3-basic','m3-bfs','m3-ex-bfs',
     'm3-enter','m3-rate','m3-ratio','m3-mrt','m3-ex-mrt','m3-swap'];
-  const m3b = ['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path',
+  const m3b = ['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path','m3-ex-path-b','m3-ex-path-c',
     'm3-ex-three','m3-ex-three-b','m3-ex-three-c','m3-ex-three-d','m3-ex-three-e','m3-ex-three-f',
-    'm3-tie','m3-degenerate','m3-ex-degen','m3-cycling','m3-unbounded','m3-multiple'];
+    'm3-tie','m3-degenerate','m3-ex-degen','m3-ex-degen-b','m3-cycling','m3-unbounded','m3-multiple'];
   /* Chapter 8 of the book develops the graph terms, the shortest route and
      the minimum spanning tree of Module 6; Chapter 9 the maximum flow and
      the minimum cut. Looked up in the book, chapter by name. */
@@ -157,7 +157,7 @@ CONTENT.BOOK = (function(){
      Looked up in the book, chapter by name. */
   const m7 = ['m7-mcf','m7-balance','m7-bounds','m7-incidence','m7-ex-lp','m7-ex-lp-b','m7-ex-lp-c',
     'm7-tu','m7-tu-net','m7-integral','m7-side','m7-ex-tu',
-    'm7-transport','m7-ex-transport','m7-ex-transport-b','m7-assign','m7-ex-assign','m7-transship','m7-ex-transship',
+    'm7-transport','m7-ex-transport','m7-ex-transport-plan','m7-ex-transport-b','m7-assign','m7-ex-assign','m7-ex-assign-b','m7-transship','m7-ex-transship','m7-ex-transship-b','m7-ex-transship-c',
     'm7-sp-lp','m7-ex-sp','m7-mf-lp','m7-ex-mf','m7-cut-lp'];
   const out = {};
   m7.forEach(id => { out[id] = '10'; });
@@ -174,8 +174,8 @@ CONTENT.BOOK = (function(){
      Big-M; chapter 6 sensitivity; chapter 7 the algorithms and solver
      techniques of practice. Looked up in the book, chapter by name. */
   ['m4-general','m4-min','m4-equality','m4-geq','m4-negrhs','m4-ex-convert','m4-artificial','m4-phase1','m4-proper',
-   'm4-p1-iter1','m4-p1-iter2','m4-phase2','m4-p2-iter','m4-ex-min','m4-ex-min-b','m4-infeasible','m4-ex-infeas',
-   'm4-bigm','m4-bigm-row','m4-bigm-run','m4-bigm-infeas'].forEach(id => { out[id] = '5'; });
+   'm4-p1-iter1','m4-p1-iter2','m4-phase2','m4-p2-iter','m4-ex-min','m4-ex-min-p1','m4-ex-min-p1b','m4-ex-min-b','m4-infeasible','m4-ex-infeas','m4-ex-infeas-p1','m4-ex-infeas-b',
+   'm4-bigm','m4-bigm-row','m4-bigm-run','m4-bigm-run-b','m4-bigm-infeas'].forEach(id => { out[id] = '5'; });
   ['m4-sens','m4-sens-rhs','m4-sens-obj'].forEach(id => { out[id] = '6'; });
   ['m4-algos','m4-practice'].forEach(id => { out[id] = '7'; });
   return out;

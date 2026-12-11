@@ -489,33 +489,72 @@ const SC = [
   ]}
 ]},
 
-{ id:'m4-ex-min', module:'M4', nav:'Worked example · a minimization, Phase I', title:'Worked example: a minimization, Phase I',
-  objective:'Run Phase I on the minimization of Module 2.',
-  keywords:'worked example minimization phase I two artificials max -z',
+{ id:'m4-ex-min', module:'M4', nav:'Worked example · a minimization (1/4)', title:'Worked example: a minimization (1/4)',
+  objective:'Set up the first Phase I tableau of the minimization of Module 2.',
+  keywords:'worked example minimization phase I two artificials max -z proper form row W',
   src:'CH4 s.6–10', slide:true, steps:2, checks:[RUN('Phase I', MMIN, CMIN, TMIN.slice(0,3), {x:[0,4], z:8}, {model:true, x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Worked example: a minimization, Phase I'},
+  {t:'title', text:'Worked example: a minimization (1/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['start: $W=10$','first pivot: $W=2$','second pivot: $W=0$']},
-      svg:v=>figMin(Math.round(v ? v.frame : 0)),
-      caption:'Phase I goes $(0,0)\\to(0,2)\\to(3,1)$. Then $W=0$, and $(3,1)$ is the first feasible corner, with $z=11$.'}
+    {t:'fig', frame:true, grow:true, svg:()=>figMin(0),
+      caption:'Phase I starts at the origin. The origin violates both $\\ge$ constraints, so both artificials are positive.'}
   ], right:[
     {t:'note', kind:'def', head:'Given', html:'$\\min z=3x_1+2x_2$ with $x_1+x_2\\ge4$, $x_1+3x_2\\ge6$, $x\\ge0$. Both rows take a surplus and an artificial.<div class="nsep"></div>What is $W$ at the origin?',
       ask:{key:'m4-ex-min', choices:['$4$','$6$','$10$'], answer:2,
         why:'$W=a_1+a_2=4+6=10$.'}},
-    tab(TMIN[0], CMIN, {zl:'-z'}),
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Step · two pivots', tex:'\\begin{aligned}x_2\\text{ in},\\ a_2\\text{ out}&:\\ \\text{ratios }4,\\ 2;\\ (0,2),\\ W=2\\\\x_1\\text{ in},\\ a_1\\text{ out}&:\\ \\text{ratios }3,\\ 6;\\ (3,1),\\ W=0\\end{aligned}'}]},
+      {t:'eq', label:'Step 1 · the two objective rows', tex:'\\begin{aligned}\\max\\ (-z)&=-3x_1-2x_2\\\\-W+a_1+a_2&=0\\\\-W-2x_1-4x_2+s_1+s_2&=-10\\end{aligned}',
+        note:'Phase II maximizes $-z$. Row $-W$ must hold $0$ under the basic $a_1$ and $a_2$, so subtract both constraint rows from it: $R_W\\leftarrow R_W-R_1-R_2$.'}]},
+    {t:'reveal', at:2, items:[ tab(TMIN[0], CMIN, {zl:'-z', drop:true}) ]}
+  ]}
+]},
+
+{ id:'m4-ex-min-p1', module:'M4', nav:'Worked example · a minimization (2/4)', title:'Worked example: a minimization (2/4)',
+  objective:'Make the first Phase I pivot of the minimization.',
+  keywords:'worked example minimization phase I first pivot x2 enters a2 leaves W 2',
+  src:'CH4 s.6–10', slide:true, steps:2, checks:[RUN('Phase I', MMIN, CMIN, TMIN.slice(0,3), {x:[0,4], z:8}, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: a minimization (2/4)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figMin(1),
+      caption:'The first pivot moves from the origin to $(0,2)$. $W$ falls from $10$ to $2$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Row $-W$ holds $-2$ under $x_1$ and $-4$ under $x_2$, so $x_2$ enters.<div class="nsep"></div>Which basic variable leaves?',
+      ask:{key:'m4-ex-min-p1', choices:['$a_1$','$a_2$'], answer:1,
+        why:'The ratios are $4/1=4$ and $6/3=2$. The smaller is in row $a_2$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 2 · first pivot', tex:ops(TMIN[0], CMIN, '-z'),
+        note:'$x_2$ enters: $-4$ is the most negative entry of row $-W$. Ratios $4/1=4$ and $6/3=2$, so $a_2$ leaves on the pivot $3$.'}]},
+    {t:'reveal', at:2, items:[ tab(TMIN[1], CMIN, {zl:'-z', drop:true}) ]}
+  ]}
+]},
+
+{ id:'m4-ex-min-p1b', module:'M4', nav:'Worked example · a minimization (3/4)', title:'Worked example: a minimization (3/4)',
+  objective:'Make the second Phase I pivot and reach the first feasible corner.',
+  keywords:'worked example minimization phase I second pivot x1 enters a1 leaves W 0 feasible corner',
+  src:'CH4 s.6–10', slide:true, steps:2, checks:[RUN('Phase I', MMIN, CMIN, TMIN.slice(0,3), {x:[0,4], z:8}, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: a minimization (3/4)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figMin(2),
+      caption:'Phase I goes $(0,0)\\to(0,2)\\to(3,1)$. Then $W=0$: $(3,1)$ is the first feasible corner, with $z=3(3)+2(1)=11$. Phase II starts here.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'After the first pivot, $x_1$ enters.<div class="nsep"></div>What is $W$ after this pivot?',
+      ask:{key:'m4-ex-min-p1b', choices:['$0$','$1$','$2$'], answer:0,
+        why:'$a_1$ leaves, and $a_2$ is already nonbasic, so $W=a_1+a_2=0$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · second pivot', tex:ops(TMIN[1], CMIN, '-z'),
+        note:'Row $-W$ holds $-\\tfrac{2}{3}$ under $x_1$ and $-\\tfrac{1}{3}$ under $s_2$. The more negative, $x_1$, enters. Ratios $2\\div\\tfrac{2}{3}=3$ and $2\\div\\tfrac{1}{3}=6$, so $a_1$ leaves on the pivot $\\tfrac{2}{3}$.'}]},
     {t:'reveal', at:2, items:[ tab(TMIN[2], CMIN, {zl:'-z'}) ]}
   ]}
 ]},
 
-{ id:'m4-ex-min-b', module:'M4', nav:'Worked example · a minimization, Phase II', title:'Worked example: a minimization, Phase II',
+{ id:'m4-ex-min-b', module:'M4', nav:'Worked example · a minimization (4/4)', title:'Worked example: a minimization (4/4)',
   objective:'Finish the minimization by Phase II and recover the minimum.',
   keywords:'worked example minimization phase II surplus enters recover z star 8',
   src:'CH4 s.11', slide:true, steps:3, checks:[RUN('two-phase run', MMIN, CMIN, TMIN, {x:[0,4], z:8})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Worked example: a minimization, Phase II'},
+  {t:'title', text:'Worked example: a minimization (4/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figMin(3),
       caption:'Phase II moves along $x_1+x_2=4$ from $(3,1)$ to $(0,4)$, the optimum Module 2 found by drawing.'}
@@ -552,26 +591,65 @@ const SC = [
   ]}
 ]},
 
-{ id:'m4-ex-infeas', module:'M4', nav:'Worked example · an infeasible program', title:'Worked example: an infeasible program',
-  objective:'Run Phase I on an infeasible program and read the shortfall.',
-  keywords:'worked example infeasible phase I W 1 shortfall x1 + x2 6',
-  src:'CH4 s.13', slide:true, steps:3, checks:[RUN('Phase I', MINF, CINF, TINF, {status:'infeasible', W:1}, {model:true})], blocks:[
+{ id:'m4-ex-infeas', module:'M4', nav:'Worked example · an infeasible program (1/3)', title:'Worked example: an infeasible program (1/3)',
+  objective:'Set up the first Phase I tableau of an infeasible program.',
+  keywords:'worked example infeasible phase I W 6 proper form artificial',
+  src:'CH4 s.13', slide:true, steps:2, checks:[RUN('Phase I', MINF, CINF, TINF, {status:'infeasible', W:1}, {model:true})], blocks:[
   {t:'eyebrow', text:EB3},
-  {t:'title', text:'Worked example: an infeasible program'},
+  {t:'title', text:'Worked example: an infeasible program (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['start: $W=6$','first pivot: $W=4$','second pivot: $W=1$']},
-      svg:v=>figInf(Math.round(v ? v.frame : 0), 'W'),
+    {t:'fig', frame:true, grow:true, svg:()=>figInf(0, 'W'),
       caption:'Phase I reaches $(2,3)$ and stops there. The plan falls short of $x_1+x_2\\ge6$ by $W=1$.'}
   ], right:[
     {t:'note', kind:'def', head:'Given', html:'$\\max z=15x_1+10x_2$ with $x_1\\le2$, $x_2\\le3$, $x_1+x_2\\ge6$. The $\\ge$ row takes a surplus and an artificial.<div class="nsep"></div>What is $W$ at the origin?',
       ask:{key:'m4-ex-infeas', choices:['$1$','$5$','$6$'], answer:2,
         why:'$W=a_1=6-0-0=6$.'}},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Step · two pivots', tex:'\\begin{aligned}x_1\\text{ in},\\ s_1\\text{ out}&:\\ \\text{ratios }2,\\ 6;\\ W=4\\\\x_2\\text{ in},\\ s_2\\text{ out}&:\\ \\text{ratios }3,\\ 4;\\ W=1\\end{aligned}',
-        note:'Row $-W$ ties at $-1$ under $x_1$ and $x_2$. This run takes the smaller index, $x_1$.'}]},
+      {t:'eq', label:'Step 1 · the row $-W$', tex:'\\begin{aligned}-W+a_1&=0\\\\-W-x_1-x_2+s_3&=-6\\end{aligned}',
+        note:'Row $-W$ must hold $0$ under the basic $a_1$. Subtract row $3$, the row of $a_1$: $R_W\\leftarrow R_W-R_3$.'}]},
+    {t:'reveal', at:2, items:[ tab(TINF[0], CINF, {drop:true}) ]}
+  ]}
+]},
+
+{ id:'m4-ex-infeas-p1', module:'M4', nav:'Worked example · an infeasible program (2/3)', title:'Worked example: an infeasible program (2/3)',
+  objective:'Make the first Phase I pivot of the infeasible program.',
+  keywords:'worked example infeasible phase I first pivot tie x1 enters s1 leaves W 4',
+  src:'CH4 s.13', slide:true, steps:2, checks:[RUN('Phase I', MINF, CINF, TINF, {status:'infeasible', W:1})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: an infeasible program (2/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figInf(1, 'W'),
+      caption:'The first pivot moves from the origin to $(2,0)$. $W$ falls from $6$ to $4$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Row $-W$ holds $-1$ under both $x_1$ and $x_2$.<div class="nsep"></div>Which variable enters in this run?',
+      ask:{key:'m4-ex-infeas-p1', choices:['$x_1$','$x_2$'], answer:0,
+        why:'A tie goes to the smaller index, $x_1$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 2 · first pivot', tex:ops(TINF[0], CINF),
+        note:'$x_1$ enters. Ratios $2/1=2$ for $s_1$ and $6/1=6$ for $a_1$, so $s_1$ leaves on the pivot $1$.'}]},
+    {t:'reveal', at:2, items:[ tab(TINF[1], CINF, {drop:true}) ]}
+  ]}
+]},
+
+{ id:'m4-ex-infeas-b', module:'M4', nav:'Worked example · an infeasible program (3/3)', title:'Worked example: an infeasible program (3/3)',
+  objective:'Make the second Phase I pivot and read the shortfall.',
+  keywords:'worked example infeasible phase I second pivot W 1 shortfall x1 + x2 6',
+  src:'CH4 s.13', slide:true, steps:3, checks:[RUN('Phase I', MINF, CINF, TINF, {status:'infeasible', W:1})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: an infeasible program (3/3)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figInf(2, 'W'),
+      caption:'Phase I reaches $(2,3)$ and stops there. The plan falls short of $x_1+x_2\\ge6$ by $W=1$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'$x_2$ enters: its $-1$ is the only negative entry of row $-W$.<div class="nsep"></div>Which basic variable leaves?',
+      ask:{key:'m4-ex-infeas-b', choices:['$s_2$','$a_1$'], answer:0,
+        why:'The ratios are $3/1=3$ for $s_2$ and $4/1=4$ for $a_1$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 3 · second pivot', tex:ops(TINF[1], CINF),
+        note:'$x_2$ enters and $s_2$ leaves, on the pivot $1$.'}]},
     {t:'reveal', at:2, items:[ tab(TINF[2], CINF) ]},
     {t:'reveal', at:3, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'Row $-W$ has no negative entry, but its RHS is $-1$: $W^{*}=1>0$. The program is infeasible.'}]}
+      {t:'note', kind:'ok', head:'Solution', html:'No entry of row $-W$ is negative, so $W^{*}=1>0$: infeasible.'}]}
   ]}
 ]},
 
@@ -619,26 +697,45 @@ const SC = [
   ]}
 ]},
 
-{ id:'m4-bigm-run', module:'M4', nav:'The Big-M run', title:'The Big-M run',
-  objective:'Run the Big-M method on the running model with M kept symbolic.',
-  keywords:'big-M run pivots symbolic M tie constant part z 50 shadow price',
-  src:'CH4 s.14', slide:true, steps:2, checks:[RUN('Big-M run', MRUN, CRUN, TRUNM, {x:[2,2], z:50})], blocks:[
+{ id:'m4-bigm-run', module:'M4', nav:'The Big-M run (1/2)', title:'The Big-M run (1/2)',
+  objective:'Make the first pivot of the Big-M method on the running model with M kept symbolic.',
+  keywords:'big-M run first pivot symbolic M x1 enters s1 leaves 30-2M',
+  src:'CH4 s.14', slide:true, steps:2, checks:[RUN('Big-M run', MRUN, CRUN, TRUNM, {x:[2,2], z:50}, {x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB4},
-  {t:'title', text:'The Big-M run'},
+  {t:'title', text:'The Big-M run (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, frames:{labels:['start: $z=-4M$','$x_1$ in: $z=30-2M$','$x_2$ in: $z^{*}=50$']},
-      svg:v=>figBigM(Math.round(v ? v.frame : 0)),
+    {t:'fig', frame:true, grow:true, svg:()=>figBigM(1),
+      caption:'The first pivot moves from the origin to $(2,0)$. The value of $z$ is now $30-2M$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Row $0$ holds $-M-15$ under $x_1$ and $-M-10$ under $x_2$.<div class="nsep"></div>Which variable enters?',
+      ask:{key:'m4-bigm-run', choices:['$x_1$','$x_2$'], answer:0,
+        why:'For every $M$, $-M-15<-M-10$. The constant parts break the tie of the $M$ parts.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Step 1 · first pivot', tex:ops(TRUNM[0], CRUN),
+        note:'$x_1$ enters. Ratios $2/1=2$ for $s_1$ and $4/1=4$ for $a_1$, so $s_1$ leaves on the pivot $1$.'}]},
+    {t:'reveal', at:2, items:[ tab(TRUNM[1], CRUN, {drop:true}) ]}
+  ]}
+]},
+
+{ id:'m4-bigm-run-b', module:'M4', nav:'The Big-M run (2/2)', title:'The Big-M run (2/2)',
+  objective:'Make the second Big-M pivot and read the optimum.',
+  keywords:'big-M run second pivot x2 enters a1 leaves M drops out z 50 shadow price',
+  src:'CH4 s.14', slide:true, steps:3, checks:[RUN('Big-M run', MRUN, CRUN, TRUNM, {x:[2,2], z:50})], blocks:[
+  {t:'eyebrow', text:EB4},
+  {t:'title', text:'The Big-M run (2/2)'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figBigM(2),
       caption:'Two pivots, one fewer than two-phase. Once $a_1$ leaves, $M$ drops out of the value of $z$.'}
   ], right:[
-    {t:'eq', label:'Step · the two pivots', tex:'\\begin{aligned}x_1\\text{ in},\\ s_1\\text{ out}&:\\ R_0\\leftarrow R_0+(M+15)R_1\\\\x_2\\text{ in},\\ a_1\\text{ out}&:\\ R_0\\leftarrow R_0+(M+10)R_3\\end{aligned}',
-      note:'First pivot: ratios $2/1=2$ for $s_1$ and $4/1=4$ for $a_1$. Second pivot: ratios $3/1=3$ for $s_2$ and $2/1=2$ for $a_1$.'},
-    tab(TRUNM[2], CRUN),
+    {t:'note', kind:'def', head:'Given', html:'After the first pivot row $0$ has RHS $30-2M$, with $a_1=2$.<div class="nsep"></div>Why does $-2M$ appear?',
+      ask:{key:'m4-bigm-run-b', choices:['$a_1=2$ costs $2M$','$M$ is negative'], answer:0,
+        why:'$z=15(2)+10(0)-M(2)=30-2M$.'}},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'ok', head:'Solution', html:'No entry is negative: $\\mathbf x^{*}=(2,2)$ and $z^{*}=50$. The column $a_1$ holds $M+10$, positive, so $a_1$ never returns.'}]},
-    {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'After the first pivot row $0$ has RHS $30-2M$, with $a_1=2$.<div class="nsep"></div>Why does $-2M$ appear?',
-        ask:{key:'m4-bigm-run', choices:['$a_1=2$ costs $2M$','$M$ is negative'], answer:0,
-          why:'$z=15(2)+10(0)-M(2)=30-2M$.'}}]}
+      {t:'eq', label:'Step 2 · second pivot', tex:ops(TRUNM[1], CRUN),
+        note:'$x_2$ enters with $-M-10$, the only negative entry. Ratios $3/1=3$ for $s_2$ and $2/1=2$ for $a_1$, so $a_1$ leaves on the pivot $1$.'}]},
+    {t:'reveal', at:2, items:[ tab(TRUNM[2], CRUN) ]},
+    {t:'reveal', at:3, items:[
+      {t:'note', kind:'ok', head:'Solution', html:'No entry is negative: $\\mathbf x^{*}=(2,2)$ and $z^{*}=50$. The column $a_1$ holds $M+10$, positive, so $a_1$ never returns.'}]}
   ]}
 ]},
 

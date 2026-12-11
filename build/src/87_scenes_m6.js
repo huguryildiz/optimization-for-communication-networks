@@ -586,13 +586,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m6-ex-sp', module:'M6', nav:'Worked example · a shortest route', title:'Worked example: a shortest route',
+{ id:'m6-ex-sp', module:'M6', nav:'Worked example · a shortest route (1/2)', title:'Worked example: a shortest route (1/2)',
   objective:'Run Dijkstra’s algorithm by hand on a second graph.',
   keywords:'worked example dijkstra edges delay table labels 14',
   src:'CH6 s.24–25', slide:true, steps:2, checks:[SP(R7, 'A', 'G', WANS, {path:false})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
-  {t:'title', text:'Worked example: a shortest route'},
+  {t:'title', text:'Worked example: a shortest route (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:DJW.map((S, k) => k ? `step $${k}$: $${S.cur}$ permanent` : 'start')},
       svg:v=>figDijk(R7, DJW, Math.round(v ? v.frame : 0)),
@@ -608,7 +608,7 @@ const SC = [
   ]}
 ]},
 
-{ id:'m6-ex-sp-b', module:'M6', nav:'Worked example · the route and its check', title:'Worked example: the route and its check',
+{ id:'m6-ex-sp-b', module:'M6', nav:'Worked example · a shortest route (2/2)', title:'Worked example: a shortest route (2/2)',
   objective:'Recover the route, check it and see the effect of a slower link.',
   keywords:'worked example backtrack check route 14 delay change',
   src:'CH6 s.24–25', slide:true, steps:3, checks:[SP(R7, 'A', 'G', WANS),
@@ -616,7 +616,7 @@ const SC = [
      ans:{len:15, path:['A','C','B','D','E','G']}, text:{path:false}}],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
-  {t:'title', text:'Worked example: the route and its check'},
+  {t:'title', text:'Worked example: a shortest route (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figDijk(R7, DJW, DJW.length - 1, {t:'G', noring:true}),
       caption:'The route $A\\to C\\to B\\to D\\to E\\to F\\to G$ in the flow colour. It reaches $B$ through $C$, not by the direct edge $\\{A,B\\}$.'}
@@ -763,13 +763,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m6-ex-mst', module:'M6', nav:'Worked example · a spanning tree', title:'Worked example: a spanning tree',
+{ id:'m6-ex-mst', module:'M6', nav:'Worked example · a spanning tree (1/2)', title:'Worked example: a spanning tree (1/2)',
   objective:'Find a minimum spanning tree with Prim’s algorithm.',
   keywords:'worked example prim cheapest edge leaving tree total weight 23',
   src:'CH6 s.37–38', slide:true, steps:2, checks:[MST(T8, {weight:23, edges:[['A','B'],['B','C'],['C','E'],['D','E'],['E','F'],['F','G'],['G','H']], count:1}, {weight:false})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
-  {t:'title', text:'Worked example: a spanning tree'},
+  {t:'title', text:'Worked example: a spanning tree (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:PT.map((S, k) => k ? `step $${k}$: $\\{${S.add[0]},${S.add[1]}\\}$` : 'start at $A$')},
       svg:v=>figTree(T8, PT[Math.round(v ? v.frame : 0)], {prim:true}),
@@ -785,14 +785,14 @@ const SC = [
   ]}
 ]},
 
-{ id:'m6-ex-mst-b', module:'M6', nav:'Worked example · the tree and its check', title:'Worked example: the tree and its check',
+{ id:'m6-ex-mst-b', module:'M6', nav:'Worked example · a spanning tree (2/2)', title:'Worked example: a spanning tree (2/2)',
   objective:'Total the tree, check it with Kruskal and see the effect of a cheaper link.',
   keywords:'worked example kruskal check same tree 23 cheaper link 22',
   src:'CH6 s.37–38', slide:true, steps:3, checks:[MST(T8, {weight:23, count:1}),
     {label:'cheaper {D,F}', model:{kind:'mst', nodes:nodesOf(T8), arcs:T8.edges.map(a => a[0]==='D' && a[1]==='F' ? ['D','F',3] : a)}, ans:{weight:22}, text:{}}],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
-  {t:'title', text:'Worked example: the tree and its check'},
+  {t:'title', text:'Worked example: a spanning tree (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figTree(T8, PT[PT.length - 1], {prim:true, nodim:true}),
       caption:'The tree found by Prim: seven thick edges, total weight $23$.'}
@@ -985,13 +985,13 @@ const SC = [
   ]}
 ]},
 
-{ id:'m6-ex-flow', module:'M6', nav:'Worked example · a maximum flow', title:'Worked example: a maximum flow',
+{ id:'m6-ex-flow', module:'M6', nav:'Worked example · a maximum flow (1/2)', title:'Worked example: a maximum flow (1/2)',
   objective:'Find a maximum flow by hand, path by path.',
   keywords:'worked example maximum flow augmenting path bottleneck diamond 9',
   src:'CH6 s.50–51', slide:true, steps:2, checks:[FLOW(F9, 'A', 'T', FXANS, {cut:false})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
-  {t:'title', text:'Worked example: a maximum flow'},
+  {t:'title', text:'Worked example: a maximum flow (1/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, frames:{labels:FX.steps.map((S, k) => k ? `path $${k}$, $\\delta=${S.delta}$` : 'start, $f=0$')},
       svg:v=>figFlow(F9, FX, Math.round(v ? v.frame : 0)),
@@ -1007,14 +1007,14 @@ const SC = [
   ]}
 ]},
 
-{ id:'m6-ex-flow-b', module:'M6', nav:'Worked example · the flow and its check', title:'Worked example: the flow and its check',
+{ id:'m6-ex-flow-b', module:'M6', nav:'Worked example · a maximum flow (2/2)', title:'Worked example: a maximum flow (2/2)',
   objective:'Check the final flow and see the effect of a larger capacity.',
   keywords:'worked example final flow check conservation 9 capacity change cut',
   src:'CH6 s.50–51, s.55', slide:true, steps:3, checks:[FLOW(F9, 'A', 'T', {value:9}),
     {label:'larger (E,H)', model:{kind:'flow', nodes:nodesOf(F9), arcs:F9.arcs.map(a => a[0]==='E' && a[1]==='H' ? ['E','H',5] : a), s:'A', t:'T'}, ans:{value:9}, text:{}}],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
-  {t:'title', text:'Worked example: the flow and its check'},
+  {t:'title', text:'Worked example: a maximum flow (2/2)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
     {t:'fig', frame:true, grow:true, svg:()=>figFlow(F9, FX, FX.steps.length - 1, {path:false, aria:'The maximum flow of value 9'}),
       caption:'The final flow. Thick arcs are saturated: $(A,B)$, $(D,G)$, $(E,H)$, $(G,T)$ and $(H,T)$.'}
