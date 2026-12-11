@@ -367,7 +367,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D7-09', module:'M7', type:'clp', src:'CH6 s.79–80',
   checks:[SP(G9, {len:8, path:['s','b','a','c','t'], dist:{s:0, a:3, b:1, c:6, t:8}})],
-  stem:'A sensor at $s$ reports to a sink $t$. The one-way links and their delays are $(s,a)\\,4$, $(s,b)\\,1$, $(b,a)\\,2$, $(a,c)\\,3$, $(b,c)\\,6$, $(a,t)\\,7$, $(c,t)\\,2$.',
+  stem:'A sensor at $s$ reports to a sink $t$. The delay of arc $(i,j)$ is $c_{ij}$: $c_{sa}=4$, $c_{sb}=1$, $c_{ba}=2$, $c_{ac}=3$, $c_{bc}=6$, $c_{at}=7$, $c_{ct}=2$.',
   parts:['(7 points) Write the shortest route from $s$ to $t$ as a minimum-cost flow program.',
          '(6 points) Why does the LP return a route and not a split of the unit?',
          '(7 points) Solve it by listing the routes. Give the route and its delay.',
@@ -391,7 +391,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 { id:'D7-10', module:'M7', type:'clp', src:'CH6 s.85–87',
   checks:[FLOW(G10, {value:10, reach:['a','s'], cap:10, cutcount:1,
     paths:[[['s','b','t'],4], [['s','a','c','t'],3], [['s','b','c','t'],1], [['s','a','b','c','t'],2]]}, {}, 'bfs')],
-  stem:'A backhaul network carries traffic from $s$ to $t$. The arc capacities are $(s,a)\\,6$, $(s,b)\\,5$, $(a,b)\\,2$, $(a,c)\\,3$, $(b,c)\\,4$, $(b,t)\\,4$, $(c,t)\\,7$.',
+  stem:'A backhaul network carries traffic from $s$ to $t$. The capacity of arc $(i,j)$ is $u_{ij}$: $u_{sa}=6$, $u_{sb}=5$, $u_{ab}=2$, $u_{ac}=3$, $u_{bc}=4$, $u_{bt}=4$, $u_{ct}=7$.',
   parts:['(7 points) Write the maximum flow problem as a linear program.',
          '(8 points) Find a maximum flow with shortest augmenting paths, as in Module 6.',
          '(5 points) Find the minimum cut and compare it with the flow value.',
@@ -417,7 +417,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D7-11', module:'M7', type:'clp', src:'CH6 s.88–90',
   checks:[FLOW(G11, {value:11, reach:['a','b','c','s'], cap:11, cutcount:1})],
-  stem:'A relay network from $s$ to $t$ has the arc capacities $(s,a)\\,5$, $(s,b)\\,7$, $(a,b)\\,3$, $(a,c)\\,6$, $(b,c)\\,2$, $(b,t)\\,5$, $(c,t)\\,6$.',
+  stem:'A relay network from $s$ to $t$ has the arc capacities $u_{ij}$: $u_{sa}=5$, $u_{sb}=7$, $u_{ab}=3$, $u_{ac}=6$, $u_{bc}=2$, $u_{bt}=5$, $u_{ct}=6$.',
   parts:['(7 points) Write the minimum cut as an integer program with node variables $y_i$ and arc variables $x_{ij}$.',
          '(7 points) List all eight cuts and their capacities.',
          '(6 points) Give a flow whose value equals the minimum cut.',

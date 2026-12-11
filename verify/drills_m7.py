@@ -60,7 +60,7 @@ for qid, q in sorted(Q.items()):
             chk(f"{qid} · statement gives {s}", s in T)
     elif m.get('kind') in ('sp', 'flow'):
         for u, v, w in m['arcs']:
-            s = f"({u},{v}){w}"
+            s = f"{'u' if m['kind'] == 'flow' else 'c'}_{{{u}{v}}}={w}"   # capacity u_ij, cost c_ij
             chk(f"{qid} · statement gives {s}", s in T)
 
 def said(qid, *tex):

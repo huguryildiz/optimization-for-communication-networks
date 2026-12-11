@@ -41,7 +41,7 @@ for qid, q in sorted(Q.items()):
     m = q['checks'][0]['model']
     T = modelcheck.norm(q['text'])
     for u, v, w in m['arcs']:
-        s = (f"({u},{v})" if (m.get('directed') or m['kind'] == 'flow') else f"\\{{{u},{v}\\}}") + f"\\,{w}"
+        s = f"{'u' if m['kind'] == 'flow' else 'w'}_{{{u}{v}}}={w}"   # capacity u_ij, weight w_ij
         chk(f"{qid} · statement gives {s}", modelcheck.norm(s) in T)
 
 def said(qid, *tex):
