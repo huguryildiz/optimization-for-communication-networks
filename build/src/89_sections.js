@@ -52,7 +52,7 @@ CONTENT.SECTIONS = {
     { n:'3.0', title:'Opening', ids:['m3-open'] },
     { n:'3.1', title:'Corners and basic feasible solutions', ids:['m3-corners','m3-properties','m3-search','m3-slack','m3-equations','m3-basic','m3-bfs','m3-ex-bfs','m3-code-bfs'] },
     { n:'3.2', title:'Entering variable and minimum-ratio test', ids:['m3-enter','m3-rate','m3-ratio','m3-mrt','m3-ex-mrt','m3-swap','m3-code-ratio'] },
-    { n:'3.3', title:'The simplex tableau', ids:['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path','m3-lab-simplex','m3-code-tableau'] },
+    { n:'3.3', title:'The simplex tableau', ids:['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path','m3-ex-three','m3-ex-three-b','m3-ex-three-c','m3-ex-three-d','m3-ex-three-e','m3-ex-three-f','m3-lab-simplex','m3-code-tableau'] },
     { n:'3.4', title:'Ties, degeneracy and unboundedness', ids:['m3-tie','m3-degenerate','m3-ex-degen','m3-cycling','m3-unbounded','m3-multiple','m3-code-special'] },
     { n:'3.5', title:'Summary', ids:['m3-quick','m3-synth'] }
   ],
@@ -128,6 +128,7 @@ CONTENT.BOOK = (function(){
   const m3a = ['m3-corners','m3-properties','m3-search','m3-slack','m3-equations','m3-basic','m3-bfs','m3-ex-bfs',
     'm3-enter','m3-rate','m3-ratio','m3-mrt','m3-ex-mrt','m3-swap'];
   const m3b = ['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path',
+    'm3-ex-three','m3-ex-three-b','m3-ex-three-c','m3-ex-three-d','m3-ex-three-e','m3-ex-three-f',
     'm3-tie','m3-degenerate','m3-ex-degen','m3-cycling','m3-unbounded','m3-multiple'];
   /* Chapter 8 of the book develops the graph terms, the shortest route and
      the minimum spanning tree of Module 6; Chapter 9 the maximum flow and

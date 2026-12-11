@@ -2,7 +2,8 @@
 
    The chapter follows Module 1 in its order: what optimization is and a
    first model, the optimization cycle, verification, validation and
-   sensitivity analysis, and the four model families. The notes carry the
+   sensitivity analysis, and the four model families with a satellite
+   bandwidth program, a shipping network and a four-job schedule. The notes carry the
    full explanation that a slide card leaves out. Every number here is also
    stated on a slide and recomputed in verify/verify_m1.py.
 
@@ -75,6 +76,41 @@ function figStages(){
     <defs>${['k','f'].map(k=>`<marker id="c1a${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="${k==='f'?COL.flow:COL.ink}"/></marker>`).join('')}</defs>${s}</svg>`;
 }
 
+/* The shipping network with its maximum flow; a full arc is thick. */
+const SHIP = {nodes:{LA:[40,130], NY:[150,70], NO:[150,200], RO:[270,30], BO:[270,130], LI:[270,230], ST:[390,130]},
+  arcs:[['ST','RO',50,50,0,-14], ['ST','BO',70,70,0,-8], ['ST','LI',40,30,0,22], ['RO','NY',60,50,-4,-12], ['BO','NY',40,30,4,22],
+        ['BO','NO',50,40,4,-10], ['LI','NO',30,30,-4,22], ['NY','LA',80,80,-4,-12], ['NO','LA',70,70,-4,22]]};
+function figShip(){
+  let s = '';
+  SHIP.arcs.forEach(([u, v, c, fl, dx, dy]) => { const [x0, y0] = SHIP.nodes[u], [x1, y1] = SHIP.nodes[v];
+    const d = Math.hypot(x1-x0, y1-y0), ux = (x1-x0)/d, uy = (y1-y0)/d, full = fl === c;
+    s += `<path d="M${f(x0+ux*18)},${f(y0+uy*18)}L${f(x1-ux*20)},${f(y1-uy*20)}" stroke="${COL.flow}" stroke-width="${full?3:1.4}" marker-end="url(#c1s${full?'t':'n'})"/>`;
+    s += lab((x0+x1)/2 + dx, (y0+y1)/2 + dy, `${fl}/${c}`, COL.ink, 'middle', 13); });
+  Object.entries(SHIP.nodes).forEach(([id, [x, y]]) => { s += `<circle cx="${x}" cy="${y}" r="18" fill="#fff" stroke="${COL.ink}" stroke-width="1.4"/>` + lab(x, y+5, id, COL.ink, 'middle', 13); });
+  return `<svg viewBox="0 0 430 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The shipping network from ST to LA with its maximum flow">
+    <defs>${['t','n'].map(k=>`<marker id="c1s${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="${k==='t'?5:7}" markerHeight="${k==='t'?5:7}" orient="auto"><path d="M0,0L10,5L0,10z" fill="${COL.flow}"/></marker>`).join('')}</defs>${s}</svg>`;
+}
+
+/* The schedule of four jobs on five machines, [machine, start, end] per operation. */
+const JOBS = {1:[[1,7,23],[2,23,29],[3,29,46],[5,46,53],[4,55,64]],
+              2:[[5,15,31],[4,31,41],[1,53,69],[3,69,74],[2,74,81]],
+              3:[[4,0,18],[3,18,29],[5,31,42],[1,42,53],[2,53,61]],
+              4:[[5,0,15],[1,23,41],[4,41,55],[3,55,61],[2,61,69]]};
+function figGantt(){
+  const L = 70, W = 460, X = t => L + t*4.4, Y = m => 240 - m*38;
+  let s = '';
+  for(let t = 0; t <= 80; t += 10) s += `<path d="M${f(X(t))},${f(Y(0.4))}V${f(Y(5.6))}" stroke="${COL.grid}"/>` + lab(X(t), Y(0.4)+18, t, COL.muted, 'middle', 12);
+  for(let m = 1; m <= 5; m++) s += lab(L-10, Y(m)+4, m, COL.muted, 'end', 12);
+  s += `<path d="M${L},${f(Y(0.4))}H${f(X(86))}M${L},${f(Y(0.4))}V${f(Y(5.6))}" stroke="${COL.ink}" stroke-width="1.3"/>`;
+  Object.entries(JOBS).forEach(([j, ops]) => ops.forEach(([m, a, b]) => {
+    s += `<rect x="${f(X(a))}" y="${f(Y(m)-12)}" width="${f(X(b)-X(a))}" height="24" fill="#fff" stroke="${COL.ink}" stroke-width="1.2"/>`
+      + lab((X(a)+X(b))/2, Y(m)+5, j, COL.ink, 'middle', 13); }));
+  s += `<path d="M${f(X(81))},${f(Y(0.4))}V${f(Y(5.6))}" stroke="${COL.objective}" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+  s += lab(X(81)-6, Y(5.6)+12, 'finish 81', COL.ink, 'end', 13);
+  s += lab(X(86), Y(0.4)+36, 'time', COL.ink, 'end', 14) + lab(L-10, Y(5.6)-8, 'machine', COL.ink, 'start', 14);
+  return `<svg viewBox="0 0 ${W} 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A schedule of four jobs on five machines that ends at time 81">${s}</svg>`;
+}
+
 window.C1 = [
 {t:'h1', num:'CHAPTER 1', text:'Introduction to optimization'},
 {t:'p', lead:true, text:'An optimization model states a choice, a goal and the limits on the choice. This chapter builds one such model, checks it in three ways and names the families of models the course solves.'},
@@ -137,12 +173,31 @@ window.C1 = [
 {t:'p', text:'The course solves four families of models. Four questions, asked in order, sort a model. Are the decisions made in stages? Must the values be whole numbers? Does a flow move over a network? Are the objective and every constraint linear?'},
 {t:'p', text:'A model that answers no to the first three questions and yes to the last is a linear program. A model that fails the linearity test is a <b>nonlinear program</b>, outside the linear methods of this course. The power cost $C(p)=p+4/p$ of Section 1.1 is one: its slope $1-4/p^{2}$ changes with $p$, and $C\'\'(p)=8/p^{3}>0$ for $p>0$.'},
 {t:'p', text:'The families overlap. A network-flow model is also a linear program, and an integer program can sit on a network. The questions name the family whose methods fit best.'},
-{t:'p', text:'A <b>linear program</b> has an objective and constraints that are sums of constants times variables, and the variables may take any real value. The satellite-pass model is one. A term such as $x_1x_2$ is not linear.'},
-{t:'p', text:'A <b>network model</b> has nodes joined by arcs, and a flow on each arc within its capacity $u_{ij}$. What enters an inner node leaves it. Take a network with arcs $(s,a)$, $(s,b)$, $(a,b)$, $(a,t)$, $(b,t)$ of capacities $4,3,2,3,4$. The flow $f_{sa}=4$, $f_{sb}=3$, $f_{ab}=1$, $f_{at}=3$, $f_{bt}=4$ carries $7$ units from $s$ to $t$. Conservation at $a$ reads $4=1+3$. No flow can carry more, because the two arcs out of $s$ hold only $4+3=7$.'},
-{t:'p', text:'An <b>integer program</b> asks for whole numbers, often $0$ or $1$ for a yes-or-no choice. With $n$ such choices there are $2^{n}$ plans: $2^{10}=1024$, and $2^{50}\\approx1.1\\times10^{15}$. At $10^{9}$ plans a second the last count takes about $13$ days, so listing plans works only for small $n$. Chapter 5 searches them with branch and bound.'},
+{t:'p', text:'A <b>linear program</b> has an objective and constraints that are sums of constants times variables, and the variables may take any real value. A term such as $x_1x_2$ is not linear. The satellite-pass model is one linear program. The next example has three variables.'},
+{t:'p', text:'A satellite operator leases bandwidth, in MHz, to three services: TV broadcast $x_1$, internet trunks $x_2$ and IoT messaging $x_3$. They earn $58$, $43$ and $5$ per MHz a day. Each MHz needs $50$, $55$ and $40$ W of amplifier power, and $10\\,000$ W are on board. Demand caps the services at $70$, $80$ and $65$ MHz.'},
+{t:'eqbox', cap:'The satellite bandwidth model', tex:'\\begin{aligned}\\max\\ z&=58x_1+43x_2+5x_3\\\\\\text{s.t.}\\quad 50x_1+55x_2+40x_3&\\le 10\\,000\\quad\\text{(power)}\\\\x_1\\le70,\\quad x_2\\le80,\\quad x_3&\\le65\\quad\\text{(demand)}\\\\x_1,\\,x_2,\\,x_3&\\ge 0\\end{aligned}'},
+{t:'ex', hd:'Example 1.3 &middot; Satellite bandwidth', rows:[
+ ['Given','The satellite bandwidth model above.'],
+ ['Find','The best lease and its value.'],
+ ['Method','Power is the only limit shared by the services. So each watt should go to the service that earns the most per watt, up to its cap.'],
+ ['Solution','Per watt, TV earns $58/50=1.16$, internet $43/55\\approx0.78$ and IoT $5/40=0.125$. TV at its cap uses $50(70)=3500$ W, and internet at its cap $55(80)=4400$ W. That leaves $10\\,000-3500-4400=2100$ W, so $x_3=2100/40=52.5$. The plan is $(70,80,52.5)$ with $z^{*}=4060+3440+262.5=7762.5$.'],
+ ['Check','A solver returns the same plan. All three caps at once need $50(70)+55(80)+40(65)=10\\,500$ W, more than the $10\\,000$ W on board.']
+]},
+{t:'p', text:'A <b>network model</b> has nodes joined by arcs, and a flow on each arc within its capacity $u_{ij}$. What enters an inner node leaves it. In Figure 1.3, units go by rail from Stuttgart (ST) to the ports RO, BO and LI. Ships take them to NY or NO, and trucks to Los Angeles (LA).'},
+{t:'fig', svg:()=>narrow(figShip(),70), cap:'A shipping network. Each arc shows flow/capacity, and a full arc is thick. The flow of $150$ units from ST to LA is the largest possible.', short:'A shipping network and its maximum flow.'},
+{t:'p', text:'The flow in the figure meets every capacity. Conservation holds at each port, for example at BO, where $70=30+40$. The flow out of ST is $50+70+30=150$.'},
+{t:'p', text:'No flow can carry more. Every unit reaches LA on the arc from NY or the arc from NO, and these hold only $80+70=150$. Chapter 6 shows how to find such a flow and such a bound in general.'},
+{t:'p', text:'An <b>integer program</b> asks for whole numbers, often $0$ or $1$ for a yes-or-no choice. A machine schedule is a typical case. Four jobs each visit five machines once, in a fixed order. A machine runs one job at a time, and a job is never interrupted.'},
+{t:'table', cap:'Four jobs on five machines: each job\'s machines in the order it visits them, with the time on each.', short:'The four jobs of the schedule.',
+ head:['Job','1st','2nd','3rd','4th','5th'],
+ rows:[['$1$','M1: $16$','M2: $6$','M3: $17$','M5: $7$','M4: $9$'],['$2$','M5: $16$','M4: $10$','M1: $16$','M3: $5$','M2: $7$'],
+       ['$3$','M4: $18$','M3: $11$','M5: $11$','M1: $11$','M2: $8$'],['$4$','M5: $15$','M1: $18$','M4: $14$','M3: $6$','M2: $8$']]},
+{t:'p', text:'On each machine, each pair of jobs needs a yes-or-no choice: which job goes first. Four jobs make $6$ pairs, so five machines need $30$ binary variables. The goal is the finish time of the last job.'},
+{t:'fig', svg:()=>narrow(figGantt(),78), cap:'A schedule of the four jobs. The number in a bar is its job. The last job ends at time $81$, and an integer-programming solver shows that no schedule ends sooner.', short:'A schedule of four jobs on five machines.'},
+{t:'p', text:'Listing schedules is hopeless even here. Four jobs can run on one machine in $4!=24$ orders, so five machines give $24^{5}\\approx8\\times10^{6}$ order choices. With $n$ yes-or-no choices there are $2^{n}$ plans, and $2^{50}\\approx1.1\\times10^{15}$. At $10^{9}$ plans a second the last count takes about $13$ days. Chapter 5 searches such plans with branch and bound.'},
 {t:'p', text:'<b>Dynamic programming</b> splits a sequence of decisions into stages and solves the last stage first. With $f(i)$ the least cost from node $i$ to the end, $f(i)=\\min_j\\{c_{ij}+f(j)\\}$.'},
-{t:'ex', hd:'Example 1.3 &middot; A route in three hops', rows:[
- ['Given','A packet goes from $S$ through stage $A$ and stage $B$ to $T$, with the arc costs of Figure 1.3.'],
+{t:'ex', hd:'Example 1.4 &middot; A route in three hops', rows:[
+ ['Given','A packet goes from $S$ through stage $A$ and stage $B$ to $T$, with the arc costs of Figure 1.5.'],
  ['Find','The cheapest route.'],
  ['Method','Backward recursion from $T$, where $f(T)=0$.'],
  ['Solution','$f(B_1)=4$, $f(B_2)=6$. Then $f(A_1)=\\min\\{7+4,\\,3+6\\}=9$, $f(A_2)=\\min\\{1+4,\\,5+6\\}=5$ and $f(S)=\\min\\{2+9,\\,4+5\\}=9$. The route is $S,A_2,B_1,T$.'],

@@ -5,7 +5,8 @@
    tableau with a full run, and the special cases (ties, degeneracy,
    cycling, unboundedness, multiple optima). It uses the traffic-mix program
    of Chapter 2 throughout. Every number here is also stated on a slide and
-   recomputed in verify/verify_m3.py.
+   recomputed in verify/verify_m3.py. Section 3.3 closes with a program
+   in three variables, solved pivot by pivot.
 
    Each tableau is a table: the entering column is marked "in", the leaving
    row "out", and the pivot element is boxed, so no state rests on colour. */
@@ -135,6 +136,49 @@ const figDeg = () => lpFig({id:'d', xr:[0,4.8], yr:[0,4.8], region:[[0,0],[2,0],
   paths:[{pts:[[0,0],[2,0],[1,3]]}], dots:[[0,0,'z = 0'],[2,0,'z = 30 (twice)']], star:[1,3], slabel:'z = 45',
   aria:'Three lines meet at the corner (2, 0), and the path stays there for one pivot'});
 
+/* the three-variable program: max 20x1 + 30x2 + 40x3 with three <= rows */
+const C6 = ['x_1','x_2','x_3','s_1','s_2','s_3'];
+const T3 = [
+  {B:['s_1','s_2','s_3'], z:'-20 -30 -40 0 0 0 | 0', R:['1 2 3 1 0 0 | 240','1 1 2 0 1 0 | 160','2 1 1 0 0 1 | 200'], e:'x_3', l:'s_1',
+   ratio:['$240/3=80$','$160/2=80$','$200/1=200$']},
+  {B:['x_3','s_2','s_3'], z:'-20/3 -10/3 0 40/3 0 0 | 3200', R:['1/3 2/3 1 1/3 0 0 | 80','1/3 -1/3 0 -2/3 1 0 | 0','5/3 1/3 0 -1/3 0 1 | 120'], e:'x_1', l:'s_2',
+   ratio:['$80\\div\\tfrac13=240$','$0\\div\\tfrac13=0$','$120\\div\\tfrac53=72$']},
+  {B:['x_3','x_1','s_3'], z:'0 -10 0 0 20 0 | 3200', R:['0 1 1 1 -1 0 | 80','1 -1 0 -2 3 0 | 0','0 2 0 3 -5 1 | 120'], e:'x_2', l:'s_3',
+   ratio:['$80/1=80$','no limit','$120/2=60$']},
+  {B:['x_3','x_1','x_2'], z:'0 0 0 15 -5 5 | 3800', R:['0 0 1 -1/2 3/2 -1/2 | 20','1 0 0 -1/2 1/2 1/2 | 60','0 1 0 3/2 -5/2 1/2 | 60'], e:'s_2', l:'x_3',
+   ratio:['$20\\div\\tfrac32=\\tfrac{40}{3}$','$60\\div\\tfrac12=120$','no limit']},
+  {B:['s_2','x_1','x_2'], z:'0 0 10/3 40/3 0 10/3 | 11600/3', R:['0 0 2/3 -1/3 1 -1/3 | 40/3','1 0 -1/3 -1/3 0 2/3 | 160/3','0 1 5/3 2/3 0 -1/3 | 280/3']}];
+/* its seven corners in an oblique view: x1 down to the right, x2 right, x3 up */
+const V3D = {V1:[60,60,20], V2:[0,0,80], V3:[160/3,280/3,0], V4:[0,120,0], V5:[80,0,40], V6:[100,0,0], V7:[0,0,0]};
+function fig3d(){
+  const f = v => v.toFixed(1), pr = p => [70 + 2.2*(0.5*p[0] + 0.9*p[1]), 250 + 2.2*(0.35*p[0] - 0.28*p[1] - p[2])];
+  const at = id => pr(V3D[id]);
+  const lab = (x, y, t, a) => `<text x="${f(x)}" y="${f(y)}" font-size="14" fill="${COL.ink}" text-anchor="${a||'start'}"`
+    + ` font-family="KaTeX_Main,'Times New Roman',serif" stroke="#fff" stroke-width="3" paint-order="stroke">${t}</text>`;
+  const sub = (n, d) => `<tspan font-style="italic">${n}</tspan><tspan dy="4" font-size="10">${d}</tspan><tspan dy="-4"> </tspan>`;
+  const seg = (p, q, col, w, dash) => `<path d="M${f(p[0])},${f(p[1])}L${f(q[0])},${f(q[1])}" stroke="${col}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''} fill="none"/>`;
+  let s = '';
+  /* the faces seen from the front */
+  [['V7','V6','V5','V2'], ['V2','V4','V3','V1'], ['V2','V1','V5'], ['V3','V6','V5','V1']].forEach(fc =>
+    s += `<polygon points="${fc.map(id => at(id).map(f).join(',')).join(' ')}" fill="${COL.region}" fill-opacity=".14"/>`);
+  /* the axes past the polyhedron, then the edges; the edge V7-V4 lies behind */
+  [[[100,0,0],[118,0,0],1,[8,16]], [[0,120,0],[0,145,0],2,[6,4]], [[0,0,80],[0,0,100],3,[8,4]]].forEach(([a, b, k, d]) => {
+    const p = pr(a), q = pr(b); s += seg(p, q, COL.muted, 1.2) + lab(q[0]+d[0], q[1]+d[1], sub('x', k)); });
+  [['V7','V2'],['V7','V6'],['V2','V4'],['V2','V1'],['V2','V5'],['V4','V3'],['V3','V1'],['V3','V6'],['V1','V5'],['V5','V6']]
+    .forEach(([u, v]) => s += seg(at(u), at(v), COL.constraint, 1.6));
+  s += seg(at('V7'), at('V4'), COL.muted, 1.2, '5 4');
+  /* the path of the search, V7 -> V2 -> V1 -> V3 */
+  s += `<path d="M${['V7','V2','V1','V3'].map(id => at(id).map(f).join(',')).join('L')}" fill="none" stroke="${COL.iterate}" stroke-width="3.4" stroke-linejoin="round" opacity=".85"/>`;
+  const off = {V1:[0,22,'middle'], V2:[-10,4,'end'], V3:[12,14,'start'], V4:[0,-12,'middle'], V5:[-10,-6,'end'], V6:[-10,8,'end'], V7:[-10,6,'end']};
+  Object.keys(V3D).forEach(id => { const [x, y] = at(id), [dx, dy, a] = off[id];
+    s += id === 'V3' ? '' : `<circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="${COL.ink}"/>`;
+    s += lab(x+dx, y+dy, sub('V', id[1]), a); });
+  const [cx, cy] = at('V3'), pts = [];
+  for(let k = 0; k < 10; k++){ const r = k % 2 ? 4.4 : 10, t = -Math.PI/2 + k*Math.PI/5; pts.push(f(cx + r*Math.cos(t)) + ',' + f(cy + r*Math.sin(t))); }
+  s += `<polygon points="${pts.join(' ')}" fill="${COL.objective}" stroke="${COL.ink}" stroke-width="1"/>`;
+  return `<svg viewBox="0 0 440 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The polyhedron of the three-variable program with corners V1 to V7 and the simplex path to V3">${s}</svg>`;
+}
+
 window.C3 = [
 
 {t:'h1', num:'CHAPTER 3', text:'The simplex method'},
@@ -210,6 +254,37 @@ tab(C5, MIX[2], 'Final tableau. Row $0$ has no negative entry, so the corner $(2
  ['Solution','$x_2$ enters with ratios $3$ for $s_2$ and $4$ for $s_3$, so $s_2$ leaves and the corner is $(0,3)$ with $z=30$. Next $x_1$ enters, $s_3$ leaves, and the corner is $(1,3)$ with $z=45$. Then $s_2$ enters, $s_1$ leaves, and the corner is $(2,2)$ with $z=50$.'],
  ['Check','Three pivots instead of two, and the same optimum $z^{*}=50$. The path walks along the other side of the region.']
 ]},
+{t:'h3', text:'A program with three variables'},
+{t:'p', text:'The tableau works the same way with more variables. A drawing is no longer needed, and the region becomes a solid.'},
+{t:'ex', hd:'Example 3.3 &middot; Three variables', rows:[
+ ['Given','Maximize $z=20x_1+30x_2+40x_3$ subject to $x_1+2x_2+3x_3\\le240$, $x_1+x_2+2x_3\\le160$, $2x_1+x_2+x_3\\le200$ and $x_1,x_2,x_3\\ge0$.'],
+ ['Find','The optimal plan, the slacks and $z^{*}$.'],
+ ['Method','The simplex tableau. Three slacks give six variables in three equations, so $6-3=3$ variables are nonbasic at each corner. The run starts at the origin with the slacks basic.'],
+ ['Solution','Four pivots, in Tables 3.5 to 3.9 below. The optimum is $\\mathbf x^{*}=(\\tfrac{160}{3},\\tfrac{280}{3},0)$ with $z^{*}=\\tfrac{11600}{3}$.'],
+ ['Check','At $\\mathbf x^{*}$ the rows give $240\\le240$, $\\tfrac{440}{3}\\le160$ and $200\\le200$. The second row has room $160-\\tfrac{440}{3}=\\tfrac{40}{3}$, which is $s_2$.']
+]},
+{t:'p', text:'Row $0$ starts with $-20$, $-30$ and $-40$. The most negative entry is under $x_3$, so $x_3$ enters.'},
+tab(C6, T3[0], 'First tableau of the three-variable program. $x_3$ enters with $-40$. Rows $s_1$ and $s_2$ tie at the ratio $80$, and the upper row, $s_1$, leaves.', 'Three variables, first tableau.'),
+{t:'p', text:'Both $s_1$ and $s_2$ reach $0$ at $x_3=80$, so either row may leave. Either choice gives the same corner $(0,0,80)$ and differs only in the basis. Here $s_1$ leaves, so $s_2$ stays basic with the value $160-2(80)=0$.'},
+{t:'eq', tex:'\\begin{aligned}R_1&\\leftarrow R_1\\div3\\\\R_0&\\leftarrow R_0+40R_1\\\\R_2&\\leftarrow R_2-2R_1\\\\R_3&\\leftarrow R_3-R_1\\end{aligned}'},
+tab(C6, T3[1], 'Second tableau, at the corner $(0,0,80)$ with $z=3200$. $x_1$ enters with $-\\tfrac{20}{3}$, and row $s_2$ wins with the ratio $0$.', 'Three variables, second tableau.'),
+{t:'p', text:'A basic feasible solution with a basic variable at $0$ is <b>degenerate</b>. Here the ratio $0$ wins, so $x_1$ enters at the value $0$. The pivot changes the basis but not the corner, and $z$ stays $3200$.'},
+{t:'eq', tex:'\\begin{aligned}R_2&\\leftarrow R_2\\div\\tfrac13\\\\R_0&\\leftarrow R_0+\\tfrac{20}{3}R_2\\\\R_1&\\leftarrow R_1-\\tfrac13R_2\\\\R_3&\\leftarrow R_3-\\tfrac53R_2\\end{aligned}'},
+tab(C6, T3[2], 'Third tableau, still at $(0,0,80)$ with $z=3200$. $x_2$ enters with $-10$, and $s_3$ leaves with the ratio $60$.', 'Three variables, third tableau.'),
+{t:'p', text:'Now the step is positive. $x_2$ rises to $60$, and $z$ grows by $10\\times60=600$ to $3800$.'},
+{t:'eq', tex:'\\begin{aligned}R_3&\\leftarrow R_3\\div2\\\\R_0&\\leftarrow R_0+10R_3\\\\R_1&\\leftarrow R_1-R_3\\\\R_2&\\leftarrow R_2+R_3\\end{aligned}'},
+tab(C6, T3[3], 'Fourth tableau, at the corner $(60,60,20)$ with $z=3800$. The slack $s_2$ enters with $-5$, and $x_3$ leaves with the ratio $\\tfrac{40}{3}$.', 'Three variables, fourth tableau.'),
+{t:'p', text:'A slack can enter like any other variable. Entering $s_2$ lets the second constraint go slack, and $z$ grows by $5\\times\\tfrac{40}{3}=\\tfrac{200}{3}$.'},
+{t:'eq', tex:'\\begin{aligned}R_1&\\leftarrow R_1\\div\\tfrac32\\\\R_0&\\leftarrow R_0+5R_1\\\\R_2&\\leftarrow R_2-\\tfrac12R_1\\\\R_3&\\leftarrow R_3+\\tfrac52R_1\\end{aligned}'},
+tab(C6, T3[4], 'Final tableau. Row $0$ has no negative entry: $\\mathbf x^{*}=(\\tfrac{160}{3},\\tfrac{280}{3},0)$, $s=(0,\\tfrac{40}{3},0)$ and $z^{*}=\\tfrac{11600}{3}$.', 'Three variables, final tableau.'),
+{t:'p', text:'The feasible region is a solid with seven corners. Table 3.10 lists them with their values of $z$.'},
+{t:'table', cap:'The seven corners of the three-variable program.', short:'Corners of the three-variable program.',
+ head:['Corner','$(x_1,x_2,x_3)$','$z$'],
+ rows:[['$V_1$','$(60,60,20)$','$3800$'],['$V_2$','$(0,0,80)$','$3200$'],['$V_3$','$(\\tfrac{160}{3},\\tfrac{280}{3},0)$','$\\tfrac{11600}{3}$'],
+       ['$V_4$','$(0,120,0)$','$3600$'],['$V_5$','$(80,0,40)$','$3200$'],['$V_6$','$(100,0,0)$','$2000$'],['$V_7$','$(0,0,0)$','$0$']]},
+{t:'fig', svg:()=>narrow(fig3d(),70), cap:'The polyhedron of the three-variable program. The search walks $V_7\\to V_2\\to V_1\\to V_3$ and spends two tableaux at $V_2$.', short:'The polyhedron of the three-variable program.'},
+{t:'p', text:'The search visits four of the seven corners. It never needs $V_4$, $V_5$ or $V_6$, because each move only has to reach a better neighbour.'},
+{t:'box', kind:'err', hd:'Common error', html:'Common error: stop when a pivot leaves $z$ unchanged. A degenerate pivot keeps $z$, and the search goes on while row $0$ has a negative entry.'},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: update the pivot row and forget row $0$. Row $0$ is cleared like every other row, or the next entering choice is wrong.'},
 
 /* ---------------------------------------------------------------- 3.4 */

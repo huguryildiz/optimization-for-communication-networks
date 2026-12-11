@@ -188,36 +188,103 @@ chk("m1-sens · 6.5 +- 1 leaves [3, 6]", Fr(15, 2) > 6)
 eq("m1-sens · c1 = 5.5 keeps (4,2)", best([Fr(11, 2), 3], RUN)[1], [P2(4, 2)])
 eq("m1-sens · c1 = 5.5 value 4(5.5)+6", best([Fr(11, 2), 3], RUN)[0], 28)
 
-# ---- 1.4 Network model: maximum flow from s to t --------------------------
-ARCS = {('s', 'a'): 4, ('s', 'b'): 3, ('a', 'b'): 2, ('a', 't'): 3, ('b', 't'): 4}
-names = list(ARCS)
-# max f_ta-free: maximize flow out of s with conservation at a and b
-A_eq = [[(1 if j == n else 0) - (1 if i == n else 0) for (i, j) in names] for n in ('a', 'b')]
-res = linprog([-1 if i == 's' else 0 for (i, j) in names], A_eq=A_eq, b_eq=[0, 0],
-              bounds=[(0, ARCS[e]) for e in names], method='highs')
-chk("m1-network · HiGHS maximum flow 7", abs(-res.fun - 7) < 1e-9, -res.fun)
-FLOW = {('s', 'a'): 4, ('s', 'b'): 3, ('a', 'b'): 1, ('a', 't'): 3, ('b', 't'): 4}
-chk("m1-network · stated flow within capacity", all(0 <= FLOW[e] <= ARCS[e] for e in names))
-eq("m1-network · conservation at a (in - out)", FLOW[('s', 'a')] - FLOW[('a', 'b')] - FLOW[('a', 't')], 0)
-eq("m1-network · conservation at b (in - out)", FLOW[('s', 'b')] + FLOW[('a', 'b')] - FLOW[('b', 't')], 0)
-eq("m1-network · flow value", FLOW[('s', 'a')] + FLOW[('s', 'b')], 7)
-eq("m1-network · cut {s}", ARCS[('s', 'a')] + ARCS[('s', 'b')], 7)
-eq("m1-network · cut {s,a,b}", ARCS[('a', 't')] + ARCS[('b', 't')], 7)
-# every s-t cut, so no cut is below 7
-cuts = []
-for S in itertools.product([0, 1], repeat=2):
-    side = {'s': 1, 't': 0, 'a': S[0], 'b': S[1]}
-    cuts.append(sum(u for (i, j), u in ARCS.items() if side[i] == 1 and side[j] == 0))
-eq("m1-network · smallest cut", min(cuts), 7)
+# ---- 1.4 Linear program: the satellite capacity plan ------------------------
+# typed here independently of the scene file: value per MHz, watts per MHz, caps
+CV, CW, CAP, PW = [58, 43, 5], [50, 55, 40], [70, 80, 65], 10000
+res = linprog([-v for v in CV], A_ub=[CW], b_ub=[PW], bounds=[(0, u) for u in CAP], method='highs')
+chk("m1-lp · HiGHS optimum (70, 80, 52.5), z* 7762.5", np.allclose(res.x, [70, 80, 52.5]) and abs(-res.fun - 7762.5) < 1e-9, (res.x, -res.fun))
+# by hand: one shared limit, so the watts go first to the largest value per watt
+ratio = [Fr(v, w) for v, w in zip(CV, CW)]
+eq("m1-lp · value per watt 58/50, 43/55, 5/40", ratio, [Fr(29, 25), Fr(43, 55), Fr(1, 8)])
+eq("m1-lp · order by value per watt", sorted(range(3), key=lambda j: -ratio[j]), [0, 1, 2])
+left, xs = Fr(PW), []
+for j in sorted(range(3), key=lambda j: -ratio[j]):
+    xs.append(min(Fr(CAP[j]), left / CW[j])); left -= xs[-1] * CW[j]
+eq("m1-lp · greedy plan", xs, [70, 80, Fr(105, 2)])
+eq("m1-lp · watts 3500 + 4400 = 7900, 2100 left", (50 * 70, 55 * 80, 10000 - 50 * 70 - 55 * 80), (3500, 4400, 2100))
+eq("m1-lp · x3 = 2100/40", Fr(2100, 40), Fr(105, 2))
+eq("m1-lp · z* = 4060 + 3440 + 262.5", (58 * 70, 43 * 80, 5 * Fr(105, 2), 58 * 70 + 43 * 80 + 5 * Fr(105, 2)), (4060, 3440, Fr(525, 2), Fr(15525, 2)))
+eq("m1-lp · every cap: 50(70)+55(80)+40(65)", 50 * 70 + 55 * 80 + 40 * 65, 10500)
+eq("m1-lp · cut corners (70,80,52.5), (70,780/11,65), (60,80,65)",
+   [(10000 - 50 * 70 - 55 * 80) / Fr(40), (10000 - 50 * 70 - 40 * 65) / Fr(55), (10000 - 55 * 80 - 40 * 65) / Fr(50)], [Fr(105, 2), Fr(780, 11), 60])
+lp = next(c for s_ in DATA['scenes'] if s_['id'] == 'm1-lp' for c in s_['checks'])
+eq("m1-lp · scene data = typed data", (lp['model']['c'], [c['a'] for c in lp['model']['cons']], [c['b'] for c in lp['model']['cons']]),
+   (CV, [CW, [1, 0, 0], [0, 1, 0], [0, 0, 1]], [PW] + CAP))
 
-# ---- 1.4 Integer programs: the count of yes/no plans ----------------------
-eq("m1-ip · 2^10", 2 ** 10, 1024)
-eq("m1-ip · 2^12", 2 ** 12, 4096)
-eq("m1-ip · 2^20", 2 ** 20, 1048576)
+# ---- 1.4 Network model: the shipping network from ST to LA -------------------
+SHIP = {('ST', 'RO'): 50, ('ST', 'BO'): 70, ('ST', 'LI'): 40, ('RO', 'NY'): 60, ('BO', 'NY'): 40,
+        ('BO', 'NO'): 50, ('LI', 'NO'): 30, ('NY', 'LA'): 80, ('NO', 'LA'): 70}
+net = next(c for s_ in DATA['scenes'] if s_['id'] == 'm1-network' for c in s_['checks'])
+eq("m1-network · scene arcs = typed arcs", {(u, v): c for u, v, c in net['model']['arcs']}, SHIP)
+FLOW = {(u, v): f for u, v, f in net['flow']}
+names = list(SHIP)
+inner = ['RO', 'BO', 'LI', 'NY', 'NO']
+A_eq = [[(1 if j == n else 0) - (1 if i == n else 0) for (i, j) in names] for n in inner]
+res = linprog([-1 if i == 'ST' else 0 for (i, j) in names], A_eq=A_eq, b_eq=[0] * 5,
+              bounds=[(0, SHIP[e]) for e in names], method='highs')
+chk("m1-network · HiGHS maximum flow 150", abs(-res.fun - 150) < 1e-9, -res.fun)
+chk("m1-network · drawn flow within capacity", all(0 <= FLOW[e] <= SHIP[e] for e in names))
+for n in inner:
+    eq(f"m1-network · conservation at {n} (in - out)", sum(f for (i, j), f in FLOW.items() if j == n) - sum(f for (i, j), f in FLOW.items() if i == n), 0)
+eq("m1-network · flow value out of ST", sum(f for (i, j), f in FLOW.items() if i == 'ST'), 150)
+eq("m1-network · conservation at BO: 70 = 30 + 40", (FLOW[('ST', 'BO')], FLOW[('BO', 'NY')], FLOW[('BO', 'NO')]), (70, 30, 40))
+eq("m1-network · arcs into LA: 80 + 70", SHIP[('NY', 'LA')] + SHIP[('NO', 'LA')], 150)
+cuts = {}
+for bits in itertools.product([0, 1], repeat=5):
+    S = {'ST'} | {n for n, b in zip(inner, bits) if b}
+    cuts[frozenset(S)] = sum(u for (i, j), u in SHIP.items() if i in S and j not in S)
+eq("m1-network · smallest cut", min(cuts.values()), 150)
+eq("m1-network · minimum cuts: {ST,LI} and all but LA", sorted(sorted(S) for S, c in cuts.items() if c == 150),
+   [['BO', 'LI', 'NO', 'NY', 'RO', 'ST'], ['LI', 'ST']])
+# the drawn flow is the only maximum flow: every arc has one value over all of them
+one = True
+for k, e in enumerate(names):
+    for sg in (1, -1):
+        r = linprog([sg * (1 if q == k else 0) for q in range(len(names))], A_eq=A_eq + [[1 if i == 'ST' else 0 for (i, j) in names]],
+                    b_eq=[0] * 5 + [150], bounds=[(0, SHIP[x]) for x in names], method='highs')
+        one = one and abs(sg * r.fun - FLOW[e]) < 1e-9
+chk("m1-network · the drawn flow is the only maximum flow", one)
+eq("m1-network · full arcs (drawn thick)", sorted(e for e in names if FLOW[e] == SHIP[e]),
+   sorted([('ST', 'RO'), ('ST', 'BO'), ('LI', 'NO'), ('NY', 'LA'), ('NO', 'LA')]))
+
+# ---- 1.4 Integer program: the job schedule -----------------------------------
+# typed here independently: each job's operations in machine order, [machine, start, end]
+JOB = {1: [(1, 7, 23), (2, 23, 29), (3, 29, 46), (5, 46, 53), (4, 55, 64)],
+       2: [(5, 15, 31), (4, 31, 41), (1, 53, 69), (3, 69, 74), (2, 74, 81)],
+       3: [(4, 0, 18), (3, 18, 29), (5, 31, 42), (1, 42, 53), (2, 53, 61)],
+       4: [(5, 0, 15), (1, 23, 41), (4, 41, 55), (3, 55, 61), (2, 61, 69)]}
+js = next(c for s_ in DATA['scenes'] if s_['id'] == 'm1-ip' for c in s_['checks'])
+eq("m1-ip · scene schedule = typed schedule", {int(j): [tuple(o) for o in ops] for j, ops in js['jobs'].items()}, JOB)
+chk("m1-ip · every job visits each of the five machines once", all(sorted(m for m, _, _ in ops) == [1, 2, 3, 4, 5] for ops in JOB.values()))
+chk("m1-ip · a job's operations do not overlap", all(a[2] <= b[1] for ops in JOB.values() for a, b in zip(ops, ops[1:])))
+chk("m1-ip · a machine runs one job at a time", all(
+    a[1] <= b[0] for m in range(1, 6)
+    for a, b in itertools.pairwise(sorted((s_, e) for ops in JOB.values() for mm, s_, e in ops if mm == m))))
+eq("m1-ip · the last job ends at", max(e for ops in JOB.values() for _, _, e in ops), 81)
+# the shortest schedule of these operations in these orders, solved with PuLP and HiGHS
+import pulp
+pr = pulp.LpProblem("jobshop", pulp.LpMinimize)
+st_ = {(j, m): pulp.LpVariable(f"s{j}_{m}", 0) for j in JOB for m, _, _ in JOB[j]}
+du = {(j, m): e - s_ for j in JOB for m, s_, e in JOB[j]}
+Cm = pulp.LpVariable("C", 0); pr += Cm
+BIG = sum(du.values())
+for j, ops in JOB.items():
+    for a, b in zip(ops, ops[1:]):
+        pr += st_[j, a[0]] + du[j, a[0]] <= st_[j, b[0]]
+    pr += st_[j, ops[-1][0]] + du[j, ops[-1][0]] <= Cm
+for m in range(1, 6):
+    for i, k in itertools.combinations(JOB, 2):
+        y = pulp.LpVariable(f"y{m}_{i}{k}", cat="Binary")
+        pr += st_[i, m] + du[i, m] <= st_[k, m] + BIG * (1 - y)
+        pr += st_[k, m] + du[k, m] <= st_[i, m] + BIG * y
+pr.solve(pulp.HiGHS(msg=False, threads=1))
+chk("m1-ip · shortest finish time of the job shop is 81", abs(pulp.value(Cm) - 81) < 1e-6, pulp.value(Cm))
+eq("m1-ip · order binaries: 6 pairs on 5 machines", 6 * 5, 30)
+eq("m1-ip · 4! orders on one machine", 4 * 3 * 2 * 1, 24)
+chk("m1-ip · 24^5 = 7962624, about 8 x 10^6", 24 ** 5 == 7962624 and round(24 ** 5 / 1e6) == 8)
 chk("m1-ip · 2^50 about 1.1 x 10^15", f"{2**50:.1e}" == "1.1e+15", f"{2**50:.1e}")
 days = 2 ** 50 / 1e9 / 86400
 chk("m1-ip · 2^50 plans at 10^9 per second about 13 days", round(days) == 13, days)
-chk("m1-ip · log10(2) = 0.301 (slope of the figure)", f"{np.log10(2):.3f}" == "0.301")
 
 # ---- 1.4 Dynamic programming: the stage graph -----------------------------
 DP = {('S', 'A1'): 2, ('S', 'A2'): 4, ('A1', 'B1'): 7, ('A1', 'B2'): 3,
@@ -238,6 +305,7 @@ eq("m1-dp · all four paths", sorted(paths), [9, 11, 13, 15])
 # ---- 1.4 classification example and quick check ---------------------------
 eq("m1-ex-classify · 8 links to build: 2^8 plans", 2 ** 8, 256)
 eq("m1-quick · 5 years, keep or replace each year: 2^5 plans", 2 ** 5, 32)
+eq("m1-quick · 12 yes-or-no decisions: 2^12 plans", 2 ** 12, 4096)
 # the power cost is nonlinear: an affine function meets its chord at the midpoint, C does not
 chk("m1-what · C(p)=p+4/p is nonlinear (midpoint of [1,3])", (C(Fr(1)) + C(Fr(3))) / 2 != C(Fr(2)))
 # C''(p) = 8/p^3 changes with p, so the slope is not constant
@@ -255,8 +323,10 @@ said("m1-ex-verify", "2(6)+0&=12>10", "6+0&=6\\le 6", "2(4)+2=10\\le10", "4+2=6\
 said("m1-ex-validate", "z^{*}=5(3)+3(3)=24", "26-24=2", "2(3)+3=9\\le10", "3+3=6\\le6", "3\\ge3")
 said("m1-sens", "3\\le c_1\\le 6", "z^{*}=4c_1+6", "z^{*}=4(5.5)+6=28")
 said("m1-ex-sens", "4c_1+6\\ge 18", "c_1\\ge 3", "4c_1+6\\ge 5c_1", "c_1\\le 6", "z(5,0)=35", "z(4,2)=4(7)+6=34")
-said("m1-network", "f_{sa}=f_{ab}+f_{at}", "4=1+3", "4+3=7")
-said("m1-ip", "2^{n}", "10^{9}", "2^{50}", "$13$ days", "2^{10}=1024")
+said("m1-lp", "(70,80,52.5)", "z^{*}=7762.5", "50(70)+55(80)+40(65)=10\\,500>10\\,000", "$58$, $43$, $5$ per MHz",
+     "$50$, $55$, $40$ W of the $10\\,000$ W", "x_1\\le70", "x_2&\\le80", "x_3\\le65")
+said("m1-network", "f_{\\text{ST,BO}}=f_{\\text{BO,NY}}+f_{\\text{BO,NO}}", "70=30+40", "80+70=150", "$80$ and $70$", "flow of $150$")
+said("m1-ip", "2^{n}", "10^{9}", "2^{50}", "$13$ days", "4!=4\\cdot3\\cdot2\\cdot1=24", "24^{5}\\approx8\\times10^{6}", "time $81$")
 said("m1-dp", "\\min\\{7+4,\\,3+6\\}=9", "\\min\\{1+4,\\,5+6\\}=5", "\\min\\{2+9,\\,4+5\\}=9", "2+3+6=11")
 said("m1-ex-classify", "2^{8}=256")
 said("m1-what", "nonlinear program")
@@ -269,6 +339,34 @@ eq("m1-ex-sens · value of (4,2) at c1 = 7", z([7, 3], P2(4, 2)), 34)
 eq("m1-data · z* = 20 + s", [best([5, 3], [([2, 1], '<=', 10), ([1, 1], '<=', s)])[0] - s for s in (Fr(11, 2), 6, Fr(13, 2), 8)], [20, 20, 20, 20])
 eq("m1-ex-model-b · 2 GB telemetry vs 1 GB images", (3 * 2, 5 * 1), (6, 5))
 eq("m1-ex-validate · telemetry at its minimum", best(CRUN, VAL)[1][0][1], 3)
+
+
+# ---- notes chapter 1, section 1.4: the same examples ---------------------------
+import os, re
+NPATH = SWAP.get('c1.js', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'notes', 'src', 'c1.js'))
+NRAW = open(NPATH).read()
+NSRC = modelcheck.norm(NRAW.replace('\\\\', '\\'))
+def nsaid(*tex):
+    """Each TeX fragment appears in notes/src/c1.js."""
+    for t in tex:
+        chk(f"notes c1 · states {t}", modelcheck.norm(t) in NSRC)
+nsaid('z&=58x_1+43x_2+5x_3', '50x_1+55x_2+40x_3&\\le10\\,000', 'x_1\\le70,x_2\\le80,x_3&\\le65',
+      '58/50=1.16', '43/55\\approx0.78', '5/40=0.125', '50(70)=3500', '55(80)=4400', '10\\,000-3500-4400=2100',
+      'x_3=2100/40=52.5', '(70,80,52.5)', 'z^{*}=4060+3440+262.5=7762.5', '50(70)+55(80)+40(65)=10\\,500',
+      '70=30+40', '50+70+30=150', '80+70=150', 'flow of $150$', '$6$ pairs', '$30$ binary variables', 'time $81$',
+      '4!=24', '24^{5}\\approx8\\times10^{6}', '2^{50}\\approx1.1\\times10^{15}', '$13$ days', 'Figure 1.5')
+chk("notes c1 · 43/55 = 0.78 (2 d.p.)", f"{43 / 55:.2f}" == "0.78")
+eq("notes c1 · flow out of ST 50 + 70 + 30", 50 + 70 + 30, 150)
+# the drawn network and schedule of the notes are the scene's data
+nship = {(u, v): (int(c), int(fl)) for u, v, c, fl in re.findall(r"\['(\w\w)','(\w\w)',(\d+),(\d+),", NRAW)}
+eq("notes c1 · network arcs and flows", nship, {e: (SHIP[e], FLOW[e]) for e in SHIP})
+nj = re.search(r"const JOBS = (\{.*?\});", NRAW, re.S).group(1)
+njobs = {int(j): [tuple(map(int, t)) for t in re.findall(r"\[(\d+),(\d+),(\d+)\]", body)] for j, body in re.findall(r"(\d):\[(.*?\])\]", nj)}
+eq("notes c1 · schedule", njobs, JOB)
+# the job table: machine and duration in visiting order
+for j, ops in JOB.items():
+    row = "['$%d$'," % j + ",".join("'M%d: $%d$'" % (m, e - s_) for m, s_, e in ops) + "]"
+    nsaid(row)
 
 print(f"\n{len(P)} passed, {len(F)} failed")
 sys.exit(1 if F else 0)

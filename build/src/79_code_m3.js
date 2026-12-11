@@ -14,7 +14,7 @@
 const CODE_BANKS_M3 = {
   'm3-code-bfs': ['bfs-slack', 'bfs-list', 'bfs-corner'],
   'm3-code-ratio': ['ratio-enter', 'ratio-second', 'ratio-gain'],
-  'm3-code-tableau': ['tab-pivot', 'tab-path2', 'tab-shadow'],
+  'm3-code-tableau': ['tab-pivot', 'tab-path2', 'tab-three', 'tab-shadow'],
   'm3-code-special': ['spec-degen', 'spec-unb', 'spec-tie']
 };
 
@@ -277,6 +277,37 @@ print(f"z* = {base:g}")
 # one more unit of each limit; row 0 of the final tableau reads 5, 0, 10
 for name, b in [("video", (3, 3, 4)), ("data", (2, 4, 4)), ("capacity", (2, 3, 5))]:
     print(f"{name} +1: z* = {zstar(*b):g}, gain {zstar(*b) - base:g}")`},
+
+'tab-three': {
+  title:'Three variables',
+  what:'Pivots the three-variable tableau with exact fractions. It prints every pivot with its ratio, then checks $z^{*}$ with PuLP.',
+  try:'Break the first ratio tie the other way: let $s_2$ leave instead of $s_1$. Predict the number of pivots.',
+  out:"x3 enters, s1 leaves, ratio 80, pivot 3\n  z = 3200\nx1 enters, s2 leaves, ratio 0, pivot 1/3\n  z = 3200\nx2 enters, s3 leaves, ratio 60, pivot 2\n  z = 3800\ns2 enters, x3 leaves, ratio 40/3, pivot 3/2\n  z = 11600/3\nbasis: ['s2', 'x1', 'x2']  RHS: 40/3 160/3 280/3\nPuLP z* = 3866.6667 = 11600/3",
+  py:`from fractions import Fraction as F
+import pulp
+
+cols, basis = ["x1", "x2", "x3", "s1", "s2", "s3"], ["s1", "s2", "s3"]
+T = [[F(v) for v in row] for row in [[-20, -30, -40, 0, 0, 0, 0], [1, 2, 3, 1, 0, 0, 240],
+                                     [1, 1, 2, 0, 1, 0, 160], [2, 1, 1, 0, 0, 1, 200]]]
+while min(T[0][:-1]) < 0:                          # stop: no negative entry in row 0
+    q = T[0][:-1].index(min(T[0][:-1]))            # most negative column enters
+    r = min((i for i in (1, 2, 3) if T[i][q] > 0), key=lambda i: T[i][-1] / T[i][q])  # a tie keeps the upper row
+    print(f"{cols[q]} enters, {basis[r-1]} leaves, ratio {T[r][-1] / T[r][q]}, pivot {T[r][q]}")
+    basis[r-1] = cols[q]
+    T[r] = [v / T[r][q] for v in T[r]]             # divide the pivot row
+    for i in range(4):                             # clear the pivot column elsewhere
+        if i != r:
+            T[i] = [a - T[i][q] * b for a, b in zip(T[i], T[r])]
+    print("  z =", T[0][-1])
+print("basis:", basis, " RHS:", " ".join(str(T[i][-1]) for i in (1, 2, 3)))
+
+prob = pulp.LpProblem("three", pulp.LpMaximize)
+x = [pulp.LpVariable(f"x{j+1}", lowBound=0) for j in range(3)]
+prob += 20*x[0] + 30*x[1] + 40*x[2]
+for a, b in [((1, 2, 3), 240), ((1, 1, 2), 160), ((2, 1, 1), 200)]:
+    prob += pulp.lpSum(a[j] * x[j] for j in range(3)) <= b
+prob.solve(pulp.HiGHS(msg=False, threads=1))
+print(f"PuLP z* = {pulp.value(prob.objective):.4f} = {F(pulp.value(prob.objective)).limit_denominator(100)}")`},
 
 'spec-degen': {
   title:'A degenerate pivot',

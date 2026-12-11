@@ -5,7 +5,10 @@
    x1 <= 2, x2 <= 3, x1 + x2 <= 4. Module 2 found its optimum (2,2), z* = 50,
    by drawing. Here slack variables turn it into equations, a corner becomes a
    basic feasible solution, and the simplex method walks (0,0) -> (2,0) ->
-   (2,2) by pivoting a tableau. The special cases use small models of their
+   (2,2) by pivoting a tableau. Section 3.3 closes with a three-variable
+   program, max 20x1 + 30x2 + 40x3, run pivot by pivot on its polyhedron
+   (a ratio tie, a degenerate pivot, a slack entering, optimum
+   (160/3, 280/3, 0) with z* = 11600/3). The special cases use small models of their
    own: a tie for entering (10x1 + 10x2), a degenerate corner
    (3x1 + x2 <= 6), an unbounded region and multiple optima.
 
@@ -67,6 +70,32 @@ const TDEG = [
 const TUNB = [
   {B:['s_1','s_2'], z:'-1 -1 0 0 | 0', R:['-1 1 1 0 | 1','1 -2 0 1 | 2'], e:'x_1', l:'s_2'},
   {B:['s_1','x_1'], z:'0 -3 0 1 | 2', R:['0 -1 1 1 | 3','1 -2 0 1 | 2'], e:'x_2'}];
+
+/* ---- the three-variable program ------------------------------------------
+   max 20x1 + 30x2 + 40x3 with three <= rows. Its run takes four pivots: a tie
+   in the first ratio test leaves s2 basic at 0, so the second pivot is
+   degenerate, and a slack enters in the fourth. */
+const R3 = [{a:[1,2,3], rel:'<=', b:240}, {a:[1,1,2], rel:'<=', b:160}, {a:[2,1,1], rel:'<=', b:200}];
+const COLS6 = ['x_1','x_2','x_3','s_1','s_2','s_3'];
+const T3 = [
+  {B:['s_1','s_2','s_3'], z:'-20 -30 -40 0 0 0 | 0', R:['1 2 3 1 0 0 | 240','1 1 2 0 1 0 | 160','2 1 1 0 0 1 | 200'], e:'x_3', l:'s_1'},
+  {B:['x_3','s_2','s_3'], z:'-20/3 -10/3 0 40/3 0 0 | 3200', R:['1/3 2/3 1 1/3 0 0 | 80','1/3 -1/3 0 -2/3 1 0 | 0','5/3 1/3 0 -1/3 0 1 | 120'], e:'x_1', l:'s_2'},
+  {B:['x_3','x_1','s_3'], z:'0 -10 0 0 20 0 | 3200', R:['0 1 1 1 -1 0 | 80','1 -1 0 -2 3 0 | 0','0 2 0 3 -5 1 | 120'], e:'x_2', l:'s_3'},
+  {B:['x_3','x_1','x_2'], z:'0 0 0 15 -5 5 | 3800', R:['0 0 1 -1/2 3/2 -1/2 | 20','1 0 0 -1/2 1/2 1/2 | 60','0 1 0 3/2 -5/2 1/2 | 60'], e:'s_2', l:'x_3'},
+  {B:['s_2','x_1','x_2'], z:'0 0 10/3 40/3 0 10/3 | 11600/3', R:['0 0 2/3 -1/3 1 -1/3 | 40/3','1 0 -1/3 -1/3 0 2/3 | 160/3','0 1 5/3 2/3 0 -1/3 | 280/3']}];
+const ANS3 = {x:['160/3','280/3',0], z:'11600/3'};
+/* its seven corners, its eleven edges, the faces seen from the viewing
+   direction, and the corner of each tableau (the degenerate pivot keeps V2).
+   verify_m3.py enumerates the corners and edges again from R3. */
+const V3D = {V1:['60','60','20'], V2:['0','0','80'], V3:['160/3','280/3','0'], V4:['0','120','0'],
+             V5:['80','0','40'], V6:['100','0','0'], V7:['0','0','0']};
+const E3D = [['V7','V2'],['V7','V4'],['V7','V6'],['V2','V4'],['V2','V1'],['V2','V5'],
+             ['V4','V3'],['V3','V1'],['V3','V6'],['V1','V5'],['V5','V6']];
+const F3D = [['V7','V6','V5','V2'], ['V2','V4','V3','V1'], ['V2','V1','V5'], ['V3','V6','V5','V1']];
+const PATH3 = ['V7','V2','V2','V1','V3'];
+/* the record of the polyhedron that verify_m3.py reads */
+const POLY3 = {label:'polyhedron', model:{sense:'max', c:[20,30,40], cons:R3}, ans:ANS3,
+  text:{model:false, x:false, z:false}, verts:V3D, edges:E3D, path:PATH3};
 
 /* A tableau block: the table typed by md() when the slide is drawn. `drop`
    hides the entering marks, for a tableau shown before its choice is made. */
@@ -231,6 +260,53 @@ function figUnb(){
 function figMult(){
   return lp({edge:[[2,2],[1,3]], path:[[0,0],[2,0],[2,2]],
     verts:[V([2,2],'(2,2)','opt'), V([1,3],'(1,3)','opt',{dx:6, dy:-16}), V([0,0],'z=0',null,{dx:14, dy:-14})]});
+}
+
+/* 3.3 — the polyhedron of the three-variable program in a fixed oblique
+   projection: x1 runs down to the right, x2 to the right and x3 up. The
+   faces seen from the front are a green wash, the one edge behind them is
+   dashed. k is the tableau the search is at (0 to 4): the path so far is
+   drawn in the iterate role, the current corner ringed, the optimum a star. */
+const fr3 = s => { const t = String(s).split('/'); return t[1] ? +t[0]/+t[1] : +t[0]; };
+const PR3 = p => [110 + 2.7*(0.5*p[0] + 0.9*p[1]), 300 + 2.7*(0.35*p[0] - 0.28*p[1] - p[2])];
+/* where each corner name sits: [dx, dy, anchor] */
+const LAB3 = {V1:[0,38,'mid'], V2:[-16,8,'end'], V3:[16,8,'start'], V4:[-4,-18,'mid'],
+              V5:[-16,40,'mid'], V6:[-14,24,'end'], V7:[-16,8,'end']};
+function fig3(k){
+  const C = P.COL, S = P.labelScale(), W = 560, f = v => v.toFixed(1), g = [], L = [];
+  const at = id => PR3(V3D[id].map(fr3));
+  const line = (p, q, col, w, dash) => g.push(`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"`
+    + ` stroke="${col}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`);
+  /* the three axes, from the corner on each axis out past the polyhedron
+     (inside it they are edges), with a head and a name */
+  [[[100,0,0], [118,0,0], 'x_1', [14,22]], [[0,120,0], [0,145,0], 'x_2', [12,8]], [[0,0,80], [0,0,100], 'x_3', [12,10]]].forEach(([from, tip, nm, d]) => {
+    const o = PR3(from), q = PR3(tip), n = Math.hypot(q[0]-o[0], q[1]-o[1]), ux = (q[0]-o[0])/n, uy = (q[1]-o[1])/n;
+    line(o, [q[0]-ux*8, q[1]-uy*8], C.muted, 1.4);
+    g.push(`<path d="M${f(q[0])},${f(q[1])}L${f(q[0]-ux*12-uy*5)},${f(q[1]-uy*12+ux*5)}L${f(q[0]-ux*12+uy*5)},${f(q[1]-uy*12-ux*5)}Z" fill="${C.muted}"/>`);
+    L.push(P.texName(nm, {xLeft:q[0]+d[0], baseline:q[1]+d[1], size:18, color:C.ink, figW:W}));
+  });
+  /* the faces seen from the front, then the edges: the edge behind them dashed */
+  F3D.forEach(fc => g.push(`<polygon points="${fc.map(id => at(id).map(f).join(',')).join(' ')}" fill="${C.regionWash}" stroke="none"/>`));
+  E3D.forEach(([u, v]) => { const back = u === 'V7' && v === 'V4';
+    line(at(u), at(v), back ? C.muted : C.constraint, back ? 1.6 : 2.2, back ? '6 5' : null); });
+  /* the path of the search up to tableau k */
+  const path = PATH3.slice(0, k + 1);
+  for(let i = 1; i < path.length; i++) if(path[i] !== path[i-1]) line(at(path[i-1]), at(path[i]), C.iterate, 5.5);
+  /* the corners: the current one ringed, the optimum a star once it is reached */
+  Object.keys(V3D).forEach(id => {
+    const [X, Y] = at(id), cur = id === path[path.length-1], opt = cur && k === 4;
+    if(opt){ const pts = [];
+      for(let i = 0; i < 10; i++){ const t = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 4.4*S : 10*S; pts.push(f(X + r*Math.cos(t)) + ',' + f(Y + r*Math.sin(t))); }
+      g.push(`<polygon points="${pts.join(' ')}" fill="${C.objective}" stroke="${C.ink}" stroke-width="1.2" stroke-linejoin="round"/>`); }
+    else if(cur) g.push(`<circle cx="${f(X)}" cy="${f(Y)}" r="${f(10*S)}" fill="none" stroke="${C.iterate}" stroke-width="2.6"/>`
+      + `<circle cx="${f(X)}" cy="${f(Y)}" r="${f(4.8*S)}" fill="${C.iterate}"/>`);
+    else g.push(`<circle cx="${f(X)}" cy="${f(Y)}" r="${f(4.6*S)}" fill="${C.ink}" stroke="${C.plate}" stroke-width="1.3"/>`);
+    const [dx, dy, an] = LAB3[id], nm = id.replace('V', 'V_{') + '}';
+    const pos = an === 'end' ? {xRight:X+dx} : an === 'mid' ? {xMid:X+dx} : {xLeft:X+dx};
+    L.push(P.texName(nm, Object.assign({baseline:Y+dy, size:17, color:cur ? (opt ? C.ink : C.iterate) : C.ink, figW:W}, pos)));
+  });
+  return `<svg viewBox="0 0 ${W} 440" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Inter,-apple-system,sans-serif"`
+    + ` aria-label="The feasible polyhedron of the three-variable program with corners V1 to V7; the search is at ${path[path.length-1]}">${g.join('')}${L.join('')}</svg>`;
 }
 
 /* ---- the recall deck's sketches (dark-theme tokens, summary is navy) ---- */
@@ -736,6 +812,136 @@ const SC = [
       {t:'note', kind:'warn', head:'A slack enters', html:'At $(1,3)$ row $0$ has $-5$ under $s_2$. A slack may enter: the move frees the data limit $x_2\\le3$.'}]},
     {t:'reveal', at:3, items:[
       {t:'note', kind:'def', head:'Check', html:'The final tableau is the same as on the two-pivot path, with $z^{*}=50$ at $(2,2)$.'}]}
+  ]}
+]},
+
+/* ---- the three-variable program: one scene per pivot ---------------------- */
+{ id:'m3-ex-three', module:'M3', nav:'Worked example · three variables', title:'Worked example: three variables',
+  objective:'Set up the first tableau of a three-variable program and run its first ratio test.',
+  keywords:'worked example three variables polyhedron first tableau x3 enters ratio tie 80',
+  src:'CH3 s.29', slide:true, steps:3, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,1), ANS3, COLS6, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: three variables'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>fig3(0),
+      caption:'The feasible region is now a solid with seven corners, $V_1$ to $V_7$. The search starts at the origin $V_7$, where $z=0$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Maximize $z=20x_1+30x_2+40x_3$ subject to $x_1+2x_2+3x_3\\le240$, $x_1+x_2+2x_3\\le160$, $2x_1+x_2+x_3\\le200$, $x_1,x_2,x_3\\ge0$.<div class="nsep"></div>Find the optimum with the tableau. Which variable enters first?',
+      ask:{key:'m3-ex-three', choices:['$x_1$','$x_2$','$x_3$'], answer:2,
+        why:'Row $0$ reads $-20$, $-30$, $-40$. The most negative entry is under $x_3$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'note', kind:'def', head:'Method', html:'Add slacks $s_1,s_2,s_3$ and start at the origin with the slacks basic. Pivot until row $0$ has no negative entry.'}]},
+    {t:'reveal', at:2, items:[ tab(T3[0], {cols:COLS6}) ]},
+    {t:'reveal', at:3, items:[
+      {t:'note', kind:'warn', head:'Tie in the ratio test', html:'Rows $s_1$ and $s_2$ both give $80$. Take the upper row: $s_1$ leaves, and the pivot is $3$. Then $s_2$ stays basic with the value $0$.'}]}
+  ]}
+]},
+
+{ id:'m3-ex-three-b', module:'M3', nav:'Three variables · first pivot', title:'Three variables: the first pivot',
+  objective:'Pivot on the tied row and read the degenerate corner it gives.',
+  keywords:'three variables first pivot row operations degenerate basic variable zero ratio 0',
+  src:'CH3 s.29–30', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,2), ANS3, COLS6, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Three variables: the first pivot'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>fig3(1),
+      caption:'$x_3$ grows along its axis until $s_1$ and $s_2$ reach $0$ together, at $V_2=(0,0,80)$ with $z=40\\times80=3200$.'}
+  ], right:[
+    {t:'eq', label:'Step 1 · row operations', tex:ops(T3[0], COLS6),
+      note:'Divide row $1$ by the pivot $3$. Then clear the $x_3$ column in every other row.'},
+    {t:'note', kind:'def', head:'Given', html:'After this pivot $s_2$ is still basic.<div class="nsep"></div>What is its value?',
+      ask:{key:'m3-ex-three-b', choices:['$0$','$80$','$160$'], answer:0,
+        why:'$x_3=80$ and row $2$ gives $s_2=160-2(80)=0$, because rows $1$ and $2$ tied.'}},
+    {t:'reveal', at:1, items:[ tab(T3[1], {cols:COLS6}) ]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'warn', head:'Degenerate solution', html:'A basic feasible solution with a basic variable at $0$ is degenerate. Next $x_1$ enters with $-\\tfrac{20}{3}$, and row $s_2$ wins with the ratio $0$.'}]}
+  ]}
+]},
+
+{ id:'m3-ex-three-c', module:'M3', nav:'Three variables · degenerate pivot', title:'Three variables: a degenerate pivot',
+  objective:'Run a pivot with step length zero: the basis changes and the corner stays.',
+  keywords:'three variables degenerate pivot step length zero basis changes z 3200 x2 enters',
+  src:'CH3 s.30', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,3), ANS3, COLS6, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Three variables: a degenerate pivot'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>fig3(2),
+      caption:'$x_1$ enters at the value $0$. The basis changes, but the search stays at $V_2$ with $z=3200$.'}
+  ], right:[
+    {t:'eq', label:'Step 2 · row operations', tex:ops(T3[1], COLS6),
+      note:'The pivot is $\\tfrac13$. The step length is $0$, so $z$ stays $3200$.'},
+    {t:'reveal', at:1, items:[ tab(T3[2], {cols:COLS6}) ]},
+    {t:'reveal', at:1, items:[
+      {t:'note', kind:'err', head:'Common error', html:'Common error: skip a row whose RHS is $0$. Its ratio $0$ is valid when the entry is positive, and it wins.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'def', head:'Given', html:'$x_2$ enters with $-10$. The ratios are $80$ and $60$, and row $x_1$ has no limit.<div class="nsep"></div>What is the new $z$?',
+        ask:{key:'m3-ex-three-c', choices:['$3200$','$3800$','$4000$'], answer:1,
+          why:'$z$ grows by $10\\times60=600$: $3200+600=3800$.'}}]}
+  ]}
+]},
+
+{ id:'m3-ex-three-d', module:'M3', nav:'Three variables · third pivot', title:'Three variables: the third pivot',
+  objective:'Pivot to the corner V1 and see a slack variable enter the basis.',
+  keywords:'three variables third pivot s3 leaves z 3800 slack enters s2 ratio 40/3',
+  src:'CH3 s.30–31', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,4), ANS3, COLS6, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Three variables: the third pivot'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>fig3(3),
+      caption:'$x_2$ enters and the search leaves $V_2$ for $V_1=(60,60,20)$, where $z=3800$.'}
+  ], right:[
+    {t:'eq', label:'Step 3 · row operations', tex:ops(T3[2], COLS6),
+      note:'$s_3$ leaves with the ratio $60$, and the pivot is $2$.'},
+    {t:'reveal', at:2, items:[ tab(T3[3], {cols:COLS6}) ]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'warn', head:'A slack enters', html:'Row $0$ has $-5$ under $s_2$, so $s_2$ enters. Its ratios are $\\tfrac{40}{3}<120$, so $x_3$ leaves.'}]},
+    {t:'reveal', at:1, items:[
+      {t:'note', kind:'def', head:'Given', html:'After step $3$, row $0$ is negative only under the slack $s_2$.<div class="nsep"></div>May a slack variable enter the basis?',
+        ask:{key:'m3-ex-three-d', choices:['Yes','No'], answer:0,
+          why:'Any nonbasic column with a negative entry in row $0$ may enter, a slack included.'}}]}
+  ]}
+]},
+
+{ id:'m3-ex-three-e', module:'M3', nav:'Three variables · optimal tableau', title:'Three variables: the optimal tableau',
+  objective:'Run the last pivot and read the optimal plan, the slacks and z* from the tableau.',
+  keywords:'three variables optimal tableau 160/3 280/3 11600/3 slack 40/3 V3',
+  src:'CH3 s.31', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3, ANS3, COLS6, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Three variables: the optimal tableau'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>fig3(4),
+      caption:'The last pivot moves the search to $V_3$. Row $0$ has no negative entry, so $V_3$ is optimal.'}
+  ], right:[
+    {t:'eq', label:'Step 4 · row operations', tex:ops(T3[3], COLS6),
+      note:'The pivot is $\\tfrac32$. $z$ grows by $5\\times\\tfrac{40}{3}=\\tfrac{200}{3}$.'},
+    tab(T3[4], {cols:COLS6}),
+    {t:'reveal', at:1, items:[
+      {t:'note', kind:'def', head:'Given', html:'The optimal tableau above.<div class="nsep"></div>Which constraint has unused capacity?',
+        ask:{key:'m3-ex-three-e', choices:['the first','the second','the third'], answer:1,
+          why:'Its slack $s_2=\\tfrac{40}{3}$ is basic and positive. The other slacks are $0$.'}}]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'ok', head:'Solution', html:'$\\mathbf x^{*}=(\\tfrac{160}{3},\\tfrac{280}{3},0)$ and $z^{*}=\\tfrac{11600}{3}$. The slacks are $s_1=0$, $s_2=\\tfrac{40}{3}$, $s_3=0$.'}]}
+  ]}
+]},
+
+{ id:'m3-ex-three-f', module:'M3', nav:'Three variables · the path', title:'Three variables: the path on the polyhedron',
+  objective:'Follow the four pivots on the polyhedron and check the optimum in every constraint.',
+  keywords:'three variables polyhedron corners V1 V7 path degenerate check optimum',
+  src:'CH3 s.32', slide:true, steps:2, checks:[POLY3], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Three variables: the path on the polyhedron'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>fig3(4),
+      caption:'The search visits $V_7$, $V_2$ twice, $V_1$ and $V_3$. It never needs $V_4=(0,120,0)$, $V_5=(80,0,40)$ or $V_6=(100,0,0)$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Four pivots took the search from $V_7$ to the optimum $V_3$.<div class="nsep"></div>How many corners did it never visit?',
+      ask:{key:'m3-ex-three-f', choices:['$2$','$3$','$4$'], answer:1,
+        why:'Seven corners, and the search visited four of them: $7-4=3$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Check · substitute $\\mathbf x^{*}$', tex:'\\begin{aligned}\\tfrac{160}{3}+2\\cdot\\tfrac{280}{3}&=240\\le240\\\\\\tfrac{160}{3}+\\tfrac{280}{3}&=\\tfrac{440}{3}\\le160\\\\2\\cdot\\tfrac{160}{3}+\\tfrac{280}{3}&=200\\le200\\\\20\\cdot\\tfrac{160}{3}+30\\cdot\\tfrac{280}{3}&=\\tfrac{11600}{3}\\end{aligned}',
+        note:'The second row has room $160-\\tfrac{440}{3}=\\tfrac{40}{3}$, the value of $s_2$.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'err', head:'Common error', html:'Common error: stop when a pivot leaves $z$ unchanged. A degenerate pivot keeps $z$, and the search goes on while row $0$ has a negative entry.'}]}
   ]}
 ]},
 

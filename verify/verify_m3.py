@@ -36,7 +36,7 @@ labs = [it for it in DATA['labs'] if it.get('lab') == 'S3']
 n1 = modelcheck.run_all(DATA['scenes'], chk)
 n2 = modelcheck.run_all(labs, chk)
 n3 = tabcheck.run_all(DATA['scenes'], chk)
-chk(f"scene models checked: {n1}, laboratory cases: {n2}, scene tableaux: {n3}", n1 >= 15 and n2 == 4 and n3 >= 25)
+chk(f"scene models checked: {n1}, laboratory cases: {n2}, scene tableaux: {n3}", n1 >= 22 and n2 == 4 and n3 >= 43)
 
 # ---- an independent exact simplex ------------------------------------------------
 def tableau(c, A, b):
@@ -191,6 +191,131 @@ eq("m3-qc1: most negative of (-2,3,-6,0) is column", min(range(4), key=lambda j:
 eq("m3-qc2: ratio rows of column (4,-1,2), RHS (8,3,6)", min((Fr(b, a), i + 1) for i, (a, b) in enumerate([(4, 8), (-1, 3), (2, 6)]) if a > 0), (2, 1))
 eq("m3-qc2: row 3 ratio", Fr(6, 2), 3)
 eq("m3-qc3: row (0,2,0,1) has no negative entry", min([0, 2, 0, 1]) >= 0, True)
+
+# ---- part 2b: the three-variable program (3.3) ---------------------------------
+# typed here independently of the scene file
+S3 = ([20, 30, 40], [[1, 2, 3], [1, 1, 2], [2, 1, 1]], [240, 160, 200])
+TXT = {s['id']: modelcheck.norm(s['text']) for s in DATA['scenes']}
+def said(sid, *tex):
+    """Each stated TeX fragment appears in the scene's text."""
+    for t in tex:
+        chk(f"{sid} · text states {t}", modelcheck.norm(t) in TXT.get(sid, ''))
+st, path, end = walk(*S3)
+eq("m3-ex-three: status and pivots", (st, len(path) - 1), ('optimal', 4))
+eq("m3-ex-three: corners and z of the five tableaux", [(p[1], p[2]) for p in path],
+   [((0, 0, 0), 0), ((0, 0, 80), 3200), ((0, 0, 80), 3200), ((60, 60, 20), 3800), ((Fr(160, 3), Fr(280, 3), 0), Fr(11600, 3))])
+NM6 = ['x_1', 'x_2', 'x_3', 's_1', 's_2', 's_3']
+eq("m3-ex-three: bases of the five tableaux", [[NM6[j] for j in p[0]] for p in path],
+   [['s_1', 's_2', 's_3'], ['x_3', 's_2', 's_3'], ['x_3', 'x_1', 's_3'], ['x_3', 'x_1', 'x_2'], ['s_2', 'x_1', 'x_2']])
+def ratios(R, e):
+    """RHS / entry for each row with a positive entry, None otherwise."""
+    return [R[i][-1] / R[i][e] if R[i][e] > 0 else None for i in range(len(R))]
+z0, R0, B0 = tableau(*S3)
+eq("m3-ex-three: first entering (most negative -40) is x_3", min(range(6), key=lambda j: (z0[j], j)), 2)
+eq("m3-ex-three: first ratios 240/3, 160/2, 200/1", ratios(R0, 2), [80, 80, 200])
+eq("m3-ex-three: tie goes to s_1, pivot 3", (ratio_row(R0, B0, 2), R0[0][2]), (0, 3))
+eq("m3-ex-three: df = 6 variables - 3 equations", 6 - 3, 3)
+z1, R1, B1 = pivot(z0, R0, B0, 2, 0)
+eq("m3-ex-three-b: z = 40 x 80", (z1[-1], 40 * 80), (3200, 3200))
+eq("m3-ex-three-b: s_2 basic at 0", next(R1[i][-1] for i in range(3) if B1[i] == 4), 0)
+eq("m3-ex-three-b: s_2 = 160 - 2(80)", 160 - 2 * 80, 0)
+eq("m3-ex-three-b: x_1 enters with -20/3", (min(range(6), key=lambda j: (z1[j], j)), z1[0]), (0, Fr(-20, 3)))
+eq("m3-ex-three-b: ratios 240, 0, 72", ratios(R1, 0), [240, 0, 72])
+eq("m3-ex-three-b: row s_2 entry 1/3", R1[1][0], Fr(1, 3))
+z2, R2, B2 = pivot(z1, R1, B1, 0, 1)
+eq("m3-ex-three-c: pivot 1/3 keeps z = 3200", z2[-1], 3200)
+eq("m3-ex-three-c: x_2 enters with -10", (min(range(6), key=lambda j: (z2[j], j)), z2[1]), (1, -10))
+eq("m3-ex-three-c: ratios 80, none, 60", ratios(R2, 1), [80, None, 60])
+eq("m3-ex-three-c: new z = 3200 + 10 x 60", (3200 + 10 * 60, z2[-1] - z2[1] * 60), (3800, 3800))
+z3, R3_, B3 = pivot(z2, R2, B2, 1, 2)
+eq("m3-ex-three-d: pivot 2, z = 3800 at (60,60,20)", (R2[2][1], z3[-1]), (2, 3800))
+eq("m3-ex-three-d: s_2 enters with -5", (min(range(6), key=lambda j: (z3[j], j)), z3[4]), (4, -5))
+eq("m3-ex-three-d: ratios 40/3, 120, none", ratios(R3_, 4), [Fr(40, 3), 120, None])
+z4, R4, B4 = pivot(z3, R3_, B3, 4, 0)
+eq("m3-ex-three-e: pivot 3/2, gain 5 x 40/3 = 200/3", (R3_[0][4], z4[-1] - z3[-1]), (Fr(3, 2), Fr(200, 3)))
+eq("m3-ex-three-e: final row 0", z4, [0, 0, Fr(10, 3), Fr(40, 3), 0, Fr(10, 3), Fr(11600, 3)])
+XS = (Fr(160, 3), Fr(280, 3), 0)
+eq("m3-ex-three-e: slacks at x*", slacks(S3, XS), (0, Fr(40, 3), 0))
+eq("m3-ex-three-f: check rows 240, 440/3, 200", tuple(sum(Fr(a) * q for a, q in zip(r, XS)) for r in S3[1]), (240, Fr(440, 3), 200))
+eq("m3-ex-three-f: room in row 2: 160 - 440/3", 160 - Fr(440, 3), Fr(40, 3))
+eq("m3-ex-three-f: z at x*", zof(S3[0], XS), Fr(11600, 3))
+# the polyhedron: every feasible intersection of three of the six planes
+import itertools
+H = [(r, b) for r, b in zip(S3[1], S3[2])] + [([int(i == j) for i in range(3)], 0) for j in range(3)]
+def solve3(rows):
+    """Solve a 3x3 system exactly; None when singular."""
+    A = [[Fr(v) for v in r] + [Fr(b)] for r, b in rows]
+    for c in range(3):
+        p = next((i for i in range(c, 3) if A[i][c] != 0), None)
+        if p is None: return None
+        A[c], A[p] = A[p], A[c]
+        A[c] = [v / A[c][c] for v in A[c]]
+        for i in range(3):
+            if i != c: A[i] = [a - A[i][c] * b for a, b in zip(A[i], A[c])]
+    return tuple(A[i][3] for i in range(3))
+def tight(p):
+    """Indices of the planes through p."""
+    return frozenset(k for k, (r, b) in enumerate(H) if sum(Fr(a) * q for a, q in zip(r, p)) == b)
+VX = set()
+for trip in itertools.combinations(H, 3):
+    p = solve3(trip)
+    if p and all(v >= 0 for v in p) and all(sum(Fr(a) * q for a, q in zip(r, p)) <= b for r, b in zip(S3[1], S3[2])):
+        VX.add(p)
+# edges: two corners sharing two planes; faces: planes holding three or more corners
+EDG = {frozenset((p, q)) for p, q in itertools.combinations(VX, 2) if len(tight(p) & tight(q)) >= 2}
+FACES = [k for k in range(6) if sum(k in tight(p) for p in VX) >= 3]
+eq("m3-ex-three-f: corners, edges, faces (Euler V - E + F = 2)", (len(VX), len(EDG), len(FACES), len(VX) - len(EDG) + len(FACES)), (7, 11, 6, 2))
+poly = next(c for s in DATA['scenes'] if s['id'] == 'm3-ex-three-f' for c in s['checks'] if c['label'] == 'polyhedron')
+PV = {k: tuple(Fr(v) for v in p) for k, p in poly['verts'].items()}
+eq("m3-ex-three-f: drawn corners V1..V7 are the corners", set(PV.values()), VX)
+eq("m3-ex-three-f: drawn edges are the edges", {frozenset((PV[u], PV[v])) for u, v in poly['edges']}, EDG)
+eq("m3-ex-three-f: V3 is the optimum", PV['V3'], XS)
+eq("m3-ex-three-f: V1, V2, V4, V5, V6, V7", [PV[k] for k in ('V1', 'V2', 'V4', 'V5', 'V6', 'V7')],
+   [(60, 60, 20), (0, 0, 80), (0, 120, 0), (80, 0, 40), (100, 0, 0), (0, 0, 0)])
+eq("m3-ex-three-f: drawn path is the run's corners", [PV[k] for k in poly['path']], [p[1] for p in path])
+eq("m3-ex-three-f: corners never visited", len(VX - {p[1] for p in path}), 3)
+said('m3-ex-three', 'z=20x_1+30x_2+40x_3', 'x_1+2x_2+3x_3\\le240', 'x_1+x_2+2x_3\\le160', '2x_1+x_2+x_3\\le200',
+     '$-20$, $-30$, $-40$', 'both give $80$', 'the pivot is $3$')
+said('m3-ex-three-b', 'V_2=(0,0,80)', '40\\times80=3200', 's_2=160-2(80)=0', 'the ratio $0$', '-\\tfrac{20}{3}')
+said('m3-ex-three-c', '$z=3200$', '$80$ and $60$', '10\\times60=600', '3200+600=3800')
+said('m3-ex-three-d', 'V_1=(60,60,20)', '$z=3800$', 'ratio $60$', 'the pivot is $2$', '\\tfrac{40}{3}<120', '$-5$ under $s_2$')
+said('m3-ex-three-e', '5\\times\\tfrac{40}{3}=\\tfrac{200}{3}', '\\mathbf x^{*}=(\\tfrac{160}{3},\\tfrac{280}{3},0)',
+     'z^{*}=\\tfrac{11600}{3}', 's_2=\\tfrac{40}{3}', 'pivot is $\\tfrac32$')
+said('m3-ex-three-f', 'V_4=(0,120,0)', 'V_5=(80,0,40)', 'V_6=(100,0,0)', '7-4=3', '=\\tfrac{440}{3}\\le160',
+     '160-\\tfrac{440}{3}=\\tfrac{40}{3}', '=\\tfrac{11600}{3}')
+
+# the notes chapter: its tableaux, ratios, row operations and corner table
+NSRC = modelcheck.norm(open(SWAP.get('c3.js', os.path.join(HERE, '..', 'notes', 'src', 'c3.js'))).read().replace('\\\\', '\\'))
+def nsaid(*tex):
+    """Each TeX fragment appears in notes/src/c3.js."""
+    for t in tex:
+        chk(f"notes c3 · states {t}", modelcheck.norm(t) in NSRC)
+def tabstr(z, R):
+    """A tableau as the notes write it: 'a b c | r' rows."""
+    sf = lambda r: ' '.join(str(v) for v in r[:-1]) + ' | ' + str(r[-1])
+    return [sf(z)] + [sf(r) for r in R]
+for k, (zz, RR) in enumerate([(z0, R0), (z1, R1), (z2, R2), (z3, R3_), (z4, R4)]):
+    rows = tabstr(zz, RR)
+    nsaid(*[f"'{r}'" for r in rows])
+# row operations: the multiplier of each row is its entry in the pivot column
+for (zz, RR, e, r, want), lines in [((z0, R0, 2, 0, [3, -40, 2, 1]), ['R_1\\leftarrowR_1\\div3', 'R_0\\leftarrowR_0+40R_1', 'R_2\\leftarrowR_2-2R_1', 'R_3\\leftarrowR_3-R_1']),
+                               ((z1, R1, 0, 1, [Fr(1, 3), Fr(-20, 3), Fr(1, 3), Fr(5, 3)]), ['R_2\\leftarrowR_2\\div\\tfrac13', 'R_0\\leftarrowR_0+\\tfrac{20}{3}R_2', 'R_1\\leftarrowR_1-\\tfrac13R_2', 'R_3\\leftarrowR_3-\\tfrac53R_2']),
+                               ((z2, R2, 1, 2, [2, -10, 1, -1]), ['R_3\\leftarrowR_3\\div2', 'R_0\\leftarrowR_0+10R_3', 'R_1\\leftarrowR_1-R_3', 'R_2\\leftarrowR_2+R_3']),
+                               ((z3, R3_, 4, 0, [Fr(3, 2), -5, Fr(1, 2), Fr(-5, 2)]), ['R_1\\leftarrowR_1\\div\\tfrac32', 'R_0\\leftarrowR_0+5R_1', 'R_2\\leftarrowR_2-\\tfrac12R_1', 'R_3\\leftarrowR_3+\\tfrac52R_1'])]:
+    others = [(0, zz[e])] + [(i + 1, RR[i][e]) for i in range(3) if i != r]
+    eq(f"notes c3 · pivot {RR[r][e]} and multipliers of rows {[i for i, _ in others]}", [RR[r][e]] + [m for _, m in others], want)
+    nsaid(*lines)
+nsaid('$240/3=80$', '$160/2=80$', '$200/1=200$', '$80\\div\\tfrac13=240$', '$0\\div\\tfrac13=0$', '$120\\div\\tfrac53=72$',
+      '$80/1=80$', '$120/2=60$', '$20\\div\\tfrac32=\\tfrac{40}{3}$', '$60\\div\\tfrac12=120$',
+      '$6-3=3$', '160-2(80)=0', '10\\times60=600', '5\\times\\tfrac{40}{3}=\\tfrac{200}{3}', '$240\\le240$', '$\\tfrac{440}{3}\\le160$',
+      '$200\\le200$', '160-\\tfrac{440}{3}=\\tfrac{40}{3}', 's=(0,\\tfrac{40}{3},0)', 'z^{*}=\\tfrac{11600}{3}')
+ZV = {k: zof(S3[0], v) for k, v in PV.items()}
+eq("notes c3 · corner values V1..V7", [ZV[f'V{i}'] for i in range(1, 8)], [3800, 3200, Fr(11600, 3), 3600, 3200, 2000, 0])
+nsaid("['$V_1$','$(60,60,20)$','$3800$']", "['$V_2$','$(0,0,80)$','$3200$']", "'$\\tfrac{11600}{3}$']",
+      "['$V_4$','$(0,120,0)$','$3600$']", "['$V_5$','$(80,0,40)$','$3200$']", "['$V_6$','$(100,0,0)$','$2000$']", "['$V_7$','$(0,0,0)$','$0$']")
+nv = {'V1': (60, 60, 20), 'V2': (0, 0, 80), 'V3': (Fr(160, 3), Fr(280, 3), 0), 'V4': (0, 120, 0), 'V5': (80, 0, 40), 'V6': (100, 0, 0), 'V7': (0, 0, 0)}
+eq("notes c3 · figure corners are the corners", set(nv.values()), VX)
+nsaid("V1:[60,60,20], V2:[0,0,80], V3:[160/3,280/3,0], V4:[0,120,0], V5:[80,0,40], V6:[100,0,0], V7:[0,0,0]")
 
 # ---- part 3: the laboratory --------------------------------------------------------
 js = json.loads(subprocess.run(['node', os.path.join(HERE, 's3_walk.js')], capture_output=True, text=True, check=True).stdout)

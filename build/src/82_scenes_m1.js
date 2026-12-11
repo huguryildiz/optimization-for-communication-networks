@@ -265,15 +265,23 @@ function graph(o){
   (o.tags||[]).forEach(t => g.push(P.texName(t.label, {xMid:t.x, baseline:t.y, size:16, color:t.color || C.iterate, figW:W})));
   return `<svg viewBox="0 0 ${W} ${o.h || 420}" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Inter,-apple-system,sans-serif">${g.join('')}</svg>`;
 }
-/* The flow network: flow/capacity on every arc; the full arcs are thick. */
-function figFlow(){
-  const F = P.COL.flow;
-  return graph({nodes:{s:[60,210], a:[280,80], b:[280,340], t:[500,210]}, arcs:[
-    {u:'s', v:'a', label:'4/4', at:[-26,-6], thick:true, color:F},
-    {u:'s', v:'b', label:'3/3', at:[-26,24], thick:true, color:F},
-    {u:'a', v:'b', label:'1/2', at:[-28,8], color:F},
-    {u:'a', v:'t', label:'3/3', at:[26,-6], thick:true, color:F},
-    {u:'b', v:'t', label:'4/4', at:[26,24], thick:true, color:F}]});
+/* The shipping network: units go from ST to LA through three European and
+   two American ports. Each arc carries its maximum flow and its capacity,
+   [u, v, capacity, flow]; a full arc is drawn thick. verify_m1.py checks the
+   capacities, the conservation at every port and that this flow is the only
+   maximum flow. */
+const SHIP = {nodes:{LA:[62,232], NY:[212,140], NO:[212,334], RO:[362,72], BO:[362,226], LI:[362,382], ST:[500,226]},
+  arcs:[['ST','RO',50,50], ['ST','BO',70,70], ['ST','LI',40,30], ['RO','NY',60,50], ['BO','NY',40,30],
+        ['BO','NO',50,40], ['LI','NO',30,30], ['NY','LA',80,80], ['NO','LA',70,70]]};
+/* where each label sits: fraction along the arc and the side offset */
+const SHIPLAB = {STRO:[0.5,18], STBO:[0.5,-16], STLI:[0.5,-18], RONY:[0.5,18], BONY:[0.5,-16],
+                 BONO:[0.5,16], LINO:[0.5,-16], NYLA:[0.5,18], NOLA:[0.5,-16]};
+function figShip(){
+  const F = P.COL.flow, names = {};
+  Object.keys(SHIP.nodes).forEach(k => { names[k] = `\\text{${k}}`; });
+  return P.graph({w:560, h:440, r:24, nodes:SHIP.nodes, names, aria:'Shipping network from ST to LA with flow over capacity on each arc',
+    edges:SHIP.arcs.map(([u, v, c, f]) => ({u, v, dir:true, label:`${f}/${c}`, at:SHIPLAB[u+v][0], off:SHIPLAB[u+v][1],
+      color:F, lcolor:P.COL.ink, width:f === c ? 4.2 : 1.8, size:16}))});
 }
 /* The stage graph; frame k shows the backward values of stage 3-k on. */
 const DPN = {S:[50,210], A1:[200,90], A2:[200,330], B1:[360,90], B2:[360,330], T:[510,210]};
@@ -292,13 +300,95 @@ function figDP(t){
     arc('A1','B2',3,0.22,[18,4]), arc('A2','B1',1,0.22,[18,12]),
     arc('B1','T',4,0.5,[16,-10]), arc('B2','T',6,0.5,[16,24])]});
 }
-/* The number of yes-or-no plans, 2^n, on a logarithmic scale. */
-function figExplode(){
-  const a = P.Axes(SZ({xr:[0,60], yr:[0,18], xstep:10, ystep:3, xlabel:'n', ylabel:'\\log_{10}(\\text{number of plans})'}));
-  a.curve(n => n*Math.log10(2), {color:P.COL.objective});
-  a.vertex(20, 20*Math.log10(2), {label:'2^{20}\\approx 10^{6}', dx:-12, dy:-12, anchor:'end'});
-  a.vertex(50, 50*Math.log10(2), {label:'2^{50}\\approx 1.1\\times10^{15}', dx:-12, dy:-12, anchor:'end'});
+/* A schedule of four jobs on five machines. JOBS[j] lists job j's
+   operations in the order it visits the machines: [machine, start, end].
+   Bars carry their job number; the finish time of the last job is dashed in
+   the objective role. verify_m1.py checks that the schedule is feasible and
+   that no schedule of these operations ends before 81. */
+const JOBS = {1:[[1,7,23],[2,23,29],[3,29,46],[5,46,53],[4,55,64]],
+              2:[[5,15,31],[4,31,41],[1,53,69],[3,69,74],[2,74,81]],
+              3:[[4,0,18],[3,18,29],[5,31,42],[1,42,53],[2,53,61]],
+              4:[[5,0,15],[1,23,41],[4,41,55],[3,55,61],[2,61,69]]};
+/* The same jobs as a mixed-integer model for the checks: the start time of
+   every operation, the finish time C, and one order binary for each pair of
+   jobs on a machine (M is the total work, longer than any schedule). min C. */
+function jobShop(J){
+  const ops = [], at = {};
+  Object.entries(J).forEach(([j, list]) => list.forEach(([m, s, e]) => { at[j + '_' + m] = ops.length; ops.push({j, m, p:e - s}); }));
+  const jobs = Object.keys(J), nS = ops.length, M = ops.reduce((t, o) => t + o.p, 0), pairs = [];
+  for(let m = 1; m <= 5; m++) for(let i = 0; i < jobs.length; i++) for(let k = i + 1; k < jobs.length; k++) pairs.push([m, jobs[i], jobs[k]]);
+  const n = nS + 1 + pairs.length, C = nS, cons = [];
+  const row = (terms, b) => { const a = new Array(n).fill(0); terms.forEach(([k, v]) => { a[k] += v; }); cons.push({a, rel:'<=', b}); };
+  jobs.forEach(j => J[j].forEach(([m], q) => {
+    const u = at[j + '_' + m], next = J[j][q + 1];
+    if(next) row([[u, 1], [at[j + '_' + next[0]], -1]], -ops[u].p);   /* the job's next operation waits */
+    else row([[u, 1], [C, -1]], -ops[u].p);                            /* the last operation ends by C */
+  }));
+  pairs.forEach(([m, i, k], q) => {
+    const u = at[i + '_' + m], v = at[k + '_' + m], y = nS + 1 + q;
+    row([[u, 1], [v, -1], [y, M]], M - ops[u].p);                       /* y = 1: job i first */
+    row([[v, 1], [u, -1], [y, -M]], -ops[v].p);                         /* y = 0: job k first */
+    row([[y, 1]], 1);
+  });
+  const c = new Array(n).fill(0); c[C] = 1;
+  return {sense:'min', c, cons, int:c.map((_, k) => k > nS ? 1 : 0)};
+}
+function figGantt(){
+  const C = P.COL;
+  const a = P.Axes(SZ({xr:[0,88], yr:[0.4,5.6], xstep:10, ystep:1, xlabel:'\\text{time}', ylabel:'\\text{machine}'}));
+  Object.entries(JOBS).forEach(([j, ops]) => ops.forEach(([m, s, e]) => {
+    a.rect(s, m - 0.32, e, m + 0.32, {fill:C.plate, stroke:C.ink, width:1.6});
+    a.note((s + e)/2, m, j, {tex:true, anchor:'middle', dy:3, fs:16, color:C.ink});
+  }));
+  /* the finish time of the last job */
+  a.vline(81, {color:C.objective, dash:'7 5', width:2.2, opacity:1});
+  a.note(81, 5.45, 'C_{\\max}=81', {tex:true, anchor:'end', dx:-8, dy:4, fs:16, color:C.ink});
   return a.svg();
+}
+/* The satellite capacity plan: the box of demand caps with the corner the
+   power limit cuts off. Oblique view, x1 down to the left, x2 right, x3 up;
+   the three edges at the origin lie behind the solid and are dashed. */
+const CHIP = {c:[58,43,5], cons:[{a:[50,55,40], rel:'<=', b:10000}, {a:[1,0,0], rel:'<=', b:70}, {a:[0,1,0], rel:'<=', b:80}, {a:[0,0,1], rel:'<=', b:65}]};
+const PRC = p => [185 + 3.1*(p[1] - 0.55*p[0]), 285 + 3.1*(0.4*p[0] - 0.08*p[1] - p[2])];
+function figChip(){
+  const C = P.COL, S = P.labelScale(), W = 560, f = v => v.toFixed(1), g = [], L = [];
+  /* the corners: the box, and the three points where the power plane cuts it */
+  const V = {O:[0,0,0], A:[70,0,0], B:[0,80,0], Cz:[0,0,65], AB:[70,80,0], AC:[70,0,65], BC:[0,80,65],
+             P1:[70,80,52.5], P2:[70,3900/55,65], P3:[60,80,65]};
+  const at = k => PRC(V[k]);
+  /* a translucent face is drawn as an rgba wash, the form a region plate takes */
+  const wash = (hex, op) => `rgba(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',')},${op})`;
+  const poly = (ks, fill, op) => g.push(`<polygon points="${ks.map(k => at(k).map(f).join(',')).join(' ')}" fill="${wash(fill, op)}" stroke="none"/>`);
+  const line = (p, q, col, w, dash) => g.push(`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"`
+    + ` stroke="${col}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`);
+  /* axes beyond the box, with a head and a name */
+  [[[70,0,0], [86,0,0], 'x_1', [-16,18,'end']], [[0,80,0], [0,100,0], 'x_2', [10,8,'start']],
+   [[0,0,65], [0,0,82], 'x_3', [10,6,'start']]].forEach(([p0, p1, nm, d]) => {
+    const o = PRC(p0), q = PRC(p1), n = Math.hypot(q[0]-o[0], q[1]-o[1]), ux = (q[0]-o[0])/n, uy = (q[1]-o[1])/n;
+    line(o, [q[0]-ux*8, q[1]-uy*8], C.muted, 1.4);
+    g.push(`<path d="M${f(q[0])},${f(q[1])}L${f(q[0]-ux*12-uy*5)},${f(q[1]-uy*12+ux*5)}L${f(q[0]-ux*12+uy*5)},${f(q[1]-uy*12-ux*5)}Z" fill="${C.muted}"/>`);
+    const pos = d[2] === 'end' ? {xRight:q[0]+d[0]} : {xLeft:q[0]+d[0]};
+    L.push(P.texName(nm, Object.assign({baseline:q[1]+d[1], size:18, color:C.ink, figW:W}, pos)));
+  });
+  /* the faces seen from the front, the cut face of the power limit darker */
+  poly(['A','AB','P1','P2','AC'], C.region, .16); poly(['B','AB','P1','P3','BC'], C.region, .16);
+  poly(['Cz','AC','P2','P3','BC'], C.region, .16); poly(['P1','P2','P3'], C.constraint, .22);
+  /* edges: dashed behind, solid in front, the power cut in the constraint role */
+  [['O','A'], ['O','B'], ['O','Cz']].forEach(([u, v]) => line(at(u), at(v), C.muted, 1.6, '6 5'));
+  [['A','AB'], ['A','AC'], ['B','AB'], ['B','BC'], ['Cz','AC'], ['Cz','BC'], ['AB','P1'], ['AC','P2'], ['BC','P3']]
+    .forEach(([u, v]) => line(at(u), at(v), C.ink, 1.8));
+  [['P1','P2'], ['P2','P3'], ['P3','P1']].forEach(([u, v]) => line(at(u), at(v), C.constraint, 2.6));
+  /* the caps on the axes and the optimum */
+  [['A', '70', 14, 22, 'mid'], ['B', '80', 0, 26, 'mid'], ['Cz', '65', -12, -8, 'end']].forEach(([k, t, dx, dy, an]) => {
+    const [X, Y] = at(k), pos = an === 'end' ? {xRight:X+dx} : {xMid:X+dx};
+    L.push(P.texName(t, Object.assign({baseline:Y+dy, size:16, color:C.ink, figW:W}, pos)));
+  });
+  const [X, Y] = at('P1'), pts = [];
+  for(let i = 0; i < 10; i++){ const t = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 4.4*S : 10*S; pts.push(f(X + r*Math.cos(t)) + ',' + f(Y + r*Math.sin(t))); }
+  g.push(`<polygon points="${pts.join(' ')}" fill="${C.objective}" stroke="${C.ink}" stroke-width="1.2" stroke-linejoin="round"/>`);
+  L.push(P.texName('(70,80,52.5)', {xRight:X-14, baseline:Y+14, size:16, color:C.ink, figW:W}));
+  return `<svg viewBox="0 0 ${W} 440" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Inter,-apple-system,sans-serif"`
+    + ` aria-label="The box of demand caps with one corner cut off by the power limit; the optimum (70, 80, 52.5) is on the cut">${g.join('')}${L.join('')}</svg>`;
 }
 
 /* ---- the recall deck's sketches (dark-theme tokens, summary is navy) ---- */
@@ -714,66 +804,72 @@ const SC = [
 ]},
 
 { id:'m1-lp', module:'M1', nav:'Linear programs', title:'Linear programs',
-  objective:'Recognize a linear program.',
-  keywords:'linear program linear relation constants times variables simplex interior point',
-  src:'CH1 s.18–19', slide:true, steps:2, blocks:[
+  objective:'Recognize a linear program in three variables.',
+  keywords:'linear program linear relation constants times variables satellite bandwidth power simplex interior point',
+  src:'CH1 s.18–19',
+  checks:[{label:'satellite capacity', model:Object.assign({sense:'max'}, CHIP), ans:{x:[70,80,52.5], z:7762.5}, text:{}}],
+  slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 1 · Model families'},
   {t:'title', text:'Linear programs'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figPass({isos:[{z:15, label:'z=15', at:[0.4,4.33], dx:12}, {z:26, solid:true, label:'z=26', at:[5.0,0.33], dx:12}],
-        verts:[{p:[4,2], kind:'opt', label:'(4,2)', dx:14, dy:-8}]}),
-      caption:'In a linear program every limit is a straight line. Plans of equal value also lie on straight lines.'}
+    {t:'fig', frame:true, grow:true, svg:figChip,
+      caption:'The demand caps form a box. The power limit cuts off one corner. A solver returns $(70,80,52.5)$ with $z^{*}=7762.5$.'}
   ], right:[
     {t:'note', kind:'def', head:'Linear program', html:'The objective and every constraint are sums of constants times variables. The variables may take any real value.'},
+    {t:'eq', label:'Example · satellite bandwidth', tex:'\\begin{aligned}\\max\\ z&=58x_1+43x_2+5x_3\\\\\\text{s.t.}\\quad 50x_1+55x_2+40x_3&\\le 10\\,000\\\\x_1\\le70,\\quad x_2&\\le80,\\quad x_3\\le65\\\\x_1,\\,x_2,\\,x_3&\\ge0\\end{aligned}',
+      note:'An operator leases MHz to TV $x_1$, internet $x_2$ and IoT $x_3$, worth $58$, $43$, $5$ per MHz a day. Each MHz needs $50$, $55$, $40$ W of the $10\\,000$ W on board.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Solvers', html:'The simplex and interior-point methods solve linear programs exactly and fast. Modules 2 to 4 develop them.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'A constraint reads $x_1x_2\\le 8$.<div class="nsep"></div>Can it appear in a linear program?',
+      {t:'note', kind:'def', head:'Given', html:'Every service at its demand cap: $(70,80,65)$.<div class="nsep"></div>Does this plan meet the power limit?',
         ask:{key:'m1-lp', choices:['Yes','No'], answer:1,
-          why:'It multiplies two variables, so it is not a sum of constants times variables.'}}]}
+          why:'$50(70)+55(80)+40(65)=10\\,500>10\\,000$.'}}]}
   ]}
 ]},
 
 { id:'m1-network', module:'M1', nav:'Network models', title:'Network models',
   objective:'Read a network model: nodes, arcs, capacities and conservation of flow.',
-  keywords:'network model nodes arcs flow capacity conservation maximum flow shortest path spanning tree',
+  keywords:'network model nodes arcs flow capacity conservation maximum flow shipping ports Stuttgart Los Angeles',
   src:'CH1 s.20–21',
-  checks:[{label:'maximum flow', model:{sense:'max', c:[1,1,0,0,0], cons:[{a:[1,0,0,0,0], rel:'<=', b:4}, {a:[0,1,0,0,0], rel:'<=', b:3}, {a:[0,0,1,0,0], rel:'<=', b:2}, {a:[0,0,0,1,0], rel:'<=', b:3}, {a:[0,0,0,0,1], rel:'<=', b:4}, {a:[1,0,-1,-1,0], rel:'=', b:0}, {a:[0,1,1,0,-1], rel:'=', b:0}]}, ans:{x:[4,3,1,3,4], z:7}, text:{model:false, x:false}}],
+  checks:[{label:'maximum flow', model:{kind:'flow', nodes:Object.keys(SHIP.nodes), arcs:SHIP.arcs.map(([u, v, c]) => [u, v, c]), s:'ST', t:'LA'},
+    ans:{value:150}, text:{}, flow:SHIP.arcs.map(([u, v, c, f]) => [u, v, f])}],
   slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 1 · Model families'},
   {t:'title', text:'Network models'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:figFlow,
-      caption:'Each arc shows flow/capacity. Thick arcs are full. A flow of $7$ goes from $s$ to $t$.'}
+    {t:'fig', frame:true, grow:true, svg:figShip,
+      caption:'Each arc shows flow/capacity in units. Thick arcs are full. A flow of $150$ units goes from ST to LA.'}
   ], right:[
-    {t:'note', kind:'def', head:'Network model', html:'Nodes joined by arcs, with a flow on each arc. Arc $(i,j)$ carries at most its capacity $u_{ij}$.'},
+    {t:'note', kind:'def', head:'Network model', html:'Nodes joined by arcs, with a flow on each arc. Arc $(i,j)$ carries at most its capacity $u_{ij}$. Here units go by rail from Stuttgart to three ports, by sea to New York or New Orleans, then by road to Los Angeles.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Conservation at node $a$', tex:'f_{sa}=f_{ab}+f_{at},\\qquad 4=1+3',
+      {t:'eq', label:'Conservation at BO', tex:'f_{\\text{ST,BO}}=f_{\\text{BO,NY}}+f_{\\text{BO,NO}},\\qquad 70=30+40',
         note:'What enters a node leaves it. Shortest path, maximum flow and spanning tree problems are network models.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The two arcs out of $s$ have capacities $4$ and $3$.<div class="nsep"></div>Can more than $7$ units reach $t$?',
+      {t:'note', kind:'def', head:'Given', html:'The two arcs into LA have capacities $80$ and $70$.<div class="nsep"></div>Can more than $150$ units reach LA?',
         ask:{key:'m1-network', choices:['Yes','No'], answer:1,
-          why:'Every unit leaves $s$ on one of these arcs, and together they carry at most $4+3=7$.'}}]}
+          why:'Every unit reaches LA on one of these arcs, and together they carry at most $80+70=150$.'}}]}
   ]}
 ]},
 
 { id:'m1-ip', module:'M1', nav:'Integer programs', title:'Integer programs',
-  objective:'Recognize an integer program and the growth of its number of plans.',
-  keywords:'integer program binary yes no combinatorial explosion enumeration branch and bound 2^n',
-  src:'CH1 s.22–23', slide:true, steps:2, blocks:[
+  objective:'Recognize an integer program in a scheduling problem and the growth of its number of plans.',
+  keywords:'integer program binary yes no job scheduling machines makespan order combinatorial explosion branch and bound',
+  src:'CH1 s.22–23',
+  checks:[{label:'job shop', model:jobShop(JOBS), ans:{z:81}, text:{model:false}, jobs:JOBS}],
+  slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 1 · Model families'},
   {t:'title', text:'Integer programs'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:figExplode,
-      caption:'The number of plans doubles with each yes-or-no choice. Listing them works only for small $n$. Module 5 searches them with branch and bound.'}
+    {t:'fig', frame:true, grow:true, svg:figGantt,
+      caption:'Four jobs on five machines. Each job visits every machine once, in its own order, without interruption. A machine runs one job at a time. The number in a bar is its job. All jobs end by time $81$, and no schedule ends sooner.'}
   ], right:[
-    {t:'note', kind:'def', head:'Integer program', html:'Some variables must be whole numbers, often $0$ or $1$ for a yes-or-no choice.'},
+    {t:'note', kind:'def', head:'Integer program', html:'Some variables must be whole numbers, often $0$ or $1$ for a yes-or-no choice. In the schedule, each pair of jobs on a machine needs one: which job goes first.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Combinatorial explosion', html:'With $n$ yes-or-no choices there are $2^{n}$ plans. At $10^{9}$ plans a second, $2^{50}$ plans take about $13$ days.'}]},
+      {t:'note', kind:'warn', head:'Combinatorial explosion', html:'With $n$ yes-or-no choices there are $2^{n}$ plans. At $10^{9}$ plans a second, $2^{50}$ plans take about $13$ days. Module 5 searches them with branch and bound.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'A planner decides which of $10$ sites get a base station.<div class="nsep"></div>How many plans are there?',
-        ask:{key:'m1-ip', choices:['$20$','$100$','$1024$'], answer:2,
-          why:'Each site is yes or no, so $2^{10}=1024$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Four jobs share one machine.<div class="nsep"></div>In how many orders can they run on it?',
+        ask:{key:'m1-ip', choices:['$4$','$16$','$24$'], answer:2,
+          why:'$4!=4\\cdot3\\cdot2\\cdot1=24$. Five machines give $24^{5}\\approx8\\times10^{6}$ order choices.'}}]}
   ]}
 ]},
 
@@ -908,8 +1004,8 @@ const SC = [
   {t:'raw', html:()=>CODEBANK.page('m1-code-check')}
 ]},
 { id:'m1-code-families', module:'M1', nav:'Code · Model families', title:'Model families in code',
-  objective:'Solve a network model, an integer program and a staged decision in PuLP.',
-  keywords:'code python pulp maximum flow integer binary dynamic programming shortest route',
+  objective:'Solve a linear program, a network model, an integer program and a staged decision in PuLP.',
+  keywords:'code python pulp linear program satellite bandwidth maximum flow job scheduling binary dynamic programming shortest route',
   slide:true, steps:0, budget:'a code page: the program prints its own result', blocks:[
   {t:'eyebrow', text:'Module 1 · Model families in code'},
   {t:'title', text:'Model families in code'},

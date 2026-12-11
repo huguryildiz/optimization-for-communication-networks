@@ -8428,7 +8428,7 @@ const CODE_BANKS_M1 = {
   'm1-code-model':    ['m1-pass-solve', 'm1-pass-compare', 'm1-pass-data'],
   'm1-code-cycle':    ['m1-cycle-disk', 'm1-cycle-near', 'm1-cycle-tol'],
   'm1-code-check':    ['m1-check-verify', 'm1-check-validate', 'm1-check-whatif'],
-  'm1-code-families': ['m1-fam-flow', 'm1-fam-sites', 'm1-fam-route']
+  'm1-code-families': ['m1-fam-chip', 'm1-fam-flow', 'm1-fam-jobs', 'm1-fam-route']
 };
 
 const CODE_M1 = {
@@ -8622,48 +8622,81 @@ for c1 in (2, 4, 5, 7):
     print(f"c1 = {c1}: plan ({x1.value():g}, {x2.value():g}), z* = {z:g}")`},
 
 /* -------------------------------------------------------------- 1.4 ---- */
-'m1-fam-flow': {
-  title:'A network model: maximum flow',
-  what:'States the network of the slide as a flow model: a capacity on each arc and conservation at $a$ and $b$. It maximizes the flow out of $s$.',
-  try:'Raise the capacity of arc $(a,t)$ from $3$ to $5$. Predict the new maximum flow.',
-  out:'maximum flow: 7\nf(s,a) = 4\nf(s,b) = 3\nf(a,b) = 1\nf(a,t) = 3\nf(b,t) = 4',
+'m1-fam-chip': {
+  title:'A linear program: satellite bandwidth',
+  what:'Leases bandwidth to three services within the power on board and the demand caps. Each cap is a bound on its variable.',
+  try:'Raise the power from $10\\,000$ W to $10\\,600$ W. Predict which service gains bandwidth.',
+  out:'status: Optimal\nx1 = 70, x2 = 80, x3 = 52.5\nz* = 7762.5\npower used: 10000 W',
   py:`import pulp
 
-cap = {("s","a"): 4, ("s","b"): 3, ("a","b"): 2, ("a","t"): 3, ("b","t"): 4}
-prob = pulp.LpProblem("max_flow", pulp.LpMaximize)
-f = {e: pulp.LpVariable(f"f_{e[0]}{e[1]}", 0, u) for e, u in cap.items()}
+# MHz leased to TV (x1), internet (x2) and IoT (x3)
+value = {"x1": 58, "x2": 43, "x3": 5}     # per MHz a day
+watts = {"x1": 50, "x2": 55, "x3": 40}    # amplifier power per MHz
+cap = {"x1": 70, "x2": 80, "x3": 65}      # demand caps in MHz
 
-prob += f["s","a"] + f["s","b"]                 # flow out of s
-for n in ("a", "b"):                           # in = out at inner nodes
+prob = pulp.LpProblem("satellite_bandwidth", pulp.LpMaximize)
+x = {k: pulp.LpVariable(k, lowBound=0, upBound=cap[k]) for k in value}
+prob += pulp.lpSum(value[k] * x[k] for k in x), "value"
+prob += pulp.lpSum(watts[k] * x[k] for k in x) <= 10000, "power"
+
+prob.solve(pulp.HiGHS(msg=False, threads=1))
+print("status:", pulp.LpStatus[prob.status])
+print(", ".join(f"{k} = {v.value():g}" for k, v in x.items()))
+print(f"z* = {pulp.value(prob.objective):g}")
+print(f"power used: {sum(watts[k] * x[k].value() for k in x):g} W")`},
+
+'m1-fam-flow': {
+  title:'A network model: maximum flow',
+  what:'States the shipping network as a flow model: a capacity on each arc and conservation at every port. It maximizes the flow out of ST and prints flow/capacity on each arc.',
+  try:'Raise the capacity of arc $(\\text{NO},\\text{LA})$ from $70$ to $90$. Predict the new maximum flow.',
+  out:'maximum flow: 150\nST-RO 50/50\nST-BO 70/70\nST-LI 30/40\nRO-NY 50/60\nBO-NY 30/40\nBO-NO 40/50\nLI-NO 30/30\nNY-LA 80/80\nNO-LA 70/70',
+  py:`import pulp
+
+cap = {("ST","RO"): 50, ("ST","BO"): 70, ("ST","LI"): 40, ("RO","NY"): 60, ("BO","NY"): 40,
+       ("BO","NO"): 50, ("LI","NO"): 30, ("NY","LA"): 80, ("NO","LA"): 70}
+prob = pulp.LpProblem("max_flow", pulp.LpMaximize)
+f = {e: pulp.LpVariable(f"f_{e[0]}_{e[1]}", 0, u) for e, u in cap.items()}
+
+prob += pulp.lpSum(f[e] for e in cap if e[0] == "ST")          # flow out of ST
+for n in ("RO", "BO", "LI", "NY", "NO"):                       # in = out at every port
     prob += (pulp.lpSum(f[e] for e in cap if e[1] == n)
              == pulp.lpSum(f[e] for e in cap if e[0] == n))
 
 prob.solve(pulp.HiGHS(msg=False, threads=1))
 print(f"maximum flow: {pulp.value(prob.objective):g}")
 for (i, j), v in f.items():
-    print(f"f({i},{j}) = {v.value():g}")`},
+    print(f"{i}-{j} {v.value():g}/{cap[i, j]}")         # flow/capacity`},
 
-'m1-fam-sites': {
-  title:'An integer program: which sites to switch on',
-  what:'Chooses which of four base-station sites to switch on within a power budget. Each choice is a binary variable.',
-  try:'Raise the budget from $7$ to $9$. Predict the best set of sites.',
-  out:'plans to search: 2^4 = 16\nsites on: [2, 3, 4]\ncoverage: 12, power: 7',
-  py:`import pulp
+'m1-fam-jobs': {
+  title:'An integer program: scheduling four jobs',
+  what:'Schedules four jobs on five machines. One binary variable for each pair of jobs on a machine says which goes first. It minimizes the finish time of the last job.',
+  try:'Make job $1$ take $10$ instead of $16$ on machine $1$. Predict whether the finish time falls.',
+  out:'binary order variables: 30\nshortest finish time: 81',
+  py:`import itertools, pulp
 
-cover = {1: 6, 2: 5, 3: 4, 4: 3}     # users covered by each site
-power = {1: 4, 2: 3, 3: 2, 4: 2}     # kW each site draws
-budget = 7
-
-prob = pulp.LpProblem("sites", pulp.LpMaximize)
-y = {k: pulp.LpVariable(f"y{k}", cat="Binary") for k in cover}
-prob += pulp.lpSum(cover[k] * y[k] for k in cover)
-prob += pulp.lpSum(power[k] * y[k] for k in cover) <= budget
+# each job visits the machines in its own order: (machine, duration)
+jobs = {1: [(1, 16), (2, 6), (3, 17), (5, 7), (4, 9)],
+        2: [(5, 16), (4, 10), (1, 16), (3, 5), (2, 7)],
+        3: [(4, 18), (3, 11), (5, 11), (1, 11), (2, 8)],
+        4: [(5, 15), (1, 18), (4, 14), (3, 6), (2, 8)]}
+p = {(j, m): d for j in jobs for m, d in jobs[j]}
+M = sum(p.values())                                    # longer than any schedule
+prob = pulp.LpProblem("job_shop", pulp.LpMinimize)
+s = {k: pulp.LpVariable(f"s_{k[0]}_{k[1]}", lowBound=0) for k in p}
+C = pulp.LpVariable("C", lowBound=0)
+prob += C                                              # finish time of the last job
+for j, ops in jobs.items():
+    for (a, _), (b, _) in zip(ops, ops[1:]):           # a job's next operation waits
+        prob += s[j, a] + p[j, a] <= s[j, b]
+    prob += s[j, ops[-1][0]] + p[j, ops[-1][0]] <= C
+pairs = [(m, i, k) for m in range(1, 6) for i, k in itertools.combinations(jobs, 2)]
+for m, i, k in pairs:                                  # one job at a time on a machine
+    y = pulp.LpVariable(f"y_{m}_{i}{k}", cat="Binary")  # y = 1: job i goes first
+    prob += s[i, m] + p[i, m] <= s[k, m] + M * (1 - y)
+    prob += s[k, m] + p[k, m] <= s[i, m] + M * y
 prob.solve(pulp.HiGHS(msg=False, threads=1))
-
-on = [k for k in cover if y[k].value() > 0.5]
-print(f"plans to search: 2^{len(cover)} = {2**len(cover)}")
-print("sites on:", on)
-print(f"coverage: {sum(cover[k] for k in on)}, power: {sum(power[k] for k in on)}")`},
+print(f"binary order variables: {len(pairs)}")
+print(f"shortest finish time: {pulp.value(C):g}")`},
 
 'm1-fam-route': {
   title:'A staged decision: the cheapest route',
@@ -10350,7 +10383,7 @@ print(f"solver z* = {pulp.value(prob.objective):g}")`}
 const CODE_BANKS_M3 = {
   'm3-code-bfs': ['bfs-slack', 'bfs-list', 'bfs-corner'],
   'm3-code-ratio': ['ratio-enter', 'ratio-second', 'ratio-gain'],
-  'm3-code-tableau': ['tab-pivot', 'tab-path2', 'tab-shadow'],
+  'm3-code-tableau': ['tab-pivot', 'tab-path2', 'tab-three', 'tab-shadow'],
   'm3-code-special': ['spec-degen', 'spec-unb', 'spec-tie']
 };
 
@@ -10613,6 +10646,37 @@ print(f"z* = {base:g}")
 # one more unit of each limit; row 0 of the final tableau reads 5, 0, 10
 for name, b in [("video", (3, 3, 4)), ("data", (2, 4, 4)), ("capacity", (2, 3, 5))]:
     print(f"{name} +1: z* = {zstar(*b):g}, gain {zstar(*b) - base:g}")`},
+
+'tab-three': {
+  title:'Three variables',
+  what:'Pivots the three-variable tableau with exact fractions. It prints every pivot with its ratio, then checks $z^{*}$ with PuLP.',
+  try:'Break the first ratio tie the other way: let $s_2$ leave instead of $s_1$. Predict the number of pivots.',
+  out:"x3 enters, s1 leaves, ratio 80, pivot 3\n  z = 3200\nx1 enters, s2 leaves, ratio 0, pivot 1/3\n  z = 3200\nx2 enters, s3 leaves, ratio 60, pivot 2\n  z = 3800\ns2 enters, x3 leaves, ratio 40/3, pivot 3/2\n  z = 11600/3\nbasis: ['s2', 'x1', 'x2']  RHS: 40/3 160/3 280/3\nPuLP z* = 3866.6667 = 11600/3",
+  py:`from fractions import Fraction as F
+import pulp
+
+cols, basis = ["x1", "x2", "x3", "s1", "s2", "s3"], ["s1", "s2", "s3"]
+T = [[F(v) for v in row] for row in [[-20, -30, -40, 0, 0, 0, 0], [1, 2, 3, 1, 0, 0, 240],
+                                     [1, 1, 2, 0, 1, 0, 160], [2, 1, 1, 0, 0, 1, 200]]]
+while min(T[0][:-1]) < 0:                          # stop: no negative entry in row 0
+    q = T[0][:-1].index(min(T[0][:-1]))            # most negative column enters
+    r = min((i for i in (1, 2, 3) if T[i][q] > 0), key=lambda i: T[i][-1] / T[i][q])  # a tie keeps the upper row
+    print(f"{cols[q]} enters, {basis[r-1]} leaves, ratio {T[r][-1] / T[r][q]}, pivot {T[r][q]}")
+    basis[r-1] = cols[q]
+    T[r] = [v / T[r][q] for v in T[r]]             # divide the pivot row
+    for i in range(4):                             # clear the pivot column elsewhere
+        if i != r:
+            T[i] = [a - T[i][q] * b for a, b in zip(T[i], T[r])]
+    print("  z =", T[0][-1])
+print("basis:", basis, " RHS:", " ".join(str(T[i][-1]) for i in (1, 2, 3)))
+
+prob = pulp.LpProblem("three", pulp.LpMaximize)
+x = [pulp.LpVariable(f"x{j+1}", lowBound=0) for j in range(3)]
+prob += 20*x[0] + 30*x[1] + 40*x[2]
+for a, b in [((1, 2, 3), 240), ((1, 1, 2), 160), ((2, 1, 1), 200)]:
+    prob += pulp.lpSum(a[j] * x[j] for j in range(3)) <= b
+prob.solve(pulp.HiGHS(msg=False, threads=1))
+print(f"PuLP z* = {pulp.value(prob.objective):.4f} = {F(pulp.value(prob.objective)).limit_denominator(100)}")`},
 
 'spec-degen': {
   title:'A degenerate pivot',
@@ -13424,15 +13488,23 @@ function graph(o){
   (o.tags||[]).forEach(t => g.push(P.texName(t.label, {xMid:t.x, baseline:t.y, size:16, color:t.color || C.iterate, figW:W})));
   return `<svg viewBox="0 0 ${W} ${o.h || 420}" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Inter,-apple-system,sans-serif">${g.join('')}</svg>`;
 }
-/* The flow network: flow/capacity on every arc; the full arcs are thick. */
-function figFlow(){
-  const F = P.COL.flow;
-  return graph({nodes:{s:[60,210], a:[280,80], b:[280,340], t:[500,210]}, arcs:[
-    {u:'s', v:'a', label:'4/4', at:[-26,-6], thick:true, color:F},
-    {u:'s', v:'b', label:'3/3', at:[-26,24], thick:true, color:F},
-    {u:'a', v:'b', label:'1/2', at:[-28,8], color:F},
-    {u:'a', v:'t', label:'3/3', at:[26,-6], thick:true, color:F},
-    {u:'b', v:'t', label:'4/4', at:[26,24], thick:true, color:F}]});
+/* The shipping network: units go from ST to LA through three European and
+   two American ports. Each arc carries its maximum flow and its capacity,
+   [u, v, capacity, flow]; a full arc is drawn thick. verify_m1.py checks the
+   capacities, the conservation at every port and that this flow is the only
+   maximum flow. */
+const SHIP = {nodes:{LA:[62,232], NY:[212,140], NO:[212,334], RO:[362,72], BO:[362,226], LI:[362,382], ST:[500,226]},
+  arcs:[['ST','RO',50,50], ['ST','BO',70,70], ['ST','LI',40,30], ['RO','NY',60,50], ['BO','NY',40,30],
+        ['BO','NO',50,40], ['LI','NO',30,30], ['NY','LA',80,80], ['NO','LA',70,70]]};
+/* where each label sits: fraction along the arc and the side offset */
+const SHIPLAB = {STRO:[0.5,18], STBO:[0.5,-16], STLI:[0.5,-18], RONY:[0.5,18], BONY:[0.5,-16],
+                 BONO:[0.5,16], LINO:[0.5,-16], NYLA:[0.5,18], NOLA:[0.5,-16]};
+function figShip(){
+  const F = P.COL.flow, names = {};
+  Object.keys(SHIP.nodes).forEach(k => { names[k] = `\\text{${k}}`; });
+  return P.graph({w:560, h:440, r:24, nodes:SHIP.nodes, names, aria:'Shipping network from ST to LA with flow over capacity on each arc',
+    edges:SHIP.arcs.map(([u, v, c, f]) => ({u, v, dir:true, label:`${f}/${c}`, at:SHIPLAB[u+v][0], off:SHIPLAB[u+v][1],
+      color:F, lcolor:P.COL.ink, width:f === c ? 4.2 : 1.8, size:16}))});
 }
 /* The stage graph; frame k shows the backward values of stage 3-k on. */
 const DPN = {S:[50,210], A1:[200,90], A2:[200,330], B1:[360,90], B2:[360,330], T:[510,210]};
@@ -13451,13 +13523,95 @@ function figDP(t){
     arc('A1','B2',3,0.22,[18,4]), arc('A2','B1',1,0.22,[18,12]),
     arc('B1','T',4,0.5,[16,-10]), arc('B2','T',6,0.5,[16,24])]});
 }
-/* The number of yes-or-no plans, 2^n, on a logarithmic scale. */
-function figExplode(){
-  const a = P.Axes(SZ({xr:[0,60], yr:[0,18], xstep:10, ystep:3, xlabel:'n', ylabel:'\\log_{10}(\\text{number of plans})'}));
-  a.curve(n => n*Math.log10(2), {color:P.COL.objective});
-  a.vertex(20, 20*Math.log10(2), {label:'2^{20}\\approx 10^{6}', dx:-12, dy:-12, anchor:'end'});
-  a.vertex(50, 50*Math.log10(2), {label:'2^{50}\\approx 1.1\\times10^{15}', dx:-12, dy:-12, anchor:'end'});
+/* A schedule of four jobs on five machines. JOBS[j] lists job j's
+   operations in the order it visits the machines: [machine, start, end].
+   Bars carry their job number; the finish time of the last job is dashed in
+   the objective role. verify_m1.py checks that the schedule is feasible and
+   that no schedule of these operations ends before 81. */
+const JOBS = {1:[[1,7,23],[2,23,29],[3,29,46],[5,46,53],[4,55,64]],
+              2:[[5,15,31],[4,31,41],[1,53,69],[3,69,74],[2,74,81]],
+              3:[[4,0,18],[3,18,29],[5,31,42],[1,42,53],[2,53,61]],
+              4:[[5,0,15],[1,23,41],[4,41,55],[3,55,61],[2,61,69]]};
+/* The same jobs as a mixed-integer model for the checks: the start time of
+   every operation, the finish time C, and one order binary for each pair of
+   jobs on a machine (M is the total work, longer than any schedule). min C. */
+function jobShop(J){
+  const ops = [], at = {};
+  Object.entries(J).forEach(([j, list]) => list.forEach(([m, s, e]) => { at[j + '_' + m] = ops.length; ops.push({j, m, p:e - s}); }));
+  const jobs = Object.keys(J), nS = ops.length, M = ops.reduce((t, o) => t + o.p, 0), pairs = [];
+  for(let m = 1; m <= 5; m++) for(let i = 0; i < jobs.length; i++) for(let k = i + 1; k < jobs.length; k++) pairs.push([m, jobs[i], jobs[k]]);
+  const n = nS + 1 + pairs.length, C = nS, cons = [];
+  const row = (terms, b) => { const a = new Array(n).fill(0); terms.forEach(([k, v]) => { a[k] += v; }); cons.push({a, rel:'<=', b}); };
+  jobs.forEach(j => J[j].forEach(([m], q) => {
+    const u = at[j + '_' + m], next = J[j][q + 1];
+    if(next) row([[u, 1], [at[j + '_' + next[0]], -1]], -ops[u].p);   /* the job's next operation waits */
+    else row([[u, 1], [C, -1]], -ops[u].p);                            /* the last operation ends by C */
+  }));
+  pairs.forEach(([m, i, k], q) => {
+    const u = at[i + '_' + m], v = at[k + '_' + m], y = nS + 1 + q;
+    row([[u, 1], [v, -1], [y, M]], M - ops[u].p);                       /* y = 1: job i first */
+    row([[v, 1], [u, -1], [y, -M]], -ops[v].p);                         /* y = 0: job k first */
+    row([[y, 1]], 1);
+  });
+  const c = new Array(n).fill(0); c[C] = 1;
+  return {sense:'min', c, cons, int:c.map((_, k) => k > nS ? 1 : 0)};
+}
+function figGantt(){
+  const C = P.COL;
+  const a = P.Axes(SZ({xr:[0,88], yr:[0.4,5.6], xstep:10, ystep:1, xlabel:'\\text{time}', ylabel:'\\text{machine}'}));
+  Object.entries(JOBS).forEach(([j, ops]) => ops.forEach(([m, s, e]) => {
+    a.rect(s, m - 0.32, e, m + 0.32, {fill:C.plate, stroke:C.ink, width:1.6});
+    a.note((s + e)/2, m, j, {tex:true, anchor:'middle', dy:3, fs:16, color:C.ink});
+  }));
+  /* the finish time of the last job */
+  a.vline(81, {color:C.objective, dash:'7 5', width:2.2, opacity:1});
+  a.note(81, 5.45, 'C_{\\max}=81', {tex:true, anchor:'end', dx:-8, dy:4, fs:16, color:C.ink});
   return a.svg();
+}
+/* The satellite capacity plan: the box of demand caps with the corner the
+   power limit cuts off. Oblique view, x1 down to the left, x2 right, x3 up;
+   the three edges at the origin lie behind the solid and are dashed. */
+const CHIP = {c:[58,43,5], cons:[{a:[50,55,40], rel:'<=', b:10000}, {a:[1,0,0], rel:'<=', b:70}, {a:[0,1,0], rel:'<=', b:80}, {a:[0,0,1], rel:'<=', b:65}]};
+const PRC = p => [185 + 3.1*(p[1] - 0.55*p[0]), 285 + 3.1*(0.4*p[0] - 0.08*p[1] - p[2])];
+function figChip(){
+  const C = P.COL, S = P.labelScale(), W = 560, f = v => v.toFixed(1), g = [], L = [];
+  /* the corners: the box, and the three points where the power plane cuts it */
+  const V = {O:[0,0,0], A:[70,0,0], B:[0,80,0], Cz:[0,0,65], AB:[70,80,0], AC:[70,0,65], BC:[0,80,65],
+             P1:[70,80,52.5], P2:[70,3900/55,65], P3:[60,80,65]};
+  const at = k => PRC(V[k]);
+  /* a translucent face is drawn as an rgba wash, the form a region plate takes */
+  const wash = (hex, op) => `rgba(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',')},${op})`;
+  const poly = (ks, fill, op) => g.push(`<polygon points="${ks.map(k => at(k).map(f).join(',')).join(' ')}" fill="${wash(fill, op)}" stroke="none"/>`);
+  const line = (p, q, col, w, dash) => g.push(`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"`
+    + ` stroke="${col}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`);
+  /* axes beyond the box, with a head and a name */
+  [[[70,0,0], [86,0,0], 'x_1', [-16,18,'end']], [[0,80,0], [0,100,0], 'x_2', [10,8,'start']],
+   [[0,0,65], [0,0,82], 'x_3', [10,6,'start']]].forEach(([p0, p1, nm, d]) => {
+    const o = PRC(p0), q = PRC(p1), n = Math.hypot(q[0]-o[0], q[1]-o[1]), ux = (q[0]-o[0])/n, uy = (q[1]-o[1])/n;
+    line(o, [q[0]-ux*8, q[1]-uy*8], C.muted, 1.4);
+    g.push(`<path d="M${f(q[0])},${f(q[1])}L${f(q[0]-ux*12-uy*5)},${f(q[1]-uy*12+ux*5)}L${f(q[0]-ux*12+uy*5)},${f(q[1]-uy*12-ux*5)}Z" fill="${C.muted}"/>`);
+    const pos = d[2] === 'end' ? {xRight:q[0]+d[0]} : {xLeft:q[0]+d[0]};
+    L.push(P.texName(nm, Object.assign({baseline:q[1]+d[1], size:18, color:C.ink, figW:W}, pos)));
+  });
+  /* the faces seen from the front, the cut face of the power limit darker */
+  poly(['A','AB','P1','P2','AC'], C.region, .16); poly(['B','AB','P1','P3','BC'], C.region, .16);
+  poly(['Cz','AC','P2','P3','BC'], C.region, .16); poly(['P1','P2','P3'], C.constraint, .22);
+  /* edges: dashed behind, solid in front, the power cut in the constraint role */
+  [['O','A'], ['O','B'], ['O','Cz']].forEach(([u, v]) => line(at(u), at(v), C.muted, 1.6, '6 5'));
+  [['A','AB'], ['A','AC'], ['B','AB'], ['B','BC'], ['Cz','AC'], ['Cz','BC'], ['AB','P1'], ['AC','P2'], ['BC','P3']]
+    .forEach(([u, v]) => line(at(u), at(v), C.ink, 1.8));
+  [['P1','P2'], ['P2','P3'], ['P3','P1']].forEach(([u, v]) => line(at(u), at(v), C.constraint, 2.6));
+  /* the caps on the axes and the optimum */
+  [['A', '70', 14, 22, 'mid'], ['B', '80', 0, 26, 'mid'], ['Cz', '65', -12, -8, 'end']].forEach(([k, t, dx, dy, an]) => {
+    const [X, Y] = at(k), pos = an === 'end' ? {xRight:X+dx} : {xMid:X+dx};
+    L.push(P.texName(t, Object.assign({baseline:Y+dy, size:16, color:C.ink, figW:W}, pos)));
+  });
+  const [X, Y] = at('P1'), pts = [];
+  for(let i = 0; i < 10; i++){ const t = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 4.4*S : 10*S; pts.push(f(X + r*Math.cos(t)) + ',' + f(Y + r*Math.sin(t))); }
+  g.push(`<polygon points="${pts.join(' ')}" fill="${C.objective}" stroke="${C.ink}" stroke-width="1.2" stroke-linejoin="round"/>`);
+  L.push(P.texName('(70,80,52.5)', {xRight:X-14, baseline:Y+14, size:16, color:C.ink, figW:W}));
+  return `<svg viewBox="0 0 ${W} 440" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Inter,-apple-system,sans-serif"`
+    + ` aria-label="The box of demand caps with one corner cut off by the power limit; the optimum (70, 80, 52.5) is on the cut">${g.join('')}${L.join('')}</svg>`;
 }
 
 /* ---- the recall deck's sketches (dark-theme tokens, summary is navy) ---- */
@@ -13873,66 +14027,72 @@ const SC = [
 ]},
 
 { id:'m1-lp', module:'M1', nav:'Linear programs', title:'Linear programs',
-  objective:'Recognize a linear program.',
-  keywords:'linear program linear relation constants times variables simplex interior point',
-  src:'CH1 s.18–19', slide:true, steps:2, blocks:[
+  objective:'Recognize a linear program in three variables.',
+  keywords:'linear program linear relation constants times variables satellite bandwidth power simplex interior point',
+  src:'CH1 s.18–19',
+  checks:[{label:'satellite capacity', model:Object.assign({sense:'max'}, CHIP), ans:{x:[70,80,52.5], z:7762.5}, text:{}}],
+  slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 1 · Model families'},
   {t:'title', text:'Linear programs'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:()=>figPass({isos:[{z:15, label:'z=15', at:[0.4,4.33], dx:12}, {z:26, solid:true, label:'z=26', at:[5.0,0.33], dx:12}],
-        verts:[{p:[4,2], kind:'opt', label:'(4,2)', dx:14, dy:-8}]}),
-      caption:'In a linear program every limit is a straight line. Plans of equal value also lie on straight lines.'}
+    {t:'fig', frame:true, grow:true, svg:figChip,
+      caption:'The demand caps form a box. The power limit cuts off one corner. A solver returns $(70,80,52.5)$ with $z^{*}=7762.5$.'}
   ], right:[
     {t:'note', kind:'def', head:'Linear program', html:'The objective and every constraint are sums of constants times variables. The variables may take any real value.'},
+    {t:'eq', label:'Example · satellite bandwidth', tex:'\\begin{aligned}\\max\\ z&=58x_1+43x_2+5x_3\\\\\\text{s.t.}\\quad 50x_1+55x_2+40x_3&\\le 10\\,000\\\\x_1\\le70,\\quad x_2&\\le80,\\quad x_3\\le65\\\\x_1,\\,x_2,\\,x_3&\\ge0\\end{aligned}',
+      note:'An operator leases MHz to TV $x_1$, internet $x_2$ and IoT $x_3$, worth $58$, $43$, $5$ per MHz a day. Each MHz needs $50$, $55$, $40$ W of the $10\\,000$ W on board.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Solvers', html:'The simplex and interior-point methods solve linear programs exactly and fast. Modules 2 to 4 develop them.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'A constraint reads $x_1x_2\\le 8$.<div class="nsep"></div>Can it appear in a linear program?',
+      {t:'note', kind:'def', head:'Given', html:'Every service at its demand cap: $(70,80,65)$.<div class="nsep"></div>Does this plan meet the power limit?',
         ask:{key:'m1-lp', choices:['Yes','No'], answer:1,
-          why:'It multiplies two variables, so it is not a sum of constants times variables.'}}]}
+          why:'$50(70)+55(80)+40(65)=10\\,500>10\\,000$.'}}]}
   ]}
 ]},
 
 { id:'m1-network', module:'M1', nav:'Network models', title:'Network models',
   objective:'Read a network model: nodes, arcs, capacities and conservation of flow.',
-  keywords:'network model nodes arcs flow capacity conservation maximum flow shortest path spanning tree',
+  keywords:'network model nodes arcs flow capacity conservation maximum flow shipping ports Stuttgart Los Angeles',
   src:'CH1 s.20–21',
-  checks:[{label:'maximum flow', model:{sense:'max', c:[1,1,0,0,0], cons:[{a:[1,0,0,0,0], rel:'<=', b:4}, {a:[0,1,0,0,0], rel:'<=', b:3}, {a:[0,0,1,0,0], rel:'<=', b:2}, {a:[0,0,0,1,0], rel:'<=', b:3}, {a:[0,0,0,0,1], rel:'<=', b:4}, {a:[1,0,-1,-1,0], rel:'=', b:0}, {a:[0,1,1,0,-1], rel:'=', b:0}]}, ans:{x:[4,3,1,3,4], z:7}, text:{model:false, x:false}}],
+  checks:[{label:'maximum flow', model:{kind:'flow', nodes:Object.keys(SHIP.nodes), arcs:SHIP.arcs.map(([u, v, c]) => [u, v, c]), s:'ST', t:'LA'},
+    ans:{value:150}, text:{}, flow:SHIP.arcs.map(([u, v, c, f]) => [u, v, f])}],
   slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 1 · Model families'},
   {t:'title', text:'Network models'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:figFlow,
-      caption:'Each arc shows flow/capacity. Thick arcs are full. A flow of $7$ goes from $s$ to $t$.'}
+    {t:'fig', frame:true, grow:true, svg:figShip,
+      caption:'Each arc shows flow/capacity in units. Thick arcs are full. A flow of $150$ units goes from ST to LA.'}
   ], right:[
-    {t:'note', kind:'def', head:'Network model', html:'Nodes joined by arcs, with a flow on each arc. Arc $(i,j)$ carries at most its capacity $u_{ij}$.'},
+    {t:'note', kind:'def', head:'Network model', html:'Nodes joined by arcs, with a flow on each arc. Arc $(i,j)$ carries at most its capacity $u_{ij}$. Here units go by rail from Stuttgart to three ports, by sea to New York or New Orleans, then by road to Los Angeles.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Conservation at node $a$', tex:'f_{sa}=f_{ab}+f_{at},\\qquad 4=1+3',
+      {t:'eq', label:'Conservation at BO', tex:'f_{\\text{ST,BO}}=f_{\\text{BO,NY}}+f_{\\text{BO,NO}},\\qquad 70=30+40',
         note:'What enters a node leaves it. Shortest path, maximum flow and spanning tree problems are network models.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'The two arcs out of $s$ have capacities $4$ and $3$.<div class="nsep"></div>Can more than $7$ units reach $t$?',
+      {t:'note', kind:'def', head:'Given', html:'The two arcs into LA have capacities $80$ and $70$.<div class="nsep"></div>Can more than $150$ units reach LA?',
         ask:{key:'m1-network', choices:['Yes','No'], answer:1,
-          why:'Every unit leaves $s$ on one of these arcs, and together they carry at most $4+3=7$.'}}]}
+          why:'Every unit reaches LA on one of these arcs, and together they carry at most $80+70=150$.'}}]}
   ]}
 ]},
 
 { id:'m1-ip', module:'M1', nav:'Integer programs', title:'Integer programs',
-  objective:'Recognize an integer program and the growth of its number of plans.',
-  keywords:'integer program binary yes no combinatorial explosion enumeration branch and bound 2^n',
-  src:'CH1 s.22–23', slide:true, steps:2, blocks:[
+  objective:'Recognize an integer program in a scheduling problem and the growth of its number of plans.',
+  keywords:'integer program binary yes no job scheduling machines makespan order combinatorial explosion branch and bound',
+  src:'CH1 s.22–23',
+  checks:[{label:'job shop', model:jobShop(JOBS), ans:{z:81}, text:{model:false}, jobs:JOBS}],
+  slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 1 · Model families'},
   {t:'title', text:'Integer programs'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
-    {t:'fig', frame:true, grow:true, svg:figExplode,
-      caption:'The number of plans doubles with each yes-or-no choice. Listing them works only for small $n$. Module 5 searches them with branch and bound.'}
+    {t:'fig', frame:true, grow:true, svg:figGantt,
+      caption:'Four jobs on five machines. Each job visits every machine once, in its own order, without interruption. A machine runs one job at a time. The number in a bar is its job. All jobs end by time $81$, and no schedule ends sooner.'}
   ], right:[
-    {t:'note', kind:'def', head:'Integer program', html:'Some variables must be whole numbers, often $0$ or $1$ for a yes-or-no choice.'},
+    {t:'note', kind:'def', head:'Integer program', html:'Some variables must be whole numbers, often $0$ or $1$ for a yes-or-no choice. In the schedule, each pair of jobs on a machine needs one: which job goes first.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Combinatorial explosion', html:'With $n$ yes-or-no choices there are $2^{n}$ plans. At $10^{9}$ plans a second, $2^{50}$ plans take about $13$ days.'}]},
+      {t:'note', kind:'warn', head:'Combinatorial explosion', html:'With $n$ yes-or-no choices there are $2^{n}$ plans. At $10^{9}$ plans a second, $2^{50}$ plans take about $13$ days. Module 5 searches them with branch and bound.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'A planner decides which of $10$ sites get a base station.<div class="nsep"></div>How many plans are there?',
-        ask:{key:'m1-ip', choices:['$20$','$100$','$1024$'], answer:2,
-          why:'Each site is yes or no, so $2^{10}=1024$.'}}]}
+      {t:'note', kind:'def', head:'Given', html:'Four jobs share one machine.<div class="nsep"></div>In how many orders can they run on it?',
+        ask:{key:'m1-ip', choices:['$4$','$16$','$24$'], answer:2,
+          why:'$4!=4\\cdot3\\cdot2\\cdot1=24$. Five machines give $24^{5}\\approx8\\times10^{6}$ order choices.'}}]}
   ]}
 ]},
 
@@ -14067,8 +14227,8 @@ const SC = [
   {t:'raw', html:()=>CODEBANK.page('m1-code-check')}
 ]},
 { id:'m1-code-families', module:'M1', nav:'Code · Model families', title:'Model families in code',
-  objective:'Solve a network model, an integer program and a staged decision in PuLP.',
-  keywords:'code python pulp maximum flow integer binary dynamic programming shortest route',
+  objective:'Solve a linear program, a network model, an integer program and a staged decision in PuLP.',
+  keywords:'code python pulp linear program satellite bandwidth maximum flow job scheduling binary dynamic programming shortest route',
   slide:true, steps:0, budget:'a code page: the program prints its own result', blocks:[
   {t:'eyebrow', text:'Module 1 · Model families in code'},
   {t:'title', text:'Model families in code'},
@@ -15174,7 +15334,10 @@ window.SCENES_M2 = SC;
    x1 <= 2, x2 <= 3, x1 + x2 <= 4. Module 2 found its optimum (2,2), z* = 50,
    by drawing. Here slack variables turn it into equations, a corner becomes a
    basic feasible solution, and the simplex method walks (0,0) -> (2,0) ->
-   (2,2) by pivoting a tableau. The special cases use small models of their
+   (2,2) by pivoting a tableau. Section 3.3 closes with a three-variable
+   program, max 20x1 + 30x2 + 40x3, run pivot by pivot on its polyhedron
+   (a ratio tie, a degenerate pivot, a slack entering, optimum
+   (160/3, 280/3, 0) with z* = 11600/3). The special cases use small models of their
    own: a tie for entering (10x1 + 10x2), a degenerate corner
    (3x1 + x2 <= 6), an unbounded region and multiple optima.
 
@@ -15236,6 +15399,32 @@ const TDEG = [
 const TUNB = [
   {B:['s_1','s_2'], z:'-1 -1 0 0 | 0', R:['-1 1 1 0 | 1','1 -2 0 1 | 2'], e:'x_1', l:'s_2'},
   {B:['s_1','x_1'], z:'0 -3 0 1 | 2', R:['0 -1 1 1 | 3','1 -2 0 1 | 2'], e:'x_2'}];
+
+/* ---- the three-variable program ------------------------------------------
+   max 20x1 + 30x2 + 40x3 with three <= rows. Its run takes four pivots: a tie
+   in the first ratio test leaves s2 basic at 0, so the second pivot is
+   degenerate, and a slack enters in the fourth. */
+const R3 = [{a:[1,2,3], rel:'<=', b:240}, {a:[1,1,2], rel:'<=', b:160}, {a:[2,1,1], rel:'<=', b:200}];
+const COLS6 = ['x_1','x_2','x_3','s_1','s_2','s_3'];
+const T3 = [
+  {B:['s_1','s_2','s_3'], z:'-20 -30 -40 0 0 0 | 0', R:['1 2 3 1 0 0 | 240','1 1 2 0 1 0 | 160','2 1 1 0 0 1 | 200'], e:'x_3', l:'s_1'},
+  {B:['x_3','s_2','s_3'], z:'-20/3 -10/3 0 40/3 0 0 | 3200', R:['1/3 2/3 1 1/3 0 0 | 80','1/3 -1/3 0 -2/3 1 0 | 0','5/3 1/3 0 -1/3 0 1 | 120'], e:'x_1', l:'s_2'},
+  {B:['x_3','x_1','s_3'], z:'0 -10 0 0 20 0 | 3200', R:['0 1 1 1 -1 0 | 80','1 -1 0 -2 3 0 | 0','0 2 0 3 -5 1 | 120'], e:'x_2', l:'s_3'},
+  {B:['x_3','x_1','x_2'], z:'0 0 0 15 -5 5 | 3800', R:['0 0 1 -1/2 3/2 -1/2 | 20','1 0 0 -1/2 1/2 1/2 | 60','0 1 0 3/2 -5/2 1/2 | 60'], e:'s_2', l:'x_3'},
+  {B:['s_2','x_1','x_2'], z:'0 0 10/3 40/3 0 10/3 | 11600/3', R:['0 0 2/3 -1/3 1 -1/3 | 40/3','1 0 -1/3 -1/3 0 2/3 | 160/3','0 1 5/3 2/3 0 -1/3 | 280/3']}];
+const ANS3 = {x:['160/3','280/3',0], z:'11600/3'};
+/* its seven corners, its eleven edges, the faces seen from the viewing
+   direction, and the corner of each tableau (the degenerate pivot keeps V2).
+   verify_m3.py enumerates the corners and edges again from R3. */
+const V3D = {V1:['60','60','20'], V2:['0','0','80'], V3:['160/3','280/3','0'], V4:['0','120','0'],
+             V5:['80','0','40'], V6:['100','0','0'], V7:['0','0','0']};
+const E3D = [['V7','V2'],['V7','V4'],['V7','V6'],['V2','V4'],['V2','V1'],['V2','V5'],
+             ['V4','V3'],['V3','V1'],['V3','V6'],['V1','V5'],['V5','V6']];
+const F3D = [['V7','V6','V5','V2'], ['V2','V4','V3','V1'], ['V2','V1','V5'], ['V3','V6','V5','V1']];
+const PATH3 = ['V7','V2','V2','V1','V3'];
+/* the record of the polyhedron that verify_m3.py reads */
+const POLY3 = {label:'polyhedron', model:{sense:'max', c:[20,30,40], cons:R3}, ans:ANS3,
+  text:{model:false, x:false, z:false}, verts:V3D, edges:E3D, path:PATH3};
 
 /* A tableau block: the table typed by md() when the slide is drawn. `drop`
    hides the entering marks, for a tableau shown before its choice is made. */
@@ -15400,6 +15589,53 @@ function figUnb(){
 function figMult(){
   return lp({edge:[[2,2],[1,3]], path:[[0,0],[2,0],[2,2]],
     verts:[V([2,2],'(2,2)','opt'), V([1,3],'(1,3)','opt',{dx:6, dy:-16}), V([0,0],'z=0',null,{dx:14, dy:-14})]});
+}
+
+/* 3.3 — the polyhedron of the three-variable program in a fixed oblique
+   projection: x1 runs down to the right, x2 to the right and x3 up. The
+   faces seen from the front are a green wash, the one edge behind them is
+   dashed. k is the tableau the search is at (0 to 4): the path so far is
+   drawn in the iterate role, the current corner ringed, the optimum a star. */
+const fr3 = s => { const t = String(s).split('/'); return t[1] ? +t[0]/+t[1] : +t[0]; };
+const PR3 = p => [110 + 2.7*(0.5*p[0] + 0.9*p[1]), 300 + 2.7*(0.35*p[0] - 0.28*p[1] - p[2])];
+/* where each corner name sits: [dx, dy, anchor] */
+const LAB3 = {V1:[0,38,'mid'], V2:[-16,8,'end'], V3:[16,8,'start'], V4:[-4,-18,'mid'],
+              V5:[-16,40,'mid'], V6:[-14,24,'end'], V7:[-16,8,'end']};
+function fig3(k){
+  const C = P.COL, S = P.labelScale(), W = 560, f = v => v.toFixed(1), g = [], L = [];
+  const at = id => PR3(V3D[id].map(fr3));
+  const line = (p, q, col, w, dash) => g.push(`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}"`
+    + ` stroke="${col}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`);
+  /* the three axes, from the corner on each axis out past the polyhedron
+     (inside it they are edges), with a head and a name */
+  [[[100,0,0], [118,0,0], 'x_1', [14,22]], [[0,120,0], [0,145,0], 'x_2', [12,8]], [[0,0,80], [0,0,100], 'x_3', [12,10]]].forEach(([from, tip, nm, d]) => {
+    const o = PR3(from), q = PR3(tip), n = Math.hypot(q[0]-o[0], q[1]-o[1]), ux = (q[0]-o[0])/n, uy = (q[1]-o[1])/n;
+    line(o, [q[0]-ux*8, q[1]-uy*8], C.muted, 1.4);
+    g.push(`<path d="M${f(q[0])},${f(q[1])}L${f(q[0]-ux*12-uy*5)},${f(q[1]-uy*12+ux*5)}L${f(q[0]-ux*12+uy*5)},${f(q[1]-uy*12-ux*5)}Z" fill="${C.muted}"/>`);
+    L.push(P.texName(nm, {xLeft:q[0]+d[0], baseline:q[1]+d[1], size:18, color:C.ink, figW:W}));
+  });
+  /* the faces seen from the front, then the edges: the edge behind them dashed */
+  F3D.forEach(fc => g.push(`<polygon points="${fc.map(id => at(id).map(f).join(',')).join(' ')}" fill="${C.regionWash}" stroke="none"/>`));
+  E3D.forEach(([u, v]) => { const back = u === 'V7' && v === 'V4';
+    line(at(u), at(v), back ? C.muted : C.constraint, back ? 1.6 : 2.2, back ? '6 5' : null); });
+  /* the path of the search up to tableau k */
+  const path = PATH3.slice(0, k + 1);
+  for(let i = 1; i < path.length; i++) if(path[i] !== path[i-1]) line(at(path[i-1]), at(path[i]), C.iterate, 5.5);
+  /* the corners: the current one ringed, the optimum a star once it is reached */
+  Object.keys(V3D).forEach(id => {
+    const [X, Y] = at(id), cur = id === path[path.length-1], opt = cur && k === 4;
+    if(opt){ const pts = [];
+      for(let i = 0; i < 10; i++){ const t = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 4.4*S : 10*S; pts.push(f(X + r*Math.cos(t)) + ',' + f(Y + r*Math.sin(t))); }
+      g.push(`<polygon points="${pts.join(' ')}" fill="${C.objective}" stroke="${C.ink}" stroke-width="1.2" stroke-linejoin="round"/>`); }
+    else if(cur) g.push(`<circle cx="${f(X)}" cy="${f(Y)}" r="${f(10*S)}" fill="none" stroke="${C.iterate}" stroke-width="2.6"/>`
+      + `<circle cx="${f(X)}" cy="${f(Y)}" r="${f(4.8*S)}" fill="${C.iterate}"/>`);
+    else g.push(`<circle cx="${f(X)}" cy="${f(Y)}" r="${f(4.6*S)}" fill="${C.ink}" stroke="${C.plate}" stroke-width="1.3"/>`);
+    const [dx, dy, an] = LAB3[id], nm = id.replace('V', 'V_{') + '}';
+    const pos = an === 'end' ? {xRight:X+dx} : an === 'mid' ? {xMid:X+dx} : {xLeft:X+dx};
+    L.push(P.texName(nm, Object.assign({baseline:Y+dy, size:17, color:cur ? (opt ? C.ink : C.iterate) : C.ink, figW:W}, pos)));
+  });
+  return `<svg viewBox="0 0 ${W} 440" xmlns="http://www.w3.org/2000/svg" role="img" font-family="Inter,-apple-system,sans-serif"`
+    + ` aria-label="The feasible polyhedron of the three-variable program with corners V1 to V7; the search is at ${path[path.length-1]}">${g.join('')}${L.join('')}</svg>`;
 }
 
 /* ---- the recall deck's sketches (dark-theme tokens, summary is navy) ---- */
@@ -15905,6 +16141,136 @@ const SC = [
       {t:'note', kind:'warn', head:'A slack enters', html:'At $(1,3)$ row $0$ has $-5$ under $s_2$. A slack may enter: the move frees the data limit $x_2\\le3$.'}]},
     {t:'reveal', at:3, items:[
       {t:'note', kind:'def', head:'Check', html:'The final tableau is the same as on the two-pivot path, with $z^{*}=50$ at $(2,2)$.'}]}
+  ]}
+]},
+
+/* ---- the three-variable program: one scene per pivot ---------------------- */
+{ id:'m3-ex-three', module:'M3', nav:'Worked example · three variables', title:'Worked example: three variables',
+  objective:'Set up the first tableau of a three-variable program and run its first ratio test.',
+  keywords:'worked example three variables polyhedron first tableau x3 enters ratio tie 80',
+  src:'CH3 s.29', slide:true, steps:3, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,1), ANS3, COLS6, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Worked example: three variables'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>fig3(0),
+      caption:'The feasible region is now a solid with seven corners, $V_1$ to $V_7$. The search starts at the origin $V_7$, where $z=0$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Maximize $z=20x_1+30x_2+40x_3$ subject to $x_1+2x_2+3x_3\\le240$, $x_1+x_2+2x_3\\le160$, $2x_1+x_2+x_3\\le200$, $x_1,x_2,x_3\\ge0$.<div class="nsep"></div>Find the optimum with the tableau. Which variable enters first?',
+      ask:{key:'m3-ex-three', choices:['$x_1$','$x_2$','$x_3$'], answer:2,
+        why:'Row $0$ reads $-20$, $-30$, $-40$. The most negative entry is under $x_3$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'note', kind:'def', head:'Method', html:'Add slacks $s_1,s_2,s_3$ and start at the origin with the slacks basic. Pivot until row $0$ has no negative entry.'}]},
+    {t:'reveal', at:2, items:[ tab(T3[0], {cols:COLS6}) ]},
+    {t:'reveal', at:3, items:[
+      {t:'note', kind:'warn', head:'Tie in the ratio test', html:'Rows $s_1$ and $s_2$ both give $80$. Take the upper row: $s_1$ leaves, and the pivot is $3$. Then $s_2$ stays basic with the value $0$.'}]}
+  ]}
+]},
+
+{ id:'m3-ex-three-b', module:'M3', nav:'Three variables · first pivot', title:'Three variables: the first pivot',
+  objective:'Pivot on the tied row and read the degenerate corner it gives.',
+  keywords:'three variables first pivot row operations degenerate basic variable zero ratio 0',
+  src:'CH3 s.29–30', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,2), ANS3, COLS6, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Three variables: the first pivot'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>fig3(1),
+      caption:'$x_3$ grows along its axis until $s_1$ and $s_2$ reach $0$ together, at $V_2=(0,0,80)$ with $z=40\\times80=3200$.'}
+  ], right:[
+    {t:'eq', label:'Step 1 · row operations', tex:ops(T3[0], COLS6),
+      note:'Divide row $1$ by the pivot $3$. Then clear the $x_3$ column in every other row.'},
+    {t:'note', kind:'def', head:'Given', html:'After this pivot $s_2$ is still basic.<div class="nsep"></div>What is its value?',
+      ask:{key:'m3-ex-three-b', choices:['$0$','$80$','$160$'], answer:0,
+        why:'$x_3=80$ and row $2$ gives $s_2=160-2(80)=0$, because rows $1$ and $2$ tied.'}},
+    {t:'reveal', at:1, items:[ tab(T3[1], {cols:COLS6}) ]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'warn', head:'Degenerate solution', html:'A basic feasible solution with a basic variable at $0$ is degenerate. Next $x_1$ enters with $-\\tfrac{20}{3}$, and row $s_2$ wins with the ratio $0$.'}]}
+  ]}
+]},
+
+{ id:'m3-ex-three-c', module:'M3', nav:'Three variables · degenerate pivot', title:'Three variables: a degenerate pivot',
+  objective:'Run a pivot with step length zero: the basis changes and the corner stays.',
+  keywords:'three variables degenerate pivot step length zero basis changes z 3200 x2 enters',
+  src:'CH3 s.30', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,3), ANS3, COLS6, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Three variables: a degenerate pivot'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>fig3(2),
+      caption:'$x_1$ enters at the value $0$. The basis changes, but the search stays at $V_2$ with $z=3200$.'}
+  ], right:[
+    {t:'eq', label:'Step 2 · row operations', tex:ops(T3[1], COLS6),
+      note:'The pivot is $\\tfrac13$. The step length is $0$, so $z$ stays $3200$.'},
+    {t:'reveal', at:1, items:[ tab(T3[2], {cols:COLS6}) ]},
+    {t:'reveal', at:1, items:[
+      {t:'note', kind:'err', head:'Common error', html:'Common error: skip a row whose RHS is $0$. Its ratio $0$ is valid when the entry is positive, and it wins.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'def', head:'Given', html:'$x_2$ enters with $-10$. The ratios are $80$ and $60$, and row $x_1$ has no limit.<div class="nsep"></div>What is the new $z$?',
+        ask:{key:'m3-ex-three-c', choices:['$3200$','$3800$','$4000$'], answer:1,
+          why:'$z$ grows by $10\\times60=600$: $3200+600=3800$.'}}]}
+  ]}
+]},
+
+{ id:'m3-ex-three-d', module:'M3', nav:'Three variables · third pivot', title:'Three variables: the third pivot',
+  objective:'Pivot to the corner V1 and see a slack variable enter the basis.',
+  keywords:'three variables third pivot s3 leaves z 3800 slack enters s2 ratio 40/3',
+  src:'CH3 s.30–31', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,4), ANS3, COLS6, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Three variables: the third pivot'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>fig3(3),
+      caption:'$x_2$ enters and the search leaves $V_2$ for $V_1=(60,60,20)$, where $z=3800$.'}
+  ], right:[
+    {t:'eq', label:'Step 3 · row operations', tex:ops(T3[2], COLS6),
+      note:'$s_3$ leaves with the ratio $60$, and the pivot is $2$.'},
+    {t:'reveal', at:2, items:[ tab(T3[3], {cols:COLS6}) ]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'warn', head:'A slack enters', html:'Row $0$ has $-5$ under $s_2$, so $s_2$ enters. Its ratios are $\\tfrac{40}{3}<120$, so $x_3$ leaves.'}]},
+    {t:'reveal', at:1, items:[
+      {t:'note', kind:'def', head:'Given', html:'After step $3$, row $0$ is negative only under the slack $s_2$.<div class="nsep"></div>May a slack variable enter the basis?',
+        ask:{key:'m3-ex-three-d', choices:['Yes','No'], answer:0,
+          why:'Any nonbasic column with a negative entry in row $0$ may enter, a slack included.'}}]}
+  ]}
+]},
+
+{ id:'m3-ex-three-e', module:'M3', nav:'Three variables · optimal tableau', title:'Three variables: the optimal tableau',
+  objective:'Run the last pivot and read the optimal plan, the slacks and z* from the tableau.',
+  keywords:'three variables optimal tableau 160/3 280/3 11600/3 slack 40/3 V3',
+  src:'CH3 s.31', slide:true, steps:2, checks:[RUN('three variables', [20,30,40], R3, T3, ANS3, COLS6, {x:false, z:false})], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Three variables: the optimal tableau'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>fig3(4),
+      caption:'The last pivot moves the search to $V_3$. Row $0$ has no negative entry, so $V_3$ is optimal.'}
+  ], right:[
+    {t:'eq', label:'Step 4 · row operations', tex:ops(T3[3], COLS6),
+      note:'The pivot is $\\tfrac32$. $z$ grows by $5\\times\\tfrac{40}{3}=\\tfrac{200}{3}$.'},
+    tab(T3[4], {cols:COLS6}),
+    {t:'reveal', at:1, items:[
+      {t:'note', kind:'def', head:'Given', html:'The optimal tableau above.<div class="nsep"></div>Which constraint has unused capacity?',
+        ask:{key:'m3-ex-three-e', choices:['the first','the second','the third'], answer:1,
+          why:'Its slack $s_2=\\tfrac{40}{3}$ is basic and positive. The other slacks are $0$.'}}]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'ok', head:'Solution', html:'$\\mathbf x^{*}=(\\tfrac{160}{3},\\tfrac{280}{3},0)$ and $z^{*}=\\tfrac{11600}{3}$. The slacks are $s_1=0$, $s_2=\\tfrac{40}{3}$, $s_3=0$.'}]}
+  ]}
+]},
+
+{ id:'m3-ex-three-f', module:'M3', nav:'Three variables · the path', title:'Three variables: the path on the polyhedron',
+  objective:'Follow the four pivots on the polyhedron and check the optimum in every constraint.',
+  keywords:'three variables polyhedron corners V1 V7 path degenerate check optimum',
+  src:'CH3 s.32', slide:true, steps:2, checks:[POLY3], blocks:[
+  {t:'eyebrow', text:EB3},
+  {t:'title', text:'Three variables: the path on the polyhedron'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>fig3(4),
+      caption:'The search visits $V_7$, $V_2$ twice, $V_1$ and $V_3$. It never needs $V_4=(0,120,0)$, $V_5=(80,0,40)$ or $V_6=(100,0,0)$.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Given', html:'Four pivots took the search from $V_7$ to the optimum $V_3$.<div class="nsep"></div>How many corners did it never visit?',
+      ask:{key:'m3-ex-three-f', choices:['$2$','$3$','$4$'], answer:1,
+        why:'Seven corners, and the search visited four of them: $7-4=3$.'}},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Check · substitute $\\mathbf x^{*}$', tex:'\\begin{aligned}\\tfrac{160}{3}+2\\cdot\\tfrac{280}{3}&=240\\le240\\\\\\tfrac{160}{3}+\\tfrac{280}{3}&=\\tfrac{440}{3}\\le160\\\\2\\cdot\\tfrac{160}{3}+\\tfrac{280}{3}&=200\\le200\\\\20\\cdot\\tfrac{160}{3}+30\\cdot\\tfrac{280}{3}&=\\tfrac{11600}{3}\\end{aligned}',
+        note:'The second row has room $160-\\tfrac{440}{3}=\\tfrac{40}{3}$, the value of $s_2$.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'err', head:'Common error', html:'Common error: stop when a pivot leaves $z$ unchanged. A degenerate pivot keeps $z$, and the search goes on while row $0$ has a negative entry.'}]}
   ]}
 ]},
 
@@ -21120,7 +21486,7 @@ CONTENT.SECTIONS = {
     { n:'3.0', title:'Opening', ids:['m3-open'] },
     { n:'3.1', title:'Corners and basic feasible solutions', ids:['m3-corners','m3-properties','m3-search','m3-slack','m3-equations','m3-basic','m3-bfs','m3-ex-bfs','m3-code-bfs'] },
     { n:'3.2', title:'Entering variable and minimum-ratio test', ids:['m3-enter','m3-rate','m3-ratio','m3-mrt','m3-ex-mrt','m3-swap','m3-code-ratio'] },
-    { n:'3.3', title:'The simplex tableau', ids:['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path','m3-lab-simplex','m3-code-tableau'] },
+    { n:'3.3', title:'The simplex tableau', ids:['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path','m3-ex-three','m3-ex-three-b','m3-ex-three-c','m3-ex-three-d','m3-ex-three-e','m3-ex-three-f','m3-lab-simplex','m3-code-tableau'] },
     { n:'3.4', title:'Ties, degeneracy and unboundedness', ids:['m3-tie','m3-degenerate','m3-ex-degen','m3-cycling','m3-unbounded','m3-multiple','m3-code-special'] },
     { n:'3.5', title:'Summary', ids:['m3-quick','m3-synth'] }
   ],
@@ -21196,6 +21562,7 @@ CONTENT.BOOK = (function(){
   const m3a = ['m3-corners','m3-properties','m3-search','m3-slack','m3-equations','m3-basic','m3-bfs','m3-ex-bfs',
     'm3-enter','m3-rate','m3-ratio','m3-mrt','m3-ex-mrt','m3-swap'];
   const m3b = ['m3-tableau','m3-proper','m3-iter1','m3-iter1-b','m3-iter2','m3-optimal','m3-reading','m3-ex-path',
+    'm3-ex-three','m3-ex-three-b','m3-ex-three-c','m3-ex-three-d','m3-ex-three-e','m3-ex-three-f',
     'm3-tie','m3-degenerate','m3-ex-degen','m3-cycling','m3-unbounded','m3-multiple'];
   /* Chapter 8 of the book develops the graph terms, the shortest route and
      the minimum spanning tree of Module 6; Chapter 9 the maximum flow and
