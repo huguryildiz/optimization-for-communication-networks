@@ -310,7 +310,13 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Graph', html:'A graph $G=(V,E)$ is a set of nodes $V$ and a set of links $E$. An edge $\\{i,j\\}$ has no direction. An arc $(i,j)$ runs from $i$ to $j$.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Network', html:'A network is a graph with numbers on its links: a delay, a cost or a capacity. Nodes can be routers, links fibres, and the flow packets.'}]},
+      {t:'note', kind:'warn', head:'Network', html:'A network is a graph with numbers on its links: a delay, a cost or a capacity. One picture fits many systems.'
+        + '<div class="tab-scroll"><table class="tableau sm"><thead><tr><th>Nodes</th><th>Links</th><th>Flow</th></tr></thead><tbody>'
+        + '<tr><td>routers</td><td>fibres</td><td>packets</td></tr>'
+        + '<tr><td>cities</td><td>highways</td><td>vehicles</td></tr>'
+        + '<tr><td>switching centers</td><td>telephone lines</td><td>calls</td></tr>'
+        + '<tr><td>pipe junctions</td><td>pipes</td><td>water</td></tr>'
+        + '</tbody></table></div>'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'A fibre carries traffic only from router $1$ to router $2$.<div class="nsep"></div>How is it drawn?',
         ask:{key:'m6-graph', choices:['An edge $\\{1,2\\}$','An arc $(1,2)$','An arc $(2,1)$'], answer:1,

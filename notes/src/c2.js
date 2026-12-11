@@ -126,7 +126,7 @@ window.C2 = [
 {t:'p', text:'Video demand is at most $2$ units and data demand at most $3$. The link carries at most $4$ units in total. Each limit is a <b>constraint</b>. Traffic cannot be negative, so $x_1,x_2\\ge0$.'},
 {t:'eqbox', cap:'The traffic-mix program', tex:'\\begin{aligned}\\max\\ z&=15x_1+10x_2\\\\\\text{s.t.}\\quad x_1&\\le 2\\\\x_2&\\le 3\\\\x_1+x_2&\\le 4\\\\x_1,\\,x_2&\\ge 0\\end{aligned}',
  after:'The program is in the canonical form of the course: a maximization with $\\le$ constraints and non-negative variables.'},
-{t:'p', text:'A program is <b>linear</b> when the objective and every constraint are sums of constants times single variables. The term $15x_1$ is linear. The terms $3x_1x_2$ and $x_1^{2}$ are not.'},
+{t:'p', text:'A program is <b>linear</b> when the objective and every constraint are sums of constants times single variables. The term $15x_1$ is linear. The terms $5x_1x_2$ and $x_1^{2}$ are not.'},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: leave out $x_1,x_2\\ge0$. A solver may then return negative traffic, which has no meaning.'},
 
 /* ---------------------------------------------------------------- 2.2 */
@@ -189,7 +189,7 @@ window.C2 = [
 {t:'p', text:'A linear program describes the real system only under four assumptions. When one fails, the answer is an approximation at best.'},
 {t:'ul', items:[
  '<b>Proportionality.</b> Doubling $x_j$ doubles its contribution $c_jx_j$. A fixed set-up charge breaks it.',
- '<b>Additivity.</b> The total is the sum of the separate terms. A cross term such as $8x_1x_2$ breaks it.',
+ '<b>Additivity.</b> The total is the sum of the separate terms. A cross term such as $5x_1x_2$ breaks it.',
  '<b>Divisibility.</b> Every variable may take any real value. A count of radios or base stations breaks it.',
  '<b>Certainty.</b> Every coefficient is known exactly. Real prices and demands are estimates.'
 ]},

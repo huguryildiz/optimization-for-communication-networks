@@ -424,7 +424,7 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Linear program', html:'The objective and every constraint are sums of constants times variables. Here “programming” means planning, not coding.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Linear or not', tex:'\\begin{aligned}&15x_1+10x_2 &&\\text{linear}\\\\&3x_1x_2 &&\\text{not linear}\\\\&x_1^{2}+x_2 &&\\text{not linear}\\end{aligned}',
+      {t:'eq', label:'Linear or not', tex:'\\begin{aligned}&15x_1+10x_2 &&\\text{linear}\\\\&5x_1x_2 &&\\text{not linear}\\\\&x_1^{2}+x_2 &&\\text{not linear}\\end{aligned}',
         note:'Linear programs with millions of variables are solved every day.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The constraint $2x_1+3x_2\\le 12$.<div class="nsep"></div>Is it linear?',
@@ -797,11 +797,11 @@ const SC = [
     {t:'fig', frame:true, grow:true, svg:figProp,
       caption:'Revenue $15x_1$ is a straight line through the origin. A fixed charge of $10$ shifts it down, so doubling $x_1$ no longer doubles it.'}
   ], right:[
-    {t:'note', kind:'def', head:'Two properties', html:'<div class="cmp"><div><b>Proportionality.</b> Doubling $x_j$ doubles $c_jx_j$. No set-up charges, no volume discounts.</div><div><b>Additivity.</b> The total is the sum of the terms. No cross terms such as $3x_1x_2$.</div></div>'},
+    {t:'note', kind:'def', head:'Two properties', html:'<div class="cmp"><div><b>Proportionality.</b> Doubling $x_j$ doubles $c_jx_j$. No set-up charges, no volume discounts.</div><div><b>Additivity.</b> The total is the sum of the terms. No cross terms such as $5x_1x_2$.</div></div>'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'err', head:'Common error', html:'Writing a joint discount as a product $x_1x_2$. The model is then no longer linear.'}]},
     {t:'reveal', at:2, items:[
-      {t:'note', kind:'def', head:'Given', html:'An objective contains the term $8x_1x_2$.<div class="nsep"></div>Which assumption fails?',
+      {t:'note', kind:'def', head:'Given', html:'An objective contains the term $5x_1x_2$.<div class="nsep"></div>Which assumption fails?',
         ask:{key:'m2-additive', choices:['Proportionality','Additivity'], answer:1,
           why:'The term ties two variables together, so the effects no longer simply add.'}}]}
   ]}
