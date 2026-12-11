@@ -151,6 +151,86 @@ eq("m6-ex-mst-b: Kruskal keeps the same edges", sorted("".join(sorted(e)) for e 
    sorted(["DE", "GH", "BC", "FG", "AB", "EF", "CE"]))
 Gt2 = graph([(a, b, 3 if a + b == "DF" else w) for a, b, w in T8])
 eq("m6-ex-mst-b: with {D,F} = 3", nx.minimum_spanning_tree(Gt2).size(weight="weight"), 23 - 4 + 3)
+
+# the city map: nine sites, latitude and longitude in degrees, typed here
+import math, re, os
+GEO = {"Sincan": (39.9557, 32.5727), "Umitkoy": (39.8978, 32.6966), "Cayyolu": (39.8808, 32.7095),
+       "Bilkent": (39.8675, 32.7426), "ODTU": (39.8882, 32.7842), "Golbasi": (39.7950, 32.8100),
+       "Kizilay": (39.9208, 32.8540), "Kecioren": (39.9779, 32.8679), "Mamak": (39.9560, 32.9230)}
+EARTH = 6371.0                                                # km, the sphere of the scene
+def hav(a, b):
+    """Great-circle length in km between two sites."""
+    (p1, l1), (p2, l2) = [(math.radians(x), math.radians(y)) for x, y in (GEO[a], GEO[b])]
+    h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin((l2 - l1) / 2) ** 2
+    return 2 * EARTH * math.asin(math.sqrt(h))
+PAIRS = list(itertools.combinations(GEO, 2))
+KM = {frozenset(p): round(hav(*p), 2) for p in PAIRS}           # the lengths as the page rounds them
+DEG = {frozenset((a, b)): math.hypot(GEO[a][0] - GEO[b][0], GEO[a][1] - GEO[b][1]) for a, b in PAIRS}
+def mst(w, drop=()):
+    """Minimum spanning tree of the complete graph on the sites, by NetworkX."""
+    G = nx.Graph(); G.add_weighted_edges_from((*sorted(e), x) for e, x in w.items() if e not in drop)
+    return {frozenset(e) for e in nx.minimum_spanning_tree(G).edges()}
+TK = mst(KM)
+km = lambda E: round(sum(KM[e] for e in E), 2)
+eq("m6-mst-map: pairs of nine sites", len(PAIRS), 36)
+# the drawn data: the three edge lists of NET6.DATA.ANK, read from the laboratory file
+SRC = open(SWAP.get('76_labs_m6.js', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'src', '76_labs_m6.js'))).read()
+ANK = SRC[SRC.index('ANK: (function'):]
+def jsedges(name):
+    """An edge list of ANK as {pair: length}."""
+    body = re.search(name + r':\[(\[.*?\])\]', ANK, re.S).group(1)
+    return {frozenset((u, v)): float(w) for u, v, w in re.findall(r"\['(\w+)','(\w+)',([\d.]+)\]", body)}
+JE, JR = jsedges('edges'), jsedges('road')
+JA = re.search(r"alt:\['(\w+)','(\w+)',([\d.]+)\]", ANK).groups()
+eq("m6-mst-map: drawn tree = minimum spanning tree in km", set(JE), TK)
+eq("m6-mst-map: drawn lengths = haversine, R = 6371 km", JE, {e: KM[e] for e in TK})
+gm = {'nodes': list(GEO), 'arcs': [(*sorted(e), KM[e]) for e in KM]}
+eq("m6-mst-map: hand-written Kruskal gives the same tree", {frozenset(e[:2]) for e in graphcheck.kruskal(gm)}, TK)
+# unique: every other pair is longer than each tree link on the chain it would close
+Tg = nx.Graph(); Tg.add_edges_from(tuple(e) for e in TK)
+gap = min(KM[e] - max(KM[frozenset(p)] for p in zip(c, c[1:])) for e in KM if e not in TK for c in [nx.shortest_path(Tg, *e)])
+chk(f"m6-mst-map: the tree is the only minimum tree (margin {gap:.2f} km)", gap > 0)
+eq("m6-mst-map: total length", km(TK), 50.61)
+eq("m6-mst-map: total of unrounded lengths, to 0.01 km", round(sum(hav(*e) for e in TK), 2), 50.60)
+B, O = frozenset(("Bilkent", "Golbasi")), frozenset(("ODTU", "Golbasi"))
+eq("m6-mst-map: the dashed link", (frozenset(JA[:2]), float(JA[2])), (O, KM[O]))
+eq("m6-mst-map: Bilkent-Golbasi and ODTU-Golbasi in km", (KM[B], KM[O]), (9.91, 10.59))
+eq("m6-mst-map: Golbasi's two nearest sites", sorted((KM[frozenset(("Golbasi", x))], x) for x in GEO if x != "Golbasi")[:2],
+   [(9.91, "Bilkent"), (10.59, "ODTU")])
+eq("m6-mst-map: tree in degrees swaps only Bilkent-Golbasi for ODTU-Golbasi", (TK - mst(DEG), mst(DEG) - TK), ({B}, {O}))
+eq("m6-mst-map: ODTU-Golbasi and Bilkent-Golbasi in degrees", (round(DEG[O], 4), round(DEG[B], 4)), (0.0967, 0.0990))
+eq("m6-mst-map: km per degree of longitude and of latitude", (round(math.pi * EARTH / 180 * math.cos(math.radians(39.9))),
+   round(math.pi * EARTH / 180)), (85, 111))
+eq("m6-mst-map: without Bilkent-Golbasi", km(mst(KM, drop={B})), 51.29)
+eq("m6-mst-map: stated swap", round(50.61 - 9.91 + 10.59, 2), 51.29)
+# the road tree: its eight lengths are given data; its pairs and sums are checked
+eq("m6-mst-road: road tree = straight-line tree with Golbasi moved to ODTU", set(JR), (TK - {B}) | {O})
+eq("m6-mst-road: total road length", round(sum(JR.values()), 2), 69.87)
+ratio = [JR[e] / hav(*e) for e in JR]
+chk(f"m6-mst-road: every road longer than its straight line, {min(ratio):.3f} to {max(ratio):.3f}", 1.1 <= min(ratio) and max(ratio) <= 1.9)
+eq("m6-mst-road: road total over straight-line total", round(69.87 / 50.61, 2), 1.38)
+for u, v, w in re.findall(r"\['(\w+)','(\w+)',([\d.]+)\]", re.search(r'road:\[(\[.*?\])\]', ANK, re.S).group(1)):
+    says('m6-mst-road', f"{u}–{v}${KM[frozenset((u, v))]:.2f}$${float(w):.2f}$")
+# the drawn sites: the coordinates of the module and of the notes equal the ones typed here,
+# and both draw them on one scale with longitude shrunk by cos 39.9 (north up, km-true)
+NOTESRC = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'notes', 'src', 'c6.js')).read()
+def geo(src, start):
+    """The {site: (lat, lon)} dictionary that follows `start` in a source file."""
+    body = src[src.index(start):]; body = body[:body.index('}')]
+    return {n: (float(a), float(b)) for n, a, b in re.findall(r"(\w+):\[([\d.]+),([\d.]+)\]", body)}
+eq("m6-mst-map: drawn coordinates (module) = typed coordinates", geo(ANK, 'const geo = {'), GEO)
+eq("notes c6: drawn coordinates = typed coordinates", geo(NOTESRC, 'const GEO = {'), GEO)
+chk("m6-mst-map: the module projects both axes on one km scale", "const k = Math.cos(39.9*Math.PI/180), s = 17*111.19" in ANK
+    and "nodes[n] = [66 + s*k*(lo - 32.5727), 56 + s*(39.9779 - la)]" in ANK)
+chk("notes c6: the same projection", "[66 + 17*111.19*Math.cos(39.9*Math.PI/180)*(lo - 32.5727), 56 + 17*111.19*(39.9779 - la)]" in NOTESRC)
+# the answer marked correct on each prediction is the computed one
+SCN = open(SWAP.get('87_scenes_m6.js', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'src', '87_scenes_m6.js'))).read()
+def marked(key):
+    """The choice an ask marks as its answer, as a number."""
+    m = re.search(r"ask:\{key:'" + key + r"', choices:\[(.*?)\], answer:(\d)", SCN)
+    return float(re.findall(r"\$([\d.]+)\$", m.group(1))[int(m.group(2))])
+eq("m6-mst-map: marked answer = total without Bilkent-Golbasi", marked('m6-mst-map'), km(mst(KM, drop={B})))
+eq("m6-mst-road: marked answer = road total over straight-line total", marked('m6-mst-road'), round(sum(JR.values()) / km(TK), 2))
 # 6.4 maximum flow
 eq("m6-maxflow: capacity out of A", 5 + 4 + 8, cap(F7, {"A"}))
 f2, out = run(F7, PATHS)
@@ -252,6 +332,18 @@ for frag, ok in [("2+1+5+2+3+1=14", length(w7, "ACBDEFG") == 14), ("9+3=12", d8[
                  ("1-1+0=0", 1 - g1["CD"] == 0), ("1-0+1=2", 1 + g1["CD"] == 2),
                  ("10+5=15", d7["E"] + 5 == 15), ("13+3=16", d7["F"] + 3 == 16)]:
     chk(f"notes c6 state {frag}, true for the data", ok and frag in NOTES)
+# the city map in the notes: its drawn links and every number of its paragraphs
+NE = {frozenset((u, v)): float(w) for u, v, w in re.findall(r"\['(\w+)','(\w+)',([\d.]+),-?16\]", NOTES[NOTES.index('constMAPE='):])}
+eq("notes c6: drawn city tree = the minimum tree, with its lengths", NE, {e: KM[e] for e in TK})
+for frag, ok in [("radius$6371$km", EARTH == 6371), ("all$36$pairs", len(PAIRS) == 36),
+                 ("2.19+3.19+4.23+5.29\\\\\\\\&+6.46+6.97+9.91+12.37=50.61", km(TK) == 50.61),
+                 ("about$85$km", round(math.pi * EARTH / 180 * math.cos(math.radians(39.9))) == 85),
+                 ("about$111$km", round(math.pi * EARTH / 180) == 111),
+                 ("$0.0967^\\\\circ$against$0.0990^\\\\circ$toBilkent", (round(DEG[O], 4), round(DEG[B], 4)) == (0.0967, 0.0990)),
+                 ("$10.59>9.91$", (KM[O], KM[B]) == (10.59, 9.91)), ("is$51.29$kmlong", km(mst(DEG)) == 51.29),
+                 ("$1.1$to$1.9$", 1.1 <= min(ratio) and max(ratio) <= 1.9), ("Itis$69.87$kmlong", round(sum(JR.values()), 2) == 69.87),
+                 ("label:'10.59'", KM[O] == 10.59)]:
+    chk(f"notes c6 state {frag}, true for the data", ok and frag in NOTES)
 
 # ---- every number checked above, found on its own page ---------------------
 for sid, texs in {
@@ -263,6 +355,10 @@ for sid, texs in {
     'm6-mst': ['8-1=7'], 'm6-prim': ['4<5<6'], 'm6-prim-run': ['4+2+2+2+3+2+3=18', 'weigh$3$,$6$,$6$and$13$'],
     'm6-mst-cut': ['3<4<5<6<13'], 'm6-mst-sp': ['3+2+2+5+3+2+3=20', '4+2+2+2+3+2+3=18', '2+2+4=8', 'length$7$'],
     'm6-ex-mst': ['4<7', '8-1=7'], 'm6-ex-mst-b': ['4+3+5+2+4+3+2=23', '23-4+3=22'],
+    'm6-mst-map': ['2.19+3.19+4.23+5.29+6.46\\\\+6.97+9.91+12.37=50.61', 'all$36$pairs', 'about$85$km', 'about$111$km',
+                   '$0.0967^\\circ<0.0990^\\circ$', '$10.59>9.91$', '50.61-9.91+10.59=51.29', '$51.29$'],
+    'm6-mst-road': ['2.73+5.53+6.29+7.46+7.74\\\\+9.52+14.66+15.94=69.87', '$1.1$to$1.9$times', 'is$50.61$km',
+                    'roadtree$69.87$km', '69.87/50.61\\approx1.38', '$1.38$', 'about$38$percent', 'GolbasitoODTU,nottoBilkent'],
     'm6-maxflow': ['5+4+8=17', 'f_{tj}'], 'm6-ff': ['8,4,10', 'r_{DE}=4'], 'm6-ff-run': ['5,3,6', '\\min(5,3,6)=3'],
     'm6-residual': ['r_{AD}=8-7=1', 'r_{DA}=f_{AD}=7'], 'm6-ff-back': ['1+1=2', '2-1=1', '1-1=0'],
     'm6-ff-final': ['3+4+7=14', '5+4+8=17', 'D:7=4+3', 'E:3+4+1=8', 'F:4+3=6+1'],

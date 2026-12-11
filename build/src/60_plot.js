@@ -1060,7 +1060,9 @@ const PLOT = (() => {
       if(ring) g.push(`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(R + 6*STRW)}" fill="none" stroke="${COL.iterate}" stroke-width="${f(3*STRW)}"/>`);
       g.push(`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(R)}" fill="${COL.plate}" stroke="${dim.has(id) ? COL.muted : COL.ink}"`
         + ` stroke-width="${f(1.8*STRW)}"${dim.has(id) ? ' stroke-dasharray="4 3"' : ''}/>`);
-      L.push(texName((o.names && o.names[id]) || id, {xMid:p[0], baseline:p[1] + 7*LBLS, size:18, color:dim.has(id) ? COL.muted : COL.ink, figW:W}));
+      /* a name given as '' leaves the node blank, for a name tagged beside it */
+      const nm = o.names && o.names[id] != null ? o.names[id] : id;
+      if(nm !== '') L.push(texName(nm, {xMid:p[0], baseline:p[1] + 7*LBLS, size:18, color:dim.has(id) ? COL.muted : COL.ink, figW:W}));
     });
     /* a tag beside a node: a label, a permanent label, a supply */
     (o.tags || []).forEach(t => { const p = N[t.node]; if(!p) return;

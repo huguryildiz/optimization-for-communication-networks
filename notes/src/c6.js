@@ -21,7 +21,7 @@ const COL = { ink:'#232B33', muted:'#616B76', flow:'#14707F', cut:'#8B3A62', con
    left of the direction u -> v, so the two arcs of a pair with the same bend
    bow apart. Its label sits outside the bow. */
 function gfig(o){
-  const W = o.W || 640, H = o.H || 440, R = 22, f = v => v.toFixed(1);
+  const W = o.W || 640, H = o.H || 440, R = o.r || 22, f = v => v.toFixed(1);
   /* a TeX-like label: a letter is italic, a number upright */
   const txt = (x, y, t, c, fs, anchor) => `<text x="${f(x)}" y="${f(y)}" font-size="${fs || 17}" fill="${c || COL.ink}" text-anchor="${anchor || 'middle'}"`
     + ` font-family="KaTeX_Main,'Times New Roman',serif" stroke="#fff" stroke-width="4" paint-order="stroke"`
@@ -59,13 +59,28 @@ function gfig(o){
   if(o.cut){ s += `<path d="M${o.cut.pts.map(p => f(p[0]) + ',' + f(p[1])).join('L')}" fill="none" stroke="${COL.cut}" stroke-width="2.4" stroke-dasharray="9 6"/>`;
     s += txt(o.cut.lx, o.cut.ly, o.cut.label, COL.cut, 16, 'start'); }
   Object.entries(o.nodes).forEach(([id, p]) => {
-    s += `<circle cx="${p[0]}" cy="${p[1]}" r="${R}" fill="#fff" stroke="${COL.ink}" stroke-width="1.8"/>` + txt(p[0], p[1] + 6, id, COL.ink, 19); });
+    /* o.blank leaves a node unnamed, for a name tagged beside it */
+    s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${R}" fill="#fff" stroke="${COL.ink}" stroke-width="1.8"/>` + (o.blank ? '' : txt(p[0], p[1] + 6, id, COL.ink, 19)); });
   Object.entries(o.tags || {}).forEach(([id, t]) => { const p = o.nodes[id];
     s += txt(p[0] + (t[1] || 0), p[1] + (t[2] || -34), t[0], COL.ink, 15); });
   return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${o.aria}">${s}</svg>`;
 }
 const narrow = (s, pct) => `<div style="max-width:${pct}%;margin:0 auto">${s}</div>`;
 const has = (set, u, v) => set.includes(u + v) || set.includes(v + u);
+
+/* section 6.3: nine sites of a city to scale, north up, as in the module.
+   The tree of least straight-line length in km, and the next link to Golbasi. */
+const GEO = {Sincan:[39.9557,32.5727], Umitkoy:[39.8978,32.6966], Cayyolu:[39.8808,32.7095], Bilkent:[39.8675,32.7426],
+  ODTU:[39.8882,32.7842], Golbasi:[39.7950,32.8100], Kizilay:[39.9208,32.8540], Kecioren:[39.9779,32.8679], Mamak:[39.9560,32.9230]};
+const MAPN = {};
+Object.entries(GEO).forEach(([n, [la, lo]]) => { MAPN[n] = [66 + 17*111.19*Math.cos(39.9*Math.PI/180)*(lo - 32.5727), 56 + 17*111.19*(39.9779 - la)]; });
+const MAPE = [['Cayyolu','Umitkoy',2.19,-16],['Bilkent','Cayyolu',3.19,16],['ODTU','Bilkent',4.23,-16],['Kecioren','Mamak',5.29,-16],
+  ['Kizilay','Kecioren',6.46,-16],['Kizilay','ODTU',6.97,-16],['Bilkent','Golbasi',9.91,16],['Umitkoy','Sincan',12.37,-16]];
+const figMap = () => gfig({W:640, H:460, r:8, blank:true, nodes:MAPN,
+  edges:[{u:'ODTU', v:'Golbasi', dash:true, label:'10.59', at:0.45, off:-16}].concat(MAPE.map(([u, v, w, off]) => ({u, v, hi:true, label:w.toFixed(2), off}))),
+  tags:{Sincan:['Sincan',0,-18], Umitkoy:['Umitkoy',52,-6], Cayyolu:['Cayyolu',-38,32], Bilkent:['Bilkent',-24,36], ODTU:['ODTU',40,24],
+        Golbasi:['Golbasi',0,34], Kizilay:['Kizilay',46,6], Kecioren:['Kecioren',-62,6], Mamak:['Mamak',0,32]},
+  aria:'Nine city sites joined by the tree of least straight-line length, each link labelled in km'});
 
 /* ---- the graphs of the chapter ----------------------------------------------
    The same data and layouts as the module (NET6.DATA), drawn by gfig. */
@@ -245,6 +260,14 @@ window.C6 = [
  ['Check','Kruskal takes $\\{D,E\\}\\,2$, $\\{G,H\\}\\,2$, $\\{B,C\\}\\,3$, $\\{F,G\\}\\,3$, $\\{A,B\\}\\,4$, $\\{E,F\\}\\,4$ and $\\{C,E\\}\\,5$: the same seven links. If $\\{D,F\\}$ falls from $8$ to $3$, it closes the cycle $D,E,F$ and replaces $\\{E,F\\}\\,4$. The cost becomes $23-4+3=22$.']
 ]},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: in Prim, add the cheapest edge out of the last node added. Prim takes the cheapest edge out of the whole tree.'},
+{t:'h3', text:'A tree on a city map'},
+{t:'p', text:'Figure 6.9 joins nine sites of a city. A link costs its straight-line length in km, computed from latitude and longitude on a sphere of radius $6371$ km.'},
+{t:'fig', svg:()=>narrow(figMap(), 70), cap:'Nine sites drawn to scale, north up. The thick links form the tree of least total length, in km. The dashed link is the next shortest way to reach Golbasi.', short:'A spanning tree on a city map.'},
+{t:'p', text:'Kruskal sorts all $36$ pairs by length. The first eight links that close no cycle form the tree. Its length is the sum of the eight links.'},
+{t:'eq', tex:'\\begin{aligned}&2.19+3.19+4.23+5.29\\\\&+6.46+6.97+9.91+12.37=50.61\\end{aligned}'},
+{t:'p', text:'Length must be measured in km, not in degrees. At this latitude a degree of longitude is about $85$ km, and a degree of latitude about $111$ km.'},
+{t:'p', text:'In degrees, Golbasi is nearer to ODTU: $0.0967^\\circ$ against $0.0990^\\circ$ to Bilkent. In km the order reverses, $10.59>9.91$. The tree built in degrees is $51.29$ km long.'},
+{t:'p', text:'Along roads every link is longer, here by a factor of $1.1$ to $1.9$. The road tree, on given road lengths, keeps seven of the same links and joins Golbasi to ODTU. It is $69.87$ km long.'},
 
 /* ---------------------------------------------------------------- 6.4 */
 {t:'h2', num:'6.4', text:'Maximum flow: Ford–Fulkerson'},

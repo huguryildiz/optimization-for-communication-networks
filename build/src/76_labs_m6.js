@@ -138,7 +138,29 @@ window.NET6 = (function(){
       arcs:[['A','B',6],['A','C',7],['B','D',4],['B','E',5],['C','E',3],['C','F',4],['D','G',3],['E','G',5],
             ['E','H',4],['F','H',3],['G','T',4],['H','T',5]],
       lab:{AB:[0.5,-18], AC:[0.5,18], BD:[0.5,-18], BE:[0.5,18], CE:[0.5,-18], CF:[0.5,18], DG:[0.5,-18], EG:[0.5,18],
-           EH:[0.5,-18], FH:[0.5,18], GT:[0.5,-18], HT:[0.5,18]} }
+           EH:[0.5,-18], FH:[0.5,18], GT:[0.5,-18], HT:[0.5,18]} },
+    /* section 6.3: nine sites of a city, latitude and longitude in degrees.
+       edges: the tree of least straight-line length, in km on a sphere of
+       radius 6371 km; road: the tree on road lengths in km, given data;
+       alt: the one link where the two trees, or a tree in degrees, differ */
+    ANK: (function(){
+      const geo = {Sincan:[39.9557,32.5727], Umitkoy:[39.8978,32.6966], Cayyolu:[39.8808,32.7095], Bilkent:[39.8675,32.7426],
+        ODTU:[39.8882,32.7842], Golbasi:[39.7950,32.8100], Kizilay:[39.9208,32.8540], Kecioren:[39.9779,32.8679], Mamak:[39.9560,32.9230]};
+      /* drawn to scale with north up: a degree of longitude shrinks by cos 39.9 */
+      const k = Math.cos(39.9*Math.PI/180), s = 17*111.19, nodes = {};
+      Object.entries(geo).forEach(([n, [la, lo]]) => { nodes[n] = [66 + s*k*(lo - 32.5727), 56 + s*(39.9779 - la)]; });
+      return { w:640, h:460, geo, nodes,
+        edges:[['Cayyolu','Umitkoy',2.19],['Bilkent','Cayyolu',3.19],['ODTU','Bilkent',4.23],['Kecioren','Mamak',5.29],
+               ['Kizilay','Kecioren',6.46],['Kizilay','ODTU',6.97],['Bilkent','Golbasi',9.91],['Umitkoy','Sincan',12.37]],
+        road:[['Cayyolu','Umitkoy',2.73],['Bilkent','Cayyolu',5.53],['Kecioren','Mamak',6.29],['Kizilay','Kecioren',7.46],
+              ['ODTU','Bilkent',7.74],['Kizilay','ODTU',9.52],['ODTU','Golbasi',14.66],['Umitkoy','Sincan',15.94]],
+        alt:['ODTU','Golbasi',10.59],
+        lab:{CayyoluUmitkoy:[0.5,-16], BilkentCayyolu:[0.5,16], ODTUBilkent:[0.5,-16], KeciorenMamak:[0.5,-16],
+             KizilayKecioren:[0.5,-16], KizilayODTU:[0.5,-16], BilkentGolbasi:[0.5,16], UmitkoySincan:[0.5,-16],
+             ODTUGolbasi:[0.45,-16]},
+        tag:{Sincan:[0,-18], Umitkoy:[52,-6], Cayyolu:[-38,32], Bilkent:[-24,36], ODTU:[40,24], Golbasi:[0,34],
+             Kizilay:[46,6], Kecioren:[-62,6], Mamak:[0,32]} };
+    })()
   };
 
   /* neighbours of each node, in alphabetical order */

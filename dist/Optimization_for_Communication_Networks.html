@@ -3472,7 +3472,9 @@ const PLOT = (() => {
       if(ring) g.push(`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(R + 6*STRW)}" fill="none" stroke="${COL.iterate}" stroke-width="${f(3*STRW)}"/>`);
       g.push(`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(R)}" fill="${COL.plate}" stroke="${dim.has(id) ? COL.muted : COL.ink}"`
         + ` stroke-width="${f(1.8*STRW)}"${dim.has(id) ? ' stroke-dasharray="4 3"' : ''}/>`);
-      L.push(texName((o.names && o.names[id]) || id, {xMid:p[0], baseline:p[1] + 7*LBLS, size:18, color:dim.has(id) ? COL.muted : COL.ink, figW:W}));
+      /* a name given as '' leaves the node blank, for a name tagged beside it */
+      const nm = o.names && o.names[id] != null ? o.names[id] : id;
+      if(nm !== '') L.push(texName(nm, {xMid:p[0], baseline:p[1] + 7*LBLS, size:18, color:dim.has(id) ? COL.muted : COL.ink, figW:W}));
     });
     /* a tag beside a node: a label, a permanent label, a supply */
     (o.tags || []).forEach(t => { const p = N[t.node]; if(!p) return;
@@ -8868,7 +8870,29 @@ window.NET6 = (function(){
       arcs:[['A','B',6],['A','C',7],['B','D',4],['B','E',5],['C','E',3],['C','F',4],['D','G',3],['E','G',5],
             ['E','H',4],['F','H',3],['G','T',4],['H','T',5]],
       lab:{AB:[0.5,-18], AC:[0.5,18], BD:[0.5,-18], BE:[0.5,18], CE:[0.5,-18], CF:[0.5,18], DG:[0.5,-18], EG:[0.5,18],
-           EH:[0.5,-18], FH:[0.5,18], GT:[0.5,-18], HT:[0.5,18]} }
+           EH:[0.5,-18], FH:[0.5,18], GT:[0.5,-18], HT:[0.5,18]} },
+    /* section 6.3: nine sites of a city, latitude and longitude in degrees.
+       edges: the tree of least straight-line length, in km on a sphere of
+       radius 6371 km; road: the tree on road lengths in km, given data;
+       alt: the one link where the two trees, or a tree in degrees, differ */
+    ANK: (function(){
+      const geo = {Sincan:[39.9557,32.5727], Umitkoy:[39.8978,32.6966], Cayyolu:[39.8808,32.7095], Bilkent:[39.8675,32.7426],
+        ODTU:[39.8882,32.7842], Golbasi:[39.7950,32.8100], Kizilay:[39.9208,32.8540], Kecioren:[39.9779,32.8679], Mamak:[39.9560,32.9230]};
+      /* drawn to scale with north up: a degree of longitude shrinks by cos 39.9 */
+      const k = Math.cos(39.9*Math.PI/180), s = 17*111.19, nodes = {};
+      Object.entries(geo).forEach(([n, [la, lo]]) => { nodes[n] = [66 + s*k*(lo - 32.5727), 56 + s*(39.9779 - la)]; });
+      return { w:640, h:460, geo, nodes,
+        edges:[['Cayyolu','Umitkoy',2.19],['Bilkent','Cayyolu',3.19],['ODTU','Bilkent',4.23],['Kecioren','Mamak',5.29],
+               ['Kizilay','Kecioren',6.46],['Kizilay','ODTU',6.97],['Bilkent','Golbasi',9.91],['Umitkoy','Sincan',12.37]],
+        road:[['Cayyolu','Umitkoy',2.73],['Bilkent','Cayyolu',5.53],['Kecioren','Mamak',6.29],['Kizilay','Kecioren',7.46],
+              ['ODTU','Bilkent',7.74],['Kizilay','ODTU',9.52],['ODTU','Golbasi',14.66],['Umitkoy','Sincan',15.94]],
+        alt:['ODTU','Golbasi',10.59],
+        lab:{CayyoluUmitkoy:[0.5,-16], BilkentCayyolu:[0.5,16], ODTUBilkent:[0.5,-16], KeciorenMamak:[0.5,-16],
+             KizilayKecioren:[0.5,-16], KizilayODTU:[0.5,-16], BilkentGolbasi:[0.5,16], UmitkoySincan:[0.5,-16],
+             ODTUGolbasi:[0.45,-16]},
+        tag:{Sincan:[0,-18], Umitkoy:[52,-6], Cayyolu:[-38,32], Bilkent:[-24,36], ODTU:[40,24], Golbasi:[0,34],
+             Kizilay:[46,6], Kecioren:[-62,6], Mamak:[0,32]} };
+    })()
   };
 
   /* neighbours of each node, in alphabetical order */
@@ -19005,6 +19029,27 @@ function kruskalTable(steps){
       i >= last.k ? 'not needed' : last.edges.some(x => same(x, e[0], e[1])) ? 'kept' : 'skipped: cycle'}</td>`));
 }
 
+/* the nine sites of the city to scale: small dots, each name tagged beside
+   its dot. road: the tree on road lengths, else the straight-line tree.
+   The dashed link is the one where the other tree differs. */
+function figMap(road){
+  const G = D.ANK, col = P.COL, names = {};
+  nodesOf(G).forEach(x => { names[x] = ''; });
+  const L = G.lab || {}, edge = (u, v, w, x) => Object.assign({u, v, label:w == null ? null : w.toFixed(2),
+    at:(L[u + v] || [0.5])[0], off:(L[u + v] || [0.5, 16])[1], color:col.ink, lcolor:col.ink, width:4}, x || {});
+  const tree = (road ? G.road : G.edges).map(([u, v, w]) => edge(u, v, w));
+  /* the straight-line tree shows its next link to Golbasi, the road tree the link it replaced */
+  const other = road ? edge('Bilkent', 'Golbasi', null, {color:col.muted, width:1.8, dash:'7 6'})
+    : edge(G.alt[0], G.alt[1], G.alt[2], {color:col.muted, lcolor:col.muted, width:1.8, dash:'7 6'});
+  const tags = nodesOf(G).map(x => ({node:x, label:`\\text{${x}}`, dx:G.tag[x][0], dy:G.tag[x][1], size:16}));
+  return P.graph({w:G.w, h:G.h, r:9, nodes:G.nodes, names, edges:[other].concat(tree), tags,
+    aria:road ? 'Nine city sites joined by the tree on road lengths, each link labelled in km'
+      : 'Nine city sites joined by the tree of least straight-line length, each link labelled in km'});
+}
+/* a row of the table comparing the two lengths of each road-tree link */
+const roadRows = () => D.ANK.road.map(([u, v, w]) => { const s = D.ANK.edges.concat([D.ANK.alt]).find(e => same(e, u, v));
+  return `<tr><td>${u}–${v}</td><td>$${s[2].toFixed(2)}$</td><td>$${w.toFixed(2)}$</td></tr>`; }).join('');
+
 /* ---- flows ---------------------------------------------------------------- */
 /* the source side of a cut, as a dashed outline with its capacity */
 function cutOf(G, X, cap, o = {}){
@@ -19686,6 +19731,51 @@ const SC = [
       {t:'note', kind:'def', head:'Given', html:'The cost of $\\{D,F\\}$ falls from $8$ to $3$.<div class="nsep"></div>What is the new total weight?',
         ask:{key:'m6-ex-mst-b', choices:['$21$','$22$','$23$'], answer:1,
           why:'$\\{D,F\\}$ now closes the cycle $D,E,F$ with $\\{E,F\\}$ of weight $4$. Swapping them gives $23-4+3=22$.'}}]}
+  ]}
+]},
+
+{ id:'m6-mst-map', module:'M6', nav:'A spanning tree on a city map', title:'A spanning tree on a city map',
+  objective:'Join nine sites of a city by the tree of least straight-line length.',
+  keywords:'minimum spanning tree city map sites latitude longitude km straight line kruskal degrees 50.61',
+  src:'CH6 s.10', slide:true, steps:3, blocks:[
+  {t:'eyebrow', text:'Module 6 · Spanning tree'},
+  {t:'title', text:'A spanning tree on a city map'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figMap(false),
+      caption:'Nine sites drawn to scale, north up. The eight thick links form the tree of least total length, in km. The dashed link is the next shortest way to reach Golbasi.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Straight-line length', html:'Any two of the nine sites can be joined by a link. A link costs its straight-line length, computed from the latitude and longitude of its ends.'},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Solution · total length in km', tex:'\\begin{aligned}&2.19+3.19+4.23+5.29+6.46\\\\&+6.97+9.91+12.37=50.61\\end{aligned}',
+        note:'Kruskal sorts all $36$ pairs by length. The first eight links that close no cycle form the tree.'}]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'err', head:'Common error', html:'Measuring length in degrees of latitude and longitude. Here a degree of longitude is about $85$ km, but a degree of latitude is about $111$ km. In degrees, Golbasi joins ODTU, since $0.0967^\\circ<0.0990^\\circ$. In km, that link is longer: $10.59>9.91$.'}]},
+    {t:'reveal', at:3, items:[
+      {t:'note', kind:'def', head:'Given', html:'The link from Bilkent to Golbasi cannot be built.<div class="nsep"></div>What is the least total length now, in km?',
+        ask:{key:'m6-mst-map', choices:['$50.61$','$51.29$','$51.61$'], answer:1,
+          why:'Golbasi joins by its next shortest link, to ODTU: $50.61-9.91+10.59=51.29$.'}}]}
+  ]}
+]},
+
+{ id:'m6-mst-road', module:'M6', nav:'The same sites by road', title:'The same sites by road',
+  objective:'See how road lengths change the length and one link of the tree.',
+  keywords:'road network length minimum spanning tree detour longer than straight line 69.87',
+  src:'CH6 s.11', slide:true, steps:2, blocks:[
+  {t:'eyebrow', text:'Module 6 · Spanning tree'},
+  {t:'title', text:'The same sites by road'},
+  {t:'cols', ratio:'c-5-7', fill:true, left:[
+    {t:'fig', frame:true, grow:true, svg:()=>figMap(true),
+      caption:'The same nine sites. Each thick line stands for the road route between its ends, labelled with its road length in km. The road tree joins Golbasi to ODTU, not to Bilkent. The dashed link is the straight-line tree’s link.'}
+  ], right:[
+    {t:'note', kind:'def', head:'Road length', html:'A link laid along roads is as long as the drive between its ends. The eight road lengths are given. Here a road is $1.1$ to $1.9$ times as long as the straight line.'
+      + '<div class="tab-scroll"><table class="tableau sm"><thead><tr><th>Link</th><th>Straight line, km</th><th>Road, km</th></tr></thead><tbody>'
+      + roadRows() + '</tbody></table></div>'},
+    {t:'reveal', at:1, items:[
+      {t:'eq', label:'Solution · total road length in km', tex:'\\begin{aligned}&2.73+5.53+6.29+7.46+7.74\\\\&+9.52+14.66+15.94=69.87\\end{aligned}'}]},
+    {t:'reveal', at:2, items:[
+      {t:'note', kind:'def', head:'Given', html:'The straight-line tree is $50.61$ km long and the road tree $69.87$ km.<div class="nsep"></div>About how many times as long is the road tree?',
+        ask:{key:'m6-mst-road', choices:['$1.18$','$1.38$','$1.58$'], answer:1,
+          why:'$69.87/50.61\\approx1.38$, so the road design is about $38$ per cent longer.'}}]}
   ]}
 ]},
 
@@ -21736,7 +21826,7 @@ CONTENT.SECTIONS = {
     { n:'6.0', title:'Opening', ids:['m6-open'] },
     { n:'6.1', title:'Graph terms', ids:['m6-graph','m6-chain','m6-cycle','m6-tree','m6-capacity','m6-ex-terms','m6-code-terms'] },
     { n:'6.2', title:'Shortest route: Dijkstra’s algorithm', ids:['m6-sp','m6-dijkstra','m6-dijk-run','m6-dijk-route','m6-dijk-neg','m6-dijk-cost','m6-ex-sp','m6-ex-sp-b','m6-lab-sp','m6-code-sp'] },
-    { n:'6.3', title:'Minimum spanning tree', ids:['m6-mst','m6-prim','m6-prim-run','m6-kruskal','m6-mst-cut','m6-mst-sp','m6-ex-mst','m6-ex-mst-b','m6-lab-mst','m6-code-mst'] },
+    { n:'6.3', title:'Minimum spanning tree', ids:['m6-mst','m6-prim','m6-prim-run','m6-kruskal','m6-mst-cut','m6-mst-sp','m6-ex-mst','m6-ex-mst-b','m6-mst-map','m6-mst-road','m6-lab-mst','m6-code-mst'] },
     { n:'6.4', title:'Maximum flow: Ford–Fulkerson', ids:['m6-maxflow','m6-residual','m6-ff','m6-ff-run','m6-ff-back','m6-ff-final','m6-ex-flow','m6-ex-flow-b','m6-lab-flow','m6-code-flow'] },
     { n:'6.5', title:'Minimum cut', ids:['m6-cut','m6-mincut','m6-ex-cut','m6-code-cut'] },
     { n:'6.6', title:'Summary', ids:['m6-quick','m6-synth'] }
@@ -21793,7 +21883,8 @@ CONTENT.BOOK = (function(){
      the minimum cut. Looked up in the book, chapter by name. */
   const m6a = ['m6-graph','m6-chain','m6-cycle','m6-tree','m6-capacity','m6-ex-terms',
     'm6-sp','m6-dijkstra','m6-dijk-run','m6-dijk-route','m6-dijk-neg','m6-dijk-cost','m6-ex-sp','m6-ex-sp-b',
-    'm6-mst','m6-prim','m6-prim-run','m6-kruskal','m6-mst-cut','m6-mst-sp','m6-ex-mst','m6-ex-mst-b'];
+    'm6-mst','m6-prim','m6-prim-run','m6-kruskal','m6-mst-cut','m6-mst-sp','m6-ex-mst','m6-ex-mst-b',
+    'm6-mst-map','m6-mst-road'];
   const m6b = ['m6-maxflow','m6-residual','m6-ff','m6-ff-run','m6-ff-back','m6-ff-final','m6-ex-flow','m6-ex-flow-b',
     'm6-cut','m6-mincut','m6-ex-cut'];
   /* Module 5: chapter 12 of the book develops rounding, enumeration and

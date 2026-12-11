@@ -78,7 +78,7 @@ CONTENT.SECTIONS = {
     { n:'6.0', title:'Opening', ids:['m6-open'] },
     { n:'6.1', title:'Graph terms', ids:['m6-graph','m6-chain','m6-cycle','m6-tree','m6-capacity','m6-ex-terms','m6-code-terms'] },
     { n:'6.2', title:'Shortest route: Dijkstra’s algorithm', ids:['m6-sp','m6-dijkstra','m6-dijk-run','m6-dijk-route','m6-dijk-neg','m6-dijk-cost','m6-ex-sp','m6-ex-sp-b','m6-lab-sp','m6-code-sp'] },
-    { n:'6.3', title:'Minimum spanning tree', ids:['m6-mst','m6-prim','m6-prim-run','m6-kruskal','m6-mst-cut','m6-mst-sp','m6-ex-mst','m6-ex-mst-b','m6-lab-mst','m6-code-mst'] },
+    { n:'6.3', title:'Minimum spanning tree', ids:['m6-mst','m6-prim','m6-prim-run','m6-kruskal','m6-mst-cut','m6-mst-sp','m6-ex-mst','m6-ex-mst-b','m6-mst-map','m6-mst-road','m6-lab-mst','m6-code-mst'] },
     { n:'6.4', title:'Maximum flow: Ford–Fulkerson', ids:['m6-maxflow','m6-residual','m6-ff','m6-ff-run','m6-ff-back','m6-ff-final','m6-ex-flow','m6-ex-flow-b','m6-lab-flow','m6-code-flow'] },
     { n:'6.5', title:'Minimum cut', ids:['m6-cut','m6-mincut','m6-ex-cut','m6-code-cut'] },
     { n:'6.6', title:'Summary', ids:['m6-quick','m6-synth'] }
@@ -135,7 +135,8 @@ CONTENT.BOOK = (function(){
      the minimum cut. Looked up in the book, chapter by name. */
   const m6a = ['m6-graph','m6-chain','m6-cycle','m6-tree','m6-capacity','m6-ex-terms',
     'm6-sp','m6-dijkstra','m6-dijk-run','m6-dijk-route','m6-dijk-neg','m6-dijk-cost','m6-ex-sp','m6-ex-sp-b',
-    'm6-mst','m6-prim','m6-prim-run','m6-kruskal','m6-mst-cut','m6-mst-sp','m6-ex-mst','m6-ex-mst-b'];
+    'm6-mst','m6-prim','m6-prim-run','m6-kruskal','m6-mst-cut','m6-mst-sp','m6-ex-mst','m6-ex-mst-b',
+    'm6-mst-map','m6-mst-road'];
   const m6b = ['m6-maxflow','m6-residual','m6-ff','m6-ff-run','m6-ff-back','m6-ff-final','m6-ex-flow','m6-ex-flow-b',
     'm6-cut','m6-mincut','m6-ex-cut'];
   /* Module 5: chapter 12 of the book develops rounding, enumeration and
