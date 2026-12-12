@@ -380,6 +380,7 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Three properties', html:'<ol class="steps"><li>If an optimum exists, some feasible corner is optimal.</li><li>A feasible corner no worse than its adjacent corners is optimal.</li><li>There are only finitely many corners.</li></ol>'},
     {t:'reveal', at:1, items:[
+      {t:'note', kind:'ok', head:'Properties 2 and 3', html:'If $P$ beat $V$, the direction $V\\to P$ is a non-negative mix of the edge directions at $V$. So $z$ rises along one edge: to a better neighbour, or without end.<div class="nsep"></div>A corner is fixed by $n$ of the $m$ boundary lines, so there are at most $\\binom{m}{n}$.'},
       {t:'note', kind:'warn', head:'Consequence', html:'A search that moves only between adjacent corners, always improving $z$, stops after finitely many moves.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'At $(1,3)$, $z=45$. Its adjacent corners give $z=30$ and $z=50$.<div class="nsep"></div>Is $(1,3)$ optimal?',
@@ -784,8 +785,8 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Shadow price', html:'The entry of row $0$ under a slack column. It is the gain in $z^{*}$ from one more unit of that resource.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Capacity $4\\to5$', tex:'\\begin{aligned}\\bar c_{s_3}&=10\\\\z^{*}&=50+10=60\\ \\text{at }(2,3)\\end{aligned}',
-        note:'The rule holds while the same basis stays feasible. Module 4 gives the range.'}]},
+      {t:'eq', label:'Capacity $4\\to5$', tex:'\\begin{aligned}z&=50-5s_1-10s_3\\\\s_3&=-1,\\ s_1=0\\\\z&=50+10=60\\ \\text{at }(2,3)\\end{aligned}',
+        note:'Row $0$ gives $z$ from the nonbasic variables. One more unit of capacity is the slack $s_3$ taking $-1$, so $z$ rises by the entry $10$. The rule holds while the same basis stays feasible. Module 4 gives the range.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Row $0$ has $5$ under $s_1$. Video demand grows from $2$ to $3$.<div class="nsep"></div>What is the new $z^{*}$?',
         ask:{key:'m3-reading', choices:['$50$','$55$','$65$'], answer:1,

@@ -161,6 +161,8 @@ eq("m2-corner-search: crossings, feasible", (len(X), len(corners(MIX))), (8, 5))
 chk("m2-corner-search: (4,0) is a crossing that breaks x1<=2", P2(4, 0) in X and not ok(CM, P2(4, 0)))
 chk("m2-corner-search figure: the infeasible crossings are (0,4), (4,0), (2,3)",
     sorted(p for p in X if not ok(CM, p)) == sorted([P2(0, 4), P2(4, 0), P2(2, 3)]))
+# m2-corner: sliding from a non-corner optimum to a corner keeps z (tie c = (10, 10): (1.5,2.5) to (2,2))
+eq("m2-corner: slide from a non-corner optimum to a corner keeps z", (z([10, 10], P2(1.5, 2.5)), z([10, 10], P2(2, 2))), (40, 40))
 eq("m2-multiple: c1=10 optimum", best([10, 10], MIX), (40, [P2(1, 3), P2(2, 2)]))
 eq("m2-multiple: (1.5,2.5) gives", z([10, 10], P2(1.5, 2.5)), 40)
 chk("m2-multiple: only c1=10 of 5,10,15 ties the edge",
@@ -209,6 +211,7 @@ chk("m2-divisible: (2,2) breaks 2x1+2x2<=7", 4 + 4 > 7)
 rng = [k for k in [Fr(i, 4) for i in range(0, 241)] if P2(2, 2) in best([k, 10], MIX)[1]]
 eq("m2-certainty: (2,2) optimal for c1 >= ", min(rng), 10)
 chk("m2-certainty: and for every c1 up to 60", max(rng) == 60 and len(rng) == 241 - 40)
+eq("m2-certainty: iso-line slope -c1/10 is at most the edge slope -1 at c1 = 15, 10, 9", [Fr(-c, 10) <= -1 for c in (15, 10, 9)], [True, True, False])
 eq("m2-certainty: c1=14 optimum", best([14, 10], MIX), (48, [P2(2, 2)]))
 eq("m2-prop figure: 15x1 and 15x1-10 at x1=1.6, 1.96", (15 * Fr(8, 5), 15 * Fr(49, 25) - 10), (24, Fr(97, 5)))
 
@@ -283,5 +286,11 @@ nsaid(N2, 'c2', 'x_1+x_2=4&:(4,0),(0,4)', 'x_1+3x_2=6&:(6,0),(0,2)', '(0,0):0\\n
 eq("notes c2 · meal plan bounds at x3 = 0 (12/5, 20/8)", (_Fr(12, 5), _Fr(20, 8)), (_Fr(12, 5), _Fr(5, 2)))
 eq("notes c2 · 0.6875 = 5.5/8", _Fr(55, 80), _Fr(6875, 10000))
 
+# the added reasons, in the slides and in the notes
+TXT2 = {s["id"]: modelcheck.norm(s["text"]) for s in DATA["scenes"]}
+for sid, frags in [("m2-corner", ["followtheiso-line", "$z$cannotriseorfall", "anedgeisnotawholeline"]), ("m2-certainty", ["\\text{slope}=-\\frac{c_1}{10}", "\\text{slope}=-1", "c_1\\ge10"])]:
+    for t in frags:
+        chk(f"{sid} · text states {t}", modelcheck.norm(t) in TXT2.get(sid, ""))
+nsaid(N2, "c2", "$z$ is linear", "The reason is that $z$ is linear", "slope $-c_1/10$", "slope $-1$")
 print(f"\n{len(P)} passed, {len(F)} failed")
 sys.exit(1 if F else 0)

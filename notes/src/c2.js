@@ -161,6 +161,8 @@ window.C2 = [
 {t:'p', text:'A <b>corner point</b> of the region is a feasible point where two boundary lines cross. The traffic-mix region has five: $(0,0)$, $(2,0)$, $(2,2)$, $(1,3)$ and $(0,3)$.'},
 {t:'box', kind:'ok', hd:'Corner-point principle', html:'If a linear program has an optimal solution, then at least one corner point is optimal.'},
 {t:'p', text:'The condition matters. A program can have no optimum at all, as the cases below show. When an optimum exists, it is enough to compare $z$ at the corners.'},
+{t:'p', text:'The reason is that $z$ is linear. Take an optimum that is not a corner. Along the iso-line through it, $z$ stays the same, so follow that line to an edge of the region.'},
+{t:'p', text:'On the edge $z$ changes at one steady rate. It cannot rise in either direction, because the point is optimal, so it stays constant. With $x\\ge0$ an edge is not a whole line, so one direction ends at a corner with the same $z$.'},
 {t:'table', cap:'The objective at the corners of the traffic-mix region.', short:'Corner values of the traffic mix.', head:['Corner','$(0,0)$','$(2,0)$','$(2,2)$','$(1,3)$','$(0,3)$'],
  rows:[['$z=15x_1+10x_2$','$0$','$30$','$50$','$45$','$30$']]},
 {t:'p', text:'Not every crossing of two lines is a corner. The lines $x_2=0$ and $x_1+x_2=4$ cross at $(4,0)$, which breaks $x_1\\le2$. The five constraints of the traffic mix give eight crossings, and five of them are feasible.'},
@@ -205,6 +207,7 @@ window.C2 = [
 {t:'p', text:'Divisibility is the assumption a network model breaks most often. Rounding the linear optimum is not a safe repair. Consider $\\max z=x_1+2x_2$ with $-2x_1+2x_2\\le1$ and $2x_1+2x_2\\le7$.'},
 {t:'p', text:'Its linear optimum is $(1.5,2)$ with $z=5.5$. Rounding gives $(1,2)$ or $(2,2)$. The first breaks $-2x_1+2x_2\\le1$ and the second breaks $2x_1+2x_2\\le7$. The best whole-number plan is $(2,1)$ with $z=4$. Chapter 5 finds such plans exactly.'},
 {t:'p', text:'Certainty is tested by changing a coefficient. In the traffic mix, the corner $(2,2)$ stays optimal while the iso-profit line is at least as steep as the edge $x_1+x_2=4$.'},
+{t:'p', text:'The iso-profit line $c_1x_1+10x_2=z$ has slope $-c_1/10$, and the edge has slope $-1$. A line at least as steep has a slope at most $-1$.'},
 {t:'eq', tex:'\\begin{aligned}-\\frac{c_1}{10}&\\le -1\\\\c_1&\\ge 10\\end{aligned}'},
 {t:'p', text:'Multiplying by $-10$ reverses the inequality. So a fall of video revenue from $15$ to $14$ leaves the plan unchanged, and only the value drops to $z^{*}=14(2)+10(2)=48$.'},
 

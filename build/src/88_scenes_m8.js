@@ -134,6 +134,8 @@ const SC = [
     {t:'eq', label:'Arc set', tex:'\\mathcal A=\\{(i,j):\\ i\\ne j,\\ \\ d_{ij}\\le R_{\\max}\\},\\qquad R_{\\max}=1.5',
       note:'A radio reaches only the nodes within its range $R_{\\max}$. Every other pair of nodes is more than $1.5$ apart.'},
     {t:'reveal', at:1, items:[
+      {t:'eq', label:'Law of cosines', tex:'\\begin{aligned}d_{2,8}^{2}&=1.2^{2}+2.2^{2}-2\\cdot1.2\\cdot2.2\\cos30^{\\circ}=1.7074\\\\d_{8,14}^{2}&=2.2^{2}+3.2^{2}-2\\cdot2.2\\cdot3.2\\cos15^{\\circ}=1.4798\\end{aligned}',
+        note:'Two radii and the angle between the nodes give the distance. So $d_{2,8}=1.307$ and $d_{8,14}=1.216$.'},
       {t:'note', kind:'warn', head:'Two arcs a link', html:'A link in range gives two arcs, $(i,j)$ and $(j,i)$. The $30$ links give $60$ arcs.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Node $9$ on ring $2$ is $2.2$ from the sink $1$.<div class="nsep"></div>Is $(9,1)$ an arc?',
@@ -335,7 +337,7 @@ const SC = [
       aria:'Energy of each node under one routing of least total energy. Nodes 2, 4 and 6 spend 450 nJ, and nodes 3, 5 and 7 spend 50 nJ'}),
       caption:'Another routing of least total energy. Each ring-2 node sends both its packets through node $2$, $4$ or $6$. Values in nJ, rounded.'}
   ], right:[
-    {t:'note', kind:'def', head:'Hotspot', html:'A hotspot is a node that spends far more than the others. Here nodes $2$, $4$ and $6$ spend $450.072$ nJ a round, and nodes $3$, $5$ and $7$ spend $50.0144$.'},
+    {t:'note', kind:'def', head:'Hotspot', html:'A hotspot is a node that spends far more than the others. Here nodes $2$, $4$ and $6$ spend $450.072$ nJ a round, and nodes $3$, $5$ and $7$ spend $50.0144$.<div class="nsep"></div>Node $2$ sends $5$ packets and receives $4$, so $E_2=5\\cdot50.0144+4\\cdot50=450.072$.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Many optima', html:'A ring-2 node may split its packets between its two ring-1 neighbours at no extra cost. The total ignores the split, so a solver may return any of these routings.'}]},
     {t:'reveal', at:2, items:[
@@ -425,7 +427,7 @@ const SC = [
       caption:'Divide the lifetime flows by $T$. The result is the min-max routing of one round.'}
   ], right:[
     {t:'eq', label:'Step 1 · per-round flows', tex:'g_{ij}=\\frac{f_{ij}}{T},\\qquad \\text{out}_i(g)-\\text{in}_i(g)=1',
-      note:'Dividing the balance rows by $T$ gives the rows of one round.'},
+      note:'Dividing the balance rows by $T$ gives the rows of one round. Dividing $f_{ij}\\le T\\,B_{ij}$ by $T$ gives $g_{ij}\\le B_{ij}$, the same bandwidth rows.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Step 2 · put $\\tau=1/T$', tex:'T\\,E_i(g)\\le E_0\\ \\Longleftrightarrow\\ E_i(g)\\le E_0\\,\\tau',
         note:'Maximizing $T$ is minimizing $\\tau$, and $E=E_0\\tau$ is the min-max bound. So $T^{*}=E_0/E^{*}$.'}]},

@@ -14152,8 +14152,8 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Sensitivity analysis', html:'Change one input and solve again. It shows how wrong an estimate may be before the plan changes.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Stable range of $c_1$', tex:'3\\le c_1\\le 6',
-        note:'Inside this range the plan stays $(4,2)$. Only the value $z^{*}=4c_1+6$ changes.'}]},
+      {t:'eq', label:'Stable range of $c_1$', tex:'\\begin{aligned}-2&\\le-\\frac{c_1}{3}\\le-1\\\\3&\\le c_1\\le6\\end{aligned}',
+        note:'The iso-line $c_1x_1+3x_2=z$ has slope $-c_1/3$. The edges $2x_1+x_2=10$ and $x_1+x_2=6$ meet at $(4,2)$ with slopes $-2$ and $-1$. The plan stays while the iso-line slope lies between them. Only the value $z^{*}=4c_1+6$ changes.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The image value is $5.5$, not $5$.<div class="nsep"></div>Does the plan change?',
         ask:{key:'m1-sens', choices:['Yes','No'], answer:1,
@@ -14242,7 +14242,8 @@ const SC = [
     {t:'eq', label:'Example · satellite bandwidth', tex:'\\begin{aligned}\\max\\ z&=58x_1+43x_2+5x_3\\\\\\text{s.t.}\\quad 50x_1+55x_2+40x_3&\\le 10\\,000\\\\x_1\\le70,\\quad x_2&\\le80,\\quad x_3\\le65\\\\x_1,\\,x_2,\\,x_3&\\ge0\\end{aligned}',
       note:'An operator leases MHz to TV $x_1$, internet $x_2$ and IoT $x_3$, worth $58$, $43$, $5$ per MHz a day. Each MHz needs $50$, $55$, $40$ W of the $10\\,000$ W on board.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Solvers', html:'The simplex and interior-point methods solve linear programs exactly and fast. Modules 2 to 4 develop them.'}]},
+      {t:'eq', label:'Check · value per watt', tex:'\\begin{aligned}1.16&>0.78>0.125\\ \\text{per W}\\\\x_3=2100/40&=52.5,\\ \\ z^{*}=7762.5\\end{aligned}',
+        note:'TV and internet fill their caps first, $3500+4400$ W. IoT takes the rest.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Every service at its demand cap: $(70,80,65)$.<div class="nsep"></div>Does this plan meet the power limit?',
         ask:{key:'m1-lp', choices:['Yes','No'], answer:1,
@@ -15093,7 +15094,8 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Corner point', html:'A point of the feasible region where two constraint lines cross. It is also called a vertex.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', key:true, result:true, label:'Key result · corner-point principle', tex:'\\text{an optimum exists}\\;\\Rightarrow\\;\\text{some corner point is optimal}'}]},
+      {t:'eq', key:true, result:true, label:'Key result · corner-point principle', tex:'\\text{an optimum exists}\\;\\Rightarrow\\;\\text{some corner point is optimal}',
+        note:'Why: from an optimum that is not a corner, follow the iso-line, where $z$ stays the same, to an edge. On that edge $z$ cannot rise or fall, since the point is optimal. With $x\\ge0$ an edge is not a whole line, so one way leads to a corner.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'warn', head:'Condition', html:'The principle needs an optimum to exist. An infeasible or an unbounded program has none.'}]},
     {t:'reveal', at:3, items:[
@@ -15344,7 +15346,7 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Certainty', html:'A linear program treats every coefficient as exact. In practice revenue, cost and capacity are estimates.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Range of $c_1$', tex:'\\begin{aligned}-\\frac{c_1}{10}&\\le -1\\\\c_1&\\ge 10\\end{aligned}',
+      {t:'eq', label:'Range of $c_1$', tex:'\\begin{aligned}c_1x_1+10x_2=z&\\ \\Rightarrow\\ \\text{slope}=-\\frac{c_1}{10}\\\\x_1+x_2=4&\\ \\Rightarrow\\ \\text{slope}=-1\\\\-\\frac{c_1}{10}&\\le -1\\ \\Rightarrow\\ c_1\\ge 10\\end{aligned}',
         note:'The corner $(2,2)$ stays optimal while the iso-line is at least as steep as the edge $x_1+x_2=4$. Sensitivity analysis finds such ranges.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The video revenue falls from $15$ to $14$.<div class="nsep"></div>Does the optimal plan change?',
@@ -15991,6 +15993,7 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Three properties', html:'<ol class="steps"><li>If an optimum exists, some feasible corner is optimal.</li><li>A feasible corner no worse than its adjacent corners is optimal.</li><li>There are only finitely many corners.</li></ol>'},
     {t:'reveal', at:1, items:[
+      {t:'note', kind:'ok', head:'Properties 2 and 3', html:'If $P$ beat $V$, the direction $V\\to P$ is a non-negative mix of the edge directions at $V$. So $z$ rises along one edge: to a better neighbour, or without end.<div class="nsep"></div>A corner is fixed by $n$ of the $m$ boundary lines, so there are at most $\\binom{m}{n}$.'},
       {t:'note', kind:'warn', head:'Consequence', html:'A search that moves only between adjacent corners, always improving $z$, stops after finitely many moves.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'At $(1,3)$, $z=45$. Its adjacent corners give $z=30$ and $z=50$.<div class="nsep"></div>Is $(1,3)$ optimal?',
@@ -16395,8 +16398,8 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Shadow price', html:'The entry of row $0$ under a slack column. It is the gain in $z^{*}$ from one more unit of that resource.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Capacity $4\\to5$', tex:'\\begin{aligned}\\bar c_{s_3}&=10\\\\z^{*}&=50+10=60\\ \\text{at }(2,3)\\end{aligned}',
-        note:'The rule holds while the same basis stays feasible. Module 4 gives the range.'}]},
+      {t:'eq', label:'Capacity $4\\to5$', tex:'\\begin{aligned}z&=50-5s_1-10s_3\\\\s_3&=-1,\\ s_1=0\\\\z&=50+10=60\\ \\text{at }(2,3)\\end{aligned}',
+        note:'Row $0$ gives $z$ from the nonbasic variables. One more unit of capacity is the slack $s_3$ taking $-1$, so $z$ rises by the entry $10$. The rule holds while the same basis stays feasible. Module 4 gives the range.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Row $0$ has $5$ under $s_1$. Video demand grows from $2$ to $3$.<div class="nsep"></div>What is the new $z^{*}$?',
         ask:{key:'m3-reading', choices:['$50$','$55$','$65$'], answer:1,
@@ -17225,7 +17228,7 @@ const SC = [
     {t:'eq', label:'Phase I objective', tex:'\\min\\ W=a_1+a_2+\\dots\\;\\Longleftrightarrow\\;\\max\\ (-W)',
       note:'$W$ is the total violation. The row $-W$ goes on top of the tableau, above row $z$.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Stopping rule', html:'Pivot on row $-W$ with the usual rules. At its optimum, $W=0$ gives a feasible corner, and $W>0$ proves that none exists.'}]},
+      {t:'note', kind:'warn', head:'Stopping rule', html:'Pivot on row $-W$ with the usual rules. $W=a_1+a_2+\\dots\\ge0$, and a feasible point has every $a_i=0$, so $W=0$ there. At the optimum, $W=0$ gives a feasible corner. A minimum $W>0$ proves that none exists.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Phase I stops with $W=0$ at $(1,3)$.<div class="nsep"></div>Is $(1,3)$ feasible for the running model?',
         ask:{key:'m4-phase1', choices:['Yes','No'], answer:0,
@@ -17603,7 +17606,7 @@ const SC = [
   ], right:[
     tab(TINFM[2], CINF),
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Infeasible in Big-M', html:'The tableau is optimal, yet $a_1=1$ is basic. A positive artificial in an optimal Big-M tableau means the program is infeasible.'}]},
+      {t:'note', kind:'warn', head:'Infeasible in Big-M', html:'The tableau is optimal, yet $a_1=1$ is basic. The penalty is $MW$ with $W=\\sum a_i\\ge0$, and a feasible point has $W=0$. So a positive artificial at the optimum means the program is infeasible.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'err', head:'Common error', html:'Common error: put a number such as $M=1000$ into the tableau. A number too small gives a wrong optimum, and a very large one loses digits to round-off.'}]}
   ]}
@@ -17623,7 +17626,7 @@ const SC = [
     {t:'note', kind:'def', head:'Shadow price', html:'The gain in $z^{*}$ from one more unit of $b_i$, while the optimal basis stays feasible. A row with unused room has price $0$.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Prices of the running model', tex:'\\begin{aligned}x_1\\le2&:\\ 5\\ \\ (\\text{row }z,\\ \\text{column }s_1)\\\\x_2\\le3&:\\ 0\\ \\ (s_2=1\\text{ is basic})\\\\x_1+x_2=4&:\\ 10\\ \\ (\\text{Big-M column }a_1:\\ M+10)\\end{aligned}',
-        note:'A capacity of $5$ gives $(2,3)$ and $z^{*}=50+10=60$.'}]},
+        note:'With $a_1=0$, row $z$ reads $z=50-5s_1$. One more unit of $b_1$ is $s_1=-1$, so $z$ rises by $5$. The same reading gives $z^{*}=50+10=60$ at $(2,3)$ for a capacity of $5$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The limit $x_2\\le3$ grows to $4$.<div class="nsep"></div>What is the new $z^{*}$?',
         ask:{key:'m4-sens', choices:['$50$','$60$'], answer:0,
@@ -17650,7 +17653,7 @@ const SC = [
       caption:'As $b_1$ moves from $1$ to $4$, the optimum slides along the capacity line. The same basis stays optimal on that whole range.'}
   ], right:[
     {t:'eq', label:'Step · RHS with $b_1=2+\\Delta$', tex:'\\begin{aligned}s_2&=1+\\Delta\\ge0&&\\Rightarrow\\Delta\\ge-1\\\\x_2&=2-\\Delta\\ge0&&\\Rightarrow\\Delta\\le2\\\\x_1&=2+\\Delta\\ge0&&\\Rightarrow\\Delta\\ge-2\\end{aligned}',
-      note:'The coefficients of $\\Delta$ are the column $s_1$ of the optimal tableau: $1,\\ -1,\\ 1$.'},
+      note:'The final tableau is $B^{-1}$ times the data, where $B$ holds the basic columns. A change $\\Delta$ in $b_1$ adds $\\Delta B^{-1}e_1$. The original column $s_1$ is $e_1$, so this is the final column $s_1$: $1,\\ -1,\\ 1$.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'ok', head:'Range', html:'$-1\\le\\Delta\\le2$, so $1\\le b_1\\le4$. Inside it $z^{*}=50+5\\Delta$: $b_1=1$ gives $45$ and $b_1=4$ gives $60$.'}]},
     {t:'reveal', at:2, items:[
@@ -17673,7 +17676,7 @@ const SC = [
       caption:'At $c_1=10$ the objective lines run parallel to the capacity line, and both ends of the segment tie. Above $10$, $(2,2)$ wins.'}
   ], right:[
     {t:'eq', label:'Step · row $z$ with $c_1=15+\\delta$', tex:'\\bar c_{s_1}=5+\\delta\\cdot 1\\ge 0\\;\\Rightarrow\\;\\delta\\ge-5',
-      note:'$x_1$ is basic in row $3$, whose entry under $s_1$ is $1$. Only nonbasic columns change.'},
+      note:'Row $z$ first gets $-\\delta$ under $x_1$. Clearing it adds $\\delta$ times the row of $x_1$. That row holds $1$ under $s_1$ and $0$ under $a_1$. So $\\bar c_{s_1}$ moves and $\\bar c_{a_1}=M+10$ stays. A larger $c_1$ only raises $\\bar c_{s_1}$, so $c_1$ has no upper bound.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'ok', head:'Range', html:'$(2,2)$ stays optimal for every $c_1\\ge10$. $z^{*}$ changes with $c_1$, but the plan does not.'}]},
     {t:'reveal', at:2, items:[
@@ -19630,7 +19633,7 @@ const SC = [
     {t:'note', kind:'def', head:'Tree', html:'A connected graph with no cycle. Exactly one chain joins any two of its nodes.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Spanning tree', tex:'n\\ \\text{nodes}\\;\\Rightarrow\\;n-1\\ \\text{edges}',
-        note:'A spanning tree uses links of the graph and reaches all its nodes. One edge fewer would disconnect it, one more would close a cycle.'}]},
+        note:'A spanning tree uses links of the graph and reaches all its nodes. One edge fewer would disconnect it, one more would close a cycle.<div class="nsep"></div>Why $n-1$: a tree with $n\\ge2$ nodes has a leaf, a node with one edge. Removing the leaf and its edge leaves a tree on $n-1$ nodes. One node has zero edges, so the count follows by induction.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The grid has $6$ nodes and $7$ edges.<div class="nsep"></div>How many edges does a spanning tree keep?',
         ask:{key:'m6-tree', choices:['$5$','$6$','$7$'], answer:0,
@@ -20098,7 +20101,7 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Maximum flow', html:'Send as much flow as possible from the source $A$ to the sink $G$. Every arc keeps $0\\le f_{ij}\\le u_{ij}$, and every inner node conserves flow.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Value of a flow', tex:'v=\\sum_{j}f_{sj}-\\sum_{i}f_{is}=\\sum_{i}f_{it}-\\sum_{j}f_{tj}', note:'The net flow out of the source $s$ equals the net flow into the sink $t$. Here the arc $(G,F)$ leaves the sink.'}]},
+      {t:'eq', label:'Value of a flow', tex:'v=\\sum_{j}f_{sj}-\\sum_{i}f_{is}=\\sum_{i}f_{it}-\\sum_{j}f_{tj}', note:'The net flow out of the source $s$ equals the net flow into the sink $t$. Here the arc $(G,F)$ leaves the sink.<div class="nsep"></div>Why equal: add the balance rows of all nodes. Each arc enters one row and leaves another, so the sum is $0$. The inner rows are $0$, so the source row equals minus the sink row.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The arcs out of $A$ have capacities $5$, $4$ and $8$. No arc enters $A$.<div class="nsep"></div>What upper bound on the flow do these three arcs give?',
         ask:{key:'m6-maxflow', choices:['$8$','$14$','$17$'], answer:2,
@@ -20765,7 +20768,7 @@ const SC = [
     {t:'fig', frame:true, grow:true, svg:()=>NET.bip(TP3, {cost:true, aria:'A transportation network: three sources, three sinks, seven links'}),
       caption:'A transportation network. Each arc $x_{ij}$ appears in one supply row and one demand row.'}
   ], right:[
-    {t:'note', kind:'def', head:'Incidence matrix', html:'<ol class="steps"><li>A column with one nonzero: expand the determinant along it.</li><li>A column with none: the determinant is $0$.</li><li>Every column with $+1$ and $-1$: the rows add to $0$, so the determinant is $0$.</li></ol>'},
+    {t:'note', kind:'def', head:'Incidence matrix', html:'<ol class="steps"><li>A column with one nonzero: expand the determinant along it.</li><li>A column with none: the determinant is $0$.</li><li>Every column with $+1$ and $-1$: the rows add to $0$, so the determinant is $0$.</li></ol>Repeating this on the smaller submatrix is an induction on the size. Multiplying a row or a column by $-1$ only changes the sign of a determinant, so TU is kept.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Transportation and assignment', html:'Their matrices have two $1$s in each column, one in a supply row and one in a demand row. Multiplying the demand rows by $-1$ gives an incidence matrix, so they are TU.'}]},
     {t:'reveal', at:2, items:[
@@ -21254,7 +21257,7 @@ const SC = [
     {t:'note', kind:'warn', head:'A slower route to the tree', html:`Prim’s algorithm finds a tree of the same weight directly. The program shows how a tree is modelled.`},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Constraints, root $r$, $n$ nodes', tex:'\\begin{aligned}\\textstyle\\sum_{i}x_{iv}&=1\\quad v\\ne r,\\qquad \\textstyle\\sum_{i}x_{ir}=0\\\\o_i-o_j+n\\,x_{ij}&\\le n-1\\quad i,j\\ne r\\\\2\\le o_i&\\le n,\\quad x_{ij}\\in\\{0,1\\}\\end{aligned}',
-        note:'Each node but the root has one parent, and the root has none. The order rule forbids a cycle among the other nodes.'}]},
+        note:'Each node but the root has one parent, and the root has none. If $x_{ij}=1$, the order row gives $o_j\\ge o_i+1$. Around a cycle of $k$ arcs these rows add to $0\\ge k$, which is impossible. If $x_{ij}=0$, the row is slack, since $o_i-o_j\\le n-2$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The order rule has the coefficient $n=25$.<div class="nsep"></div>Does total unimodularity make the LP relaxation integral?',
         ask:{key:'m7-mst-milp', choices:['Yes','No'], answer:1,
@@ -21509,6 +21512,8 @@ const SC = [
     {t:'eq', label:'Arc set', tex:'\\mathcal A=\\{(i,j):\\ i\\ne j,\\ \\ d_{ij}\\le R_{\\max}\\},\\qquad R_{\\max}=1.5',
       note:'A radio reaches only the nodes within its range $R_{\\max}$. Every other pair of nodes is more than $1.5$ apart.'},
     {t:'reveal', at:1, items:[
+      {t:'eq', label:'Law of cosines', tex:'\\begin{aligned}d_{2,8}^{2}&=1.2^{2}+2.2^{2}-2\\cdot1.2\\cdot2.2\\cos30^{\\circ}=1.7074\\\\d_{8,14}^{2}&=2.2^{2}+3.2^{2}-2\\cdot2.2\\cdot3.2\\cos15^{\\circ}=1.4798\\end{aligned}',
+        note:'Two radii and the angle between the nodes give the distance. So $d_{2,8}=1.307$ and $d_{8,14}=1.216$.'},
       {t:'note', kind:'warn', head:'Two arcs a link', html:'A link in range gives two arcs, $(i,j)$ and $(j,i)$. The $30$ links give $60$ arcs.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Node $9$ on ring $2$ is $2.2$ from the sink $1$.<div class="nsep"></div>Is $(9,1)$ an arc?',
@@ -21710,7 +21715,7 @@ const SC = [
       aria:'Energy of each node under one routing of least total energy. Nodes 2, 4 and 6 spend 450 nJ, and nodes 3, 5 and 7 spend 50 nJ'}),
       caption:'Another routing of least total energy. Each ring-2 node sends both its packets through node $2$, $4$ or $6$. Values in nJ, rounded.'}
   ], right:[
-    {t:'note', kind:'def', head:'Hotspot', html:'A hotspot is a node that spends far more than the others. Here nodes $2$, $4$ and $6$ spend $450.072$ nJ a round, and nodes $3$, $5$ and $7$ spend $50.0144$.'},
+    {t:'note', kind:'def', head:'Hotspot', html:'A hotspot is a node that spends far more than the others. Here nodes $2$, $4$ and $6$ spend $450.072$ nJ a round, and nodes $3$, $5$ and $7$ spend $50.0144$.<div class="nsep"></div>Node $2$ sends $5$ packets and receives $4$, so $E_2=5\\cdot50.0144+4\\cdot50=450.072$.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Many optima', html:'A ring-2 node may split its packets between its two ring-1 neighbours at no extra cost. The total ignores the split, so a solver may return any of these routings.'}]},
     {t:'reveal', at:2, items:[
@@ -21800,7 +21805,7 @@ const SC = [
       caption:'Divide the lifetime flows by $T$. The result is the min-max routing of one round.'}
   ], right:[
     {t:'eq', label:'Step 1 · per-round flows', tex:'g_{ij}=\\frac{f_{ij}}{T},\\qquad \\text{out}_i(g)-\\text{in}_i(g)=1',
-      note:'Dividing the balance rows by $T$ gives the rows of one round.'},
+      note:'Dividing the balance rows by $T$ gives the rows of one round. Dividing $f_{ij}\\le T\\,B_{ij}$ by $T$ gives $g_{ij}\\le B_{ij}$, the same bandwidth rows.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Step 2 · put $\\tau=1/T$', tex:'T\\,E_i(g)\\le E_0\\ \\Longleftrightarrow\\ E_i(g)\\le E_0\\,\\tau',
         note:'Maximizing $T$ is minimizing $\\tau$, and $E=E_0\\tau$ is the min-max bound. So $T^{*}=E_0/E^{*}$.'}]},

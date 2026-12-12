@@ -375,7 +375,7 @@ for frag, ok in [("radius$6371$km", EARTH == 6371), ("all$36$pairs", len(PAIRS) 
 
 # ---- every number checked above, found on its own page ---------------------
 for sid, texs in {
-    'm6-tree': ['n-1=6-1=5', '$6$nodesand$7$edges'], 'm6-capacity': ['value$11$', '3+4=7'], 'm6-sp': ['5+6+3=14'],
+    'm6-tree': ['n-1=6-1=5', '$6$nodesand$7$edges', 'n\\ge2', 'n-1$nodes'], 'm6-capacity': ['value$11$', '3+4=7'], 'm6-sp': ['5+6+3=14'],
     'm6-dijkstra': ['[3,A]', '[2,A]', '[5,A]', '2<3<5'], 'm6-dijk-run': ['2+2)=4', '[7,C]', '[7,D]', '[10,D]'],
     'm6-dijk-route': ['2+2+3+2+3=12', '[12,F]', '[7,D]'],
     'm6-dijk-neg': ['3+(-2)=1'], 'm6-dijk-cost': ['2^2=4'], 'm6-ex-sp': ['haslabel$2$', 'has$4$'],
@@ -387,7 +387,7 @@ for sid, texs in {
                    '$0.0967^\\circ<0.0990^\\circ$', '$10.59>9.91$', '50.61-9.91+10.59=51.29', '$51.29$'],
     'm6-mst-road': ['2.73+5.53+6.29+7.46+7.74\\\\+9.52+14.66+15.94=69.87', '$1.1$to$1.9$times', 'is$50.61$km',
                     'roadtree$69.87$km', '69.87/50.61\\approx1.38', '$1.38$', 'about$38$percent', 'GolbasitoODTU,nottoBilkent'],
-    'm6-maxflow': ['5+4+8=17', 'f_{tj}'], 'm6-ff': ['8,4,10', 'r_{DE}=4'], 'm6-ff-run': ['5,3,6', '\\min(5,3,6)=3'],
+    'm6-maxflow': ['5+4+8=17', 'f_{tj}', 'sourcerowequalsminusthesinkrow'], 'm6-ff': ['8,4,10', 'r_{DE}=4'], 'm6-ff-run': ['5,3,6', '\\min(5,3,6)=3'],
     'm6-residual': ['r_{AD}=8-7=1', 'r_{DA}=f_{AD}=7'], 'm6-ff-back': ['1+1=2', '2-1=1', '1-1=0'],
     'm6-ff-final': ['3+4+7=14', '5+4+8=17', 'D:7=4+3', 'E:3+4+1=8', 'F:4+3=6+1'],
     'm6-ex-flow': ['6,4,3,4'], 'm6-ex-flow-b': ['v=6+3=4+5=9', '6=3+3', '3=2+1', '3+2=1+4', '3+1=4', '4+1=5', '4+5=9'],

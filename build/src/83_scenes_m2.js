@@ -649,7 +649,8 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Corner point', html:'A point of the feasible region where two constraint lines cross. It is also called a vertex.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', key:true, result:true, label:'Key result · corner-point principle', tex:'\\text{an optimum exists}\\;\\Rightarrow\\;\\text{some corner point is optimal}'}]},
+      {t:'eq', key:true, result:true, label:'Key result · corner-point principle', tex:'\\text{an optimum exists}\\;\\Rightarrow\\;\\text{some corner point is optimal}',
+        note:'Why: from an optimum that is not a corner, follow the iso-line, where $z$ stays the same, to an edge. On that edge $z$ cannot rise or fall, since the point is optimal. With $x\\ge0$ an edge is not a whole line, so one way leads to a corner.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'warn', head:'Condition', html:'The principle needs an optimum to exist. An infeasible or an unbounded program has none.'}]},
     {t:'reveal', at:3, items:[
@@ -900,7 +901,7 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Certainty', html:'A linear program treats every coefficient as exact. In practice revenue, cost and capacity are estimates.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Range of $c_1$', tex:'\\begin{aligned}-\\frac{c_1}{10}&\\le -1\\\\c_1&\\ge 10\\end{aligned}',
+      {t:'eq', label:'Range of $c_1$', tex:'\\begin{aligned}c_1x_1+10x_2=z&\\ \\Rightarrow\\ \\text{slope}=-\\frac{c_1}{10}\\\\x_1+x_2=4&\\ \\Rightarrow\\ \\text{slope}=-1\\\\-\\frac{c_1}{10}&\\le -1\\ \\Rightarrow\\ c_1\\ge 10\\end{aligned}',
         note:'The corner $(2,2)$ stays optimal while the iso-line is at least as steep as the edge $x_1+x_2=4$. Sensitivity analysis finds such ranges.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The video revenue falls from $15$ to $14$.<div class="nsep"></div>Does the optimal plan change?',

@@ -183,6 +183,35 @@ eq("m4-sens-obj: reduced cost of s_1 with c_1 = 15 + delta >= 0 gives delta >= -
 eq("m4-sens-obj: c_1 = 10 ties (1,3) and (2,2)", (z([10, 10], (1, 3)), z([10, 10], (2, 2))), (40, 40))
 eq("m4-sens-obj: z* at c_1 = 12", resolve('max', [12, 10], RUN)[1:], (44, [(2, 2)]))
 says('m4-sens-rhs', '-1\\le\\Delta\\le2'); says('m4-sens-rhs', '1\\leb_1\\le4'); says('m4-sens-obj', '\\delta\\ge-5')
+# 4.5 why the change coefficients are the s_1 column: B^{-1} e_1, from the basic columns of the data
+def inv(M):
+    """Exact inverse by Gauss-Jordan."""
+    n = len(M); A = [[Fr(v) for v in row] + [Fr(int(i == j)) for j in range(n)] for i, row in enumerate(M)]
+    for c in range(n):
+        r = next(i for i in range(c, n) if A[i][c] != 0); A[c], A[r] = A[r], A[c]
+        A[c] = [v / A[c][c] for v in A[c]]
+        A = [A[i] if i == c else [u - A[i][c] * v for u, v in zip(A[i], A[c])] for i in range(n)]
+    return [row[n:] for row in A]
+cols_A = {'x_1': (1, 0, 1), 'x_2': (0, 1, 1), 's_1': (1, 0, 0), 's_2': (0, 1, 0), 'a_1': (0, 0, 1)}
+Bi = inv([[cols_A[v][i] for v in ('s_2', 'x_2', 'x_1')] for i in range(3)])      # basis of the final tableau
+eq("m4-sens-rhs: B^-1 e_1 is the final column s_1 (rows s_2, x_2, x_1)", [r[0] for r in Bi], [1, -1, 1])
+eq("m4-sens-rhs: B^-1 b is the final right-hand side", [sum(r[k] * b for k, b in enumerate((2, 3, 4))) for r in Bi], [1, 2, 2])
+says('m4-sens-rhs', 'B^{-1}'); says('m4-sens-rhs', '\\Delta B^{-1}e_1')
+# row z with c_1 = 15 + delta: entry j is c_B B^{-1} A_j - c_j, with s_1 and a_1 nonbasic (c_j = 0)
+Bx = inv([[cols_A[v][i] for v in ('x_1', 'x_2', 's_2')] for i in range(3)])      # same basis, x_1 first
+rowx1 = [sum(Bx[0][m] * cols_A[v][m] for m in range(3)) for v in ('s_1', 'a_1')]
+eq("m4-sens-obj: row of x_1 holds 1 under s_1 and 0 under a_1", rowx1, [1, 0])
+zent = lambda d, v: sum(c * sum(Bx[k][m] * cols_A[v][m] for m in range(3)) for k, c in enumerate((15 + d, 10, 0)))
+eq("m4-sens-obj: entries under (s_1, a_1) at delta = -5, 0, 7", [(zent(d, 's_1'), zent(d, 'a_1')) for d in (-5, 0, 7)], [(0, 10), (5, 10), (12, 10)])
+says('m4-sens-obj', '\\bar c_{a_1}=M+10'); says('m4-sens-obj', 'has no upper')
+# 4.5 a shadow price as a slack taking -1: z = 50 - 5 s_1 while a_1 = 0
+eq("m4-sens: s_1 = -1 in z = 50 - 5 s_1 matches b_1 = 3", 50 - 5 * (-1), resolve('max', C, [([1, 0], '<=', 3)] + RUN[1:])[1])
+says('m4-sens', 'z=50-5s_1')
+# 4.2 W = sum of the artificials is >= 0, and is 0 at a feasible point
+gridp = [(Fr(i, 2), Fr(j, 2)) for i in range(0, 9) for j in range(0, 9)]
+eq("m4-phase1: W >= 0 on a grid; W = 0 at the feasible points (1,3), (2,2) (artificial a_1 = 4 - x_1 - x_2 >= 0)", (min(W(RUN, q) for q in gridp if q[0] + q[1] <= 4) >= 0, [W(RUN, q) for q in [(1, 3), (2, 2)]]), (True, [0, 0]))
+eq("m4-bigm-infeas: W >= 1 at every grid point of the box x_1<=2, x_2<=3", min(W(INF, q) for q in gridp if q[0] <= 2 and q[1] <= 3), 1)
+says('m4-phase1', 'W=a_1+a_2+\\dots\\ge0'); says('m4-bigm-infeas', 'W=\\sum a_i\\ge0')
 # 4.5 practice: the infeasible variant's IIS is all three rows
 pairs = [[INF[i], INF[j]] for i, j in [(0, 1), (0, 2), (1, 2)]]
 eq("m4-practice: every pair of rows is feasible", [resolve('max', [0, 0], p)[0] == 'optimal' for p in pairs], [True] * 3)
@@ -253,6 +282,8 @@ for s in ['$4/1=4$ and $6/3=2$', '2\\div\\tfrac{2}{3}=3', '2\\div\\tfrac{1}{3}=6
     chk(f"notes c4 · states {s}", modelcheck.norm(s) in NSRC4)
 eq("notes c4 · Example 4.2 Phase I values W, read from the scene tableaux", [-Fr(t['w'].split('|')[1]) for t in SCN4['m4-ex-min']['checks'][0]['tabs']], [10, 2, 0])
 [chk(f"notes c4 · states {s}", modelcheck.norm(s) in NSRC4) for s in ('$(0,2)$ with $W=2$', 'Now $W=0$', '$W=4$ at $(2,0)$', '$W=1$ at $(2,3)$')]
+for t in ('W=a_1+a_2+\\dots\\ge0', 'W=\\sum a_i\\ge0', 'B^{-1}(b+\\Delta e_1)=B^{-1}b+\\Delta\\,B^{-1}e_1', 'z=50-5s_1', 'M+10', 'no upper bound'):
+    chk(f"notes c4 · states {t}", modelcheck.norm(t) in NSRC4)
 
 print(f"\n{len(P)} passed, {len(F)} failed")
 sys.exit(1 if F else 0)

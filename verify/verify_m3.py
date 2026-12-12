@@ -12,6 +12,7 @@ it with an independent exact simplex, and runs each case through 41_lp.js.
 
 Run with the project venv:   cd verify && ../.venv/bin/python verify_m3.py
 Test the checks on a changed copy: verify_m3.py --swap 84_scenes_m3.js=/tmp/x.js"""
+import itertools
 import json, os, subprocess, sys
 import modelcheck, tabcheck
 from fractions import Fraction as Fr
@@ -104,6 +105,14 @@ eq("m3-properties: z at (2,0)", zof(C, (2, 0)), 30)
 eq("m3-properties: z at (1,3)", zof(C, (1, 3)), 45)
 eq("m3-properties: z at (1,3)'s adjacent (0,3)", zof(C, (0, 3)), 30)
 eq("m3-properties: z at (1,3)'s adjacent (2,2)", zof(C, (2, 2)), 50)
+_L = [(r, bb) for r, bb in zip(MIX[1], MIX[2])] + [([-1, 0], 0), ([0, -1], 0)]      # all five lines as a.x <= b
+_pts = set()
+for (a1, b1), (a2, b2) in itertools.combinations(_L, 2):
+    d = Fr(a1[0] * a2[1] - a1[1] * a2[0])
+    if d == 0: continue
+    p_ = ((b1 * a2[1] - a1[1] * b2) / d, (a1[0] * b2 - b1 * a2[0]) / d)
+    if all(r[0] * p_[0] + r[1] * p_[1] <= bb for r, bb in _L): _pts.add(p_)
+eq("m3-properties: C(5,2) = 10 line pairs, and the feasible crossings are the five corners", (comb(5, 2), sorted(_pts)), (10, sorted({(0, 0), (2, 0), (2, 2), (1, 3), (0, 3)})))
 eq("m3-search: gain on the second move", zof(C, (2, 2)) - zof(C, (2, 0)), 20)
 # slacks
 eq("m3-slack: slacks at the plan (1,1)", slacks(SMIX, (1, 1)), (1, 2, 2))
@@ -149,6 +158,8 @@ eq("m3-optimal: basic s_2 (unused data limit)", next(Rf[i][-1] for i in range(3)
 eq("m3-reading: row 0 under s_1", zf[2], 5)
 eq("m3-reading: row 0 under s_3 (capacity)", zf[4], 10)
 st, path, _ = walk([15, 10], [[1, 0], [0, 1], [1, 1]], [3, 3, 4])
+eq("m3-reading: s_3 = -1 (basic solution at (2,3)) in z = 50 - 5 s_1 - 10 s_3 gives 60", (slacks(SMIX, (2, 3)), zf[-1] - zf[2] * 0 - zf[4] * (-1)), ((0, 0, -1), 60))
+eq("m3-reading: s_1 = -1 in the same row gives the video gain 5", zf[-1] + zf[2], 55)
 eq("m3-reading: video 2 -> 3 gives z* (50 + 5)", (path[-1][2], path[-1][1]), (55, (3, 1)))
 st, path, _ = walk([15, 10], [[1, 0], [0, 1], [1, 1]], [2, 3, 5])
 eq("m3-reading: capacity 4 -> 5 gives z* (50 + 10)", (path[-1][2], path[-1][1]), (60, (2, 3)))
@@ -368,5 +379,8 @@ for k, (wst, wz) in {'mix': ('optimal', 50), 'deg': ('optimal', 45), 'unb': ('un
 # the ratios the split runs state, tied to their text (tabcheck re-derives each pivot)
 said('m3-ex-path', '3/1=3', '4/1=4'); said('m3-ex-path-b', '2/1=2', '1/1=1'); said('m3-ex-path-c', '1/1=1', '3/1=3')
 said('m3-ex-degen', '3/1=3', '0/1=0'); said('m3-ex-degen-b', '2/1=2', '3/3=1', '15(1)+10(3)=45')
+# the added reasons: z in terms of the nonbasic variables, convexity, and the count of corners
+said('m3-properties', '\\binom{m}{n}'); said('m3-reading', 'z=50-5s_1-10s_3', 's_3=-1', '50+10=60')
+nsaid('z=50-5s_1-10s_3', 'z=50-5(0)-10(-1)=60', '\\binom{m}{n}', '\\binom{5}{2}=10', 'non-negative mix of the edge directions')
 print(f"\n{len(P)} passed, {len(F)} failed")
 sys.exit(1 if F else 0)

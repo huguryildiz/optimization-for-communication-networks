@@ -138,6 +138,8 @@ window.C7 = [
 /* ---------------------------------------------------------------- 7.2 */
 {t:'h2', num:'7.2', text:'Total unimodularity'},
 {t:'p', text:'A matrix is <b>totally unimodular</b> (TU) when every square submatrix has determinant $0$, $1$ or $-1$. The incidence matrix of any directed network is TU.'},
+{t:'p', text:'To see why, take a square submatrix. If a column has no nonzero, the determinant is $0$. If a column has one, expand along it and repeat on a smaller submatrix. Otherwise every column has $+1$ and $-1$, the rows add to $0$, and the determinant is $0$.'},
+{t:'p', text:'This is an induction on the size of the submatrix. Multiplying a row or a column by $-1$ changes only the sign of a determinant, so TU is kept.'},
 {t:'p', text:'Rows $C$ and $D$ with columns $(A,D)$ and $(C,D)$ give one $2\\times2$ submatrix of the matrix above.'},
 {t:'eq', tex:'\\det\\begin{pmatrix}0&1\\\\-1&-1\\end{pmatrix}=0\\cdot(-1)-1\\cdot(-1)=1'},
 {t:'p', text:'A corner of the set $\\{f: Nf=b,\\ \\ell\\le f\\le u\\}$ fixes some arcs at an integral bound and solves independent balance rows for the others.'},
@@ -233,6 +235,7 @@ window.C7 = [
 {t:'p', text:'Every node except the root has exactly one parent, and the root has none. A node $i\\ne r$ also gets an order number $o_i$ between $2$ and $n$.'},
 {t:'eq', tex:'\\begin{aligned}\\textstyle\\sum_{i}x_{iv}&=1\\quad v\\ne r\\\\\\textstyle\\sum_{i}x_{ir}&=0\\\\o_i-o_j+n\\,x_{ij}&\\le n-1\\quad i,j\\ne r\\\\2\\le o_i&\\le n,\\quad x_{ij}\\in\\{0,1\\}\\end{aligned}'},
 {t:'p', text:'The parent rows choose exactly $n-1$ arcs. If $x_{ij}=1$, the order row forces $o_j\\ge o_i+1$. So the order grows along every chosen arc, and no cycle can close among the nodes other than the root.'},
+{t:'p', text:'Add these rows around a cycle of $k$ chosen arcs. Every $o$ cancels, and the sum reads $0\\ge k$, which is impossible. If $x_{ij}=0$, the row is slack, since $2\\le o\\le n$ gives $o_i-o_j\\le n-2$.'},
 {t:'p', text:'Without the parent rows, choosing no arc at all is feasible and costs $0$. With them, every node is reached from the root along its chain of parents.'},
 {t:'fig', svg:()=>narrow(figTree(), 62), cap:'The grid with the second weight set. A minimum spanning tree of weight $63$ is marked.', short:'A minimum spanning tree of the grid.'},
 {t:'p', text:'On the grid, rooted at node $1$, this MILP picks the $24$ arcs of a tree of weight $63$. Two trees reach $63$, since link $\\{21,22\\}$ may replace $\\{16,21\\}$, both of weight $9$. The coefficient $n=25$ is not $0$ or $\\pm1$, so the integer constraints stay.'},

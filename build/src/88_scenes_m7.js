@@ -291,7 +291,7 @@ const SC = [
     {t:'fig', frame:true, grow:true, svg:()=>NET.bip(TP3, {cost:true, aria:'A transportation network: three sources, three sinks, seven links'}),
       caption:'A transportation network. Each arc $x_{ij}$ appears in one supply row and one demand row.'}
   ], right:[
-    {t:'note', kind:'def', head:'Incidence matrix', html:'<ol class="steps"><li>A column with one nonzero: expand the determinant along it.</li><li>A column with none: the determinant is $0$.</li><li>Every column with $+1$ and $-1$: the rows add to $0$, so the determinant is $0$.</li></ol>'},
+    {t:'note', kind:'def', head:'Incidence matrix', html:'<ol class="steps"><li>A column with one nonzero: expand the determinant along it.</li><li>A column with none: the determinant is $0$.</li><li>Every column with $+1$ and $-1$: the rows add to $0$, so the determinant is $0$.</li></ol>Repeating this on the smaller submatrix is an induction on the size. Multiplying a row or a column by $-1$ only changes the sign of a determinant, so TU is kept.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'warn', head:'Transportation and assignment', html:'Their matrices have two $1$s in each column, one in a supply row and one in a demand row. Multiplying the demand rows by $-1$ gives an incidence matrix, so they are TU.'}]},
     {t:'reveal', at:2, items:[
@@ -780,7 +780,7 @@ const SC = [
     {t:'note', kind:'warn', head:'A slower route to the tree', html:`Prim’s algorithm finds a tree of the same weight directly. The program shows how a tree is modelled.`},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Constraints, root $r$, $n$ nodes', tex:'\\begin{aligned}\\textstyle\\sum_{i}x_{iv}&=1\\quad v\\ne r,\\qquad \\textstyle\\sum_{i}x_{ir}=0\\\\o_i-o_j+n\\,x_{ij}&\\le n-1\\quad i,j\\ne r\\\\2\\le o_i&\\le n,\\quad x_{ij}\\in\\{0,1\\}\\end{aligned}',
-        note:'Each node but the root has one parent, and the root has none. The order rule forbids a cycle among the other nodes.'}]},
+        note:'Each node but the root has one parent, and the root has none. If $x_{ij}=1$, the order row gives $o_j\\ge o_i+1$. Around a cycle of $k$ arcs these rows add to $0\\ge k$, which is impossible. If $x_{ij}=0$, the row is slack, since $o_i-o_j\\le n-2$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The order rule has the coefficient $n=25$.<div class="nsep"></div>Does total unimodularity make the LP relaxation integral?',
         ask:{key:'m7-mst-milp', choices:['Yes','No'], answer:1,

@@ -383,5 +383,12 @@ nsaid("['$z^{*}$'," + ",".join("'$%d$'" % max(NV[c].values()) for c in (2, 4, 5,
 nsaid('z(0,6)&=c_1(0)+3(6)=18', 'z(4,2)&=c_1(4)+3(2)=4c_1+6', 'z(5,0)&=c_1(5)+3(0)=5c_1', 'x_1&=10/2=5', 'z&=5(4)+3(2)=26',
       'f(A_1)&=\\min\\{7+4,\\,3+6\\}=9', 'f(A_2)&=\\min\\{1+4,\\,5+6\\}=5', 'f(S)&=\\min\\{2+9,\\,4+5\\}=9')
 
+# the added reasons: slopes of the iso-line and of the two edges at (4,2); the value-per-watt check of the satellite model
+eq("m1-sens · slopes of the edges 2x1+x2=10 and x1+x2=6, from the model rows", tuple(-Fr(r[0][0], r[0][1]) for r in RUN), (-2, -1))
+eq("m1-sens · -2 <= -c1/3 <= -1 holds exactly for c1 in [3, 6] (sweep)", (min(c for c in sweep if -2 <= Fr(-c, 3) <= -1), max(c for c in sweep if -2 <= Fr(-c, 3) <= -1)), (3, 6))
+said("m1-sens", "-c_1/3", "-2&\\le-\\frac{c_1}{3}\\le-1", "3&\\le c_1\\le6")
+said("m1-lp", "1.16&>0.78>0.125", "x_3=2100/40&=52.5", "3500+4400", "7762.5")
+eq("m1-lp · per-watt values 1.16, 0.78, 0.125 (2 d.p.) and 3500 + 4400 W", (round(58 / 50, 2), round(43 / 55, 2), 5 / 40, 50 * 70, 55 * 80), (1.16, 0.78, 0.125, 3500, 4400))
+nsaid("-2\\le-\\frac{c_1}{3}\\le-1\\iff3\\le c_1\\le6", "slope $-c_1/3$")
 print(f"\n{len(P)} passed, {len(F)} failed")
 sys.exit(1 if F else 0)

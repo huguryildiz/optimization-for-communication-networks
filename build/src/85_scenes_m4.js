@@ -373,7 +373,7 @@ const SC = [
     {t:'eq', label:'Phase I objective', tex:'\\min\\ W=a_1+a_2+\\dots\\;\\Longleftrightarrow\\;\\max\\ (-W)',
       note:'$W$ is the total violation. The row $-W$ goes on top of the tableau, above row $z$.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Stopping rule', html:'Pivot on row $-W$ with the usual rules. At its optimum, $W=0$ gives a feasible corner, and $W>0$ proves that none exists.'}]},
+      {t:'note', kind:'warn', head:'Stopping rule', html:'Pivot on row $-W$ with the usual rules. $W=a_1+a_2+\\dots\\ge0$, and a feasible point has every $a_i=0$, so $W=0$ there. At the optimum, $W=0$ gives a feasible corner. A minimum $W>0$ proves that none exists.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Phase I stops with $W=0$ at $(1,3)$.<div class="nsep"></div>Is $(1,3)$ feasible for the running model?',
         ask:{key:'m4-phase1', choices:['Yes','No'], answer:0,
@@ -751,7 +751,7 @@ const SC = [
   ], right:[
     tab(TINFM[2], CINF),
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Infeasible in Big-M', html:'The tableau is optimal, yet $a_1=1$ is basic. A positive artificial in an optimal Big-M tableau means the program is infeasible.'}]},
+      {t:'note', kind:'warn', head:'Infeasible in Big-M', html:'The tableau is optimal, yet $a_1=1$ is basic. The penalty is $MW$ with $W=\\sum a_i\\ge0$, and a feasible point has $W=0$. So a positive artificial at the optimum means the program is infeasible.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'err', head:'Common error', html:'Common error: put a number such as $M=1000$ into the tableau. A number too small gives a wrong optimum, and a very large one loses digits to round-off.'}]}
   ]}
@@ -771,7 +771,7 @@ const SC = [
     {t:'note', kind:'def', head:'Shadow price', html:'The gain in $z^{*}$ from one more unit of $b_i$, while the optimal basis stays feasible. A row with unused room has price $0$.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Prices of the running model', tex:'\\begin{aligned}x_1\\le2&:\\ 5\\ \\ (\\text{row }z,\\ \\text{column }s_1)\\\\x_2\\le3&:\\ 0\\ \\ (s_2=1\\text{ is basic})\\\\x_1+x_2=4&:\\ 10\\ \\ (\\text{Big-M column }a_1:\\ M+10)\\end{aligned}',
-        note:'A capacity of $5$ gives $(2,3)$ and $z^{*}=50+10=60$.'}]},
+        note:'With $a_1=0$, row $z$ reads $z=50-5s_1$. One more unit of $b_1$ is $s_1=-1$, so $z$ rises by $5$. The same reading gives $z^{*}=50+10=60$ at $(2,3)$ for a capacity of $5$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The limit $x_2\\le3$ grows to $4$.<div class="nsep"></div>What is the new $z^{*}$?',
         ask:{key:'m4-sens', choices:['$50$','$60$'], answer:0,
@@ -798,7 +798,7 @@ const SC = [
       caption:'As $b_1$ moves from $1$ to $4$, the optimum slides along the capacity line. The same basis stays optimal on that whole range.'}
   ], right:[
     {t:'eq', label:'Step · RHS with $b_1=2+\\Delta$', tex:'\\begin{aligned}s_2&=1+\\Delta\\ge0&&\\Rightarrow\\Delta\\ge-1\\\\x_2&=2-\\Delta\\ge0&&\\Rightarrow\\Delta\\le2\\\\x_1&=2+\\Delta\\ge0&&\\Rightarrow\\Delta\\ge-2\\end{aligned}',
-      note:'The coefficients of $\\Delta$ are the column $s_1$ of the optimal tableau: $1,\\ -1,\\ 1$.'},
+      note:'The final tableau is $B^{-1}$ times the data, where $B$ holds the basic columns. A change $\\Delta$ in $b_1$ adds $\\Delta B^{-1}e_1$. The original column $s_1$ is $e_1$, so this is the final column $s_1$: $1,\\ -1,\\ 1$.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'ok', head:'Range', html:'$-1\\le\\Delta\\le2$, so $1\\le b_1\\le4$. Inside it $z^{*}=50+5\\Delta$: $b_1=1$ gives $45$ and $b_1=4$ gives $60$.'}]},
     {t:'reveal', at:2, items:[
@@ -821,7 +821,7 @@ const SC = [
       caption:'At $c_1=10$ the objective lines run parallel to the capacity line, and both ends of the segment tie. Above $10$, $(2,2)$ wins.'}
   ], right:[
     {t:'eq', label:'Step · row $z$ with $c_1=15+\\delta$', tex:'\\bar c_{s_1}=5+\\delta\\cdot 1\\ge 0\\;\\Rightarrow\\;\\delta\\ge-5',
-      note:'$x_1$ is basic in row $3$, whose entry under $s_1$ is $1$. Only nonbasic columns change.'},
+      note:'Row $z$ first gets $-\\delta$ under $x_1$. Clearing it adds $\\delta$ times the row of $x_1$. That row holds $1$ under $s_1$ and $0$ under $a_1$. So $\\bar c_{s_1}$ moves and $\\bar c_{a_1}=M+10$ stays. A larger $c_1$ only raises $\\bar c_{s_1}$, so $c_1$ has no upper bound.'},
     {t:'reveal', at:1, items:[
       {t:'note', kind:'ok', head:'Range', html:'$(2,2)$ stays optimal for every $c_1\\ge10$. $z^{*}$ changes with $c_1$, but the plan does not.'}]},
     {t:'reveal', at:2, items:[

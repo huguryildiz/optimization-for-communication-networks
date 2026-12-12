@@ -158,6 +158,8 @@ window.C6 = [
 {t:'p', text:'In the digraph, $A\\to B\\to D\\to E$ is a path, because $(A,B)$, $(B,D)$ and $(D,E)$ are all arcs. The sequence $A,B,C,E$ is a chain but not a path. It crosses $(C,B)$ and $(E,C)$ against their direction.'},
 {t:'p', text:'In the graph, $A,B,C,E$ and $A,D,C,E$ are chains. The sequence $A,B,C,E,D,A$ is a cycle. The sequence $A,B,C,D,E,C,B,A$ also returns to $A$, but it is not a cycle: it uses $\\{A,B\\}$ and $\\{B,C\\}$ twice.'},
 {t:'p', text:'A graph is <b>connected</b> when a chain joins every pair of nodes. A <b>tree</b> is a connected graph with no cycle. A tree on $n$ nodes has exactly $n-1$ edges.'},
+{t:'p', text:'To see this, note that a tree with $n\\ge2$ nodes has a leaf, a node with one edge. Removing the leaf and its edge leaves a tree on $n-1$ nodes.'},
+{t:'p', text:'A single node has zero edges. Each added leaf adds one node and one edge, so $n$ nodes carry $n-1$ edges.'},
 {t:'p', text:'A <b>spanning tree</b> of $G$ is a tree that uses only links of $G$ and reaches every node. Figures 6.3 and 6.4 show two spanning trees of a grid of six sites.'},
 {t:'figrow', n:2, items:[
  {svg:()=>figGrid(['AB','BC','BE','DE','EF']), cap:'A spanning tree of the grid. It keeps five of the seven edges and drops $\\{A,D\\}$ and $\\{C,F\\}$.', short:'A first spanning tree of the grid.'},
@@ -168,7 +170,8 @@ window.C6 = [
 {t:'fig', svg:()=>narrow(figR8(), 70), cap:'The running graph: eight nodes, fourteen edges. Each number is the delay of the edge in ms.', short:'The running graph.'},
 {t:'p', text:'A <b>network</b> adds a capacity $u_{ij}$ to each arc, the most it can carry. A <b>flow</b> puts an amount $f_{ij}$ on each arc, with two rules.'},
 {t:'eq', tex:'\\begin{aligned}0&\\le f_{ij}\\le u_{ij}\\quad\\text{for every arc}\\\\\\sum_{i}f_{ij}&=\\sum_{k}f_{jk}\\quad\\text{at every node }j\\ne s,t\\end{aligned}'},
-{t:'p', text:'The second rule is <b>conservation</b>: what flows into an inner node flows out of it. The <b>source</b> $s$ puts flow in and the <b>sink</b> $t$ takes it out. The <b>value</b> $v$ of a flow is the total that leaves $s$.'},
+{t:'p', text:'The second rule is <b>conservation</b>: what flows into an inner node flows out of it. The <b>source</b> $s$ puts flow in and the <b>sink</b> $t$ takes it out. The <b>value</b> $v$ of a flow is the net flow out of $s$: what leaves $s$ minus what enters it.'},
+{t:'p', text:'This equals the net flow into $t$. Add the balance rows of all nodes. Each arc enters one row and leaves another, so the sum is $0$. The inner rows are $0$, so the source row equals minus the sink row.'},
 {t:'p', text:'Figure 6.6 shows the running network, with source $A$ and sink $G$. The links $B$–$E$, $E$–$F$ and $F$–$G$ carry one arc in each direction, each with its own capacity.'},
 {t:'fig', svg:()=>narrow(figNet(), 70), cap:'The running network: seven nodes, fifteen arcs. Each number is the capacity of the arc in Gb/s. A curved pair is two arcs between the same nodes.', short:'The running network.'},
 {t:'box', kind:'err', hd:'Common error', html:'Common error: call a chain that runs against an arc a path. A path follows every arc in its own direction.'},

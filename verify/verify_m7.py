@@ -441,7 +441,9 @@ T = nx.Graph(TREE)
 ties = [((u, v), e) for (u, v), w in W2.items() if (u, v) not in TREE
         for e in [tuple(sorted(p)) for p in zip(nx.shortest_path(T, u, v), nx.shortest_path(T, u, v)[1:])] if W2[e] == w]
 eq("m7-mst-milp: the only exchange that keeps weight 63", ties, [((21, 22), (16, 21))])
-says("m7-mst-milp", "\\{21,22\\}", "\\{16,21\\}", "n=25")
+says("m7-mst-milp", "\\{21,22\\}", "\\{16,21\\}", "n=25", "o_j\\ge o_i+1", "0\\ge k", "o_i-o_j\\le n-2")
+chk("m7-mst-milp: with 2<=o<=n the slack bound o_i-o_j<=n-2 holds and n-2<=n-1",
+    max(a - b for a in range(2, 26) for b in range(2, 26)) == 25 - 2)
 def mtz(E, n=25, r_=1, order=True, parents=True):
     """The tree program as the slide, the notes and the code state it; flags drop a row family."""
     arcs = list(E) + [(v, u) for u, v in E]

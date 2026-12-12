@@ -750,8 +750,8 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Sensitivity analysis', html:'Change one input and solve again. It shows how wrong an estimate may be before the plan changes.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Stable range of $c_1$', tex:'3\\le c_1\\le 6',
-        note:'Inside this range the plan stays $(4,2)$. Only the value $z^{*}=4c_1+6$ changes.'}]},
+      {t:'eq', label:'Stable range of $c_1$', tex:'\\begin{aligned}-2&\\le-\\frac{c_1}{3}\\le-1\\\\3&\\le c_1\\le6\\end{aligned}',
+        note:'The iso-line $c_1x_1+3x_2=z$ has slope $-c_1/3$. The edges $2x_1+x_2=10$ and $x_1+x_2=6$ meet at $(4,2)$ with slopes $-2$ and $-1$. The plan stays while the iso-line slope lies between them. Only the value $z^{*}=4c_1+6$ changes.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The image value is $5.5$, not $5$.<div class="nsep"></div>Does the plan change?',
         ask:{key:'m1-sens', choices:['Yes','No'], answer:1,
@@ -840,7 +840,8 @@ const SC = [
     {t:'eq', label:'Example · satellite bandwidth', tex:'\\begin{aligned}\\max\\ z&=58x_1+43x_2+5x_3\\\\\\text{s.t.}\\quad 50x_1+55x_2+40x_3&\\le 10\\,000\\\\x_1\\le70,\\quad x_2&\\le80,\\quad x_3\\le65\\\\x_1,\\,x_2,\\,x_3&\\ge0\\end{aligned}',
       note:'An operator leases MHz to TV $x_1$, internet $x_2$ and IoT $x_3$, worth $58$, $43$, $5$ per MHz a day. Each MHz needs $50$, $55$, $40$ W of the $10\\,000$ W on board.'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'warn', head:'Solvers', html:'The simplex and interior-point methods solve linear programs exactly and fast. Modules 2 to 4 develop them.'}]},
+      {t:'eq', label:'Check · value per watt', tex:'\\begin{aligned}1.16&>0.78>0.125\\ \\text{per W}\\\\x_3=2100/40&=52.5,\\ \\ z^{*}=7762.5\\end{aligned}',
+        note:'TV and internet fill their caps first, $3500+4400$ W. IoT takes the rest.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'Every service at its demand cap: $(70,80,65)$.<div class="nsep"></div>Does this plan meet the power limit?',
         ask:{key:'m1-lp', choices:['Yes','No'], answer:1,

@@ -401,7 +401,7 @@ const SC = [
     {t:'note', kind:'def', head:'Tree', html:'A connected graph with no cycle. Exactly one chain joins any two of its nodes.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Spanning tree', tex:'n\\ \\text{nodes}\\;\\Rightarrow\\;n-1\\ \\text{edges}',
-        note:'A spanning tree uses links of the graph and reaches all its nodes. One edge fewer would disconnect it, one more would close a cycle.'}]},
+        note:'A spanning tree uses links of the graph and reaches all its nodes. One edge fewer would disconnect it, one more would close a cycle.<div class="nsep"></div>Why $n-1$: a tree with $n\\ge2$ nodes has a leaf, a node with one edge. Removing the leaf and its edge leaves a tree on $n-1$ nodes. One node has zero edges, so the count follows by induction.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The grid has $6$ nodes and $7$ edges.<div class="nsep"></div>How many edges does a spanning tree keep?',
         ask:{key:'m6-tree', choices:['$5$','$6$','$7$'], answer:0,
@@ -869,7 +869,7 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Maximum flow', html:'Send as much flow as possible from the source $A$ to the sink $G$. Every arc keeps $0\\le f_{ij}\\le u_{ij}$, and every inner node conserves flow.'},
     {t:'reveal', at:1, items:[
-      {t:'eq', label:'Value of a flow', tex:'v=\\sum_{j}f_{sj}-\\sum_{i}f_{is}=\\sum_{i}f_{it}-\\sum_{j}f_{tj}', note:'The net flow out of the source $s$ equals the net flow into the sink $t$. Here the arc $(G,F)$ leaves the sink.'}]},
+      {t:'eq', label:'Value of a flow', tex:'v=\\sum_{j}f_{sj}-\\sum_{i}f_{is}=\\sum_{i}f_{it}-\\sum_{j}f_{tj}', note:'The net flow out of the source $s$ equals the net flow into the sink $t$. Here the arc $(G,F)$ leaves the sink.<div class="nsep"></div>Why equal: add the balance rows of all nodes. Each arc enters one row and leaves another, so the sum is $0$. The inner rows are $0$, so the source row equals minus the sink row.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The arcs out of $A$ have capacities $5$, $4$ and $8$. No arc enters $A$.<div class="nsep"></div>What upper bound on the flow do these three arcs give?',
         ask:{key:'m6-maxflow', choices:['$8$','$14$','$17$'], answer:2,
