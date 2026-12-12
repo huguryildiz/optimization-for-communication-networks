@@ -331,6 +331,13 @@ for e, r in [(1, 1), (0, 2), (3, 0)]:
             nsaid(f"${RP[i][-1]}/{RP[i][e]}={q}$for${NAMES[BP[i]]}$")
     eq(f"notes c3 Ex 3.2 · leaving row {r + 1} has the least ratio", r, min((RP[i][-1] / RP[i][e], i) for i in range(3) if RP[i][e] > 0)[1])
     zP, RP, BP = pivot(zP, RP, BP, e, r)
+# the optimality test: row 0 of the final traffic-mix tableau as an equation
+zF, RF, BF = tableau(*MIX)
+zF, RF, BF = pivot(zF, RF, BF, 0, 0)
+zF, RF, BF = pivot(zF, RF, BF, 1, 2)
+eq("m3-optimal: final row 0 has 5 under s1, 10 under s3, z = 50", (zF[2], zF[4], zF[-1], min(zF[:-1])), (5, 10, 50, 0))
+said("m3-optimal", "z+5s_1+10s_3=50", "z=50-5s_1-10s_3")
+nsaid("z+5s_1+10s_3=50", "z&=50-5s_1-10s_3")
 ZV = {k: zof(S3[0], v) for k, v in PV.items()}
 eq("notes c3 · corner values V1..V7", [ZV[f'V{i}'] for i in range(1, 8)], [3800, 3200, Fr(11600, 3), 3600, 3200, 2000, 0])
 nsaid("['$V_1$','$(60,60,20)$','$3800$']", "['$V_2$','$(0,0,80)$','$3200$']", "'$\\tfrac{11600}{3}$']",

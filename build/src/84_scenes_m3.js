@@ -760,8 +760,8 @@ const SC = [
   ], right:[
     tab(TMIX[2]),
     {t:'reveal', at:1, items:[
-      {t:'eq', key:true, result:true, label:'Key result · optimality test', tex:'\\bar c_j\\ge 0\\ \\text{for every } j\\;\\Rightarrow\\;\\text{optimal}',
-        note:'Here $\\mathbf x^{*}=(2,2)$, $s_2=1$, $s_1=s_3=0$ and $z^{*}=50$.'}]},
+      {t:'eq', key:true, result:true, label:'Key result · optimality test', tex:'\\begin{aligned}z&=z^{*}-\\textstyle\\sum_{j\\ \\text{nonbasic}}\\bar c_j x_j\\\\\\bar c_j\\ge 0\\ \\text{for every } j&\\;\\Rightarrow\\;z\\le z^{*}\\end{aligned}',
+        note:'Row $0$ reads $z+5s_1+10s_3=50$, so $z=50-5s_1-10s_3$. A move raises a nonbasic variable from $0$, and that cannot raise $z$. Here $\\mathbf x^{*}=(2,2)$ and $z^{*}=50$.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The optimal tableau.<div class="nsep"></div>Which constraint has unused capacity?',
         ask:{key:'m3-optimal', choices:['$x_1\\le2$','$x_2\\le3$','$x_1+x_2\\le4$'], answer:1,

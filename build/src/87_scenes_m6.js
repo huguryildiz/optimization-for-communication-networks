@@ -733,6 +733,8 @@ const SC = [
   ], right:[
     {t:'note', kind:'def', head:'Cut property', html:'Split the nodes into two groups. A cheapest edge between the groups belongs to some minimum spanning tree. Prim adds exactly such an edge at every step.'},
     {t:'reveal', at:1, items:[
+      {t:'eq', label:'Why', tex:'w(T+e-f)=w(T)+w_e-w_f\\le w(T)',
+        note:'Let $T$ be a minimum tree without the cheapest crossing edge $e$. Adding $e$ closes one cycle, which crosses back on an edge $f$. Removing $f$ breaks it, so $T+e-f$ is a spanning tree. Since $w_e\\le w_f$, it is also minimum.'},
       {t:'note', kind:'warn', head:'Ties', html:'When two edges tie for cheapest, either can be taken first. Trees can then differ, but their total weight is the same. Here $\\{B,D\\}$ and $\\{C,D\\}$ tie at $2$, and both end in the tree. This graph has only one minimum spanning tree.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'The groups $\\{A,B,C,D\\}$ and $\\{E,F,G,H\\}$.<div class="nsep"></div>Which crossing edge does the cut property put in the tree?',
@@ -1068,9 +1070,11 @@ const SC = [
       caption:'The maximum flow with the minimum cut. The four arcs leaving $X$ are saturated, and their capacities add to the flow value.'}
   ], right:[
     {t:'eq', key:true, result:true, label:'Key result · max-flow min-cut', tex:'\\max\\ v=\\min\\ u(X,\\bar X)',
-      note:'Every unit of flow crosses every cut, so no flow exceeds any cut. At the end of Ford–Fulkerson the two are equal.'},
+      note:'$X$ holds the source, not the sink. Add the balance rows of $X$: the source row gives $v$, the others $0$, and arcs inside $X$ cancel.'},
+    {t:'eq', label:'Step 1 · any flow, any cut', tex:'v=\\textstyle\\sum_{\\text{out of }X}f_{ij}-\\sum_{\\text{into }X}f_{ij}\\le u(X,\\bar X)'},
     {t:'reveal', at:1, items:[
-      {t:'note', kind:'def', head:'Finding the minimum cut', html:'<ol class="steps"><li>Run Ford–Fulkerson to the end.</li><li>Mark every node reachable from $A$ along positive residuals: $X=\\{A,B,C,D,F\\}$.</li><li>Add the capacities of the arcs leaving $X$: $3+4+1+6=14$.</li></ol>'}]},
+      {t:'eq', label:'Step 2 · at the end', tex:'v=\\textstyle\\sum_{\\text{out of }X}u_{ij}-0=u(X,\\bar X)=3+4+1+6=14',
+        note:'Let $X$ be the nodes reachable from $A$ along positive residuals: $X=\\{A,B,C,D,F\\}$. No augmenting route is left, so $G\\notin X$. No residual leaves $X$, so arcs out are full and arcs in are empty.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'A network has a cut of capacity $9$.<div class="nsep"></div>Can its maximum flow be $10$?',
         ask:{key:'m6-mincut', choices:['Yes','No'], answer:1,

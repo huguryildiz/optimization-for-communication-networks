@@ -315,6 +315,8 @@ const SC = [
     {t:'eq', key:true, result:true, label:'Key result · integrality', tex:'A\\ \\text{TU},\\ \\ \\mathbf b,\\boldsymbol\\ell,\\mathbf u\\ \\text{integral}\\;\\Rightarrow\\;\\text{every corner is integral}',
       note:'The simplex method stops at a corner, so the LP returns whole numbers. The costs need not be integral.'},
     {t:'reveal', at:1, items:[
+      {t:'eq', label:'Why', tex:'Bf_B=b-\\textstyle\\sum_{\\text{fixed arcs}}A_{ij}f_{ij},\\qquad \\det B=\\pm1',
+        note:'A corner sets some arcs at an integral bound and solves independent balance rows for the rest. $A_{ij}$ is the column of arc $(i,j)$. $B$ is a nonsingular submatrix of $A$, so $\\det B=\\pm1$. The right side is integral, so Cramer’s rule gives integers.'},
       {t:'note', kind:'warn', head:'Conditions', html:'Both parts are needed. Fractional data or one side constraint can give a fractional corner. With a tie, a point between two corners is also optimal.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'An assignment is solved as an LP with $0\\le x_{ij}\\le 1$ in place of $x_{ij}\\in\\{0,1\\}$.<div class="nsep"></div>Can the simplex method return $x_{ij}=1/2$?',

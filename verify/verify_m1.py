@@ -313,7 +313,8 @@ d2 = lambda p: Fr(8) / p ** 3
 chk("m1-what · C''(p)=8/p^3 not constant", d2(Fr(1)) != d2(Fr(2)) and d2(Fr(1)) > 0)
 
 # ---- stated numbers, looked up in the scene text ----------------------------
-said("m1-what", "C(p)=p+\\frac{4}{p}", "p\\le 3", "p=2", "C=4", "p\\le1.5", "C(1.5)\\approx4.17")
+eq("m1-what · C'(2) = 1 - 4/4 = 0 and C(2) = 2 + 2 = 4", (1 - 4 / 2 ** 2, 2 + 4 / 2), (0, 4))
+said("m1-what", "C(p)=p+\\frac{4}{p}", "p\\le 3", "p=2", "C=2+2=4", "1-4/p^{2}=0", "p\\le1.5", "C(1.5)\\approx4.17")
 said("m1-history", "1947", "1984")
 said("m1-ex-model-b", "x_1&=10/2=5", "z=25", "z&=5(4)+3(2)=26", "$1$ GB of disk unused", "$2$ GB of telemetry, worth $6$ instead of $5$")
 said("m1-data", "x_1=10-s", "x_2&=2s-10", "z^{*}=20+s", "5\\le s\\le10", "x_1=10-6.5=3.5", "x_2=2(6.5)-10=3")

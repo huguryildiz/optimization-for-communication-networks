@@ -441,7 +441,7 @@ const SC = [
     {t:'note', kind:'def', head:'Optimization', html:'Choose the values of some decisions that give the best value of a goal while every limit holds. The limits model scarce resources.'},
     {t:'reveal', at:1, items:[
       {t:'eq', label:'Example', tex:'\\min_{p}\\ C(p)=p+\\frac{4}{p}\\quad\\text{s.t.}\\quad p\\le 3',
-        note:'$p$ is the power in watts. The term $p$ is an energy cost, and $4/p$ an error cost that falls as $p$ grows. The best power is $p=2$, with $C=4$. The term $4/p$ is not linear, so this is a nonlinear program.'}]},
+        note:'$p$ is the power in watts. The term $p$ is an energy cost, and $4/p$ an error cost that falls as $p$ grows. On $0<p\\le3$, setting $C\'(p)=1-4/p^{2}=0$ gives $p=2$. The slope is negative below $2$ and positive above it, so $p=2$ is the minimum, with $C=2+2=4$. The term $4/p$ is not linear, so this is a nonlinear program.'}]},
     {t:'reveal', at:2, items:[
       {t:'note', kind:'def', head:'Given', html:'A new rule tightens the limit to $p\\le1.5$.<div class="nsep"></div>Where is the best allowed power now?',
         ask:{key:'m1-what', choices:['$p=2$','$p=1.5$','$p=0.5$'], answer:1,
