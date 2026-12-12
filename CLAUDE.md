@@ -81,13 +81,14 @@ those details; do not duplicate their full text here.
   substitute old baseline counts.
 - Commit only when the owner asks, directly to `main`. Commit rebuilt tracked `dist/` files with the
   sources that produced them. No pull requests and no AI attribution in commits.
-- This repository, `digital-communications` and `signals-and-systems` share one engine.
-  `build/src/40_core.js` is kept byte-identical in all three; `60_plot.js`, `90_app.js`,
+- Six course repositories under `~/Documents/GitHub` are siblings and share one engine:
+  `signals-and-systems`, `probability-and-random-variables`, `communication-systems`,
+  `digital-communications`, `quantum-computing` and `optimization-for-communication-networks`.
+  `build/src/40_core.js` is kept byte-identical in all six; `60_plot.js`, `90_app.js`,
   `10_style.css`, `notes/src/notes.css`, `notes/src/render.js`, `notes/topdf.js`, and `web/` share
   their machinery but carry course-specific parts (here: the optimization figure primitives, the
   teaching solver `41_lp.js`, and Python code pages on PuLP). A fix to shared machinery (a browser bug,
-  a layout or print fix, touch handling, a guard) goes into all three repositories in the same working
+  a layout or print fix, touch handling, a guard) goes into every sibling in the same working
   session, each rebuilt and checked, and each commit message names the sync. Course-specific additions
-  stay in their own repository. Do not align files wholesale. `quantum-computing` carries the same
-  `40_core.js`: compare it with `cmp` as well, and take a fix to that file there too.
+  stay in their own repository. Do not align files wholesale.
 - If work spans hours or is interrupted, update `TODO.md` before ending.
