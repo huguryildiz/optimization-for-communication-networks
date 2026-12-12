@@ -132,7 +132,7 @@ const SC = [
 { id:'m0-why', module:'M0', nav:'Network optimization', title:'Network optimization',
   objective:'Say what an optimization problem asks, in one network example.',
   keywords:'optimization network decision objective constraint motivation',
-  slide:true, steps:0, blocks:[
+  slide:true, steps:0, budget:'an orientation slide of three cards. There is nothing to draw', blocks:[
   {t:'eyebrow', text:'Module 0 · Orientation'},
   {t:'title', text:'Network Optimization'},
   {t:'lede', text:'Every network decision has a goal and some limits. Optimization finds the best decision that respects every limit.'},
@@ -146,7 +146,7 @@ const SC = [
 { id:'m0-model', module:'M0', nav:'A model in three parts', title:'A model in three parts',
   objective:'Name the three parts of an optimization model.',
   keywords:'decision variables objective function constraints model linear program',
-  slide:true, steps:0, blocks:[
+  slide:true, steps:0, budget:'an orientation slide: the model form and its three parts. There is nothing to draw', blocks:[
   {t:'eyebrow', text:'Module 0 · Orientation'},
   {t:'title', text:'A Model in Three Parts'},
   {t:'lede', text:'An optimization model writes the choice, the goal and the limits as mathematics. The course uses the same three parts in every module.'},
@@ -161,7 +161,7 @@ const SC = [
 { id:'m0-examples', module:'M0', nav:'Model families in networks', title:'Model families in networks',
   objective:'Connect the model families of the course to network problems.',
   keywords:'applications wireless sensor routing energy lifetime throughput shortest path',
-  slide:true, steps:0, blocks:[
+  slide:true, steps:0, budget:'an orientation slide that lists the model families. There is nothing to draw', blocks:[
   {t:'eyebrow', text:'Module 0 · Orientation'},
   {t:'title', text:'Model Families in Networks'},
   {t:'grid', cols:2, gap:'30px 28px', style:'flex:1;min-height:0;grid-auto-rows:1fr;', items:[
@@ -188,7 +188,7 @@ const SC = [
 { id:'m0-howto', module:'M0', nav:'Using the course artifact', title:'Using the course artifact',
   objective:'Explain the controls, the book anchors and the fixed conventions.',
   keywords:'help navigation laser board privacy conventions anchors book',
-  slide:true, steps:0, blocks:[
+  slide:true, steps:0, budget:'a reference slide of the controls and conventions. There is nothing to draw', blocks:[
   {t:'eyebrow', text:'Module 0 · Orientation'},
   {t:'title', text:'Using the Course Artifact'},
   {t:'grid', cols:3, gap:'30px 28px', style:'flex:1;min-height:0;grid-auto-rows:1fr;', items:[

@@ -51,11 +51,11 @@ Object.assign(LABS, (function(){
      D5 — Dakin explorer
      ==================================================================== */
   const presets = {
-    plan:  { name:'First plan', view:[[0,5.5],[0,7]], lab:[[3.0,5.5],[1.1,6.5]], ans:{x:[4,2], z:26},
+    plan:  { name:'First plan', view:[[0,6],[0,7]], lab:[[0.55,6.45],[4.9,2.1]], ans:{x:[4,2], z:26},
              model:{sense:'max', c:[5,3], cons:[{a:[6,2], rel:'<=', b:28}, {a:[2,2], rel:'<=', b:13}], int:[true,true]} },
-    tight: { name:'Second plan', view:[[0,4.2],[0,3.6]], lab:[[0.15,3.45],[2.85,0.5]], ans:{x:[2,2], z:30},
+    tight: { name:'Second plan', view:[[0,4.2],[0,3.6]], lab:[[3.1,2.25],[2.85,0.5]], ans:{x:[2,2], z:30},
              model:{sense:'max', c:[9,6], cons:[{a:[2,5], rel:'<=', b:16}, {a:[4,2], rel:'<=', b:12}], int:[true,true]} },
-    mixed: { name:'Only $x_1$ integer', view:[[0,5.5],[0,7]], lab:[[3.0,5.5],[1.1,6.5]], ans:{x:[4,2], z:26},
+    mixed: { name:'Only $x_1$ integer', view:[[0,6],[0,7]], lab:[[0.55,6.45],[4.9,2.1]], ans:{x:[4,2], z:26},
              model:{sense:'max', c:[5,3], cons:[{a:[6,2], rel:'<=', b:28}, {a:[2,2], rel:'<=', b:13}], int:[true,false]} },
     none:  { name:'No integer plan', view:[[0,1.6],[0,4]], lab:[[0.29,0.45],[0.765,0.45],[1.12,2.75]], ans:{status:'infeasible'},
              model:{sense:'max', c:[1,2], cons:[{a:[4,0], rel:'>=', b:1}, {a:[4,0], rel:'<=', b:3}, {a:[2,2], rel:'<=', b:7}], int:[true,true]} }
@@ -103,7 +103,7 @@ Object.assign(LABS, (function(){
      added bounds dashed, the integer points, its LP optimum and the incumbent */
   function dregion(root){
     const ph = PHONE(), gh = GH(root), pr = presets[D.k], m = pr.model, n = dn()[D.s - 1];
-    const a = P.Axes({w:ph ? 420 : 600, h:ph ? 300 : gh(230), xr:pr.view[0], yr:pr.view[1], xlabel:'x_1', ylabel:'x_2', xstep:1, ystep:1,
+    const a = P.Axes({w:ph ? 420 : 600, h:ph ? 300 : gh(260), xr:pr.view[0], yr:pr.view[1], xlabel:'x_1', ylabel:'x_2', xstep:1, ystep:1,
       pad:{l:ph ? 40 : 52, r:ph ? 16 : 28, t:22, b:44}});
     const rows = [];
     [0,1].forEach(j => {

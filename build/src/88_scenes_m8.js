@@ -749,6 +749,24 @@ const SC = [
   ]}
 ]},
 
+{ id:'m8-project', module:'M8', nav:'Term-project rubric', title:'Term-project rubric',
+  objective:'State how the term project is graded, criterion by criterion.',
+  keywords:'term project rubric grading criteria weight extraction table code reproduce checks extension report presentation',
+  src:'Syllabus C', budget:'a reference slide of six criteria. There is nothing to draw',
+  slide:true, steps:0, blocks:[
+  {t:'eyebrow', text:'Module 8 · A paper’s model'},
+  {t:'title', text:'Term-project rubric'},
+  {t:'lede', text:'The project is $50\\%$ of the course grade. Six criteria add up to $100$. Each gets full, half or no marks. Half marks go to work that is done but not checked.'},
+  {t:'grid', cols:3, gap:'26px 24px', style:'flex:1;min-height:0;grid-auto-rows:1fr;', items:[
+    [{t:'note', kind:'def', head:'Extraction table · $15$', html:'Every symbol has a row with its kind, meaning, unit and value. A missing value is marked, and its assumption is stated.'}],
+    [{t:'note', kind:'ok', head:'Code · $20$', html:'The PuLP model matches the table row by row. It runs as handed in.'}],
+    [{t:'note', kind:'warn', head:'Reproduced result · $25$', html:'One reported number comes back from the paper’s data. A gap is traced to a row, a value or a unit.'}],
+    [{t:'note', kind:'def', head:'Checks · $10$', html:'A small case is solved by hand. The units are one set, and every row holds at the solution.'}],
+    [{t:'note', kind:'ok', head:'Extension · $15$', html:'One parameter is varied. The trend is shown, and the model gives its reason.'}],
+    [{t:'note', kind:'warn', head:'Report and talk · $15$', html:'The report states the model, the results and any gap. The talk fits its time.'}]
+  ]}
+]},
+
 /* ---------------------------------------------------------------- 8.6 ---- */
 { id:'m8-quick', module:'M8', nav:'Quick check', title:'Quick check',
   objective:'Check the module ideas with six short predictions.',

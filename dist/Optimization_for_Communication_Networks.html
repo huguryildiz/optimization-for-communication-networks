@@ -8137,11 +8137,11 @@ Object.assign(LABS, (function(){
      D5 — Dakin explorer
      ==================================================================== */
   const presets = {
-    plan:  { name:'First plan', view:[[0,5.5],[0,7]], lab:[[3.0,5.5],[1.1,6.5]], ans:{x:[4,2], z:26},
+    plan:  { name:'First plan', view:[[0,6],[0,7]], lab:[[0.55,6.45],[4.9,2.1]], ans:{x:[4,2], z:26},
              model:{sense:'max', c:[5,3], cons:[{a:[6,2], rel:'<=', b:28}, {a:[2,2], rel:'<=', b:13}], int:[true,true]} },
-    tight: { name:'Second plan', view:[[0,4.2],[0,3.6]], lab:[[0.15,3.45],[2.85,0.5]], ans:{x:[2,2], z:30},
+    tight: { name:'Second plan', view:[[0,4.2],[0,3.6]], lab:[[3.1,2.25],[2.85,0.5]], ans:{x:[2,2], z:30},
              model:{sense:'max', c:[9,6], cons:[{a:[2,5], rel:'<=', b:16}, {a:[4,2], rel:'<=', b:12}], int:[true,true]} },
-    mixed: { name:'Only $x_1$ integer', view:[[0,5.5],[0,7]], lab:[[3.0,5.5],[1.1,6.5]], ans:{x:[4,2], z:26},
+    mixed: { name:'Only $x_1$ integer', view:[[0,6],[0,7]], lab:[[0.55,6.45],[4.9,2.1]], ans:{x:[4,2], z:26},
              model:{sense:'max', c:[5,3], cons:[{a:[6,2], rel:'<=', b:28}, {a:[2,2], rel:'<=', b:13}], int:[true,false]} },
     none:  { name:'No integer plan', view:[[0,1.6],[0,4]], lab:[[0.29,0.45],[0.765,0.45],[1.12,2.75]], ans:{status:'infeasible'},
              model:{sense:'max', c:[1,2], cons:[{a:[4,0], rel:'>=', b:1}, {a:[4,0], rel:'<=', b:3}, {a:[2,2], rel:'<=', b:7}], int:[true,true]} }
@@ -8189,7 +8189,7 @@ Object.assign(LABS, (function(){
      added bounds dashed, the integer points, its LP optimum and the incumbent */
   function dregion(root){
     const ph = PHONE(), gh = GH(root), pr = presets[D.k], m = pr.model, n = dn()[D.s - 1];
-    const a = P.Axes({w:ph ? 420 : 600, h:ph ? 300 : gh(230), xr:pr.view[0], yr:pr.view[1], xlabel:'x_1', ylabel:'x_2', xstep:1, ystep:1,
+    const a = P.Axes({w:ph ? 420 : 600, h:ph ? 300 : gh(260), xr:pr.view[0], yr:pr.view[1], xlabel:'x_1', ylabel:'x_2', xstep:1, ystep:1,
       pad:{l:ph ? 40 : 52, r:ph ? 16 : 28, t:22, b:44}});
     const rows = [];
     [0,1].forEach(j => {
@@ -13322,7 +13322,7 @@ const SC = [
 { id:'m0-why', module:'M0', nav:'Network optimization', title:'Network optimization',
   objective:'Say what an optimization problem asks, in one network example.',
   keywords:'optimization network decision objective constraint motivation',
-  slide:true, steps:0, blocks:[
+  slide:true, steps:0, budget:'an orientation slide of three cards. There is nothing to draw', blocks:[
   {t:'eyebrow', text:'Module 0 · Orientation'},
   {t:'title', text:'Network Optimization'},
   {t:'lede', text:'Every network decision has a goal and some limits. Optimization finds the best decision that respects every limit.'},
@@ -13336,7 +13336,7 @@ const SC = [
 { id:'m0-model', module:'M0', nav:'A model in three parts', title:'A model in three parts',
   objective:'Name the three parts of an optimization model.',
   keywords:'decision variables objective function constraints model linear program',
-  slide:true, steps:0, blocks:[
+  slide:true, steps:0, budget:'an orientation slide: the model form and its three parts. There is nothing to draw', blocks:[
   {t:'eyebrow', text:'Module 0 · Orientation'},
   {t:'title', text:'A Model in Three Parts'},
   {t:'lede', text:'An optimization model writes the choice, the goal and the limits as mathematics. The course uses the same three parts in every module.'},
@@ -13351,7 +13351,7 @@ const SC = [
 { id:'m0-examples', module:'M0', nav:'Model families in networks', title:'Model families in networks',
   objective:'Connect the model families of the course to network problems.',
   keywords:'applications wireless sensor routing energy lifetime throughput shortest path',
-  slide:true, steps:0, blocks:[
+  slide:true, steps:0, budget:'an orientation slide that lists the model families. There is nothing to draw', blocks:[
   {t:'eyebrow', text:'Module 0 · Orientation'},
   {t:'title', text:'Model Families in Networks'},
   {t:'grid', cols:2, gap:'30px 28px', style:'flex:1;min-height:0;grid-auto-rows:1fr;', items:[
@@ -13378,7 +13378,7 @@ const SC = [
 { id:'m0-howto', module:'M0', nav:'Using the course artifact', title:'Using the course artifact',
   objective:'Explain the controls, the book anchors and the fixed conventions.',
   keywords:'help navigation laser board privacy conventions anchors book',
-  slide:true, steps:0, blocks:[
+  slide:true, steps:0, budget:'a reference slide of the controls and conventions. There is nothing to draw', blocks:[
   {t:'eyebrow', text:'Module 0 · Orientation'},
   {t:'title', text:'Using the Course Artifact'},
   {t:'grid', cols:3, gap:'30px 28px', style:'flex:1;min-height:0;grid-auto-rows:1fr;', items:[
@@ -22127,6 +22127,24 @@ const SC = [
   ]}
 ]},
 
+{ id:'m8-project', module:'M8', nav:'Term-project rubric', title:'Term-project rubric',
+  objective:'State how the term project is graded, criterion by criterion.',
+  keywords:'term project rubric grading criteria weight extraction table code reproduce checks extension report presentation',
+  src:'Syllabus C', budget:'a reference slide of six criteria. There is nothing to draw',
+  slide:true, steps:0, blocks:[
+  {t:'eyebrow', text:'Module 8 · A paper’s model'},
+  {t:'title', text:'Term-project rubric'},
+  {t:'lede', text:'The project is $50\\%$ of the course grade. Six criteria add up to $100$. Each gets full, half or no marks. Half marks go to work that is done but not checked.'},
+  {t:'grid', cols:3, gap:'26px 24px', style:'flex:1;min-height:0;grid-auto-rows:1fr;', items:[
+    [{t:'note', kind:'def', head:'Extraction table · $15$', html:'Every symbol has a row with its kind, meaning, unit and value. A missing value is marked, and its assumption is stated.'}],
+    [{t:'note', kind:'ok', head:'Code · $20$', html:'The PuLP model matches the table row by row. It runs as handed in.'}],
+    [{t:'note', kind:'warn', head:'Reproduced result · $25$', html:'One reported number comes back from the paper’s data. A gap is traced to a row, a value or a unit.'}],
+    [{t:'note', kind:'def', head:'Checks · $10$', html:'A small case is solved by hand. The units are one set, and every row holds at the solution.'}],
+    [{t:'note', kind:'ok', head:'Extension · $15$', html:'One parameter is varied. The trend is shown, and the model gives its reason.'}],
+    [{t:'note', kind:'warn', head:'Report and talk · $15$', html:'The report states the model, the results and any gap. The talk fits its time.'}]
+  ]}
+]},
+
 /* ---------------------------------------------------------------- 8.6 ---- */
 { id:'m8-quick', module:'M8', nav:'Quick check', title:'Quick check',
   objective:'Check the module ideas with six short predictions.',
@@ -22345,7 +22363,7 @@ CONTENT.SECTIONS = {
     { n:'8.2', title:'Minimum total energy and min-max energy', ids:['m8-total','m8-ex-total','m8-ex-total-b','m8-hotspot','m8-minmax','m8-ex-minmax','m8-code-minmax'] },
     { n:'8.3', title:'Lifetime, throughput and hop count', ids:['m8-life','m8-life-lp','m8-ex-life','m8-ex-life-b','m8-thr','m8-ex-thr','m8-hop','m8-ex-hop','m8-side','m8-lab-wireless','m8-code-life'] },
     { n:'8.4', title:'Solvers and modelling languages in practice', ids:['m8-solvers','m8-modelling','m8-status','m8-code-practice'] },
-    { n:'8.5', title:'Reproducing a paper’s model', ids:['m8-paper','m8-ex-paper','m8-reproduce','m8-reproduce-b','m8-code-reproduce'] },
+    { n:'8.5', title:'Reproducing a paper’s model', ids:['m8-paper','m8-ex-paper','m8-reproduce','m8-reproduce-b','m8-project','m8-code-reproduce'] },
     { n:'8.6', title:'Summary', ids:['m8-quick','m8-synth'] }
   ]
 };

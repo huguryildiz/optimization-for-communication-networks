@@ -97,7 +97,7 @@ CONTENT.SECTIONS = {
     { n:'8.2', title:'Minimum total energy and min-max energy', ids:['m8-total','m8-ex-total','m8-ex-total-b','m8-hotspot','m8-minmax','m8-ex-minmax','m8-code-minmax'] },
     { n:'8.3', title:'Lifetime, throughput and hop count', ids:['m8-life','m8-life-lp','m8-ex-life','m8-ex-life-b','m8-thr','m8-ex-thr','m8-hop','m8-ex-hop','m8-side','m8-lab-wireless','m8-code-life'] },
     { n:'8.4', title:'Solvers and modelling languages in practice', ids:['m8-solvers','m8-modelling','m8-status','m8-code-practice'] },
-    { n:'8.5', title:'Reproducing a paper’s model', ids:['m8-paper','m8-ex-paper','m8-reproduce','m8-reproduce-b','m8-code-reproduce'] },
+    { n:'8.5', title:'Reproducing a paper’s model', ids:['m8-paper','m8-ex-paper','m8-reproduce','m8-reproduce-b','m8-project','m8-code-reproduce'] },
     { n:'8.6', title:'Summary', ids:['m8-quick','m8-synth'] }
   ]
 };

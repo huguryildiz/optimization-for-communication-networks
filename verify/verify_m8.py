@@ -447,5 +447,14 @@ for r in runs:
         chk(f"W8 lab flows feasible and optimal: {tag}", good and abs(zf - z) < 1e-6 * max(1, abs(z)), why or f"objective from flows {zf}")
 eq("W8 size: variables (9 flows + 1) and the most rows (6 + 6 + 1)", (len(ARCS) + 1, 6 + 6 + 1), (10, 13))
 
+# term-project rubric: the six weights read from the slide cards add up to the stated total, and the notes table matches
+import re
+_sc = SRC[SRC.index("id:'m8-project'"):SRC.index("id:'m8-quick'")]
+_w = {k: int(v) for k, v in re.findall(r"head:'([^'·]+?) · \$(\d+)\$'", _sc)}
+eq("m8-project: six criteria and their weights sum to the 100 the lede states", (len(_w), sum(_w.values()), "add up to $100$" in _sc), (6, 100, True))
+_w['Total'] = 100
+_nt = dict(re.findall(r"\['([A-Z][a-z]+(?: [a-z]+)*)','\$(\d+)\$'", NBODY[NBODY.index("The term-project rubric"):]))
+eq("notes c8: rubric table has the same criteria and weights as the slide", {k: int(v) for k, v in _nt.items()}, _w)
+
 print(f"\n{len(P)} passed, {len(F)} failed")
 sys.exit(1 if F else 0)

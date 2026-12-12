@@ -371,7 +371,20 @@ window.C8 = [
 {t:'p', text:'Before step four, test the code on a case you can solve by hand. On this network the code must return $E^{*}=250.0432$ nJ and $T^{*}=3999.309$ rounds.'},
 {t:'p', text:'Convert every value to one set of units before you run. A battery of $1$ mJ becomes $10^{6}$ nJ in code that counts energy in nJ.'},
 {t:'eq', tex:'1\\ \\text{mJ}=10^{3}\\ \\mu\\text{J}=10^{6}\\ \\text{nJ}'},
-{t:'p', text:'When your number differs from the paper, check units, then the data, then each row against the table.'}
+{t:'p', text:'When your number differs from the paper, check units, then the data, then each row against the table.'},
+{t:'h3', text:'The rubric'},
+{t:'p', text:'The term project is $50\\%$ of the course grade. Table 8.4 gives its six criteria and their weights out of $100$.'},
+{t:'table', cap:'The term-project rubric.', short:'The term-project rubric.',
+ head:['Criterion','Weight','Full marks when'],
+ rows:[['Extraction table','$15$','Every symbol has a row with its kind, meaning, unit and value. A missing value is marked, and its assumption is stated.'],
+       ['Code','$20$','The PuLP model matches the table row by row. It runs as handed in.'],
+       ['Reproduced result','$25$','One reported number comes back from the paper’s data. A gap is traced to a row, a value or a unit.'],
+       ['Checks','$10$','A small case is solved by hand. The units are one set, and every row holds at the solution.'],
+       ['Extension','$15$','One parameter is varied. The trend is shown, and the model gives its reason.'],
+       ['Report and talk','$15$','The report states the model, the results and any gap. The talk fits its time.'],
+       ['Total','$100$','']]},
+{t:'p', text:'Each criterion gets full, half or no marks. Half marks go to work that is done but not checked.'},
+{t:'box', kind:'err', hd:'Common error', html:'Common error: report a new result before the paper’s number is reproduced. The reproduced number shows that the code is the paper’s model.'}
 
 ];
 })();
