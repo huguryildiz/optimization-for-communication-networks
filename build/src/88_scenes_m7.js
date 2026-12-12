@@ -29,6 +29,8 @@ const nodesOf = G => Object.keys(G.nodes);
 const F4O = arcs => ({nodes:nodesOf(F4).concat('O'), arcs:arcs.concat(F4.ext.map(e => e[1] === 'in' ? ['O', e[0], e[2], e[3], e[4]] : [e[0], 'O', e[2], e[3], e[4]])),
   b:{A:0, B:0, C:0, D:0, O:0}});
 /* the lower bound of (B,D) raised to 4.5 */
+/* the optimal flow of F4O, inner arcs then outside arcs. The figure draws it, so the prose check is off */
+const F4F = o => Object.assign({}, o.opt, {OA:o.xopt.A, CO:o.xopt.C, DO:o.xopt.D});
 const F4H = F4.arcs.map(a => a[0] + a[1] === 'BD' ? ['B','D',4.5,null,3.7] : a);
 const MCF = (G, ans, text, label) => ({label:label || 'min-cost flow', model:Object.assign({kind:'mcf'}, G), ans, text:text || {}});
 const TP = (T, ans, text) => ({label:'transportation', model:{kind:'tp', src:T.src, dst:T.dst, s:T.s, d:T.d, c:T.c, srel:'<='}, ans, text:text || {}});
@@ -239,7 +241,7 @@ const SC = [
   objective:'Solve the flow network by comparing the cost of each route to D.',
   keywords:'worked example least cost flow route cost per unit 54.8 lower bound sell outside arc',
   src:'CH6 s.59–60', slide:true, steps:3,
-  checks:[MCF(F4O(F4.arcs), {z:F4.z}, {}, 'the flow network')],
+  checks:[MCF(F4O(F4.arcs), {z:F4.z, flow:F4F(F4)}, {flow:false}, 'the flow network')],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
   {t:'title', text:'Worked example: the flow LP (3/3)'},
@@ -304,7 +306,7 @@ const SC = [
 { id:'m7-integral', module:'M7', nav:'Integral data, integral corners', title:'Integral data, integral corners',
   objective:'State when a network LP has an integral optimal corner.',
   keywords:'integrality theorem totally unimodular integral data corner simplex integer solution',
-  src:'CH6 s.61, s.70', slide:true, steps:2, checks:[MCF(F4O(F4.arcs), {z:F4.z}, {}, 'the flow network')],
+  src:'CH6 s.61, s.70', slide:true, steps:2, checks:[MCF(F4O(F4.arcs), {z:F4.z, flow:F4F(F4)}, {flow:false}, 'the flow network')],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Unimodularity'},
   {t:'title', text:'Integral data, integral corners'},
@@ -354,7 +356,7 @@ const SC = [
   objective:'See a fractional optimum when one bound is not an integer.',
   keywords:'worked example fractional lower bound non-integral data unimodular optimum half',
   src:'CH6 s.61', slide:true, steps:3,
-  checks:[MCF(F4O(F4H), {z:F4.half.z}, {}, 'lower bound of (B,D) set to 4.5')],
+  checks:[MCF(F4O(F4H), {z:F4.half.z, flow:F4F(F4.half)}, {flow:false}, 'lower bound of (B,D) set to 4.5')],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
   {t:'title', text:'Worked example: fractional data'},
@@ -497,7 +499,7 @@ const SC = [
 { id:'m7-ex-assign', module:'M7', nav:'Worked example · an assignment (1/2)', title:'Worked example: an assignment (1/2)',
   objective:'Write the rows of a four-by-four assignment and list every allowed assignment with its cost.',
   keywords:'worked example assignment rows permutation enumeration allowed pairs cost',
-  src:'CH6 s.72–74', slide:true, steps:2, checks:[ASG(A44, {z:A44.z}, {z:false})],
+  src:'CH6 s.72–74', slide:true, steps:2, checks:[ASG(A44, {z:A44.z})],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
   {t:'title', text:'Worked example: an assignment (1/2)'},

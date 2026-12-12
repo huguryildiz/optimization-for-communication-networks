@@ -625,7 +625,7 @@ const SC = [
   objective:'See how nearly parallel constraints magnify small data errors.',
   keywords:'numerical methods floating point tolerance ill conditioned nearly parallel lines solver accuracy',
   src:'CH1 s.14',
-  checks:[{label:'b=4.2', model:{sense:'min', c:[0,0], cons:[{a:[1,1], rel:'=', b:4}, {a:[1,1.1], rel:'=', b:4.2}]}, ans:{x:[2,2], z:0}, text:{obj:false, z:false}}, {label:'b=4.3', model:{sense:'min', c:[0,0], cons:[{a:[1,1], rel:'=', b:4}, {a:[1,1.1], rel:'=', b:4.3}]}, ans:{x:[1,3], z:0}, text:{obj:false, z:false}}],
+  checks:[{label:'b=4.2', model:{sense:'min', c:[0,0], cons:[{a:[1,1], rel:'=', b:4}, {a:[1,1.1], rel:'=', b:4.2}]}, ans:{x:[2,2], z:0}, text:{z:false}}, {label:'b=4.3', model:{sense:'min', c:[0,0], cons:[{a:[1,1], rel:'=', b:4}, {a:[1,1.1], rel:'=', b:4.3}]}, ans:{x:[1,3], z:0}, text:{z:false}}],
   slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 1 · The optimization cycle'},
   {t:'title', text:'Numerical implementation'},

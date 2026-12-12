@@ -241,7 +241,7 @@ const SC = [
 { id:'m4-equality', module:'M4', nav:'Equality constraints', title:'Equality constraints',
   objective:'See that an equality row has no slack and removes the origin.',
   keywords:'equality constraint no slack origin infeasible line segment feasible region',
-  src:'CH4 s.4–5', slide:true, steps:2, checks:[{label:'running model', model:MRUN, ans:{x:[2,2], z:50}, text:{x:false, z:false}}], blocks:[
+  src:'CH4 s.4–5', slide:true, steps:2, checks:[{label:'running model', model:MRUN, ans:{x:[2,2], z:50}, text:{z:false}}], blocks:[
   {t:'eyebrow', text:EB1},
   {t:'title', text:'Equality constraints'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -427,7 +427,7 @@ const SC = [
 { id:'m4-p1-iter2', module:'M4', nav:'Phase I · second pivot', title:'Phase I: the second pivot',
   objective:'Finish Phase I and read the first feasible corner.',
   keywords:'phase I second pivot x1 enters a1 leaves W 0 feasible corner',
-  src:'CH4 s.10, s.12', slide:true, steps:2, checks:[RUN('Phase I', MRUN, CRUN, TRUN.slice(0,3), {x:[2,2], z:50}, {x:false, z:false})], blocks:[
+  src:'CH4 s.10, s.12', slide:true, steps:2, checks:[RUN('Phase I', MRUN, CRUN, TRUN.slice(0,3), {x:[2,2], z:50}, {x:false})], blocks:[
   {t:'eyebrow', text:EB2},
   {t:'title', text:'Phase I: the second pivot'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[

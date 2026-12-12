@@ -493,9 +493,9 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 { id:'D4-12', module:'M4', type:'sens', src:'CH4 s.19',
   checks:[
     RUN('final', M01, ['x_1','x_2','s_1','s_2','a_1'], [T01[4]], {x:[3,4], z:25, range:{j:1, lo:'3/2', hi:null}}),
-    {label:'c1 range', model:M01, ans:{x:[3,4], z:25, range:{j:0, lo:'-inf', hi:8}}, text:{model:false}},
+    {label:'c1 range', model:M01, ans:{x:[3,4], z:25, range:{j:0, lo:'-inf', hi:8}}, text:{}},
     {label:'b2 = 8', model:MODEL('max', [3,4], [K([1,0],'<=',4), K([1,1],'<=',8), K([2,1],'=',10)]), ans:{x:[2,6], z:30}, text:{model:false}},
-    {label:'b3 = 11', model:MODEL('max', [3,4], [K([1,0],'<=',4), K([1,1],'<=',7), K([2,1],'=',11)]), ans:{x:[4,3], z:24}, text:{model:false}}],
+    {label:'b3 = 11', model:MODEL('max', [3,4], [K([1,0],'<=',4), K([1,1],'<=',7), K([2,1],'=',11)]), ans:{x:[4,3], z:24}, text:{}}],
   stem:'The power-split program $\\max z=3x_1+4x_2$ subject to $x_1\\le 4$, $x_1+x_2\\le 7$ and $2x_1+x_2=10$, $x\\ge0$, ends Phase II with this tableau. Here $s_1$ and $s_2$ are the slacks of the first two rows.'
      + bare(C5, T01[4]),
   parts:['(5 points) Read the optimal plan and the shadow prices of $x_1\\le4$ and $x_1+x_2\\le7$.',

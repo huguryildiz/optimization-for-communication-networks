@@ -14027,7 +14027,7 @@ const SC = [
   objective:'See how nearly parallel constraints magnify small data errors.',
   keywords:'numerical methods floating point tolerance ill conditioned nearly parallel lines solver accuracy',
   src:'CH1 s.14',
-  checks:[{label:'b=4.2', model:{sense:'min', c:[0,0], cons:[{a:[1,1], rel:'=', b:4}, {a:[1,1.1], rel:'=', b:4.2}]}, ans:{x:[2,2], z:0}, text:{obj:false, z:false}}, {label:'b=4.3', model:{sense:'min', c:[0,0], cons:[{a:[1,1], rel:'=', b:4}, {a:[1,1.1], rel:'=', b:4.3}]}, ans:{x:[1,3], z:0}, text:{obj:false, z:false}}],
+  checks:[{label:'b=4.2', model:{sense:'min', c:[0,0], cons:[{a:[1,1], rel:'=', b:4}, {a:[1,1.1], rel:'=', b:4.2}]}, ans:{x:[2,2], z:0}, text:{z:false}}, {label:'b=4.3', model:{sense:'min', c:[0,0], cons:[{a:[1,1], rel:'=', b:4}, {a:[1,1.1], rel:'=', b:4.3}]}, ans:{x:[1,3], z:0}, text:{z:false}}],
   slide:true, steps:2, blocks:[
   {t:'eyebrow', text:'Module 1 · The optimization cycle'},
   {t:'title', text:'Numerical implementation'},
@@ -15177,7 +15177,7 @@ const SC = [
 { id:'m2-infeasible', module:'M2', nav:'Infeasible programs', title:'Infeasible linear programs',
   objective:'Recognize an infeasible program and show that no point fits.',
   keywords:'infeasible linear program empty region conflicting constraints',
-  src:'CH2 s.6', slide:true, steps:2, checks:[{label:'model', model:MODEL('max', [1,1], INF), ans:{status:'infeasible'}, text:{obj:false}}],
+  src:'CH2 s.6', slide:true, steps:2, checks:[{label:'model', model:MODEL('max', [1,1], INF), ans:{status:'infeasible'}, text:{}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · The corner-point principle'},
   {t:'title', text:'Infeasible linear programs'},
@@ -16260,7 +16260,7 @@ const SC = [
 { id:'m3-tableau', module:'M3', nav:'The simplex tableau', title:'The simplex tableau',
   objective:'Write the running model as its first tableau.',
   keywords:'simplex tableau row 0 objective row reduced costs RHS basic column',
-  src:'CH3 s.20–21', slide:true, steps:2, checks:[RUN('start', [15,10], MIXR, TMIX.slice(0,1), {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
+  src:'CH3 s.20–21', slide:true, steps:2, checks:[RUN('start', [15,10], MIXR, TMIX.slice(0,1), {x:[2,2], z:50}, null, {x:false})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'The simplex tableau'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -16410,7 +16410,7 @@ const SC = [
 { id:'m3-ex-path', module:'M3', nav:'Worked example · another path (1/3)', title:'Worked example: another entering choice (1/3)',
   objective:'Run the simplex method with x2 entering first: the first pivot.',
   keywords:'worked example another path x2 first pivot s2 leaves (0,3) z 30',
-  src:'CH3 s.33', slide:true, steps:2, checks:[RUN('x2 first', [15,10], MIXR, TMIX2, {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
+  src:'CH3 s.33', slide:true, steps:2, checks:[RUN('x2 first', [15,10], MIXR, TMIX2, {x:[2,2], z:50}, null, {z:false})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'Worked example: another entering choice (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -16471,7 +16471,7 @@ const SC = [
 { id:'m3-ex-three', module:'M3', nav:'Worked example · three variables (1/6)', title:'Worked example: three variables (1/6)',
   objective:'Set up the first tableau of a three-variable program and run its first ratio test.',
   keywords:'worked example three variables polyhedron first tableau x3 enters ratio tie 80',
-  src:'CH3 s.29', slide:true, steps:3, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,1), ANS3, COLS6, {x:false, z:false})], blocks:[
+  src:'CH3 s.29', slide:true, steps:3, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,1), ANS3, COLS6, {model:true, x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'Worked example: three variables (1/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -16704,7 +16704,7 @@ const SC = [
 { id:'m3-unbounded', module:'M3', nav:'Unbounded programs', title:'Unbounded programs in the tableau',
   objective:'Detect an unbounded program from an entering column with no positive entry.',
   keywords:'unbounded entering column no positive entry ratio test fails ray',
-  src:'CH3 s.35', slide:true, steps:2, checks:[RUN('unbounded', [1,1], UNBR, TUNB, {status:'unbounded'}, COLS2)], blocks:[
+  src:'CH3 s.35', slide:true, steps:2, checks:[RUN('unbounded', [1,1], UNBR, TUNB, {status:'unbounded'}, COLS2, {model:true})], blocks:[
   {t:'eyebrow', text:EB4},
   {t:'title', text:'Unbounded programs in the tableau'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -17096,7 +17096,7 @@ const SC = [
 { id:'m4-equality', module:'M4', nav:'Equality constraints', title:'Equality constraints',
   objective:'See that an equality row has no slack and removes the origin.',
   keywords:'equality constraint no slack origin infeasible line segment feasible region',
-  src:'CH4 s.4–5', slide:true, steps:2, checks:[{label:'running model', model:MRUN, ans:{x:[2,2], z:50}, text:{x:false, z:false}}], blocks:[
+  src:'CH4 s.4–5', slide:true, steps:2, checks:[{label:'running model', model:MRUN, ans:{x:[2,2], z:50}, text:{z:false}}], blocks:[
   {t:'eyebrow', text:EB1},
   {t:'title', text:'Equality constraints'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -17282,7 +17282,7 @@ const SC = [
 { id:'m4-p1-iter2', module:'M4', nav:'Phase I · second pivot', title:'Phase I: the second pivot',
   objective:'Finish Phase I and read the first feasible corner.',
   keywords:'phase I second pivot x1 enters a1 leaves W 0 feasible corner',
-  src:'CH4 s.10, s.12', slide:true, steps:2, checks:[RUN('Phase I', MRUN, CRUN, TRUN.slice(0,3), {x:[2,2], z:50}, {x:false, z:false})], blocks:[
+  src:'CH4 s.10, s.12', slide:true, steps:2, checks:[RUN('Phase I', MRUN, CRUN, TRUN.slice(0,3), {x:[2,2], z:50}, {x:false})], blocks:[
   {t:'eyebrow', text:EB2},
   {t:'title', text:'Phase I: the second pivot'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -18690,7 +18690,7 @@ const SC = [
 { id:'m5-ex-balas-c', module:'M5', nav:'Worked example · Balas enumeration (3/4)', title:'Worked example: Balas enumeration (3/4)',
   objective:'Search the branch x1 = 0 and improve the incumbent.',
   keywords:'worked example balas improved incumbent 11 bound 14 prune branch x1 = 0',
-  src:'CH5 s.30–31', slide:true, steps:2, checks:[TXT(BALCHK, {model:false, z:false, x:false})], blocks:[
+  src:'CH5 s.30–31', slide:true, steps:2, checks:[TXT(BALCHK, {model:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
   {t:'title', text:'Worked example: Balas enumeration (3/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -18858,7 +18858,7 @@ const SC = [
 { id:'m5-ex-dakin-c', module:'M5', nav:'Worked example · Dakin’s method (3/4)', title:'Worked example: Dakin’s method (3/4)',
   objective:'Draw the region of each node and read its relaxation from the figure.',
   keywords:'worked example dakin node region branching bounds subproblem drawn 39 41 40.556 empty',
-  src:'CH5 s.42', slide:true, steps:2, checks:[TXT(DAKCHK('bfs', BFS), {model:false, z:false, x:false})], blocks:[
+  src:'CH5 s.42', slide:true, steps:2, checks:[TXT(DAKCHK('bfs', BFS), {model:false, x:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
   {t:'title', text:'Worked example: Dakin’s method (3/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -20000,7 +20000,7 @@ const SC = [
 { id:'m6-ex-mst', module:'M6', nav:'Worked example · a spanning tree (1/2)', title:'Worked example: a spanning tree (1/2)',
   objective:'Find a minimum spanning tree with Prim’s algorithm.',
   keywords:'worked example prim cheapest edge leaving tree total weight 23',
-  src:'CH6 s.37–38', slide:true, steps:2, checks:[MST(T8, {weight:23, edges:[['A','B'],['B','C'],['C','E'],['D','E'],['E','F'],['F','G'],['G','H']], count:1}, {weight:false})],
+  src:'CH6 s.37–38', slide:true, steps:2, checks:[MST(T8, {weight:23, edges:[['A','B'],['B','C'],['C','E'],['D','E'],['E','F'],['F','G'],['G','H']], count:1})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
   {t:'title', text:'Worked example: a spanning tree (1/2)'},
@@ -20506,6 +20506,8 @@ const nodesOf = G => Object.keys(G.nodes);
 const F4O = arcs => ({nodes:nodesOf(F4).concat('O'), arcs:arcs.concat(F4.ext.map(e => e[1] === 'in' ? ['O', e[0], e[2], e[3], e[4]] : [e[0], 'O', e[2], e[3], e[4]])),
   b:{A:0, B:0, C:0, D:0, O:0}});
 /* the lower bound of (B,D) raised to 4.5 */
+/* the optimal flow of F4O, inner arcs then outside arcs. The figure draws it, so the prose check is off */
+const F4F = o => Object.assign({}, o.opt, {OA:o.xopt.A, CO:o.xopt.C, DO:o.xopt.D});
 const F4H = F4.arcs.map(a => a[0] + a[1] === 'BD' ? ['B','D',4.5,null,3.7] : a);
 const MCF = (G, ans, text, label) => ({label:label || 'min-cost flow', model:Object.assign({kind:'mcf'}, G), ans, text:text || {}});
 const TP = (T, ans, text) => ({label:'transportation', model:{kind:'tp', src:T.src, dst:T.dst, s:T.s, d:T.d, c:T.c, srel:'<='}, ans, text:text || {}});
@@ -20716,7 +20718,7 @@ const SC = [
   objective:'Solve the flow network by comparing the cost of each route to D.',
   keywords:'worked example least cost flow route cost per unit 54.8 lower bound sell outside arc',
   src:'CH6 s.59–60', slide:true, steps:3,
-  checks:[MCF(F4O(F4.arcs), {z:F4.z}, {}, 'the flow network')],
+  checks:[MCF(F4O(F4.arcs), {z:F4.z, flow:F4F(F4)}, {flow:false}, 'the flow network')],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
   {t:'title', text:'Worked example: the flow LP (3/3)'},
@@ -20781,7 +20783,7 @@ const SC = [
 { id:'m7-integral', module:'M7', nav:'Integral data, integral corners', title:'Integral data, integral corners',
   objective:'State when a network LP has an integral optimal corner.',
   keywords:'integrality theorem totally unimodular integral data corner simplex integer solution',
-  src:'CH6 s.61, s.70', slide:true, steps:2, checks:[MCF(F4O(F4.arcs), {z:F4.z}, {}, 'the flow network')],
+  src:'CH6 s.61, s.70', slide:true, steps:2, checks:[MCF(F4O(F4.arcs), {z:F4.z, flow:F4F(F4)}, {flow:false}, 'the flow network')],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Unimodularity'},
   {t:'title', text:'Integral data, integral corners'},
@@ -20831,7 +20833,7 @@ const SC = [
   objective:'See a fractional optimum when one bound is not an integer.',
   keywords:'worked example fractional lower bound non-integral data unimodular optimum half',
   src:'CH6 s.61', slide:true, steps:3,
-  checks:[MCF(F4O(F4H), {z:F4.half.z}, {}, 'lower bound of (B,D) set to 4.5')],
+  checks:[MCF(F4O(F4H), {z:F4.half.z, flow:F4F(F4.half)}, {flow:false}, 'lower bound of (B,D) set to 4.5')],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
   {t:'title', text:'Worked example: fractional data'},
@@ -20974,7 +20976,7 @@ const SC = [
 { id:'m7-ex-assign', module:'M7', nav:'Worked example · an assignment (1/2)', title:'Worked example: an assignment (1/2)',
   objective:'Write the rows of a four-by-four assignment and list every allowed assignment with its cost.',
   keywords:'worked example assignment rows permutation enumeration allowed pairs cost',
-  src:'CH6 s.72–74', slide:true, steps:2, checks:[ASG(A44, {z:A44.z}, {z:false})],
+  src:'CH6 s.72–74', slide:true, steps:2, checks:[ASG(A44, {z:A44.z})],
   blocks:[
   {t:'eyebrow', text:'Module 7 · Worked example'},
   {t:'title', text:'Worked example: an assignment (1/2)'},
@@ -22779,7 +22781,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
          '(6 points) Name one coding error that gives exactly this output.',
          '(8 points) The corrected code returns $(3,4)$. Verify it row by row and give its value.',
          '(5 points) Compare $(3,4)$ with the plans $(5,0)$ and $(0,7)$, and say what this comparison does and does not show.'],
-  checks:[{label:'coded model', model:{sense:'max', c:[3,2], cons:[{a:[1,1], rel:'<=', b:17}, {a:[2,1], rel:'<=', b:10}]}, ans:{x:[0,10], z:20}, text:{model:false}},
+  checks:[{label:'coded model', model:{sense:'max', c:[3,2], cons:[{a:[1,1], rel:'<=', b:17}, {a:[2,1], rel:'<=', b:10}]}, ans:{x:[0,10], z:20}, text:{}},
           {label:'written model', model:{sense:'max', c:[3,2], cons:[{a:[1,1], rel:'<=', b:7}, {a:[2,1], rel:'<=', b:10}]}, ans:{x:[3,4], z:17}}],
   sol:'<b>Given.</b> $\\max z=3x_1+2x_2$, $x_1+x_2\\le7$, $2x_1+x_2\\le10$, $x\\ge0$. The code returns $(0,10)$ with $z=20$.<br>'
      +'<b>Find.</b> The broken row, a coding error that explains it, a check of the corrected plan, and what a comparison of plans shows.<br>'
@@ -23265,7 +23267,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 { id:'D2-11', module:'M2', type:'model', src:'CH2 s.9–10, s.24',
   checks:[
     {label:'(b)–(c)', model:MAX([4,6,3], L([1,1,1],'<=',100), L([0,1,0],'<=',40), L([1,0,0],'>=',20)),
-     ans:{x:[60,40,0], z:480}, text:{x:false}}],
+     ans:{x:[60,40,0], z:480}, text:{}}],
   stem:'A gateway shares $100$ Mb/s among voice ($x_1$), video ($x_2$) and file transfer ($x_3$), in Mb/s. Each Mb/s earns $4$, $6$ and $3$. The video licence allows at most $40$ Mb/s, and the service agreement needs at least $20$ Mb/s of voice.',
   parts:['(4 points) Define the decision variables and their units.',
          '(9 points) Write the linear program.',
@@ -23695,7 +23697,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D3-09', module:'M3', type:'cases', src:'CH3 s.34',
   checks:[RUN('run', [3,2], M09, C3, T09, {x:[1,2], z:7, corners:[[0,0],[2,0],[1,2],[0,3]]}),
-    RUN('other tie', [3,2], M09, C3, T09b, {x:[1,2], z:7}, {model:false})],
+    RUN('other tie', [3,2], M09, C3, T09b, {x:[1,2], z:7}, {})],
   stem:'A scheduler shares a channel between two users. The model is $\\max z=3x_1+2x_2$ subject to $x_1\\le 2$, $2x_1+x_2\\le 4$ and $x_1+x_2\\le 3$, with $x_1,x_2\\ge0$.',
   parts:['(6 points) Carry out the first pivot. Show that the ratio test has a tie, and break it in favour of the smaller index.',
          '(9 points) Finish the run. Point out the pivot that does not move the corner.',
@@ -23720,7 +23722,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D3-10', module:'M3', type:'cases', src:'CH3 s.35',
   checks:[RUN('run', [1,3], M10, C3, T10, {status:'unbounded'}),
-    {label:'repaired', model:MODEL([1,3], M10.concat([L([1,1],10)])), ans:{x:[4,6], z:22}, text:{model:false}}],
+    {label:'repaired', model:MODEL([1,3], M10.concat([L([1,1],10)])), ans:{x:[4,6], z:22}, text:{}}],
   stem:'A traffic model reads $\\max z=x_1+3x_2$ subject to $-x_1+x_2\\le 2$, $x_1-2x_2\\le 4$ and $-2x_1+x_2\\le 1$, with $x_1,x_2\\ge0$.',
   parts:['(10 points) Run the simplex method until it stops. Show every tableau, the ratio test and the row operations.',
          '(5 points) Explain from the last tableau why the program is unbounded.',
@@ -23768,7 +23770,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D3-12', module:'M3', type:'cases', src:'CH3 s.33',
   checks:[RUN('x1 first', [3,3], M12, C3, T12a, {x:[3,2], z:15, corners:[[0,0],[4,0],[3,2],[1,3],[0,3]]}),
-    RUN('x2 first', [3,3], M12, C3, T12b, {x:[3,2], z:15}, {model:false})],
+    RUN('x2 first', [3,3], M12, C3, T12b, {x:[3,2], z:15}, {})],
   stem:'A router shares two queues. The model is $\\max z=3x_1+3x_2$ subject to $2x_1+x_2\\le 8$, $x_1+2x_2\\le 7$ and $x_2\\le 3$, with $x_1,x_2\\ge0$.',
   parts:['(4 points) Write the first tableau and show the tie for the entering variable.',
          '(8 points) Solve with $x_1$ entering first. Show every tableau, the ratio test and the row operations.',
@@ -24311,9 +24313,9 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 { id:'D4-12', module:'M4', type:'sens', src:'CH4 s.19',
   checks:[
     RUN('final', M01, ['x_1','x_2','s_1','s_2','a_1'], [T01[4]], {x:[3,4], z:25, range:{j:1, lo:'3/2', hi:null}}),
-    {label:'c1 range', model:M01, ans:{x:[3,4], z:25, range:{j:0, lo:'-inf', hi:8}}, text:{model:false}},
+    {label:'c1 range', model:M01, ans:{x:[3,4], z:25, range:{j:0, lo:'-inf', hi:8}}, text:{}},
     {label:'b2 = 8', model:MODEL('max', [3,4], [K([1,0],'<=',4), K([1,1],'<=',8), K([2,1],'=',10)]), ans:{x:[2,6], z:30}, text:{model:false}},
-    {label:'b3 = 11', model:MODEL('max', [3,4], [K([1,0],'<=',4), K([1,1],'<=',7), K([2,1],'=',11)]), ans:{x:[4,3], z:24}, text:{model:false}}],
+    {label:'b3 = 11', model:MODEL('max', [3,4], [K([1,0],'<=',4), K([1,1],'<=',7), K([2,1],'=',11)]), ans:{x:[4,3], z:24}, text:{}}],
   stem:'The power-split program $\\max z=3x_1+4x_2$ subject to $x_1\\le 4$, $x_1+x_2\\le 7$ and $2x_1+x_2=10$, $x\\ge0$, ends Phase II with this tableau. Here $s_1$ and $s_2$ are the slacks of the first two rows.'
      + bare(C5, T01[4]),
   parts:['(5 points) Read the optimal plan and the shadow prices of $x_1\\le4$ and $x_1+x_2\\le7$.',
@@ -24633,7 +24635,6 @@ const Q5B = [
 
 const DK = (label, model, sel, rule, tree, ans, int, text) => ({label, kind:'dakin', select:sel, rule, tree,
   model:Object.assign({}, model, {int:int || true}), ans, text:text || {}});
-const DKM = (label, model, sel, rule, tree, ans, int) => DK(label, model, sel, rule, tree, ans, int, {model:false});
 
 /* ======================================================================
    The data of the Balas questions.
@@ -24695,8 +24696,8 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D5-01', module:'M5', type:'dakin', src:'CH5 s.34–43',
   checks:[DK('(a)–(b) depth-first', Q1, 'dfs', 'first', Q1D, {x:[7,1], z:61}),
-          DKM('(c) breadth-first', Q1, 'bfs', 'first', Q1B, {x:[7,1], z:61}),
-          DKM('(d) only x1 integer', Q1, 'dfs', 'first', Q1M, {x:[7,1], z:61}, [true,false])],
+          DK('(c) breadth-first', Q1, 'bfs', 'first', Q1B, {x:[7,1], z:61}),
+          DK('(d) only x1 integer', Q1, 'dfs', 'first', Q1M, {x:[7,1], z:61}, [true,false])],
   stem:'An operator places $x_1$ macro cells and $x_2$ small cells, both whole numbers. The plan is $\\max z=8x_1+5x_2$ subject to $4x_1+4x_2\\le34$ (backhaul) and $3x_1+x_2\\le22$ (power), $x_1,x_2\\ge0$ and integer.',
   parts:['(6 points) Solve the LP relaxation graphically.',
          '(10 points) Solve the integer program with Dakin’s method: depth-first, the $\\le$ child first, branching on the first fractional variable. Solve the LP of every node and draw the tree.',
@@ -24722,8 +24723,8 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D5-02', module:'M5', type:'dakin', src:'CH5 s.34–43',
   checks:[DK('(a)–(b) depth-first', Q2, 'dfs', 'first', Q2D, {x:[2,1], z:8}),
-          DKM('(c) best-first', Q2, 'best', 'first', Q2B, {x:[2,1], z:8}),
-          DKM('(d) only x1 integer', Q2, 'dfs', 'first', Q2M, {x:[1,2.75], z:8.5}, [true,false])],
+          DK('(c) best-first', Q2, 'best', 'first', Q2B, {x:[2,1], z:8}),
+          DK('(d) only x1 integer', Q2, 'dfs', 'first', Q2M, {x:[1,2.75], z:8.5}, [true,false])],
   stem:'A relay serves $x_1$ video and $x_2$ voice channels, both integer. The plan is $\\max z=3x_1+2x_2$ subject to $4x_1+8x_2\\le26$ and $6x_1+2x_2\\le14$, $x_1,x_2\\ge0$ and integer.',
   parts:['(6 points) Solve the LP relaxation graphically.',
          '(10 points) Solve the integer program with Dakin’s method, depth-first, the $\\le$ child first, branching on the first fractional variable. Draw the tree.',
@@ -24749,7 +24750,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D5-03', module:'M5', type:'dakin', src:'CH5 s.34–43',
   checks:[DK('(a)–(b) depth-first', Q3, 'dfs', 'first', Q3D, {x:[3,4], z:50}),
-          DKM('(c) breadth-first', Q3, 'bfs', 'first', Q3B, {x:[3,4], z:50})],
+          DK('(c) breadth-first', Q3, 'bfs', 'first', Q3B, {x:[3,4], z:50})],
   stem:'A gateway carries $x_1$ uplink and $x_2$ downlink flows, both integer. The plan is $\\max z=6x_1+8x_2$ subject to $4x_1+2x_2\\le25$ and $2x_1+4x_2\\le23$, $x_1,x_2\\ge0$ and integer.',
   parts:['(6 points) Solve the LP relaxation graphically.',
          '(10 points) Solve the integer program with Dakin’s method, depth-first, the $\\le$ child first, branching on the first fractional variable. Draw the tree.',
@@ -24775,7 +24776,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D5-04', module:'M5', type:'dakin', src:'CH5 s.34–43',
   checks:[DK('(a)–(b) first fractional', Q4, 'dfs', 'first', Q4F, {x:[3,0], z:21}),
-          DKM('(c) most fractional', Q4, 'dfs', 'most', Q4M, {x:[3,0], z:21})],
+          DK('(c) most fractional', Q4, 'dfs', 'most', Q4M, {x:[3,0], z:21})],
   stem:'A scheduler grants $x_1$ long and $x_2$ short slots, both integer. The plan is $\\max z=7x_1+6x_2$ subject to $6x_1+3x_2\\le18$ and $4x_1+4x_2\\le13$, $x_1,x_2\\ge0$ and integer.',
   parts:['(6 points) Solve the LP relaxation graphically.',
          '(8 points) Solve with Dakin’s method, depth-first, the $\\le$ child first, branching on the first fractional variable. Draw the tree.',
@@ -24802,7 +24803,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D5-05', module:'M5', type:'dakin', src:'CH5 s.34–43',
   checks:[DK('(a)–(b) depth-first', Q5, 'dfs', 'first', Q5D, {x:[2,2], z:18}),
-          DKM('(c) breadth-first', Q5, 'bfs', 'first', Q5B, {x:[2,2], z:18})],
+          DK('(c) breadth-first', Q5, 'bfs', 'first', Q5B, {x:[2,2], z:18})],
   stem:'A sensor field needs $x_1$ solar and $x_2$ battery relays, both integer, at the least cost. The plan is $\\min z=5x_1+4x_2$ subject to $5x_1+2x_2\\ge14$ and $4x_1+4x_2\\ge13$, $x_1,x_2\\ge0$ and integer.',
   parts:['(6 points) Solve the LP relaxation graphically. What does its value say about the integer optimum?',
          '(10 points) Solve with Dakin’s method, depth-first, the $\\le$ child first, branching on the first fractional variable. Draw the tree.',
@@ -24852,9 +24853,9 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
   figSol:()=>blFig(B6T) },
 
 { id:'D5-07', module:'M5', type:'balas', src:'CH5 s.22–33',
-  checks:[BL('(b) Balas tree', B7, B7T, [0,0,1,0], 11, {model:false}),
+  checks:[BL('(b) Balas tree', B7, B7T, [0,0,1,0], 11),
           {label:'(c) original program', model:{sense:'min', c:[11,3,12,10], cons:[L([-3,3,2,4],'<=',1), L([6,-2,4,3],'>=',3)], bin:true},
-           ans:{x:[1,0,0,0], z:11}, text:{model:false, x:false}}],
+           ans:{x:[1,0,0,0], z:11}, text:{model:false}}],
   stem:'Four relays $y_1,\\dots,y_4\\in\\{0,1\\}$ cost $11,3,12,10$. The model is $\\min z=11y_1+3y_2+12y_3+10y_4$ subject to $-3y_1+3y_2+2y_3+4y_4\\le1$ and $6y_1-2y_2+4y_3+3y_4\\ge3$.',
   parts:['(7 points) Bring the program into Balas form. Say which original variable each $x_j$ is.',
          '(10 points) Run the additive algorithm and draw the tree.',
@@ -24898,7 +24899,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
   figSol:()=>blFig(B8T) },
 
 { id:'D5-09', module:'M5', type:'balas', src:'CH5 s.22–33',
-  checks:[BL('(b) Balas tree', B9, B9T, [0,0,1,0], 8, {model:false}),
+  checks:[BL('(b) Balas tree', B9, B9T, [0,0,1,0], 8),
           {label:'(c) original program', model:{sense:'min', c:[2,7,8,-14], cons:[L([5,0,6,5],'>=',11), L([2,-5,1,-2],'>=',-3)], bin:true},
            ans:{x:[0,0,1,1], z:-6}, text:{model:false, x:false}}],
   stem:'A network keeps three links $x_1,x_2,x_3$ and may retire an old link, $w=1$ when retired. Retiring saves $14$. The model is $\\min z=2x_1+7x_2+8x_3-14w$ subject to $5x_1+6x_3+5w\\ge11$ and $2x_1-5x_2+x_3-2w\\ge-3$, all variables binary.',
@@ -24961,8 +24962,8 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 { id:'D5-11', module:'M5', type:'model', src:'CH5 s.35',
   checks:[{label:'(b) either-or model', model:INT([0,0,1], MAX([2,4,0], L([2,1,-12],'<=',10), L([1,4,16],'<=',32), L([1,0,0],'<=',8), L([0,1,0],'<=',6), L([0,0,1],'<=',1)),
            ), ans:{x:[2,6,0], z:28}, text:{model:false, x:false}},
-          {label:'(c) mode A', model:MAX([2,4], L([2,1],'<=',10), L([1,0],'<=',8), L([0,1],'<=',6)), ans:{x:[2,6], z:28}, text:{model:false}},
-          {label:'(c) mode B', model:MAX([2,4], L([1,4],'<=',16), L([1,0],'<=',8), L([0,1],'<=',6)), ans:{x:[8,2], z:24}, text:{model:false}}],
+          {label:'(c) mode A', model:MAX([2,4], L([2,1],'<=',10), L([1,0],'<=',8), L([0,1],'<=',6)), ans:{x:[2,6], z:28}, text:{}},
+          {label:'(c) mode B', model:MAX([2,4], L([1,4],'<=',16), L([1,0],'<=',8), L([0,1],'<=',6)), ans:{x:[8,2], z:24}, text:{}}],
   stem:'A radio carries $x_1$ data and $x_2$ video units with $x_1\\le8$ and $x_2\\le6$. In mode A it must meet $2x_1+x_2\\le10$. In mode B, $x_1+4x_2\\le16$. One mode is chosen to maximize the revenue $z=2x_1+4x_2$.',
   parts:['(6 points) Find the smallest $M$ for each row that switches it off over the box.',
          '(6 points) Write the either-or model with one binary $y$.',
@@ -24994,9 +24995,9 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
   checks:[{label:'(b) k out of N model', model:INT([0,0,1,1,1], MAX([2,1,0,0,0], L([1,2,-10,0,0],'<=',8), L([3,1,0,-12,0],'<=',12), L([1,1,0,0,-7],'<=',5),
              L([0,0,1,1,1],'=',1), L([1,0,0,0,0],'<=',6), L([0,1,0,0,0],'<=',6), L([0,0,1,0,0],'<=',1), L([0,0,0,1,0],'<=',1), L([0,0,0,0,1],'<=',1)),
            ), ans:{x:[5,0,0,1,0], z:10}, text:{model:false, x:false}},
-          {label:'(c) rows 1 and 2', model:MAX([2,1], L([1,2],'<=',8), L([3,1],'<=',12), L([1,0],'<=',6), L([0,1],'<=',6)), ans:{x:[3.2,2.4], z:8.8}, text:{model:false}},
-          {label:'(c) rows 1 and 3', model:MAX([2,1], L([1,2],'<=',8), L([1,1],'<=',5), L([1,0],'<=',6), L([0,1],'<=',6)), ans:{x:[5,0], z:10}, text:{model:false}},
-          {label:'(c) rows 2 and 3', model:MAX([2,1], L([3,1],'<=',12), L([1,1],'<=',5), L([1,0],'<=',6), L([0,1],'<=',6)), ans:{x:[3.5,1.5], z:8.5}, text:{model:false}}],
+          {label:'(c) rows 1 and 2', model:MAX([2,1], L([1,2],'<=',8), L([3,1],'<=',12), L([1,0],'<=',6), L([0,1],'<=',6)), ans:{x:[3.2,2.4], z:8.8}, text:{}},
+          {label:'(c) rows 1 and 3', model:MAX([2,1], L([1,2],'<=',8), L([1,1],'<=',5), L([1,0],'<=',6), L([0,1],'<=',6)), ans:{x:[5,0], z:10}, text:{}},
+          {label:'(c) rows 2 and 3', model:MAX([2,1], L([3,1],'<=',12), L([1,1],'<=',5), L([1,0],'<=',6), L([0,1],'<=',6)), ans:{x:[3.5,1.5], z:8.5}, text:{}}],
   stem:'A link carries $x_1$ and $x_2$ units of two services, with $0\\le x_1\\le6$ and $0\\le x_2\\le6$. Three limits are proposed: (1) $x_1+2x_2\\le8$, (2) $3x_1+x_2\\le12$, (3) $x_1+x_2\\le5$. At least two of them must hold. The goal is $\\max z=2x_1+x_2$.',
   parts:['(6 points) Find the smallest $M_i$ that switches off each row over the box.',
          '(6 points) Write the model with binaries $y_1,y_2,y_3$.',
@@ -25398,7 +25399,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D6-06', module:'M6', type:'mst', src:'CH6 s.37–38',
   checks:[MST(Q6, {weight:15, edges:[['A','B'],['A','C'],['B','D'],['C','E']], count:2}),
-          MST(mod(Q6, 'DE', 7), {weight:15, count:1}, {weight:false})],
+          MST(mod(Q6, 'DE', 7), {weight:15, count:1})],
   stem:'Five sensor gateways are to be wired together. The wiring cost of link $\\{i,j\\}$ is $w_{ij}$: $w_{AB}=2$, $w_{AC}=3$, $w_{BC}=4$, $w_{BD}=4$, $w_{CD}=5$, $w_{CE}=6$, $w_{DE}=6$.',
   parts:['(8 points) Run Kruskal’s algorithm, taking a tie in name order. Give the tree and its cost.',
          '(6 points) Give a second minimum spanning tree.',
@@ -25529,7 +25530,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D6-12', module:'M6', type:'cut', src:'CH6 s.52–55',
   checks:[FLOW(Q12, {value:11, reach:['a','b','s'], cap:11, cutcount:1, paths:[[['s','a','c','t'],5],[['s','b','d','t'],6]]}, 'bfs'),
-          FLOW(mod(Q12, 'ct', 11), {value:11}, undefined, {value:false}),
+          FLOW(mod(Q12, 'ct', 11), {value:11}),
           FLOW(mod(Q12, 'ac', 6), {value:12}, undefined),
           FLOW(mod(Q12, 'bd', 10), {value:13}, undefined)],
   stem:'An operator can upgrade one link of a network to carry more traffic from $s$ to $t$. The capacity of arc $(i,j)$ is $u_{ij}$ Gb/s: $u_{sa}=9$, $u_{sb}=7$, $u_{ab}=2$, $u_{ac}=5$, $u_{bd}=6$, $u_{cd}=3$, $u_{ct}=6$, $u_{dt}=8$.',

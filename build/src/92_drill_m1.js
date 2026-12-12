@@ -259,7 +259,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
          '(6 points) Name one coding error that gives exactly this output.',
          '(8 points) The corrected code returns $(3,4)$. Verify it row by row and give its value.',
          '(5 points) Compare $(3,4)$ with the plans $(5,0)$ and $(0,7)$, and say what this comparison does and does not show.'],
-  checks:[{label:'coded model', model:{sense:'max', c:[3,2], cons:[{a:[1,1], rel:'<=', b:17}, {a:[2,1], rel:'<=', b:10}]}, ans:{x:[0,10], z:20}, text:{model:false}},
+  checks:[{label:'coded model', model:{sense:'max', c:[3,2], cons:[{a:[1,1], rel:'<=', b:17}, {a:[2,1], rel:'<=', b:10}]}, ans:{x:[0,10], z:20}, text:{}},
           {label:'written model', model:{sense:'max', c:[3,2], cons:[{a:[1,1], rel:'<=', b:7}, {a:[2,1], rel:'<=', b:10}]}, ans:{x:[3,4], z:17}}],
   sol:'<b>Given.</b> $\\max z=3x_1+2x_2$, $x_1+x_2\\le7$, $2x_1+x_2\\le10$, $x\\ge0$. The code returns $(0,10)$ with $z=20$.<br>'
      +'<b>Find.</b> The broken row, a coding error that explains it, a check of the corrected plan, and what a comparison of plans shows.<br>'

@@ -52,7 +52,8 @@ def lp(c, Aeq, beq, bounds, Aub=None, bub=None):
         e = [0.0] * len(c); e[j] = 1.0
         lo = linprog(e, A_ub=Au2, b_ub=bu2, **kw).fun
         hi = -linprog([-v for v in e], A_ub=Au2, b_ub=bu2, **kw).fun
-        if hi - lo > 1e-7:
+        # the cost slack scales with |z|, so the range a variable may move does too
+        if hi - lo > 1e-7 * max(1, abs(z)):
             uniq = False
     return 'optimal', z, list(r.x), uniq
 

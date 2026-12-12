@@ -272,7 +272,6 @@ const Q5B = [
 
 const DK = (label, model, sel, rule, tree, ans, int, text) => ({label, kind:'dakin', select:sel, rule, tree,
   model:Object.assign({}, model, {int:int || true}), ans, text:text || {}});
-const DKM = (label, model, sel, rule, tree, ans, int) => DK(label, model, sel, rule, tree, ans, int, {model:false});
 
 /* ======================================================================
    The data of the Balas questions.
@@ -334,8 +333,8 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D5-01', module:'M5', type:'dakin', src:'CH5 s.34–43',
   checks:[DK('(a)–(b) depth-first', Q1, 'dfs', 'first', Q1D, {x:[7,1], z:61}),
-          DKM('(c) breadth-first', Q1, 'bfs', 'first', Q1B, {x:[7,1], z:61}),
-          DKM('(d) only x1 integer', Q1, 'dfs', 'first', Q1M, {x:[7,1], z:61}, [true,false])],
+          DK('(c) breadth-first', Q1, 'bfs', 'first', Q1B, {x:[7,1], z:61}),
+          DK('(d) only x1 integer', Q1, 'dfs', 'first', Q1M, {x:[7,1], z:61}, [true,false])],
   stem:'An operator places $x_1$ macro cells and $x_2$ small cells, both whole numbers. The plan is $\\max z=8x_1+5x_2$ subject to $4x_1+4x_2\\le34$ (backhaul) and $3x_1+x_2\\le22$ (power), $x_1,x_2\\ge0$ and integer.',
   parts:['(6 points) Solve the LP relaxation graphically.',
          '(10 points) Solve the integer program with Dakin’s method: depth-first, the $\\le$ child first, branching on the first fractional variable. Solve the LP of every node and draw the tree.',
@@ -361,8 +360,8 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D5-02', module:'M5', type:'dakin', src:'CH5 s.34–43',
   checks:[DK('(a)–(b) depth-first', Q2, 'dfs', 'first', Q2D, {x:[2,1], z:8}),
-          DKM('(c) best-first', Q2, 'best', 'first', Q2B, {x:[2,1], z:8}),
-          DKM('(d) only x1 integer', Q2, 'dfs', 'first', Q2M, {x:[1,2.75], z:8.5}, [true,false])],
+          DK('(c) best-first', Q2, 'best', 'first', Q2B, {x:[2,1], z:8}),
+          DK('(d) only x1 integer', Q2, 'dfs', 'first', Q2M, {x:[1,2.75], z:8.5}, [true,false])],
   stem:'A relay serves $x_1$ video and $x_2$ voice channels, both integer. The plan is $\\max z=3x_1+2x_2$ subject to $4x_1+8x_2\\le26$ and $6x_1+2x_2\\le14$, $x_1,x_2\\ge0$ and integer.',
   parts:['(6 points) Solve the LP relaxation graphically.',
          '(10 points) Solve the integer program with Dakin’s method, depth-first, the $\\le$ child first, branching on the first fractional variable. Draw the tree.',
@@ -388,7 +387,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D5-03', module:'M5', type:'dakin', src:'CH5 s.34–43',
   checks:[DK('(a)–(b) depth-first', Q3, 'dfs', 'first', Q3D, {x:[3,4], z:50}),
-          DKM('(c) breadth-first', Q3, 'bfs', 'first', Q3B, {x:[3,4], z:50})],
+          DK('(c) breadth-first', Q3, 'bfs', 'first', Q3B, {x:[3,4], z:50})],
   stem:'A gateway carries $x_1$ uplink and $x_2$ downlink flows, both integer. The plan is $\\max z=6x_1+8x_2$ subject to $4x_1+2x_2\\le25$ and $2x_1+4x_2\\le23$, $x_1,x_2\\ge0$ and integer.',
   parts:['(6 points) Solve the LP relaxation graphically.',
          '(10 points) Solve the integer program with Dakin’s method, depth-first, the $\\le$ child first, branching on the first fractional variable. Draw the tree.',
@@ -414,7 +413,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D5-04', module:'M5', type:'dakin', src:'CH5 s.34–43',
   checks:[DK('(a)–(b) first fractional', Q4, 'dfs', 'first', Q4F, {x:[3,0], z:21}),
-          DKM('(c) most fractional', Q4, 'dfs', 'most', Q4M, {x:[3,0], z:21})],
+          DK('(c) most fractional', Q4, 'dfs', 'most', Q4M, {x:[3,0], z:21})],
   stem:'A scheduler grants $x_1$ long and $x_2$ short slots, both integer. The plan is $\\max z=7x_1+6x_2$ subject to $6x_1+3x_2\\le18$ and $4x_1+4x_2\\le13$, $x_1,x_2\\ge0$ and integer.',
   parts:['(6 points) Solve the LP relaxation graphically.',
          '(8 points) Solve with Dakin’s method, depth-first, the $\\le$ child first, branching on the first fractional variable. Draw the tree.',
@@ -441,7 +440,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D5-05', module:'M5', type:'dakin', src:'CH5 s.34–43',
   checks:[DK('(a)–(b) depth-first', Q5, 'dfs', 'first', Q5D, {x:[2,2], z:18}),
-          DKM('(c) breadth-first', Q5, 'bfs', 'first', Q5B, {x:[2,2], z:18})],
+          DK('(c) breadth-first', Q5, 'bfs', 'first', Q5B, {x:[2,2], z:18})],
   stem:'A sensor field needs $x_1$ solar and $x_2$ battery relays, both integer, at the least cost. The plan is $\\min z=5x_1+4x_2$ subject to $5x_1+2x_2\\ge14$ and $4x_1+4x_2\\ge13$, $x_1,x_2\\ge0$ and integer.',
   parts:['(6 points) Solve the LP relaxation graphically. What does its value say about the integer optimum?',
          '(10 points) Solve with Dakin’s method, depth-first, the $\\le$ child first, branching on the first fractional variable. Draw the tree.',
@@ -491,9 +490,9 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
   figSol:()=>blFig(B6T) },
 
 { id:'D5-07', module:'M5', type:'balas', src:'CH5 s.22–33',
-  checks:[BL('(b) Balas tree', B7, B7T, [0,0,1,0], 11, {model:false}),
+  checks:[BL('(b) Balas tree', B7, B7T, [0,0,1,0], 11),
           {label:'(c) original program', model:{sense:'min', c:[11,3,12,10], cons:[L([-3,3,2,4],'<=',1), L([6,-2,4,3],'>=',3)], bin:true},
-           ans:{x:[1,0,0,0], z:11}, text:{model:false, x:false}}],
+           ans:{x:[1,0,0,0], z:11}, text:{model:false}}],
   stem:'Four relays $y_1,\\dots,y_4\\in\\{0,1\\}$ cost $11,3,12,10$. The model is $\\min z=11y_1+3y_2+12y_3+10y_4$ subject to $-3y_1+3y_2+2y_3+4y_4\\le1$ and $6y_1-2y_2+4y_3+3y_4\\ge3$.',
   parts:['(7 points) Bring the program into Balas form. Say which original variable each $x_j$ is.',
          '(10 points) Run the additive algorithm and draw the tree.',
@@ -537,7 +536,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
   figSol:()=>blFig(B8T) },
 
 { id:'D5-09', module:'M5', type:'balas', src:'CH5 s.22–33',
-  checks:[BL('(b) Balas tree', B9, B9T, [0,0,1,0], 8, {model:false}),
+  checks:[BL('(b) Balas tree', B9, B9T, [0,0,1,0], 8),
           {label:'(c) original program', model:{sense:'min', c:[2,7,8,-14], cons:[L([5,0,6,5],'>=',11), L([2,-5,1,-2],'>=',-3)], bin:true},
            ans:{x:[0,0,1,1], z:-6}, text:{model:false, x:false}}],
   stem:'A network keeps three links $x_1,x_2,x_3$ and may retire an old link, $w=1$ when retired. Retiring saves $14$. The model is $\\min z=2x_1+7x_2+8x_3-14w$ subject to $5x_1+6x_3+5w\\ge11$ and $2x_1-5x_2+x_3-2w\\ge-3$, all variables binary.',
@@ -600,8 +599,8 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 { id:'D5-11', module:'M5', type:'model', src:'CH5 s.35',
   checks:[{label:'(b) either-or model', model:INT([0,0,1], MAX([2,4,0], L([2,1,-12],'<=',10), L([1,4,16],'<=',32), L([1,0,0],'<=',8), L([0,1,0],'<=',6), L([0,0,1],'<=',1)),
            ), ans:{x:[2,6,0], z:28}, text:{model:false, x:false}},
-          {label:'(c) mode A', model:MAX([2,4], L([2,1],'<=',10), L([1,0],'<=',8), L([0,1],'<=',6)), ans:{x:[2,6], z:28}, text:{model:false}},
-          {label:'(c) mode B', model:MAX([2,4], L([1,4],'<=',16), L([1,0],'<=',8), L([0,1],'<=',6)), ans:{x:[8,2], z:24}, text:{model:false}}],
+          {label:'(c) mode A', model:MAX([2,4], L([2,1],'<=',10), L([1,0],'<=',8), L([0,1],'<=',6)), ans:{x:[2,6], z:28}, text:{}},
+          {label:'(c) mode B', model:MAX([2,4], L([1,4],'<=',16), L([1,0],'<=',8), L([0,1],'<=',6)), ans:{x:[8,2], z:24}, text:{}}],
   stem:'A radio carries $x_1$ data and $x_2$ video units with $x_1\\le8$ and $x_2\\le6$. In mode A it must meet $2x_1+x_2\\le10$. In mode B, $x_1+4x_2\\le16$. One mode is chosen to maximize the revenue $z=2x_1+4x_2$.',
   parts:['(6 points) Find the smallest $M$ for each row that switches it off over the box.',
          '(6 points) Write the either-or model with one binary $y$.',
@@ -633,9 +632,9 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
   checks:[{label:'(b) k out of N model', model:INT([0,0,1,1,1], MAX([2,1,0,0,0], L([1,2,-10,0,0],'<=',8), L([3,1,0,-12,0],'<=',12), L([1,1,0,0,-7],'<=',5),
              L([0,0,1,1,1],'=',1), L([1,0,0,0,0],'<=',6), L([0,1,0,0,0],'<=',6), L([0,0,1,0,0],'<=',1), L([0,0,0,1,0],'<=',1), L([0,0,0,0,1],'<=',1)),
            ), ans:{x:[5,0,0,1,0], z:10}, text:{model:false, x:false}},
-          {label:'(c) rows 1 and 2', model:MAX([2,1], L([1,2],'<=',8), L([3,1],'<=',12), L([1,0],'<=',6), L([0,1],'<=',6)), ans:{x:[3.2,2.4], z:8.8}, text:{model:false}},
-          {label:'(c) rows 1 and 3', model:MAX([2,1], L([1,2],'<=',8), L([1,1],'<=',5), L([1,0],'<=',6), L([0,1],'<=',6)), ans:{x:[5,0], z:10}, text:{model:false}},
-          {label:'(c) rows 2 and 3', model:MAX([2,1], L([3,1],'<=',12), L([1,1],'<=',5), L([1,0],'<=',6), L([0,1],'<=',6)), ans:{x:[3.5,1.5], z:8.5}, text:{model:false}}],
+          {label:'(c) rows 1 and 2', model:MAX([2,1], L([1,2],'<=',8), L([3,1],'<=',12), L([1,0],'<=',6), L([0,1],'<=',6)), ans:{x:[3.2,2.4], z:8.8}, text:{}},
+          {label:'(c) rows 1 and 3', model:MAX([2,1], L([1,2],'<=',8), L([1,1],'<=',5), L([1,0],'<=',6), L([0,1],'<=',6)), ans:{x:[5,0], z:10}, text:{}},
+          {label:'(c) rows 2 and 3', model:MAX([2,1], L([3,1],'<=',12), L([1,1],'<=',5), L([1,0],'<=',6), L([0,1],'<=',6)), ans:{x:[3.5,1.5], z:8.5}, text:{}}],
   stem:'A link carries $x_1$ and $x_2$ units of two services, with $0\\le x_1\\le6$ and $0\\le x_2\\le6$. Three limits are proposed: (1) $x_1+2x_2\\le8$, (2) $3x_1+x_2\\le12$, (3) $x_1+x_2\\le5$. At least two of them must hold. The goal is $\\max z=2x_1+x_2$.',
   parts:['(6 points) Find the smallest $M_i$ that switches off each row over the box.',
          '(6 points) Write the model with binaries $y_1,y_2,y_3$.',

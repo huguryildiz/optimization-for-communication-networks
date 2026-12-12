@@ -768,7 +768,7 @@ const SC = [
 { id:'m6-ex-mst', module:'M6', nav:'Worked example · a spanning tree (1/2)', title:'Worked example: a spanning tree (1/2)',
   objective:'Find a minimum spanning tree with Prim’s algorithm.',
   keywords:'worked example prim cheapest edge leaving tree total weight 23',
-  src:'CH6 s.37–38', slide:true, steps:2, checks:[MST(T8, {weight:23, edges:[['A','B'],['B','C'],['C','E'],['D','E'],['E','F'],['F','G'],['G','H']], count:1}, {weight:false})],
+  src:'CH6 s.37–38', slide:true, steps:2, checks:[MST(T8, {weight:23, edges:[['A','B'],['B','C'],['C','E'],['D','E'],['E','F'],['F','G'],['G','H']], count:1})],
   blocks:[
   {t:'eyebrow', text:'Module 6 · Worked example'},
   {t:'title', text:'Worked example: a spanning tree (1/2)'},

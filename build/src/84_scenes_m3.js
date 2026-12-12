@@ -647,7 +647,7 @@ const SC = [
 { id:'m3-tableau', module:'M3', nav:'The simplex tableau', title:'The simplex tableau',
   objective:'Write the running model as its first tableau.',
   keywords:'simplex tableau row 0 objective row reduced costs RHS basic column',
-  src:'CH3 s.20–21', slide:true, steps:2, checks:[RUN('start', [15,10], MIXR, TMIX.slice(0,1), {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
+  src:'CH3 s.20–21', slide:true, steps:2, checks:[RUN('start', [15,10], MIXR, TMIX.slice(0,1), {x:[2,2], z:50}, null, {x:false})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'The simplex tableau'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -797,7 +797,7 @@ const SC = [
 { id:'m3-ex-path', module:'M3', nav:'Worked example · another path (1/3)', title:'Worked example: another entering choice (1/3)',
   objective:'Run the simplex method with x2 entering first: the first pivot.',
   keywords:'worked example another path x2 first pivot s2 leaves (0,3) z 30',
-  src:'CH3 s.33', slide:true, steps:2, checks:[RUN('x2 first', [15,10], MIXR, TMIX2, {x:[2,2], z:50}, null, {x:false, z:false})], blocks:[
+  src:'CH3 s.33', slide:true, steps:2, checks:[RUN('x2 first', [15,10], MIXR, TMIX2, {x:[2,2], z:50}, null, {z:false})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'Worked example: another entering choice (1/3)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -858,7 +858,7 @@ const SC = [
 { id:'m3-ex-three', module:'M3', nav:'Worked example · three variables (1/6)', title:'Worked example: three variables (1/6)',
   objective:'Set up the first tableau of a three-variable program and run its first ratio test.',
   keywords:'worked example three variables polyhedron first tableau x3 enters ratio tie 80',
-  src:'CH3 s.29', slide:true, steps:3, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,1), ANS3, COLS6, {x:false, z:false})], blocks:[
+  src:'CH3 s.29', slide:true, steps:3, checks:[RUN('three variables', [20,30,40], R3, T3.slice(0,1), ANS3, COLS6, {model:true, x:false, z:false})], blocks:[
   {t:'eyebrow', text:EB3},
   {t:'title', text:'Worked example: three variables (1/6)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -1091,7 +1091,7 @@ const SC = [
 { id:'m3-unbounded', module:'M3', nav:'Unbounded programs', title:'Unbounded programs in the tableau',
   objective:'Detect an unbounded program from an entering column with no positive entry.',
   keywords:'unbounded entering column no positive entry ratio test fails ray',
-  src:'CH3 s.35', slide:true, steps:2, checks:[RUN('unbounded', [1,1], UNBR, TUNB, {status:'unbounded'}, COLS2)], blocks:[
+  src:'CH3 s.35', slide:true, steps:2, checks:[RUN('unbounded', [1,1], UNBR, TUNB, {status:'unbounded'}, COLS2, {model:true})], blocks:[
   {t:'eyebrow', text:EB4},
   {t:'title', text:'Unbounded programs in the tableau'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[

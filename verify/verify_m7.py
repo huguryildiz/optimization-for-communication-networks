@@ -140,23 +140,8 @@ def f4lp(lbd):
     r = linprog([float(a[4]) for a in arcs], A_eq=[[(a[0] == v) - (a[1] == v) for a in arcs] for v in V], b_eq=[0] * 5,
                 bounds=[(float(a[2]), None if a[3] is None else float(a[3])) for a in arcs], method='highs')
     return {a[0] + a[1]: round(x, 9) for a, x in zip(arcs, r.x)}, round(r.fun, 9)
-def f4range(lbd):
-    """Least and largest value of every flow over the optimal flows (cost held at z*)."""
-    arcs = [a if a[:2] != ("B", "D") else ("B", "D", lbd, INF, a[4]) for a in F4] + F4X
-    c = [float(a[4]) for a in arcs]
-    kw = dict(A_eq=[[(a[0] == v) - (a[1] == v) for a in arcs] for v in "ABCDO"], b_eq=[0] * 5,
-              bounds=[(float(a[2]), None if a[3] is None else float(a[3])) for a in arcs], method='highs')
-    z = linprog(c, **kw).fun
-    out = []
-    for j in range(len(arcs)):
-        e = [0.0] * len(arcs); e[j] = 1.0
-        lo = linprog(e, A_ub=[c], b_ub=[z + 1e-9], **kw).fun
-        hi = -linprog([-v for v in e], A_ub=[c], b_ub=[z + 1e-9], **kw).fun
-        out.append(round(hi - lo, 6))
-    return out
 fl, z = f4lp(4)
 eq("m7-ex-lp-c: LP flow and cost", (fl, z), ({"AB": 4, "AC": 6, "AD": 0, "BD": 4, "CD": 4, "OA": 10, "CO": 2, "DO": 8}, 54.8))
-eq("m7-ex-lp-c: the optimal flow is unique (every flow's range over the optima)", f4range(4), [0.0] * 8)
 eq("m7-ex-lp-c: room left on (A,C) for sale", 6 - 4, 2)
 eq("notes 7.1: a unit moved from (A,C,D) to (A,D) costs 2 and saves 1", (RC["AD"] - RC["ACD"], -RC["sold"]), (2, 1))
 
@@ -183,7 +168,6 @@ chk("m7-tu-net: incidence matrix with identity rows stacked under it is TU", tu(
 eq("m7-integral: the costs 2.5, 3.7, 0.5 are not integral, the flow is", ([a[4].denominator for a in F4[2:]], all(float(v).is_integer() for v in fl.values())), ([2, 10, 2], True))
 fh, zh = f4lp(Fr("4.5"))
 eq("m7-ex-tu: LP flow and cost with l_BD = 4.5", (fh, zh), ({"AB": 4.5, "AC": 6, "AD": 0, "BD": 4.5, "CD": 3.5, "OA": 10.5, "CO": 2.5, "DO": 8}, 55.9))
-eq("m7-ex-tu: the optimal flow is unique", f4range(Fr("4.5")), [0.0] * 8)
 eq("m7-ex-tu: flows that end in a half", sum(1 for v in fh.values() if v % 1 == 0.5), 5)
 eq("m7-ex-tu: z* by routes", Fr("4.5") * RC["ABD"] + Fr("3.5") * RC["ACD"] + Fr("2.5") * RC["sold"], Fr("55.9"))
 eq("m7-ex-tu: the three products", (Fr("4.5") * Fr("8.7"), Fr("3.5") * Fr("5.5")), (Fr("39.15"), Fr("19.25")))

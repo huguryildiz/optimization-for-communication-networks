@@ -284,7 +284,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D6-06', module:'M6', type:'mst', src:'CH6 s.37–38',
   checks:[MST(Q6, {weight:15, edges:[['A','B'],['A','C'],['B','D'],['C','E']], count:2}),
-          MST(mod(Q6, 'DE', 7), {weight:15, count:1}, {weight:false})],
+          MST(mod(Q6, 'DE', 7), {weight:15, count:1})],
   stem:'Five sensor gateways are to be wired together. The wiring cost of link $\\{i,j\\}$ is $w_{ij}$: $w_{AB}=2$, $w_{AC}=3$, $w_{BC}=4$, $w_{BD}=4$, $w_{CD}=5$, $w_{CE}=6$, $w_{DE}=6$.',
   parts:['(8 points) Run Kruskal’s algorithm, taking a tie in name order. Give the tree and its cost.',
          '(6 points) Give a second minimum spanning tree.',
@@ -415,7 +415,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D6-12', module:'M6', type:'cut', src:'CH6 s.52–55',
   checks:[FLOW(Q12, {value:11, reach:['a','b','s'], cap:11, cutcount:1, paths:[[['s','a','c','t'],5],[['s','b','d','t'],6]]}, 'bfs'),
-          FLOW(mod(Q12, 'ct', 11), {value:11}, undefined, {value:false}),
+          FLOW(mod(Q12, 'ct', 11), {value:11}),
           FLOW(mod(Q12, 'ac', 6), {value:12}, undefined),
           FLOW(mod(Q12, 'bd', 10), {value:13}, undefined)],
   stem:'An operator can upgrade one link of a network to carry more traffic from $s$ to $t$. The capacity of arc $(i,j)$ is $u_{ij}$ Gb/s: $u_{sa}=9$, $u_{sb}=7$, $u_{ab}=2$, $u_{ac}=5$, $u_{bd}=6$, $u_{cd}=3$, $u_{ct}=6$, $u_{dt}=8$.',

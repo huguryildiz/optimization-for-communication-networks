@@ -732,7 +732,7 @@ const SC = [
 { id:'m2-infeasible', module:'M2', nav:'Infeasible programs', title:'Infeasible linear programs',
   objective:'Recognize an infeasible program and show that no point fits.',
   keywords:'infeasible linear program empty region conflicting constraints',
-  src:'CH2 s.6', slide:true, steps:2, checks:[{label:'model', model:MODEL('max', [1,1], INF), ans:{status:'infeasible'}, text:{obj:false}}],
+  src:'CH2 s.6', slide:true, steps:2, checks:[{label:'model', model:MODEL('max', [1,1], INF), ans:{status:'infeasible'}, text:{}}],
   blocks:[
   {t:'eyebrow', text:'Module 2 · The corner-point principle'},
   {t:'title', text:'Infeasible linear programs'},

@@ -352,7 +352,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 { id:'D2-11', module:'M2', type:'model', src:'CH2 s.9–10, s.24',
   checks:[
     {label:'(b)–(c)', model:MAX([4,6,3], L([1,1,1],'<=',100), L([0,1,0],'<=',40), L([1,0,0],'>=',20)),
-     ans:{x:[60,40,0], z:480}, text:{x:false}}],
+     ans:{x:[60,40,0], z:480}, text:{}}],
   stem:'A gateway shares $100$ Mb/s among voice ($x_1$), video ($x_2$) and file transfer ($x_3$), in Mb/s. Each Mb/s earns $4$, $6$ and $3$. The video licence allows at most $40$ Mb/s, and the service agreement needs at least $20$ Mb/s of voice.',
   parts:['(4 points) Define the decision variables and their units.',
          '(9 points) Write the linear program.',

@@ -357,7 +357,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D3-09', module:'M3', type:'cases', src:'CH3 s.34',
   checks:[RUN('run', [3,2], M09, C3, T09, {x:[1,2], z:7, corners:[[0,0],[2,0],[1,2],[0,3]]}),
-    RUN('other tie', [3,2], M09, C3, T09b, {x:[1,2], z:7}, {model:false})],
+    RUN('other tie', [3,2], M09, C3, T09b, {x:[1,2], z:7}, {})],
   stem:'A scheduler shares a channel between two users. The model is $\\max z=3x_1+2x_2$ subject to $x_1\\le 2$, $2x_1+x_2\\le 4$ and $x_1+x_2\\le 3$, with $x_1,x_2\\ge0$.',
   parts:['(6 points) Carry out the first pivot. Show that the ratio test has a tie, and break it in favour of the smaller index.',
          '(9 points) Finish the run. Point out the pivot that does not move the corner.',
@@ -382,7 +382,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D3-10', module:'M3', type:'cases', src:'CH3 s.35',
   checks:[RUN('run', [1,3], M10, C3, T10, {status:'unbounded'}),
-    {label:'repaired', model:MODEL([1,3], M10.concat([L([1,1],10)])), ans:{x:[4,6], z:22}, text:{model:false}}],
+    {label:'repaired', model:MODEL([1,3], M10.concat([L([1,1],10)])), ans:{x:[4,6], z:22}, text:{}}],
   stem:'A traffic model reads $\\max z=x_1+3x_2$ subject to $-x_1+x_2\\le 2$, $x_1-2x_2\\le 4$ and $-2x_1+x_2\\le 1$, with $x_1,x_2\\ge0$.',
   parts:['(10 points) Run the simplex method until it stops. Show every tableau, the ratio test and the row operations.',
          '(5 points) Explain from the last tableau why the program is unbounded.',
@@ -430,7 +430,7 @@ CONTENT.DRILL = CONTENT.DRILL.concat([
 
 { id:'D3-12', module:'M3', type:'cases', src:'CH3 s.33',
   checks:[RUN('x1 first', [3,3], M12, C3, T12a, {x:[3,2], z:15, corners:[[0,0],[4,0],[3,2],[1,3],[0,3]]}),
-    RUN('x2 first', [3,3], M12, C3, T12b, {x:[3,2], z:15}, {model:false})],
+    RUN('x2 first', [3,3], M12, C3, T12b, {x:[3,2], z:15}, {})],
   stem:'A router shares two queues. The model is $\\max z=3x_1+3x_2$ subject to $2x_1+x_2\\le 8$, $x_1+2x_2\\le 7$ and $x_2\\le 3$, with $x_1,x_2\\ge0$.',
   parts:['(4 points) Write the first tableau and show the tie for the entering variable.',
          '(8 points) Solve with $x_1$ entering first. Show every tableau, the ratio test and the row operations.',

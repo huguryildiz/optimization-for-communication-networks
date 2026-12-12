@@ -821,7 +821,7 @@ const SC = [
 { id:'m5-ex-balas-c', module:'M5', nav:'Worked example · Balas enumeration (3/4)', title:'Worked example: Balas enumeration (3/4)',
   objective:'Search the branch x1 = 0 and improve the incumbent.',
   keywords:'worked example balas improved incumbent 11 bound 14 prune branch x1 = 0',
-  src:'CH5 s.30–31', slide:true, steps:2, checks:[TXT(BALCHK, {model:false, z:false, x:false})], blocks:[
+  src:'CH5 s.30–31', slide:true, steps:2, checks:[TXT(BALCHK, {model:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
   {t:'title', text:'Worked example: Balas enumeration (3/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
@@ -989,7 +989,7 @@ const SC = [
 { id:'m5-ex-dakin-c', module:'M5', nav:'Worked example · Dakin’s method (3/4)', title:'Worked example: Dakin’s method (3/4)',
   objective:'Draw the region of each node and read its relaxation from the figure.',
   keywords:'worked example dakin node region branching bounds subproblem drawn 39 41 40.556 empty',
-  src:'CH5 s.42', slide:true, steps:2, checks:[TXT(DAKCHK('bfs', BFS), {model:false, z:false, x:false})], blocks:[
+  src:'CH5 s.42', slide:true, steps:2, checks:[TXT(DAKCHK('bfs', BFS), {model:false, x:false})], blocks:[
   {t:'eyebrow', text:'Module 5 · Worked example'},
   {t:'title', text:'Worked example: Dakin’s method (3/4)'},
   {t:'cols', ratio:'c-5-7', fill:true, left:[
