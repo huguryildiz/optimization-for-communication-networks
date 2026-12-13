@@ -191,6 +191,10 @@ taken from it.
 
 ## Citing
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25146755.svg)](https://doi.org/10.5281/zenodo.25146755)
+
+Cite the [13 December 2026 snapshot](https://doi.org/10.5281/zenodo.25146756) to identify this exact archive. The [project DOI](https://doi.org/10.5281/zenodo.25146755) covers all versions.
+
 If you use this material in teaching or research, please cite it. The citation metadata is in
 [`CITATION.cff`](CITATION.cff), and GitHub's **Cite this repository** button in the repository sidebar
 gives it in APA and BibTeX. In BibTeX:
