@@ -10,7 +10,7 @@ def cover():
     return ('<section class="slide cover" data-p="">\n <div style="flex:1;display:grid;grid-template-columns:1fr auto;align-items:center">\n  <div>\n'
             '   <p class="cv-eb">EE 512 &nbsp;•&nbsp; Optimization for Communication Networks</p>\n'
             '   <svg width="200" height="8" aria-label="Accent rule" style="display:block;margin:36px 0 52px"><rect width="200" height="8" fill="#C8102E"/></svg>\n'
-            '   <p class="cv-ch">CHAPTER 6b</p>\n   <p class="cv-t" style="margin-top:18px">Network Flow Programming</p>\n  </div>\n  <p class="bignum" style="white-space:nowrap">6b</p>\n </div>\n'
+            '   <p class="cv-ch">CHAPTER 6𝑏</p>\n   <p class="cv-t" style="margin-top:18px">Network Flow Programming</p>\n  </div>\n  <p class="bignum" style="white-space:nowrap">6𝑏</p>\n </div>\n'
             ' <div class="cv-band"><p><b>Dr. Huseyin Ugur Yildiz</b> &nbsp;·&nbsp; reading: Chinneck, <i>Practical Optimization: A Gentle Introduction</i>, Chapter 10</p></div>\n <aside>Cover of the Chapter 6b deck.</aside>\n</section>\n')
 
 def contents():
@@ -233,10 +233,10 @@ def sec2():
     out.append(slide(S2, 'Network simplex: node prices', stage(two(
         L('Give each node a price ' + m('\\pi_v') + ' with ' + m('c_{ij}=\\pi_i-\\pi_j') + ' on every basic arc. Start with ' + m('\\pi_O=0') + ' and walk the tree:', 30, False) +
         M('\\begin{aligned}&\\pi_A=\\pi_O-5=-5,\\ \\ \\pi_B=\\pi_A-0=-5\\\\ &\\pi_C=\\pi_O-6=-6,\\ \\ \\pi_D=\\pi_C-0.5=-6.5\\end{aligned}', 32) +
-        L('Reduced cost of a nonbasic arc: ' + m('\\bar c_{ij}=c_{ij}-\\pi_i+\\pi_j') + '.', 30, style='margin-top:12px') +
-        tbl(['Arc', 'At', m('\\bar c_{ij}'), 'Optimal if'], [[m('(A,D)'), 'lower 0', '2.5 + 5 − 6.5 = 1.0', m('\\bar c\\ge0')], [m('(B,D)'), 'lower 4', '3.7 + 5 − 6.5 = 2.2', m('\\bar c\\ge0')],
-                                                       [m('(A,C)'), 'upper 6', '0 + 5 − 6 = −1', m('\\bar c\\le0')]], 26, extra='margin-top:10px') +
-        ann('An arc at its lower bound can only increase, so it needs ' + m('\\bar c\\ge0') + '; at its upper bound it can only decrease, so it needs ' + m('\\bar c\\le0') + '. All three hold, so the basis is optimal; (D, O) is fixed at 8. These are the coefficients 1.0, 2.2, −1 of Section 1.', 'margin-top:10px', True),
+        L('Reduced cost of a nonbasic arc: ' + m('\\overline{c}_{ij}=c_{ij}-\\pi_i+\\pi_j') + '.', 30, style='margin-top:12px') +
+        tbl(['Arc', 'At', m('\\overline{c}_{ij}'), 'Optimal if'], [[m('(A,D)'), 'lower 0', '2.5 + 5 − 6.5 = 1.0', m('\\overline{c}\\ge0')], [m('(B,D)'), 'lower 4', '3.7 + 5 − 6.5 = 2.2', m('\\overline{c}\\ge0')],
+                                                       [m('(A,C)'), 'upper 6', '0 + 5 − 6 = −1', m('\\overline{c}\\le0')]], 26, extra='margin-top:10px') +
+        ann('An arc at its lower bound can only increase, so it needs ' + m('\\overline{c}\\ge0') + '; at its upper bound it can only decrease, so it needs ' + m('\\overline{c}\\le0') + '. All three hold, so the basis is optimal; (D, O) is fixed at 8. These are the coefficients 1.0, 2.2, −1 of Section 1.', 'margin-top:10px', True),
         figs.f4_tree(aria='The optimal basis tree'), 640)),
         'Notes p. 61. A pivot pushes flow around the one cycle that an entering arc closes in the tree: again only additions and subtractions. Solvers find such network parts inside larger LPs and treat them this way.', '61'))
     pan = panel('EXAMPLE', 'Section 1 network, but the lower bound of (B, D) is raised from 4 to 4.5.',
