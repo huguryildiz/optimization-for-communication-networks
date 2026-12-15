@@ -295,9 +295,10 @@ def sec2():
         nstep(1, M('m=cn,\\ c\\ \\text{fixed}:', 36) + M('\\frac{m\\log^{2/3}n}{m+n\\log n}=\\frac{c\\,\\log^{2/3}n}{c+\\log n}\\to 0', 36), 'on sparse graphs the new bound grows more slowly', f=False, mt=0) +
         nstep(2, M('m\\approx n^2:\\quad n^2\\log^{2/3}n\\ \\text{ vs. }\\ n^2', 38), 'on dense graphs Dijkstra’s bound is smaller', mt=16) +
         '</div><div class="f">' + tbl([m('n'), m('\\log_2 n'), m('\\log_2^{2/3} n')], rows, 30) +
-        ann('Big-O hides constant factors, so these are growth rates, not running times.', 'margin-top:10px') + '</div></div>',
+        ann('Big-O hides constant factors, so these are growth rates, not running times.', 'margin-top:10px') +
+        ann('Source: Duan et al., STOC 2025; J. ACM 2026.', 'margin-top:10px') + '</div></div>',
         'justify-content:flex-start'),
-        'Notes pp. 26–27. Source: R. Duan, J. Mao, X. Mao, X. Shu, L. Yin, “Breaking the Sorting Barrier for Directed Single-Source Shortest Paths,” arXiv:2504.17033, 2025. Abstract and Theorem 1.1: deterministic O(m log^(2/3) n), directed graphs, real nonnegative weights, comparison-addition model; first to beat O(m + n log n) on sparse graphs.', '26–27'))
+        'Notes pp. 26–27. Source: R. Duan, J. Mao, X. Mao, X. Shu, L. Yin, “Breaking the Sorting Barrier for Directed Single-Source Shortest Paths,” in Proc. STOC 2025, pp. 36–44, doi:10.1145/3717823.3718179; journal version J. ACM 73(6), 2026, doi:10.1145/3849867; preprint arXiv:2504.17033. Abstract and Theorem 1.1: deterministic O(m log^(2/3) n), directed graphs, real nonnegative weights, comparison-addition model; first to beat O(m + n log n) on sparse graphs.', '26–27'))
     # second example
     out.append(slide(S2, 'Second example: shortest route from A to G', stage(two(
         tbox('Given', '<p>Seven routers and eleven links with delays in ms.</p>', sm=True) +
