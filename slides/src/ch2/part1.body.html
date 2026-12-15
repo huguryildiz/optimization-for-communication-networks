@@ -1,0 +1,293 @@
+<section class="slide cover" data-p="1">
+ <div style="flex:1;display:grid;grid-template-columns:1fr auto;align-items:center">
+  <div>
+   <p class="cv-eb">EE 512 &nbsp;•&nbsp; Optimization for Communication Networks</p>
+   <svg width="200" height="8" aria-label="Accent rule" style="display:block;margin:36px 0 52px"><rect width="200" height="8" fill="#C8102E"/></svg>
+   <p class="cv-ch">CHAPTER 2</p>
+   <p class="cv-t" style="margin-top:18px">Introduction to<br>Linear Programming</p>
+  </div>
+  <p class="bignum">2</p>
+ </div>
+ <div class="cv-band"><p><b>Dr. Huseyin Ugur Yildiz</b> &nbsp;·&nbsp; reading: Chinneck, <i>Practical Optimization: A Gentle Introduction</i>, Chapter 2</p></div>
+ <aside>Cover of the Chapter 2 deck.</aside>
+</section>
+
+<section class="slide" data-p="1">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Contents</p></div><h2>What this chapter covers</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div class="toc" style="display:grid;grid-template-columns:1fr 1fr;gap:0 80px">
+   <div><p><b>1</b>Elements of an Optimization Problem</p><p><b>2</b>The Traffic-Mix Example</p><p><b>3</b>The Graphical Method</p><p><b>4</b>Assumptions of Linear Programming</p></div>
+   <div><p><b>5</b>Standard Form</p><p><b>6</b>Solvers and Good Practice</p><p><b>7</b>Home Exercise: A Meal Plan</p></div>
+  </div>
+ </div>
+ <aside>The seven sections of the chapter.</aside>
+</section>
+
+<section class="slide dark" data-p="2–8">
+ <div class="hd"><p class="eb" style="display:none">Elements of an Optimization Problem</p></div>
+ <div style="flex:1;display:grid;grid-template-columns:1fr auto;align-items:center">
+  <div>
+   <p class="op-eb">CHAPTER 2 &nbsp;•&nbsp; Introduction to Linear Programming</p>
+   <svg width="180" height="8" aria-label="Accent rule" style="display:block;margin:36px 0 48px"><rect width="180" height="8" fill="#C8102E"/></svg>
+   <p class="op-n">Section 1</p>
+   <p class="op-t" style="margin-top:20px">Elements of an Optimization Problem</p>
+   <div class="gvs" style="margin-top:44px"><span class="gv">Variables</span><span class="gv">Objective</span><span class="gv">Constraints</span><span class="gv">Linear programs</span></div>
+  </div>
+  <p class="bignum">1</p>
+ </div>
+ <aside>What an optimization problem is made of, and when it is a linear program.</aside>
+</section>
+
+<section class="slide" data-p="2">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Elements of an Optimization Problem</p></div><h2>What optimization does</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 640px;gap:60px;align-items:center">
+   <div><p class="lead" style=""><span class="term">Optimization</span> seeks the best <i>feasible</i> (allowed) solution, if one exists.</p><p class="lead" style="margin-top:18px">“Best” means the largest performance or the smallest cost.</p><p class="lead f" style="margin-top:30px">Here we maximize <span class="m">f(x)</span>. Without constraints, every <span class="m">x</span> is a candidate; the best is the peak.</p><p class="lead f" style="margin-top:26px"><span class="term">Constraints</span> are physical, financial or operational limits. They remove candidates.</p><p class="lead f" style="margin-top:28px">A <span class="term">linear program</span> (LP) is an optimization problem whose objective and constraints are linear.</p></div>
+   <div><svg class="f" width="640" height="520" viewBox="0 0 640 520" aria-label="A curve f(x) with its peak at x = 4; the constraint x at most 2 moves the best point to x = 2" style="flex:none;display:block"><defs><clipPath id="c2cl1"><rect x="80.0" y="30.0" width="530.0" height="420.0"/></clipPath></defs><g clip-path="url(#c2cl1)"><path d="M80.0 450.0L256.7 450.0L256.7 30.0L80.0 30.0Z" fill="#D5D9E6" fill-opacity="1" stroke="none" stroke-width="0"/><path d="M80.0 450.0L84.4 441.7L88.8 433.4L93.2 425.3L97.7 417.2L102.1 409.3L106.5 401.5L110.9 393.8L115.3 386.2L119.8 378.7L124.2 371.2L128.6 364.0L133.0 356.8L137.4 349.7L141.8 342.7L146.2 335.8L150.7 329.0L155.1 322.4L159.5 315.8L163.9 309.4L168.3 303.0L172.8 296.8L177.2 290.6L181.6 284.6L186.0 278.6L190.4 272.8L194.8 267.1L199.2 261.5L203.7 256.0L208.1 250.6L212.5 245.2L216.9 240.1L221.3 235.0L225.7 230.0L230.2 225.1L234.6 220.3L239.0 215.6L243.4 211.1L247.8 206.6L252.2 202.3L256.7 198.0L261.1 193.9L265.5 189.8L269.9 185.9L274.3 182.0L278.8 178.3L283.2 174.7L287.6 171.2L292.0 167.8L296.4 164.5L300.8 161.2L305.2 158.2L309.7 155.2L314.1 152.3L318.5 149.5L322.9 146.8L327.3 144.2L331.8 141.8L336.2 139.4L340.6 137.2L345.0 135.0L349.4 133.0L353.8 131.0L358.2 129.2L362.7 127.4L367.1 125.8L371.5 124.3L375.9 122.9L380.3 121.6L384.8 120.4L389.2 119.2L393.6 118.3L398.0 117.4L402.4 116.6L406.8 115.9L411.2 115.3L415.7 114.8L420.1 114.5L424.5 114.2L428.9 114.1L433.3 114.0L437.7 114.1L442.2 114.2L446.6 114.5L451.0 114.8L455.4 115.3L459.8 115.9L464.2 116.6L468.7 117.4L473.1 118.3L477.5 119.2L481.9 120.4L486.3 121.6L490.8 122.9L495.2 124.3L499.6 125.8L504.0 127.4L508.4 129.2L512.8 131.0L517.2 133.0L521.7 135.0L526.1 137.2L530.5 139.4L534.9 141.8L539.3 144.2L543.8 146.8L548.2 149.5L552.6 152.3L557.0 155.2L561.4 158.2L565.8 161.2L570.2 164.5L574.7 167.8L579.1 171.2L583.5 174.7L587.9 178.3L592.3 182.0L596.8 185.9L601.2 189.8L605.6 193.9L610.0 198.0" fill="none" stroke="#1C2A5E" stroke-width="4"/><line x1="256.7" y1="450.0" x2="256.7" y2="30.0" stroke="#23264A" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 7"/></g><line x1="80.0" y1="450.0" x2="80.0" y2="458.0" stroke="#23264A" stroke-width="2"/><text x="80.0" y="488.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="168.3" y1="450.0" x2="168.3" y2="458.0" stroke="#23264A" stroke-width="2"/><text x="168.3" y="488.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="256.7" y1="450.0" x2="256.7" y2="458.0" stroke="#23264A" stroke-width="2"/><text x="256.7" y="488.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="345.0" y1="450.0" x2="345.0" y2="458.0" stroke="#23264A" stroke-width="2"/><text x="345.0" y="488.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="433.3" y1="450.0" x2="433.3" y2="458.0" stroke="#23264A" stroke-width="2"/><text x="433.3" y="488.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="521.7" y1="450.0" x2="521.7" y2="458.0" stroke="#23264A" stroke-width="2"/><text x="521.7" y="488.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">5</text><line x1="610.0" y1="450.0" x2="610.0" y2="458.0" stroke="#23264A" stroke-width="2"/><text x="610.0" y="488.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">6</text><line x1="72.0" y1="450.0" x2="80.0" y2="450.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="459.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="72.0" y1="366.0" x2="80.0" y2="366.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="375.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="72.0" y1="282.0" x2="80.0" y2="282.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="291.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="72.0" y1="198.0" x2="80.0" y2="198.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="207.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="72.0" y1="114.0" x2="80.0" y2="114.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="123.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="72.0" y1="30.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="39.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">5</text><line x1="80.0" y1="450.0" x2="610.0" y2="450.0" stroke="#23264A" stroke-width="2.5"/><line x1="80.0" y1="450.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2.5"/><text x="345.0" y="516.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan></text><text x="22.0" y="240.0" text-anchor="middle" transform="rotate(-90 22.0 240.0)" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A">f(<tspan font-style="italic">x</tspan>)</text><circle cx="433.3" cy="114.0" r="8" fill="#23264A"/><text x="423.3" y="94.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">peak of f</text><polygon points="256.7,180.0 261.1,191.9 273.8,192.4 263.8,200.3 267.2,212.6 256.7,205.5 246.1,212.6 249.5,200.3 239.5,192.4 252.3,191.9" fill="#C8102E" stroke="#FFFFFF" stroke-width="1.5"/><text x="266.7" y="242.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#C8102E">best feasible point</text><text x="93.2" y="412.2" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:28px;font-weight:400;fill:#23264A">allowed: <tspan font-style="italic">x</tspan> ≤ 2</text></svg></div>
+  </div>
+ </div>
+ <aside>With the limit x ≤ 2 the peak at x = 4 is not allowed; the best allowed point is x = 2.</aside>
+</section>
+
+<section class="slide" data-p="3">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Elements of an Optimization Problem</p></div><h2>Elements of an optimization problem</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:36px;align-items:stretch">
+   <div class="card" style=""><h3>Decision variables</h3><div class="M" style="font-size:46px;margin:0;">x_1,\,x_2,\,\dots,\,x_n</div><p class="ann" style="margin-top:14px">the values we choose</p></div><div class="card red f" style=""><h3>Objective function</h3><div class="M" style="font-size:42px;margin:0;">z=c_1x_1+\dots+c_nx_n</div><p class="ann" style="margin-top:14px">scores a choice: profit or cost</p></div><div class="card gold f" style=""><h3>Constraints</h3><div class="M" style="font-size:40px;margin:0;">a_{i1}x_1+\dots+a_{in}x_n\le b_i</div><p class="ann" style="margin-top:14px">say which choices are allowed; <span class="m">\ge</span> and <span class="m">=</span> also occur</p></div>
+  </div>
+  <div class="f" style="margin-top:54px"><p class="lead" style="">A point that satisfies every constraint is <span class="term">feasible</span>.</p><p class="lead" style="margin-top:14px">The best feasible point is <span class="term">optimal</span>. The goal is to find it.</p></div>
+ </div>
+ <aside>The formulas show the linear case used in this chapter; a constraint may also be of the ≥ or = type.</aside>
+</section>
+
+<section class="slide" data-p="4">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Elements of an Optimization Problem</p></div><h2>Decision variables</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 640px;gap:60px;align-items:center">
+   <div><p class="lead" style="">A <span class="term">decision variable</span> is a quantity we can adjust or control.</p><p class="lead" style="margin-top:14px">Examples: a production rate, a transmit power, the traffic sent on a link.</p><p class="lead f" style="margin-top:34px">Each <span class="m">x_j</span> ranges over a set of values. Usually it has a lower and an upper bound:</p><div class="M f" style="font-size:52px;margin:0;margin-top:14px">\ell_j\le x_j\le u_j</div><p class="lead f" style="margin-top:26px">The lower bound <span class="m">0</span> rules out negative amounts. The upper bound rules out unrealistic ones.</p></div>
+   <div><svg class="f" width="640" height="560" viewBox="0 0 640 560" aria-label="The box 0 ≤ x1 ≤ 2, 0 ≤ x2 ≤ 3 with (1,1) inside, (2,3) at a corner and (4,1) outside" style="flex:none;display:block"><defs><clipPath id="c2cl2"><rect x="80.0" y="30.0" width="530.0" height="460.0"/></clipPath></defs><g clip-path="url(#c2cl2)"><path d="M80.0 490.0L310.4 490.0L310.4 190.0L80.0 190.0Z" fill="#D5D9E6" fill-opacity="1" stroke="none" stroke-width="0"/><line x1="310.4" y1="490.0" x2="310.4" y2="30.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/><line x1="80.0" y1="190.0" x2="610.0" y2="190.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/></g><line x1="80.0" y1="490.0" x2="80.0" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="80.0" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="195.2" y1="490.0" x2="195.2" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="195.2" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="310.4" y1="490.0" x2="310.4" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="310.4" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="425.7" y1="490.0" x2="425.7" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="425.7" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="540.9" y1="490.0" x2="540.9" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="540.9" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="72.0" y1="490.0" x2="80.0" y2="490.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="499.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="72.0" y1="390.0" x2="80.0" y2="390.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="399.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="72.0" y1="290.0" x2="80.0" y2="290.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="299.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="72.0" y1="190.0" x2="80.0" y2="190.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="199.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="72.0" y1="90.0" x2="80.0" y2="90.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="99.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="80.0" y1="490.0" x2="610.0" y2="490.0" stroke="#23264A" stroke-width="2.5"/><line x1="80.0" y1="490.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2.5"/><text x="345.0" y="556.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan></text><text x="22.0" y="260.0" text-anchor="middle" transform="rotate(-90 22.0 260.0)" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan></text><text x="320.4" y="64.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan> = 2</text><text x="460.2" y="178.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> = 3</text><circle cx="195.2" cy="390.0" r="8" fill="#23264A"/><text x="209.2" y="376.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">(1, 1)</text><circle cx="310.4" cy="190.0" r="8" fill="#23264A"/><text x="324.4" y="176.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">(2, 3)</text><circle cx="540.9" cy="390.0" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><text x="526.9" y="374.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#8A8FA8">(4, 1)</text></svg></div>
+  </div>
+ </div>
+ <aside>A choice of all variables is a point. Bounds keep the point in a box.</aside>
+</section>
+
+<section class="slide" data-p="5">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Elements of an Optimization Problem</p></div><h2>The objective function</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+   <div><p class="lead" style="">The <span class="term">objective function</span> combines the variables into one number to maximize or minimize.</p><div class="M" style="font-size:52px;margin:0;margin-top:34px">z=c_1x_1+c_2x_2+\dots+c_nx_n</div><p class="lead f" style="margin-top:30px">The coefficient <span class="m">c_j</span> is the contribution of one unit of <span class="m">x_j</span> to <span class="m">z</span>.</p><p class="lead f" style="margin-top:18px"><span class="m">z</span> may be profit, efficiency or the use of a resource.</p></div>
+   <div class="f"><div class="tbox" style=""><p class="tab">Example</p><div class="tbody"><p class="lead" style="font-size:36px">Revenue <span class="m">15</span> per unit of <span class="m">x_1</span> and <span class="m">10</span> per unit of <span class="m">x_2</span>:</p><div class="M" style="font-size:46px;margin:0;margin-top:18px">\max\ z=15x_1+10x_2</div><div class="M" style="font-size:36px;margin:0;margin-top:22px">\begin{aligned}(2,0)&amp;:\ z=15(2)+10(0)=30\\(2,2)&amp;:\ z=15(2)+10(2)=50\end{aligned}</div></div></div></div>
+  </div>
+ </div>
+ <aside>The objective gives every plan a single value, so plans can be compared.</aside>
+</section>
+
+<section class="slide" data-p="6">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Elements of an Optimization Problem</p></div><h2>Constraints</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 640px;gap:60px;align-items:center">
+   <div><p class="lead" style="">A <span class="term">constraint</span> is a relation or a limit among the variables.</p><p class="lead" style="margin-top:14px">In an LP it is a linear equation or a linear inequality, for example a resource limit:</p><div class="M" style="font-size:52px;margin:0;margin-top:18px">a_{11}x_1+a_{12}x_2\le b_1</div><p class="lead f" style="margin-top:30px">The constraints cut down the set of allowed points: the <span class="term">feasible region</span>.</p><p class="lead f" style="margin-top:18px">A point that breaks even one constraint is <span class="term">infeasible</span>.</p><p class="ann f" style="margin-top:14px"><span class="m">(4,2)</span>: <span class="m">\ 4+2=6&gt;4</span>, so it is infeasible.</p></div>
+   <div><svg class="f" width="640" height="560" viewBox="0 0 640 560" aria-label="The half-plane x1 + x2 ≤ 4 with (1,3) on the boundary line and (4,2) outside" style="flex:none;display:block"><defs><clipPath id="c2cl3"><rect x="80.0" y="30.0" width="530.0" height="460.0"/></clipPath></defs><g clip-path="url(#c2cl3)"><path d="M80.0 490.0L540.9 490.0L80.0 90.0Z" fill="#D5D9E6" fill-opacity="1" stroke="none" stroke-width="0"/><line x1="80.0" y1="90.0" x2="540.9" y2="490.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/></g><line x1="80.0" y1="490.0" x2="80.0" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="80.0" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="195.2" y1="490.0" x2="195.2" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="195.2" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="310.4" y1="490.0" x2="310.4" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="310.4" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="425.7" y1="490.0" x2="425.7" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="425.7" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="540.9" y1="490.0" x2="540.9" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="540.9" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="72.0" y1="490.0" x2="80.0" y2="490.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="499.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="72.0" y1="390.0" x2="80.0" y2="390.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="399.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="72.0" y1="290.0" x2="80.0" y2="290.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="299.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="72.0" y1="190.0" x2="80.0" y2="190.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="199.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="72.0" y1="90.0" x2="80.0" y2="90.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="99.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="80.0" y1="490.0" x2="610.0" y2="490.0" stroke="#23264A" stroke-width="2.5"/><line x1="80.0" y1="490.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2.5"/><text x="345.0" y="556.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan></text><text x="22.0" y="260.0" text-anchor="middle" transform="rotate(-90 22.0 260.0)" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan></text><text x="456.9" y="405.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan> + <tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> = 4</text><circle cx="195.2" cy="190.0" r="8" fill="#23264A"/><text x="181.2" y="220.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">(1, 3)</text><circle cx="540.9" cy="290.0" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><text x="526.9" y="276.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#8A8FA8">(4, 2)</text></svg></div>
+  </div>
+ </div>
+ <aside>Each linear inequality in two variables keeps one side of a line.</aside>
+</section>
+
+<section class="slide" data-p="7">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Elements of an Optimization Problem</p></div><h2>Linear programming</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+   <div><p class="lead" style="">A <span class="term">linear program</span> has a linear objective, linear constraints and continuous (real-valued) variables.</p><p class="lead" style="margin-top:18px"><i>Linear</i>: a sum of constants times variables. No products, powers or other functions of the variables.</p><p class="lead f" style="margin-top:34px"><i>Programming</i> means <b>planning</b>, not computer coding.</p><p class="lead f" style="margin-top:18px">LP is linear planning written in mathematics. Uses: transport, scheduling, manufacturing, routing.</p></div>
+   <div class="f"><div class="card" style=""><h3>Linear or not?</h3><div class="M" style="font-size:40px;margin:0;">\begin{aligned}&amp;15x_1+10x_2 &amp;&amp;\text{linear}\\&amp;5x_1x_2 &amp;&amp;\text{not linear (product)}\\&amp;x_1^{2}+x_2 &amp;&amp;\text{not linear (power)}\\&amp;\log x_1 &amp;&amp;\text{not linear}\end{aligned}</div></div></div>
+  </div>
+ </div>
+ <aside>Despite the restriction to linear functions, LP models many real problems.</aside>
+</section>
+
+<section class="slide" data-p="8">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Elements of an Optimization Problem</p></div><h2>Practical importance of LP</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:36px">
+   <div class="card" style=""><h3>Widely used</h3><p class="lead" style="font-size:36px">LP is one of the most widely used methods of constrained optimization.</p></div><div class="card red f" style=""><h3>Large models</h3><p class="lead" style="font-size:36px">Real models have millions of variables and constraints.</p></div><div class="card gold f" style=""><h3>Fast solvers</h3><p class="lead" style="font-size:36px">Modern algorithms and computers solve large LPs efficiently.</p></div><div class="card f" style=""><h3>Decisions</h3><p class="lead" style="font-size:36px">LP supports decisions in industry, networks and operations research.</p></div>
+  </div><p class="lead f" style="margin-top:40px">Its simplicity and generality make LP a core method of optimization.</p>
+ </div>
+ <aside>In communication networks LP appears in routing, flow assignment, scheduling and resource allocation.</aside>
+</section>
+
+<section class="slide tint" data-p="7">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Elements of an Optimization Problem</p></div><h2>Is the model linear?</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
+   <p class="gx">Decide whether each expression can appear in a linear program.</p>
+   <p class="q on"><b>(a)</b> <span class="m">3x_1-2x_2+7x_3</span></p>
+   <p class="q on"><b>(b)</b> <span class="m">4x_1x_2+x_3</span></p>
+   <p class="q on"><b>(c)</b> <span class="m">2x_1+\sqrt{x_2}</span></p>
+   <p class="q on"><b>(d)</b> <span class="m">\dfrac{x_1+x_2}{5}\le 8</span></p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:46px;margin:0;">3x_1-2x_2+7x_3</div><p class="ann" style="margin-top:6px">constants times single variables, added: <b>linear</b></p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">2</span><div><div class="M" style="font-size:46px;margin:0;">4x_1x_2+x_3</div><p class="ann" style="margin-top:6px">the product <span class="m">x_1x_2</span> ties two variables: <b>not linear</b></p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">3</span><div><div class="M" style="font-size:46px;margin:0;">2x_1+\sqrt{x_2}</div><p class="ann" style="margin-top:6px"><span class="m">\sqrt{x_2}</span> is not a constant times <span class="m">x_2</span>: <b>not linear</b></p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">4</span><div><div class="M" style="font-size:46px;margin:0;">\tfrac{1}{5}x_1+\tfrac{1}{5}x_2\le 8</div><p class="ann" style="margin-top:6px">divide each term by the constant <span class="m">5</span>: <b>linear</b></p></div></div>
+  </div>
+ </div>
+ <aside>A division by a constant is a multiplication by a constant, so it keeps the expression linear.</aside>
+</section>
+
+<section class="slide tint" data-p="3–6">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Elements of an Optimization Problem</p></div><h2>Sharing spectrum between two services</h2><p class="st">Extra example · formulation</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel long">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
+   <p class="gx">A base station has <span class="m">10</span> MHz of spectrum for two services. Service 1 earns <span class="m">3</span> and service 2 earns <span class="m">2</span> per MHz per hour. Service 1 may use at most <span class="m">6</span> MHz. Service 1 needs <span class="m">2</span> W of power per MHz, service 2 needs <span class="m">1</span> W per MHz; <span class="m">14</span> W are available.</p>
+   <p class="q on"><b>(a)</b> Name the decision variables.</p>
+   <p class="q on"><b>(b)</b> Write the objective and the constraints.</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:40px;margin:0;">x_1,\ x_2=\text{MHz given to services 1 and 2}</div></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">2</span><div><div class="M" style="font-size:42px;margin:0;">\max\ z=3x_1+2x_2</div><p class="ann" style="margin-top:6px">revenue per MHz times MHz, added</p></div></div>
+   <div class="nstep f" style="margin-top:28px"><span class="n">3</span><div><div class="M" style="font-size:40px;margin:0;">\begin{aligned}x_1+x_2&amp;\le 10 &amp;&amp;\text{spectrum}\\x_1&amp;\le 6 &amp;&amp;\text{licence}\\2x_1+x_2&amp;\le 14 &amp;&amp;\text{power}\\x_1,x_2&amp;\ge 0\end{aligned}</div></div></div>
+  </div>
+ </div>
+ <aside>This model is solved by the graphical method in Section 3.</aside>
+</section>
+
+<section class="slide dark" data-p="2–8">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Elements of an Optimization Problem</p></div><h2>Summary</h2><p class="st">Elements of a linear program</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:32px">
+   <div class="card" style=""><h3>Variables</h3><div class="M" style="font-size:46px;margin:0;">x_1,\dots,x_n</div><p class="ann" style="margin-top:10px">what we choose, with bounds</p></div>
+   <div class="card red" style=""><h3>Objective</h3><div class="M" style="font-size:44px;margin:0;">\max\text{ or }\min\ z=\textstyle\sum_j c_jx_j</div></div>
+   <div class="card gold" style=""><h3>Constraints</h3><div class="M" style="font-size:46px;margin:0;">\textstyle\sum_j a_{ij}x_j\ \{\le,=,\ge\}\ b_i</div><p class="ann" style="margin-top:10px">limits; they define the feasible region</p></div>
+   <div class="card" style=""><h3>Linear program</h3><p class="lead" style="font-size:34px">Continuous variables, linear objective, linear constraints. “Programming” means planning.</p></div>
+  </div>
+ </div>
+ <aside>Summary of Section 1.</aside>
+</section>
+
+<section class="slide dark" data-p="9–11">
+ <div class="hd"><p class="eb" style="display:none">The Traffic-Mix Example</p></div>
+ <div style="flex:1;display:grid;grid-template-columns:1fr auto;align-items:center">
+  <div>
+   <p class="op-eb">CHAPTER 2 &nbsp;•&nbsp; Introduction to Linear Programming</p>
+   <svg width="180" height="8" aria-label="Accent rule" style="display:block;margin:36px 0 48px"><rect width="180" height="8" fill="#C8102E"/></svg>
+   <p class="op-n">Section 2</p>
+   <p class="op-t" style="margin-top:20px">The Traffic-Mix Example</p>
+   <div class="gvs" style="margin-top:44px"><span class="gv">Problem data</span><span class="gv">Formulation</span><span class="gv">Common-sense plan</span><span class="gv">Checking a model</span></div>
+  </div>
+  <p class="bignum">2</p>
+ </div>
+ <aside>The running example of the chapter, written as a linear program.</aside>
+</section>
+
+<section class="slide" data-p="9">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">The Traffic-Mix Example</p></div><h2>The problem: two traffic classes on one link</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 760px;gap:60px;align-items:start">
+   <div><p class="lead" style="">An access link carries two traffic classes: <b>video</b> and <b>data</b>.</p><p class="lead" style="margin-top:14px">Traffic is measured in units of <span class="m">100</span> Mb/s.</p><p class="lead f" style="margin-top:30px">The operator earns more per unit of video, but video demand is small.</p><p class="lead f" style="margin-top:30px"><b>Goal:</b> choose how much of each class to carry so that the revenue per hour is as large as possible.</p></div>
+   <div><table class="tbl" style="background:#FFFFFF;font-size:34px;line-height:1.9"><tr><th></th><th>Video</th><th>Data</th></tr><tr><td>Revenue per unit</td><td><span class="m">15</span></td><td><span class="m">10</span></td></tr><tr><td>Demand (at most)</td><td><span class="m">2</span> units</td><td><span class="m">3</span> units</td></tr></table><div class="f"><div class="tbox" style="margin-top:34px"><p class="tab">Shared limit</p><div class="tbody"><p class="lead" style="font-size:34px">The link carries at most <span class="m">4</span> units in total.</p></div></div></div></div>
+  </div>
+ </div>
+ <aside>The traffic-mix examples of the chapter use these data unless stated otherwise.</aside>
+</section>
+
+<section class="slide" data-p="10">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">The Traffic-Mix Example</p></div><h2>Formulation: variables and objective</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+   <div><p class="lead" style=""><b>Step 1.</b> Name each variable and its unit.</p><div class="M" style="font-size:40px;margin:0;margin-top:22px">\begin{aligned}x_1&amp;=\text{video carried (units of 100 Mb/s)}\\x_2&amp;=\text{data carried (units of 100 Mb/s)}\end{aligned}</div></div>
+   <div class="f"><p class="lead" style=""><b>Step 2.</b> Objective: revenue per unit times amount, added.</p><div class="M" style="font-size:54px;margin:0;margin-top:30px">\max\ z=15x_1+10x_2</div><p class="ann" style="margin-top:14px"><span class="m">z</span> is the revenue per hour</p></div>
+  </div>
+ </div>
+ <aside>Naming the unit of each variable prevents scaling mistakes later.</aside>
+</section>
+
+<section class="slide" data-p="10">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">The Traffic-Mix Example</p></div><h2>Formulation: constraints</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+   <div><p class="lead" style=""><b>Step 3.</b> One constraint per limit (s.t. = subject to).</p><div class="M" style="font-size:44px;margin:0;margin-top:22px">\begin{aligned}x_1&amp;\le 2 &amp;&amp;\text{video demand}\\x_2&amp;\le 3 &amp;&amp;\text{data demand}\\x_1+x_2&amp;\le 4 &amp;&amp;\text{link capacity}\end{aligned}</div><p class="lead f" style="margin-top:30px"><b>Step 4.</b> Traffic cannot be negative:</p><div class="M f" style="font-size:46px;margin:0;margin-top:10px">x_1,\ x_2\ge 0</div></div>
+   <div class="result M f" style="font-size:46px;margin:0;padding:30px 40px">\begin{aligned}\max\ z&amp;=15x_1+10x_2\\\text{s.t.}\quad x_1&amp;\le 2\\x_2&amp;\le 3\\x_1+x_2&amp;\le 4\\x_1,\,x_2&amp;\ge 0\end{aligned}</div>
+  </div>
+ </div>
+ <aside>The five linear inequalities together define the feasible region. s.t. means subject to.</aside>
+</section>
+
+<section class="slide" data-p="11">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">The Traffic-Mix Example</p></div><h2>A common-sense solution</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 640px;gap:60px;align-items:center">
+   <div><p class="lead" style=""><b>Idea.</b> Video earns more per unit, so carry as much video as possible first.</p><div class="M" style="font-size:46px;margin:0;margin-top:16px">x_1=2</div><p class="ann" style="margin-top:6px">video demand limit</p><p class="lead f" style="margin-top:26px">Then fill the spare link capacity with data.</p><div class="M f" style="font-size:46px;margin:0;margin-top:12px">x_2=\min(3,\ 4-2)=2</div><p class="ann f" style="margin-top:6px">the smaller of the data limit and the spare capacity</p><div class="M f" style="font-size:50px;margin:0;margin-top:26px">z=15(2)+10(2)=\R{50}</div></div>
+   <div><svg class="f" width="640" height="560" viewBox="0 0 640 560" aria-label="Traffic-mix region; the common-sense plan moves to (2,0) and then to (2,2)" style="flex:none;display:block"><defs><clipPath id="c2cl4"><rect x="80.0" y="30.0" width="530.0" height="460.0"/></clipPath></defs><g clip-path="url(#c2cl4)"><path d="M80.0 490.0L310.4 490.0L310.4 290.0L195.2 190.0L80.0 190.0Z" fill="#D5D9E6" fill-opacity="1" stroke="none" stroke-width="0"/><line x1="310.4" y1="490.0" x2="310.4" y2="30.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/><line x1="80.0" y1="190.0" x2="610.0" y2="190.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/><line x1="80.0" y1="90.0" x2="540.9" y2="490.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/></g><line x1="80.0" y1="490.0" x2="80.0" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="80.0" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="195.2" y1="490.0" x2="195.2" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="195.2" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="310.4" y1="490.0" x2="310.4" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="310.4" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="425.7" y1="490.0" x2="425.7" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="425.7" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="540.9" y1="490.0" x2="540.9" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="540.9" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="72.0" y1="490.0" x2="80.0" y2="490.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="499.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="72.0" y1="390.0" x2="80.0" y2="390.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="399.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="72.0" y1="290.0" x2="80.0" y2="290.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="299.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="72.0" y1="190.0" x2="80.0" y2="190.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="199.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="72.0" y1="90.0" x2="80.0" y2="90.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="99.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="80.0" y1="490.0" x2="610.0" y2="490.0" stroke="#23264A" stroke-width="2.5"/><line x1="80.0" y1="490.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2.5"/><text x="345.0" y="556.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan></text><text x="22.0" y="260.0" text-anchor="middle" transform="rotate(-90 22.0 260.0)" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan></text><text x="320.4" y="64.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan> = 2</text><text x="460.2" y="178.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> = 3</text><text x="456.9" y="405.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan> + <tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> = 4</text><line x1="80.0" y1="490.0" x2="310.4" y2="490.0" stroke="#1F5FBF" stroke-width="6" stroke-linecap="round"/><line x1="310.4" y1="490.0" x2="310.4" y2="290.0" stroke="#1F5FBF" stroke-width="6" stroke-linecap="round"/><circle cx="310.4" cy="490.0" r="8" fill="#23264A"/><text x="322.4" y="476.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">fill video</text><circle cx="310.4" cy="290.0" r="13" fill="none" stroke="#1F5FBF" stroke-width="3.5"/><circle cx="310.4" cy="290.0" r="6" fill="#1F5FBF"/><text x="326.4" y="276.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">(2, 2)</text></svg></div>
+  </div>
+ </div>
+ <aside>The plan (2, 2) earns 50 per hour.</aside>
+</section>
+
+<section class="slide" data-p="11">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">The Traffic-Mix Example</p></div><h2>Checking a model against intuition</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start">
+   <div><p class="lead" style=""><b>Check the plan.</b> Put <span class="m">(2,2)</span> into every constraint.</p><div class="M" style="font-size:42px;margin:0;margin-top:20px">\begin{aligned}x_1&amp;=2\le 2\ \checkmark\\x_2&amp;=2\le 3\ \checkmark\\x_1+x_2&amp;=4\le 4\ \checkmark\\x_1,x_2&amp;=2\ge 0\ \checkmark\end{aligned}</div></div>
+   <div><p class="lead f" style="">Write <span class="m">z^{*}</span> for the optimal value. Since <span class="m">(2,2)</span> is feasible, an optimal solution has <span class="m">z^{*}\ge 50</span>.</p><p class="lead f" style="margin-top:26px">If a mathematical result disagrees with common sense, recheck the model and its data.</p><div class="tbox f" style="margin-top:30px"><p class="tab">Common error</p><div class="tbody"><p class="lead" style="font-size:32px">Trusting a solver output that is worse than an obvious feasible plan. Check the solver status first; then suspect the model or the data.</p></div></div></div>
+  </div>
+ </div>
+ <aside>Section 3 shows that (2, 2) is in fact optimal.</aside>
+</section>
+
+<section class="slide tint" data-p="11">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">The Traffic-Mix Example</p></div><h2>When common sense is not enough</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
+   <p class="gx">Use the spectrum model: <span class="m">\max z=3x_1+2x_2</span>, <span class="m">x_1+x_2\le10</span>, <span class="m">x_1\le6</span>, <span class="m">2x_1+x_2\le14</span>, <span class="m">x_1,x_2\ge0</span>.</p>
+   <p class="q on"><b>(a)</b> Give service 1 (higher revenue) as much as possible first. Find the plan and <span class="m">z</span>.</p>
+   <p class="q on"><b>(b)</b> Compare with the plan <span class="m">(4,6)</span>.</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:46px;margin:0;">x_1=6</div><p class="ann" style="margin-top:6px">licence limit; power used <span class="m">2(6)=12</span> W</p></div></div>
+   <div class="nstep f" style="margin-top:24px"><span class="n">2</span><div><div class="M" style="font-size:46px;margin:0;">x_2=\min(10-6,\ 14-12)=2</div><p class="ann" style="margin-top:6px">spare spectrum <span class="m">4</span> MHz, spare power <span class="m">2</span> W: power is the tighter limit</p></div></div>
+   <div class="nstep f" style="margin-top:24px"><span class="n">3</span><div><div class="M" style="font-size:46px;margin:0;">z=3(6)+2(2)=22</div></div></div>
+   <div class="nstep f" style="margin-top:24px"><span class="n">4</span><div><div class="M" style="font-size:38px;margin:0;">\begin{aligned}(4,6)&amp;:\ 4+6\le10,\ \ 8+6\le14\\z&amp;=12+12=\R{24}\end{aligned}</div><p class="ann" style="margin-top:6px">feasible and better than <span class="m">22</span></p></div></div>
+  </div>
+ </div>
+ <aside>Filling the best item first gives a feasible plan but not always the optimal one.</aside>
+</section>
+
+<section class="slide tint" data-p="9–11">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">The Traffic-Mix Example</p></div><h2>A larger link</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
+   <p class="gx">In the traffic-mix model the link capacity grows from <span class="m">4</span> to <span class="m">5</span> units. All other data stay the same.</p>
+   <p class="q on"><b>(a)</b> Write the changed constraint.</p>
+   <p class="q on"><b>(b)</b> Find the common-sense plan and its revenue.</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:46px;margin:0;">x_1+x_2\le 5</div><p class="ann" style="margin-top:6px">only the capacity row changes</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">2</span><div><div class="M" style="font-size:46px;margin:0;">x_1=2</div><p class="ann" style="margin-top:6px">video first, up to its demand</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">3</span><div><div class="M" style="font-size:46px;margin:0;">x_2=\min(3,\ 5-2)=3</div><p class="ann" style="margin-top:6px">both limits equal <span class="m">3</span>, so both hold with equality</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">4</span><div><div class="M" style="font-size:46px;margin:0;">z=15(2)+10(3)=\R{60}</div><p class="ann" style="margin-top:6px">one more unit of capacity adds <span class="m">10</span> per hour</p></div></div>
+  </div>
+ </div>
+ <aside>The extra unit of capacity is filled with data, which earns 10.</aside>
+</section>
+
+<section class="slide dark" data-p="9–11">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">The Traffic-Mix Example</p></div><h2>Summary</h2><p class="st">The traffic-mix model</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:32px">
+   <div class="card" style=""><h3>Model</h3><div class="M" style="font-size:38px;margin:0;">\begin{aligned}\max\ z&amp;=15x_1+10x_2\\x_1\le 2,\ x_2&amp;\le 3,\ x_1+x_2\le 4\\x_1,x_2&amp;\ge 0\end{aligned}</div></div>
+   <div class="card red" style=""><h3>Common-sense plan</h3><div class="M" style="font-size:46px;margin:0;">(2,2),\quad z=50</div><p class="ann" style="margin-top:10px">video first, then data</p></div>
+   <div class="card gold" style=""><h3>Check</h3><p class="lead" style="font-size:34px">Every constraint holds at the plan, so <span class="m">z^{*}\ge50</span>.</p></div>
+   <div class="card" style=""><h3>Limit of intuition</h3><p class="lead" style="font-size:34px">Filling the best item first can miss the optimum: <span class="m">22</span> instead of <span class="m">24</span>.</p></div>
+  </div>
+ </div>
+ <aside>Summary of Section 2.</aside>
+</section>
+

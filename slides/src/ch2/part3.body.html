@@ -1,0 +1,589 @@
+<section class="slide dark" data-p="19–23">
+ <div class="hd"><p class="eb" style="display:none">Assumptions of Linear Programming</p></div>
+ <div style="flex:1;display:grid;grid-template-columns:1fr auto;align-items:center">
+  <div>
+   <p class="op-eb">CHAPTER 2 &nbsp;•&nbsp; Introduction to Linear Programming</p>
+   <svg width="180" height="8" aria-label="Accent rule" style="display:block;margin:36px 0 48px"><rect width="180" height="8" fill="#C8102E"/></svg>
+   <p class="op-n">Section 4</p>
+   <p class="op-t" style="margin-top:20px">Assumptions of Linear Programming</p>
+   <div class="gvs" style="margin-top:44px"><span class="gv">Additivity</span><span class="gv">Proportionality</span><span class="gv">Real-valued variables</span><span class="gv">Exact data</span><span class="gv">Sensitivity</span></div>
+  </div>
+  <p class="bignum">4</p>
+ </div>
+ <aside>A linear program approximates the real system; these properties must hold at least nearly.</aside>
+</section>
+
+<section class="slide" data-p="19">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Assumptions of Linear Programming</p></div><h2>Assumptions of linear programming</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+   <div class="card" style=""><h3>Linear functions</h3><p class="lead" style="font-size:34px">The objective and every constraint are linear combinations of the variables. The real system is approximated by straight lines.</p></div><div class="card red f" style=""><h3>Additivity and proportionality</h3><p class="lead" style="font-size:34px">The terms add up, and each term grows in step with its variable.</p></div><div class="card gold f" style=""><h3>Real-valued variables</h3><p class="lead" style="font-size:34px">Variables may take fractional values, such as <span class="m">1.5</span>.</p></div><div class="card f" style=""><h3>Exact data</h3><p class="lead" style="font-size:34px">Every coefficient <span class="m">c_j</span>, <span class="m">a_{ij}</span>, <span class="m">b_i</span> is known exactly and does not change.</p></div>
+  </div><p class="lead f" style="margin-top:36px">If one of them fails, the LP solution may be suboptimal, or even infeasible, for the real problem.</p>
+ </div>
+ <aside>The next slides look at each assumption.</aside>
+</section>
+
+<section class="slide" data-p="20">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Assumptions of Linear Programming</p></div><h2>Additivity</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+   <div><p class="lead" style=""><span class="term">Additivity:</span> the total effect is the sum of the separate effects of the variables.</p><div class="M" style="font-size:46px;margin:0;margin-top:20px">z=c_1x_1+c_2x_2+\dots+c_nx_n</div><p class="lead f" style="margin-top:26px">No <b>interaction term</b> such as <span class="m">5x_1x_2</span> is allowed. It makes the effect of <span class="m">x_1</span> depend on <span class="m">x_2</span>.</p></div>
+   <div class="f"><div class="tbox" style=""><p class="tab">Example that is not additive</p><div class="tbody"><p class="lead" style="font-size:34px">A joint discount: buying both items together costs less than the sum of the two prices.</p><div class="M" style="font-size:40px;margin:0;margin-top:16px">\text{cost}=4x_1+3x_2-0.5\,x_1x_2</div></div></div><div class="tbox" style="margin-top:30px"><p class="tab">Common error</p><div class="tbody"><p class="lead" style="font-size:32px">Writing a joint discount as a product <span class="m">x_1x_2</span> in an LP. The model is then no longer linear.</p></div></div></div>
+  </div>
+ </div>
+ <aside>Products of decision variables break linearity.</aside>
+</section>
+
+<section class="slide" data-p="20">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Assumptions of Linear Programming</p></div><h2>Proportionality</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 640px;gap:60px;align-items:center">
+   <div><p class="lead" style=""><span class="term">Proportionality:</span> each term changes in proportion to its variable.</p><div class="M" style="font-size:44px;margin:0;margin-top:16px">x_1\to 2x_1\ \Rightarrow\ 15x_1\to 2(15x_1)</div><p class="ann" style="margin-top:4px">doubling <span class="m">x_1</span> doubles its effect</p><p class="lead f" style="margin-top:26px">This means constant returns to scale. Start-up costs and economies of scale are excluded.</p><p class="lead f" style="margin-top:22px">With a set-up charge of <span class="m">10</span>, net revenue is <span class="m">15x_1-10</span> for <span class="m">x_1&gt;0</span> and <span class="m">0</span> for <span class="m">x_1=0</span>:</p><div class="M f" style="font-size:42px;margin:0;margin-top:8px">x_1=1\to 5,\qquad x_1=2\to 20\neq 2(5)</div><p class="ann f" style="margin-top:6px">a set-up charge needs an integer (on/off) variable, Chapter 5; other nonlinear relations may need nonlinear programming</p></div>
+   <div><svg class="f" width="640" height="560" viewBox="0 0 640 560" aria-label="Revenue 15x1 is a line through the origin; with a set-up charge of 10 it is 15x1 − 10 for x1 &gt; 0" style="flex:none;display:block"><defs><clipPath id="c2cl31"><rect x="80.0" y="30.0" width="530.0" height="460.0"/></clipPath></defs><g clip-path="url(#c2cl31)"><path d="M80.0 490.0L84.4 486.2L88.8 482.3L93.2 478.5L97.7 474.7L102.1 470.8L106.5 467.0L110.9 463.2L115.3 459.3L119.8 455.5L124.2 451.7L128.6 447.8L133.0 444.0L137.4 440.2L141.8 436.3L146.2 432.5L150.7 428.7L155.1 424.8L159.5 421.0L163.9 417.2L168.3 413.3L172.8 409.5L177.2 405.7L181.6 401.8L186.0 398.0L190.4 394.2L194.8 390.3L199.2 386.5L203.7 382.7L208.1 378.8L212.5 375.0L216.9 371.2L221.3 367.3L225.8 363.5L230.2 359.7L234.6 355.8L239.0 352.0L243.4 348.2L247.8 344.3L252.2 340.5L256.7 336.7L261.1 332.8L265.5 329.0L269.9 325.2L274.3 321.3L278.8 317.5L283.2 313.7L287.6 309.8L292.0 306.0L296.4 302.2L300.8 298.3L305.2 294.5L309.7 290.7L314.1 286.8L318.5 283.0L322.9 279.2L327.3 275.3L331.8 271.5L336.2 267.7L340.6 263.8L345.0 260.0L349.4 256.2L353.8 252.3L358.2 248.5L362.7 244.7L367.1 240.8L371.5 237.0L375.9 233.2L380.3 229.3L384.8 225.5L389.2 221.7L393.6 217.8L398.0 214.0L402.4 210.2L406.8 206.3L411.2 202.5L415.7 198.7L420.1 194.8L424.5 191.0L428.9 187.2L433.3 183.3L437.8 179.5L442.2 175.7L446.6 171.8L451.0 168.0L455.4 164.2L459.8 160.3L464.2 156.5L468.7 152.7L473.1 148.8L477.5 145.0L481.9 141.2L486.3 137.3L490.8 133.5L495.2 129.7L499.6 125.8L504.0 122.0L508.4 118.2L512.8 114.3L517.2 110.5L521.7 106.7L526.1 102.8L530.5 99.0L534.9 95.2L539.3 91.3L543.8 87.5L548.2 83.7L552.6 79.8L557.0 76.0L561.4 72.2L565.8 68.3L570.2 64.5L574.7 60.7L579.1 56.8L583.5 53.0L587.9 49.2L592.3 45.3L596.8 41.5L601.2 37.7L605.6 33.8L610.0 30.0" fill="none" stroke="#1C2A5E" stroke-width="4"/><path d="M230.2 487.4L234.6 483.6L239.0 479.8L243.4 475.9L247.8 472.1L252.2 468.3L256.7 464.4L261.1 460.6L265.5 456.8L269.9 452.9L274.3 449.1L278.8 445.3L283.2 441.4L287.6 437.6L292.0 433.8L296.4 429.9L300.8 426.1L305.2 422.3L309.7 418.4L314.1 414.6L318.5 410.8L322.9 406.9L327.3 403.1L331.8 399.3L336.2 395.4L340.6 391.6L345.0 387.8L349.4 383.9L353.8 380.1L358.2 376.3L362.7 372.4L367.1 368.6L371.5 364.8L375.9 360.9L380.3 357.1L384.8 353.3L389.2 349.4L393.6 345.6L398.0 341.8L402.4 337.9L406.8 334.1L411.2 330.3L415.7 326.4L420.1 322.6L424.5 318.8L428.9 314.9L433.3 311.1L437.8 307.3L442.2 303.4L446.6 299.6L451.0 295.8L455.4 291.9L459.8 288.1L464.2 284.3L468.7 280.4L473.1 276.6L477.5 272.8L481.9 268.9L486.3 265.1L490.8 261.3L495.2 257.4L499.6 253.6L504.0 249.8L508.4 245.9L512.8 242.1L517.2 238.3L521.7 234.4L526.1 230.6L530.5 226.8L534.9 222.9L539.3 219.1L543.8 215.3L548.2 211.4L552.6 207.6L557.0 203.8L561.4 199.9L565.8 196.1L570.2 192.3L574.7 188.4L579.1 184.6L583.5 180.8L587.9 176.9L592.3 173.1L596.8 169.3L601.2 165.4L605.6 161.6L610.0 157.8" fill="none" stroke="#C8102E" stroke-width="4" stroke-dasharray="12 8"/></g><line x1="80.0" y1="490.0" x2="80.0" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="80.0" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="190.4" y1="490.0" x2="190.4" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="190.4" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0.5</text><line x1="300.8" y1="490.0" x2="300.8" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="300.8" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="411.2" y1="490.0" x2="411.2" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="411.2" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1.5</text><line x1="521.7" y1="490.0" x2="521.7" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="521.7" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="72.0" y1="490.0" x2="80.0" y2="490.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="499.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="72.0" y1="413.3" x2="80.0" y2="413.3" stroke="#23264A" stroke-width="2"/><text x="66.0" y="422.3" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">6</text><line x1="72.0" y1="336.7" x2="80.0" y2="336.7" stroke="#23264A" stroke-width="2"/><text x="66.0" y="345.7" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">12</text><line x1="72.0" y1="260.0" x2="80.0" y2="260.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="269.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">18</text><line x1="72.0" y1="183.3" x2="80.0" y2="183.3" stroke="#23264A" stroke-width="2"/><text x="66.0" y="192.3" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">24</text><line x1="72.0" y1="106.7" x2="80.0" y2="106.7" stroke="#23264A" stroke-width="2"/><text x="66.0" y="115.7" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">30</text><line x1="72.0" y1="30.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="39.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">36</text><line x1="80.0" y1="490.0" x2="610.0" y2="490.0" stroke="#23264A" stroke-width="2.5"/><line x1="80.0" y1="490.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2.5"/><text x="345.0" y="556.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan></text><text x="22.0" y="260.0" text-anchor="middle" transform="rotate(-90 22.0 260.0)" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A">revenue</text><text x="397.2" y="194.5" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#1C2A5E">15<tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan></text><text x="531.7" y="268.4" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#C8102E">15<tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan> − 10</text></svg></div>
+  </div>
+ </div>
+ <aside>A set-up charge breaks proportionality.</aside>
+</section>
+
+<section class="slide" data-p="21">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Assumptions of Linear Programming</p></div><h2>Real-valued variables</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 640px;gap:60px;align-items:center">
+   <div><p class="lead" style="">In an LP every variable is continuous: it may take any real value the constraints allow. A rate of <span class="m">1.5</span> units per day is fine.</p><p class="lead f" style="margin-top:18px">For people, vehicles or radios a fraction has no meaning. <b>Integer</b> or <b>binary</b> programming handles such cases (Chapter 5).</p><p class="lead f" style="margin-top:22px">Rounding an LP optimum may give an infeasible point.</p><p class="ann f" style="margin-top:10px"><span class="m">\max z=x_1+2x_2</span>; filled dots: feasible whole-number points; hollow dots: infeasible</p></div>
+   <div><svg class="f" width="640" height="560" viewBox="0 0 640 560" aria-label="Lattice points of the region −2x1 + 2x2 ≤ 1, 2x1 + 2x2 ≤ 7; the LP optimum (1.5, 2) and the integer optimum (2, 1)" style="flex:none;display:block"><defs><clipPath id="c2cl32"><rect x="80.0" y="30.0" width="530.0" height="460.0"/></clipPath></defs><g clip-path="url(#c2cl32)"><path d="M80.0 490.0L543.8 490.0L278.8 183.3L80.0 413.3Z" fill="#D5D9E6" fill-opacity="1" stroke="none" stroke-width="0"/><line x1="80.0" y1="413.3" x2="411.2" y2="30.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/><line x1="543.8" y1="490.0" x2="146.2" y2="30.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/></g><line x1="80.0" y1="490.0" x2="80.0" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="80.0" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="212.5" y1="490.0" x2="212.5" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="212.5" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="345.0" y1="490.0" x2="345.0" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="345.0" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="477.5" y1="490.0" x2="477.5" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="477.5" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="610.0" y1="490.0" x2="610.0" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="610.0" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="72.0" y1="490.0" x2="80.0" y2="490.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="499.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="72.0" y1="336.7" x2="80.0" y2="336.7" stroke="#23264A" stroke-width="2"/><text x="66.0" y="345.7" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="72.0" y1="183.3" x2="80.0" y2="183.3" stroke="#23264A" stroke-width="2"/><text x="66.0" y="192.3" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="72.0" y1="30.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="39.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="80.0" y1="490.0" x2="610.0" y2="490.0" stroke="#23264A" stroke-width="2.5"/><line x1="80.0" y1="490.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2.5"/><text x="345.0" y="556.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan></text><text x="22.0" y="260.0" text-anchor="middle" transform="rotate(-90 22.0 260.0)" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan></text><text x="218.4" y="233.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">−2<tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan> + 2<tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> = 1</text><text x="491.5" y="413.3" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">2<tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan> + 2<tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> = 7</text><circle cx="80.0" cy="490.0" r="8" fill="#23264A"/><circle cx="80.0" cy="336.7" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><circle cx="80.0" cy="183.3" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><circle cx="80.0" cy="30.0" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><circle cx="212.5" cy="490.0" r="8" fill="#23264A"/><circle cx="212.5" cy="336.7" r="8" fill="#23264A"/><circle cx="212.5" cy="183.3" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><circle cx="212.5" cy="30.0" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><circle cx="345.0" cy="490.0" r="8" fill="#23264A"/><circle cx="345.0" cy="183.3" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><circle cx="345.0" cy="30.0" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><circle cx="477.5" cy="490.0" r="8" fill="#23264A"/><circle cx="477.5" cy="336.7" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><circle cx="477.5" cy="183.3" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><circle cx="477.5" cy="30.0" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><circle cx="610.0" cy="490.0" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><circle cx="610.0" cy="336.7" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><circle cx="610.0" cy="183.3" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><circle cx="610.0" cy="30.0" r="8" fill="#FFFFFF" stroke="#8A8FA8" stroke-width="3"/><polygon points="278.7,165.3 283.2,177.3 295.9,177.8 285.9,185.7 289.3,197.9 278.8,190.8 268.2,197.9 271.6,185.7 261.6,177.8 274.3,177.3" fill="#C8102E" stroke="#FFFFFF" stroke-width="1.5"/><text x="294.8" y="169.3" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#C8102E">(1.5, 2)</text><circle cx="345.0" cy="336.7" r="13" fill="none" stroke="#1F5FBF" stroke-width="3.5"/><circle cx="345.0" cy="336.7" r="6" fill="#1F5FBF"/><text x="361.0" y="322.7" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">(2, 1)</text></svg></div>
+  </div>
+ </div>
+ <aside>The next example shows rounding failing.</aside>
+</section>
+
+<section class="slide tint" data-p="21">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Assumptions of Linear Programming</p></div><h2>Rounding an LP solution</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
+   <p class="gx">Maximize <span class="m">z=x_1+2x_2</span> subject to <span class="m">-2x_1+2x_2\le1</span>, <span class="m">\ 2x_1+2x_2\le7</span>, <span class="m">\ x_1,x_2\ge0</span>.</p>
+   <p class="q on"><b>(a)</b> The LP optimum is where both lines cross. Find it.</p>
+   <p class="q on"><b>(b)</b> Round it to whole numbers. Is the result feasible?</p>
+   <p class="q on"><b>(c)</b> Find the best whole-number plan.</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:34px;margin:0;">\begin{aligned}(-2x_1+2x_2)+(2x_1+2x_2)&amp;=1+7\\4x_2=8\ \Rightarrow\ x_2&amp;=2\\2x_1+2(2)=7\ \Rightarrow\ x_1&amp;=1.5\end{aligned}</div><p class="ann" style="margin-top:6px">add the two lines, then substitute; <span class="m">z=1.5+4=5.5</span>, against <span class="m">0</span>, <span class="m">3.5</span>, <span class="m">1</span> at the corners <span class="m">(0,0)</span>, <span class="m">(3.5,0)</span>, <span class="m">(0,0.5)</span></p></div></div>
+   <div class="nstep f" style="margin-top:16px"><span class="n">2</span><div><div class="M" style="font-size:34px;margin:0;">\begin{aligned}(1,2)&amp;:\ -2+4=2&gt;1\ \times\\(2,2)&amp;:\ 4+4=8&gt;7\ \times\end{aligned}</div><p class="ann" style="margin-top:6px">both roundings break a row</p></div></div>
+   <div class="nstep f" style="margin-top:16px"><span class="n">3</span><div><div class="M" style="font-size:36px;margin:0;">(2,1):\ z=2+2=\R{4}</div><p class="ann" style="margin-top:6px">feasible whole points <span class="m">(0,0),(1,0),(1,1),(2,0),(2,1),(3,0)</span> give <span class="m">z=0,1,3,2,4,3</span></p></div></div>
+  </div>
+ </div>
+ <aside>Neither rounding of the LP point gives the best integer plan.</aside>
+</section>
+
+<section class="slide" data-p="22">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Assumptions of Linear Programming</p></div><h2>Data accuracy</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+   <div><p class="lead" style="">An LP treats every parameter as known exactly.</p><p class="lead f" style="margin-top:18px">In practice, profits, costs and capacities are often <b>estimates</b>.</p><p class="lead f" style="margin-top:18px">Uncertain data can make the decision less reliable. A different estimate may give a different optimal plan.</p></div>
+   <div class="f"><div class="tbox" style=""><p class="tab">Examples of uncertain data</p><div class="tbody"><p class="lead" style="font-size:34px">Revenue per unit of traffic next month.</p><p class="lead" style="font-size:34px;margin-top:8px">Demand for a traffic class.</p><p class="lead" style="font-size:34px;margin-top:8px">Usable capacity of a wireless link.</p></div></div><p class="lead" style="margin-top:30px">So we ask how much the answer moves when the data move: <span class="term">sensitivity analysis</span>.</p></div>
+  </div>
+ </div>
+ <aside>Sensitivity analysis measures how the solution responds to changes in the data.</aside>
+</section>
+
+<section class="slide" data-p="23">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Assumptions of Linear Programming</p></div><h2>Sensitivity analysis</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 640px;gap:60px;align-items:center">
+   <div><p class="lead" style=""><span class="term">Sensitivity analysis</span> asks how a small change in the data changes the optimal plan.</p><p class="lead f" style="margin-top:18px">Let the video revenue drop from <span class="m">15</span> to <span class="m">c_1</span>. The corner <span class="m">(2,2)</span> stays optimal while the iso-profit line is at least as steep as the edge <span class="m">x_1+x_2=4</span>:</p><div class="M f" style="font-size:44px;margin:0;margin-top:10px">-\frac{c_1}{10}\le -1\ \Rightarrow\ c_1\ge 10</div><p class="lead f" style="margin-top:18px"><span class="m">c_1=14\ge10</span>: the plan stays <span class="m">(2,2)</span>, and <span class="m">z^{*}=14(2)+10(2)=48</span>.</p></div>
+   <div><svg class="f" width="640" height="560" viewBox="0 0 640 560" aria-label="Objective 14x1 + 10x2 on the traffic-mix region: the optimum stays at (2,2) with z = 48" style="flex:none;display:block"><defs><clipPath id="c2cl33"><rect x="80.0" y="30.0" width="530.0" height="460.0"/></clipPath></defs><g clip-path="url(#c2cl33)"><path d="M80.0 490.0L310.4 490.0L310.4 290.0L195.2 190.0L80.0 190.0Z" fill="#D5D9E6" fill-opacity="1" stroke="none" stroke-width="0"/><line x1="310.4" y1="490.0" x2="310.4" y2="30.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/><line x1="80.0" y1="190.0" x2="610.0" y2="190.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/><line x1="80.0" y1="90.0" x2="540.9" y2="490.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/><line x1="475.0" y1="490.0" x2="96.5" y2="30.0" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-dasharray="12 8"/></g><line x1="80.0" y1="490.0" x2="80.0" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="80.0" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="195.2" y1="490.0" x2="195.2" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="195.2" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="310.4" y1="490.0" x2="310.4" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="310.4" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="425.7" y1="490.0" x2="425.7" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="425.7" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="540.9" y1="490.0" x2="540.9" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="540.9" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="72.0" y1="490.0" x2="80.0" y2="490.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="499.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="72.0" y1="390.0" x2="80.0" y2="390.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="399.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="72.0" y1="290.0" x2="80.0" y2="290.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="299.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="72.0" y1="190.0" x2="80.0" y2="190.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="199.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="72.0" y1="90.0" x2="80.0" y2="90.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="99.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="80.0" y1="490.0" x2="610.0" y2="490.0" stroke="#23264A" stroke-width="2.5"/><line x1="80.0" y1="490.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2.5"/><text x="345.0" y="556.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan></text><text x="22.0" y="260.0" text-anchor="middle" transform="rotate(-90 22.0 260.0)" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan></text><text x="320.4" y="64.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan> = 2</text><text x="460.2" y="178.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> = 3</text><text x="456.9" y="405.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan> + <tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> = 4</text><text x="391.6" y="383.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#C8102E"><tspan font-style="italic">z</tspan> = 48</text><polygon points="310.4,272.0 314.8,283.9 327.6,284.4 317.6,292.3 321.0,304.6 310.4,297.5 299.9,304.6 303.3,292.3 293.3,284.4 306.0,283.9" fill="#C8102E" stroke="#FFFFFF" stroke-width="1.5"/><text x="292.4" y="274.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#C8102E">(2, 2)</text></svg></div>
+  </div>
+ </div>
+ <aside>For c1 > 10 the corner (2,2) is the only optimum; at c1 = 10 the whole edge to (1,3) is optimal.</aside>
+</section>
+
+<section class="slide" data-p="23">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Assumptions of Linear Programming</p></div><h2>Robust and fragile decisions</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+   <div class="card" style=""><h3>Stable decision</h3><p class="lead" style="font-size:34px">The optimal plan stays the same over a range of the data. Only <span class="m">z^{*}</span> moves.</p></div><div class="card red f" style=""><h3>Unstable decision</h3><p class="lead" style="font-size:34px">A small change moves the optimum to another corner. Check what choosing the wrong corner would cost.</p></div>
+  </div><p class="lead f" style="margin-top:40px">If the plan changes a lot for a small change of the data, check how much <span class="m">z^{*}</span> changes too before acting on it.</p><p class="lead f" style="margin-top:18px">A robust model gives similar results under small changes of its data.</p>
+ </div>
+ <aside>Chapter 4 shows how solvers report these ranges.</aside>
+</section>
+
+<section class="slide tint" data-p="23">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Assumptions of Linear Programming</p></div><h2>When does the plan change?</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
+   <p class="gx">In the traffic-mix model the video revenue falls from <span class="m">15</span> to <span class="m">8</span>. The data revenue stays <span class="m">10</span>.</p>
+   <p class="q on"><b>(a)</b> Evaluate <span class="m">z=8x_1+10x_2</span> at the five corners.</p>
+   <p class="q on"><b>(b)</b> Which corner is optimal now? Explain with the range <span class="m">c_1\ge10</span>.</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:36px;margin:0;">\begin{array}{c|ccccc}\mathbf x&amp;(0,0)&amp;(2,0)&amp;(2,2)&amp;(1,3)&amp;(0,3)\\\hline z&amp;0&amp;16&amp;36&amp;\R{38}&amp;30\end{array}</div><p class="ann" style="margin-top:6px">e.g. <span class="m">z(1,3)=8(1)+10(3)=38</span></p></div></div>
+   <div class="nstep f" style="margin-top:30px"><span class="n">2</span><div><div class="M" style="font-size:44px;margin:0;">\mathbf x^{*}=(1,3),\quad z^{*}=\R{38}</div><p class="ann" style="margin-top:6px"><span class="m">c_1=8&lt;10</span>: the line is now flatter than the edge, so it last touches at <span class="m">(1,3)</span></p></div></div>
+  </div>
+ </div>
+ <aside>For 0 < c1 < 10 the optimum is (1,3); the plan jumps from (2,2) to (1,3) as c1 crosses 10.</aside>
+</section>
+
+<section class="slide tint" data-p="19–23">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Assumptions of Linear Programming</p></div><h2>Which assumption fails?</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
+   <p class="gx">For each situation, name the LP assumption that fails.</p>
+   <p class="q on"><b>(a)</b> A plan must install a whole number of radios.</p>
+   <p class="q on"><b>(b)</b> Each video unit costs <span class="m">15</span>, plus a one-time set-up fee.</p>
+   <p class="q on"><b>(c)</b> Two services share a cache, so carrying both costs less than the sum.</p>
+   <p class="q on"><b>(d)</b> The demand for data is a forecast.</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><p class="lead" style="font-size:34px">(a) <b>Real-valued variables</b>: a fraction of a radio has no meaning.</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">2</span><div><p class="lead" style="font-size:34px">(b) <b>Proportionality</b>: the fee does not grow with <span class="m">x_1</span>.</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">3</span><div><p class="lead" style="font-size:34px">(c) <b>Additivity</b>: the joint saving is an interaction term.</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">4</span><div><p class="lead" style="font-size:34px">(d) <b>Exact data</b>: the coefficient is an estimate. Use sensitivity analysis.</p></div></div>
+  </div>
+ </div>
+ <aside>Remedies: integer programming for (a) and for a set-up fee as an on/off variable (b); nonlinear or integer models for (c); sensitivity analysis for (d).</aside>
+</section>
+
+<section class="slide dark" data-p="19–23">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Assumptions of Linear Programming</p></div><h2>Summary</h2><p class="st">When is an LP valid?</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:32px">
+   <div class="card" style=""><h3>Additivity</h3><p class="lead" style="font-size:34px">Total effect = sum of the separate effects. No cross terms.</p></div>
+   <div class="card red" style=""><h3>Proportionality</h3><p class="lead" style="font-size:34px">Each effect grows in step with its variable. No set-up charges.</p></div>
+   <div class="card gold" style=""><h3>Real-valued variables</h3><p class="lead" style="font-size:34px">Fractions allowed. Rounding can break a constraint.</p></div>
+   <div class="card" style=""><h3>Exact data</h3><p class="lead" style="font-size:34px">Data are estimates in practice. Sensitivity analysis tests the plan.</p></div>
+  </div>
+ </div>
+ <aside>Summary of Section 4.</aside>
+</section>
+
+<section class="slide dark" data-p="24–27">
+ <div class="hd"><p class="eb" style="display:none">Standard Form</p></div>
+ <div style="flex:1;display:grid;grid-template-columns:1fr auto;align-items:center">
+  <div>
+   <p class="op-eb">CHAPTER 2 &nbsp;•&nbsp; Introduction to Linear Programming</p>
+   <svg width="180" height="8" aria-label="Accent rule" style="display:block;margin:36px 0 48px"><rect width="180" height="8" fill="#C8102E"/></svg>
+   <p class="op-n">Section 5</p>
+   <p class="op-t" style="margin-top:20px">Standard Form</p>
+   <div class="gvs" style="margin-top:44px"><span class="gv">Four conditions</span><span class="gv">Matrix form</span><span class="gv">The origin</span><span class="gv">Nonnegativity</span><span class="gv">Conversions</span></div>
+  </div>
+  <p class="bignum">5</p>
+ </div>
+ <aside>One fixed form of an LP, used by the simplex method in Chapter 3.</aside>
+</section>
+
+<section class="slide" data-p="24">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Standard Form</p></div><h2>Standard form</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+   <div><p class="lead" style="">In this course, an LP is in <span class="term">standard form</span> when</p><p class="lead" style="margin:16px 0 0 30px">1. the objective is <b>maximized</b>;</p><p class="lead" style="margin:10px 0 0 30px">2. every functional constraint (any constraint other than a sign constraint) is of the <span class="m">\le</span> type;</p><p class="lead" style="margin:10px 0 0 30px">3. every right-hand side <span class="m">b_i</span> is nonnegative;</p><p class="lead" style="margin:10px 0 0 30px">4. every variable is nonnegative.</p></div>
+   <div class="f"><div class="M" style="font-size:33px;margin:0;">\begin{aligned}\max\ z&amp;=c_1x_1+\dots+c_nx_n\\\text{s.t.}\ \ a_{i1}x_1+\dots+a_{in}x_n&amp;\le b_i,\ \ i=1,\dots,m\\x_j&amp;\ge0,\ \ b_i\ge0\end{aligned}</div><div class="M" style="font-size:40px;margin:0;margin-top:40px">\max\ \mathbf c^{\mathsf T}\mathbf x\ \ \text{s.t.}\ \ A\mathbf x\le\mathbf b,\ \ \mathbf x\ge\mathbf 0,\ \ \mathbf b\ge\mathbf 0</div><p class="ann" style="margin-top:6px">matrix form</p></div>
+  </div>
+ </div>
+ <aside>Standard form is a simple, fixed structure; Chapter 4 handles LPs that do not fit it.</aside>
+</section>
+
+<section class="slide" data-p="25">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Standard Form</p></div><h2>Structure of standard form</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+   <div><p class="lead" style=""><span class="m">m</span> functional constraints and <span class="m">n</span> variables.</p><p class="lead f" style="margin-top:18px">In a resource model, <span class="m">a_{ij}</span> is how much of resource <span class="m">i</span> one unit of <span class="m">x_j</span> uses.</p><p class="lead f" style="margin-top:14px"><span class="m">b_i</span>: how much of resource <span class="m">i</span> is available.</p><p class="lead f" style="margin-top:14px">Each variable adds <span class="m">c_jx_j</span> to <span class="m">z</span> and uses some of the resources.</p></div>
+   <div class="f"><div class="tbox" style=""><p class="tab">Traffic-mix model</p><div class="tbody"><div class="M" style="font-size:38px;margin:0;">\begin{aligned}\max\ z&amp;=15x_1+10x_2\\x_1&amp;\le2,\ \ x_2\le3,\ \ x_1+x_2\le4\\x_1,\,x_2&amp;\ge0\end{aligned}</div><div class="M" style="font-size:38px;margin:0;margin-top:16px">\mathbf c=\begin{bmatrix}15\\10\end{bmatrix},\ A=\begin{bmatrix}1&amp;0\\0&amp;1\\1&amp;1\end{bmatrix},\ \mathbf b=\begin{bmatrix}2\\3\\4\end{bmatrix}</div><p class="ann" style="margin-top:8px"><span class="m">m=3</span>, <span class="m">n=2</span>: <span class="m">A</span> is <span class="m">3\times2</span></p></div></div></div>
+  </div>
+ </div>
+ <aside>The traffic-mix model is already in standard form.</aside>
+</section>
+
+<section class="slide" data-p="26">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Standard Form</p></div><h2>The origin as a starting corner</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 640px;gap:60px;align-items:center">
+   <div><p class="lead" style="">In standard form the origin <span class="m">\mathbf x=\mathbf 0</span> is feasible:</p><div class="M" style="font-size:46px;margin:0;margin-top:10px">A\mathbf 0=\mathbf 0\le\mathbf b</div><p class="ann" style="margin-top:4px">uses <span class="m">\mathbf b\ge\mathbf 0</span></p><p class="lead f" style="margin-top:20px">It is a corner: the <span class="m">n</span> sign constraints <span class="m">x_j\ge0</span> all hold with equality there.</p><p class="lead f" style="margin-top:16px">So a search can start at the origin. The simplex method does this.</p><p class="lead f" style="margin-top:16px">Here each move goes along an edge to a neighbouring corner and never lowers <span class="m">z</span>. The search ends the search ends at <span class="m">(2,2)</span>, which has no better neighbour.</p></div>
+   <div><svg class="f" width="640" height="560" viewBox="0 0 640 560" aria-label="Traffic-mix region; a corner search starts at the origin, moves to (2,0) and then to (2,2)" style="flex:none;display:block"><defs><clipPath id="c2cl34"><rect x="80.0" y="30.0" width="530.0" height="460.0"/></clipPath></defs><g clip-path="url(#c2cl34)"><path d="M80.0 490.0L310.4 490.0L310.4 290.0L195.2 190.0L80.0 190.0Z" fill="#D5D9E6" fill-opacity="1" stroke="none" stroke-width="0"/><line x1="310.4" y1="490.0" x2="310.4" y2="30.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/><line x1="80.0" y1="190.0" x2="610.0" y2="190.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/><line x1="80.0" y1="90.0" x2="540.9" y2="490.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/></g><line x1="80.0" y1="490.0" x2="80.0" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="80.0" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="195.2" y1="490.0" x2="195.2" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="195.2" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="310.4" y1="490.0" x2="310.4" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="310.4" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="425.7" y1="490.0" x2="425.7" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="425.7" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="540.9" y1="490.0" x2="540.9" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="540.9" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="72.0" y1="490.0" x2="80.0" y2="490.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="499.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="72.0" y1="390.0" x2="80.0" y2="390.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="399.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="72.0" y1="290.0" x2="80.0" y2="290.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="299.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="72.0" y1="190.0" x2="80.0" y2="190.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="199.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="72.0" y1="90.0" x2="80.0" y2="90.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="99.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="80.0" y1="490.0" x2="610.0" y2="490.0" stroke="#23264A" stroke-width="2.5"/><line x1="80.0" y1="490.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2.5"/><text x="345.0" y="556.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan></text><text x="22.0" y="260.0" text-anchor="middle" transform="rotate(-90 22.0 260.0)" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan></text><text x="320.4" y="64.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan> = 2</text><text x="460.2" y="178.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> = 3</text><text x="456.9" y="405.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan> + <tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> = 4</text><line x1="80.0" y1="490.0" x2="310.4" y2="490.0" stroke="#1F5FBF" stroke-width="6" stroke-linecap="round"/><line x1="310.4" y1="490.0" x2="310.4" y2="290.0" stroke="#1F5FBF" stroke-width="6" stroke-linecap="round"/><circle cx="80.0" cy="490.0" r="13" fill="none" stroke="#1F5FBF" stroke-width="3.5"/><circle cx="80.0" cy="490.0" r="6" fill="#1F5FBF"/><text x="98.0" y="474.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">start: <tspan font-style="italic">z</tspan> = 0</text><circle cx="310.4" cy="490.0" r="8" fill="#23264A"/><text x="324.4" y="476.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">z</tspan> = 30</text><polygon points="310.4,272.0 314.8,283.9 327.6,284.4 317.6,292.3 321.0,304.6 310.4,297.5 299.9,304.6 303.3,292.3 293.3,284.4 306.0,283.9" fill="#C8102E" stroke="#FFFFFF" stroke-width="1.5"/><text x="328.4" y="280.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#C8102E"><tspan font-style="italic">z</tspan> = 50</text></svg></div>
+  </div>
+ </div>
+ <aside>Path (0,0) → (2,0) → (2,2) with z = 0, 30, 50.</aside>
+</section>
+
+<section class="slide" data-p="24, 26">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Standard Form</p></div><h2>Why the condition <span class="m">b_i\ge 0</span> matters</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+   <div><p class="lead" style="">Take a <span class="m">\le</span> constraint with a negative right-hand side:</p><div class="M" style="font-size:50px;margin:0;margin-top:14px">x_1-x_2\le-1</div><p class="lead f" style="margin-top:24px">At the origin:</p><div class="M f" style="font-size:50px;margin:0;margin-top:8px">0-0=0\not\le-1</div><p class="lead f" style="margin-top:20px">The origin is infeasible, so it cannot be the starting corner.</p></div>
+   <div class="f"><div class="tbox" style=""><p class="tab">Result</p><div class="tbody"><p class="lead" style="font-size:34px">The origin is feasible for <span class="m">A\mathbf x\le\mathbf b</span> exactly when every <span class="m">b_i\ge0</span>.</p></div></div><p class="lead" style="margin-top:28px">This is why standard form asks for <span class="m">\mathbf b\ge\mathbf 0</span>. Chapter 4 starts the search in other ways.</p></div>
+  </div>
+ </div>
+ <aside>A ≥ constraint with a positive right-hand side becomes a ≤ constraint with a negative one.</aside>
+</section>
+
+<section class="slide" data-p="27">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Standard Form</p></div><h2>Nonnegativity and realism</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+   <div><p class="lead" style="">Always include <span class="m">x_j\ge0</span> when a negative value has no meaning.</p><p class="lead" style="margin-top:16px">When a variable measures a physical amount, such as production or traffic, a negative value has no meaning.</p><p class="lead f" style="margin-top:16px">Explicit bounds keep a solver from returning such values. They also make feasibility easy to check.</p></div>
+   <div class="f"><p class="lead" style="">Some models need signed variables, such as a change in flow. Write a free variable as a difference:</p><div class="M" style="font-size:44px;margin:0;margin-top:16px">x_j=x_j^{+}-x_j^{-},\qquad x_j^{+},\,x_j^{-}\ge0</div><p class="ann" style="margin-top:8px">every real number is a difference of two nonnegative numbers</p></div>
+  </div>
+ </div>
+ <aside>The split keeps the model in standard form.</aside>
+</section>
+
+<section class="slide" data-p="24, 27">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Standard Form</p></div><h2>Converting a model to standard form</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+   <div><div class="M" style="font-size:44px;margin:0;">\begin{aligned}\min\ z&amp;\ \to\ \max\ (-z)\\\mathbf a^{\mathsf T}\mathbf x\ge b&amp;\ \to\ -\mathbf a^{\mathsf T}\mathbf x\le -b\\x_j\ \text{free}&amp;\ \to\ x_j=x_j^{+}-x_j^{-},\ x_j^{\pm}\ge0\end{aligned}</div><p class="ann" style="margin-top:18px">the plan that makes <span class="m">z</span> smallest makes <span class="m">-z</span> largest</p></div>
+   <div><div class="tbox f" style=""><p class="tab">Common error</p><div class="tbody"><p class="lead" style="font-size:32px">Multiplying a constraint by <span class="m">-1</span> without reversing the inequality.</p></div></div><div class="tbox f" style="margin-top:30px"><p class="tab">Limit</p><div class="tbody"><p class="lead" style="font-size:32px">A <span class="m">\ge</span> row with <span class="m">b&gt;0</span> turns into a <span class="m">\le</span> row with a negative right-hand side. Chapter 4 handles it.</p></div></div></div>
+  </div>
+ </div>
+ <aside>Three moves bring most models close to standard form.</aside>
+</section>
+
+<section class="slide tint" data-p="24, 27">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Standard Form</p></div><h2>Converting a model</h2><p class="st">Extra example · part (a)</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
+   <p class="gx">Minimize <span class="m">z=4x_1-x_2</span> subject to <span class="m">-x_1+2x_2\ge-3</span>, <span class="m">\ x_1+x_2\le5</span>, <span class="m">\ x_1\ge0</span>, <span class="m">\ x_2</span> free.</p>
+   <p class="q on"><b>(a)</b> Write the model in standard form.</p>
+   <p class="q"><b>(b)</b> Solve both forms and compare.</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION (a)</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:40px;margin:0;">\min\ z=4x_1-x_2\ \to\ \max\ w=-4x_1+x_2</div><p class="ann" style="margin-top:6px">standard form maximizes; <span class="m">w=-z</span></p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">2</span><div><div class="M" style="font-size:40px;margin:0;">-x_1+2x_2\ge-3\ \to\ x_1-2x_2\le3</div><p class="ann" style="margin-top:6px">multiply by <span class="m">-1</span> and reverse the inequality; now <span class="m">b=3\ge0</span></p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">3</span><div><div class="M" style="font-size:40px;margin:0;">x_2=x_2^{+}-x_2^{-},\quad x_2^{+},x_2^{-}\ge0</div><p class="ann" style="margin-top:6px">split the free variable</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">4</span><div><div class="M" style="font-size:36px;margin:0;">\begin{aligned}\max\ w&amp;=-4x_1+x_2^{+}-x_2^{-}\\x_1-2x_2^{+}+2x_2^{-}&amp;\le3,\ \ x_1+x_2^{+}-x_2^{-}\le5\end{aligned}</div><p class="ann" style="margin-top:6px">substitute and expand; all three variables <span class="m">\ge0</span></p></div></div>
+  </div>
+ </div>
+ <aside>The standard form has three variables.</aside>
+</section>
+
+<section class="slide tint" data-p="24, 27">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Standard Form</p></div><h2>Converting a model</h2><p class="st">Extra example · part (b)</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
+   <p class="gx">Minimize <span class="m">z=4x_1-x_2</span> subject to <span class="m">-x_1+2x_2\ge-3</span>, <span class="m">\ x_1+x_2\le5</span>, <span class="m">\ x_1\ge0</span>, <span class="m">\ x_2</span> free.</p>
+   <p class="q"><b>(a)</b> Write the model in standard form.</p>
+   <p class="q on"><b>(b)</b> Solve both forms and compare.</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION (b)</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">5</span><div><div class="M" style="font-size:40px;margin:0;">x_1=0,\ x_2^{+}=5,\ x_2^{-}=0,\quad w^{*}=5</div><p class="ann" style="margin-top:6px">a solver on the standard form</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">6</span><div><div class="M" style="font-size:40px;margin:0;">x_2=5-0=5,\quad z^{*}=-w^{*}=\R{-5}</div><p class="ann" style="margin-top:6px">map back to the original variables</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">7</span><div><div class="M" style="font-size:36px;margin:0;">\begin{aligned}z=4x_1-x_2&amp;\ge4x_1-(5-x_1) &amp;&amp;x_2\le5-x_1\\&amp;=5x_1-5\ge-5 &amp;&amp;x_1\ge0\end{aligned}</div><p class="ann" style="margin-top:6px">check: <span class="m">(0,5)</span> also meets row 1, <span class="m">0+10=10\ge-3</span></p></div></div>
+  </div>
+ </div>
+ <aside>Common error: forgetting to flip the objective back. The minimum is −5, not 5.</aside>
+</section>
+
+<section class="slide tint" data-p="24, 27">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Standard Form</p></div><h2>Converting a model</h2><p class="st">Extra example · the picture</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 640px;gap:60px;align-items:center">
+   <div><p class="lead" style="">The original model in the <span class="m">(x_1,x_2)</span> plane. <span class="m">x_2</span> may be negative, so the region reaches below the <span class="m">x_1</span>-axis.</p><p class="lead f" style="margin-top:14px">Its corners are <span class="m">(0,5)</span>, <span class="m">(0,-1.5)</span> and the crossing of the two lines:</p><div class="M f" style="font-size:36px;margin:0;margin-top:6px">\begin{aligned}(5-x_2)-2x_2=3\ \Rightarrow\ x_2&amp;=2/3\\x_1=5-2/3&amp;=13/3\end{aligned}</div><div class="M f" style="font-size:38px;margin:0;margin-top:12px">\begin{aligned}z(0,5)&amp;=-5,\quad z(0,-1.5)=1.5\\z(13/3,\,2/3)&amp;=52/3-2/3=50/3\end{aligned}</div><p class="lead f" style="margin-top:16px">The smallest is <span class="m">z^{*}=-5</span> at <span class="m">(0,5)</span>, as the standard form gave.</p></div>
+   <div><svg width="640" height="560" viewBox="0 0 640 560" aria-label="Original model with x2 free: region between x1 − 2x2 = 3 and x1 + x2 = 5 with x1 ≥ 0; optimum (0,5) with z = −5" style="flex:none;display:block"><defs><clipPath id="c2cl35"><rect x="80.0" y="30.0" width="530.0" height="460.0"/></clipPath></defs><g clip-path="url(#c2cl35)"><path d="M80.0 84.1L80.0 435.9L462.8 318.6Z" fill="#D5D9E6" fill-opacity="1" stroke="none" stroke-width="0"/><line x1="80.0" y1="435.9" x2="610.0" y2="273.5" stroke="#23264A" stroke-width="3" stroke-linecap="round"/><line x1="80.0" y1="84.1" x2="610.0" y2="408.8" stroke="#23264A" stroke-width="3" stroke-linecap="round"/></g><line x1="80.0" y1="490.0" x2="80.0" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="80.0" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="168.3" y1="490.0" x2="168.3" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="168.3" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="256.7" y1="490.0" x2="256.7" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="256.7" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="345.0" y1="490.0" x2="345.0" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="345.0" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="433.3" y1="490.0" x2="433.3" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="433.3" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="521.7" y1="490.0" x2="521.7" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="521.7" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">5</text><line x1="610.0" y1="490.0" x2="610.0" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="610.0" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">6</text><line x1="72.0" y1="462.9" x2="80.0" y2="462.9" stroke="#23264A" stroke-width="2"/><text x="66.0" y="471.9" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">−2</text><line x1="72.0" y1="408.8" x2="80.0" y2="408.8" stroke="#23264A" stroke-width="2"/><text x="66.0" y="417.8" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">−1</text><line x1="72.0" y1="354.7" x2="80.0" y2="354.7" stroke="#23264A" stroke-width="2"/><text x="66.0" y="363.7" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0</text><line x1="72.0" y1="300.6" x2="80.0" y2="300.6" stroke="#23264A" stroke-width="2"/><text x="66.0" y="309.6" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1</text><line x1="72.0" y1="246.5" x2="80.0" y2="246.5" stroke="#23264A" stroke-width="2"/><text x="66.0" y="255.5" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2</text><line x1="72.0" y1="192.4" x2="80.0" y2="192.4" stroke="#23264A" stroke-width="2"/><text x="66.0" y="201.4" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3</text><line x1="72.0" y1="138.2" x2="80.0" y2="138.2" stroke="#23264A" stroke-width="2"/><text x="66.0" y="147.2" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">4</text><line x1="72.0" y1="84.1" x2="80.0" y2="84.1" stroke="#23264A" stroke-width="2"/><text x="66.0" y="93.1" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">5</text><line x1="72.0" y1="30.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="39.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">6</text><line x1="80.0" y1="354.7" x2="610.0" y2="354.7" stroke="#23264A" stroke-width="2.5"/><line x1="80.0" y1="490.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2.5"/><text x="345.0" y="556.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan></text><text x="22.0" y="260.0" text-anchor="middle" transform="rotate(-90 22.0 260.0)" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan></text><text x="561.8" y="323.1" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan> − 2<tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> = 3</text><text x="306.0" y="214.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">1</tspan> + <tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> = 5</text><polygon points="80.0,66.1 84.4,78.1 97.1,78.6 87.1,86.4 90.6,98.7 80.0,91.6 69.4,98.7 72.9,86.4 62.9,78.6 75.6,78.1" fill="#C8102E" stroke="#FFFFFF" stroke-width="1.5"/><text x="98.0" y="88.1" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#C8102E">(0, 5)</text></svg></div>
+  </div>
+ </div>
+ <aside>Both forms give the same plan.</aside>
+</section>
+
+<section class="slide tint" data-p="24">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Standard Form</p></div><h2>Is it in standard form?</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
+   <p class="gx">Check the four conditions for each model.</p>
+   <p class="q on"><b>(a)</b> <span class="m">\max z=3x_1+2x_2</span>, <span class="m">\ x_1+x_2\le10</span>, <span class="m">\ x_1\le6</span>, <span class="m">\ 2x_1+x_2\le14</span>, <span class="m">\ x_1,x_2\ge0</span></p>
+   <p class="q on"><b>(b)</b> <span class="m">\min z=3x_1+2x_2</span>, <span class="m">\ x_1+x_2\ge4</span>, <span class="m">\ x_1,x_2\ge0</span></p>
+   <p class="q on"><b>(c)</b> <span class="m">\max z=x_1+x_2</span>, <span class="m">\ x_1-x_2\le-1</span>, <span class="m">\ x_1,x_2\ge0</span></p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><p class="lead" style="font-size:34px">(a) <b>Yes.</b> Maximize, all rows <span class="m">\le</span>, <span class="m">\mathbf b=(10,6,14)\ge\mathbf 0</span>, <span class="m">\mathbf x\ge\mathbf0</span>.</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">2</span><div><p class="lead" style="font-size:34px">(b) <b>No.</b> It minimizes, and the row is <span class="m">\ge</span>. Converted: <span class="m">\max -3x_1-2x_2</span>, <span class="m">-x_1-x_2\le-4</span>, <span class="m">x_1,x_2\ge0</span>, which still has <span class="m">b&lt;0</span>.</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">3</span><div><p class="lead" style="font-size:34px">(c) <b>No.</b> The right-hand side <span class="m">-1</span> is negative.</p></div></div>
+  </div>
+ </div>
+ <aside>Model (a) is the spectrum model of Sections 1 and 3.</aside>
+</section>
+
+<section class="slide dark" data-p="24–27">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Standard Form</p></div><h2>Summary</h2><p class="st">Standard form</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:32px">
+   <div class="card" style=""><h3>Definition</h3><div class="M" style="font-size:38px;margin:0;">\max\ \mathbf c^{\mathsf T}\mathbf x,\ A\mathbf x\le\mathbf b,\ \mathbf x\ge\mathbf 0,\ \mathbf b\ge\mathbf 0</div></div>
+   <div class="card red" style=""><h3>Starting corner</h3><p class="lead" style="font-size:34px">With <span class="m">\mathbf b\ge\mathbf 0</span> the origin is a feasible corner.</p></div>
+   <div class="card gold" style=""><h3>Nonnegativity</h3><p class="lead" style="font-size:34px">State the sign of each variable. A free variable becomes <span class="m">x_j^{+}-x_j^{-}</span>.</p></div>
+   <div class="card" style=""><h3>Conversions</h3><p class="lead" style="font-size:34px"><span class="m">\min z\to\max(-z)</span>; multiply a <span class="m">\ge</span> row by <span class="m">-1</span> and reverse it.</p></div>
+  </div>
+ </div>
+ <aside>Summary of Section 5.</aside>
+</section>
+
+<section class="slide dark" data-p="28–30">
+ <div class="hd"><p class="eb" style="display:none">Solvers and Good Practice</p></div>
+ <div style="flex:1;display:grid;grid-template-columns:1fr auto;align-items:center">
+  <div>
+   <p class="op-eb">CHAPTER 2 &nbsp;•&nbsp; Introduction to Linear Programming</p>
+   <svg width="180" height="8" aria-label="Accent rule" style="display:block;margin:36px 0 48px"><rect width="180" height="8" fill="#C8102E"/></svg>
+   <p class="op-n">Section 6</p>
+   <p class="op-t" style="margin-top:20px">Solvers and Good Practice</p>
+   <div class="gvs" style="margin-top:44px"><span class="gv">Solvers</span><span class="gv">Modelling tools</span><span class="gv">Good practice</span><span class="gv">Pitfalls</span></div>
+  </div>
+  <p class="bignum">6</p>
+ </div>
+ <aside>Solving LPs with software, and how to trust the answer.</aside>
+</section>
+
+<section class="slide" data-p="28">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Solvers and Good Practice</p></div><h2>LP solvers and modelling tools</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+   <div class="card" style=""><h3>Solvers</h3><p class="lead" style="font-size:34px">Available in Excel, MATLAB and Python. The simplex method moves between corners. Interior-point methods move through the inside of the region.</p></div><div class="card red f" style=""><h3>Modelling tools</h3><p class="lead" style="font-size:34px">Pyomo, PuLP and GAMS state the model and pass it to a solver, such as CPLEX, Gurobi or HiGHS, which computes the solution.</p></div><div class="card gold f" style=""><h3>Data links</h3><p class="lead" style="font-size:34px">Tools read data from databases, update it, and switch between solver engines.</p></div><div class="card f" style=""><h3>Formulation first</h3><p class="lead" style="font-size:34px">A solver solves the model it is given. A correct formulation is what makes the result meaningful.</p></div>
+  </div>
+ </div>
+ <aside>This course uses PuLP with the HiGHS solver.</aside>
+</section>
+
+<section class="slide" data-p="28">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Solvers and Good Practice</p></div><h2>The traffic-mix model in Python</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 520px;gap:50px;align-items:start">
+   <pre style="margin:0;background:#F5F7FC;border-left:10px solid #1C2A5E;padding:24px 30px;font:400 26px/1.4 Menlo,Consolas,monospace;color:#23264A;white-space:pre">import pulp
+
+prob = pulp.LpProblem(&quot;traffic_mix&quot;, pulp.LpMaximize)
+x1 = pulp.LpVariable(&quot;x1&quot;, lowBound=0)    # video
+x2 = pulp.LpVariable(&quot;x2&quot;, lowBound=0)    # data
+
+prob += 15*x1 + 10*x2                    # revenue
+prob += x1 &lt;= 2                          # video demand
+prob += x2 &lt;= 3                          # data demand
+prob += x1 + x2 &lt;= 4                     # link capacity
+
+prob.solve(pulp.HiGHS(msg=False, threads=1))
+print(pulp.LpStatus[prob.status])           # read the status first
+if prob.status == pulp.LpStatusOptimal:
+    print(x1.value(), x2.value(), pulp.value(prob.objective))</pre>
+   <div class="f"><div class="tbox" style=""><p class="tab">Output</p><div class="tbody"><pre style="margin:0;font:400 28px/1.4 Menlo,Consolas,monospace;color:#23264A">Optimal<br>2.0 2.0 50.0</pre></div></div><p class="lead" style="margin-top:30px">Each line of the model is one line of code: variables with their bounds, objective, constraints.</p><p class="lead" style="margin-top:18px">Always read the <b>status</b> first: Optimal, Infeasible or Unbounded.</p></div>
+  </div>
+ </div>
+ <aside>The solver confirms the graphical result (2, 2), z = 50.</aside>
+</section>
+
+<section class="slide" data-p="29">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Solvers and Good Practice</p></div><h2>Good practice</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div class="li"><span class="sq">■</span><p>Test the model against real-world intuition.</p></div>
+  <div class="li f"><span class="sq">■</span><p>Understand the assumptions before trusting the results.</p></div>
+  <div class="li f"><span class="sq">■</span><p>Check the data for errors and for unrealistic linearity.</p></div>
+  <div class="li f"><span class="sq">■</span><p>Use sensitivity analysis to judge how robust the plan is.</p></div>
+  <div class="li f"><span class="sq">■</span><p>Treat LP results as a guide for a decision, not as an absolute truth.</p></div>
+ </div>
+ <aside>Good practice when building and using LP models.</aside>
+</section>
+
+<section class="slide" data-p="29">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Solvers and Good Practice</p></div><h2>Common pitfalls</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div class="li"><span class="sq">■</span><p>Forgetting nonnegativity, or a total-budget constraint.</p></div>
+  <div class="li f"><span class="sq">■</span><p>Reading the objective direction wrongly: max instead of min.</p></div>
+  <div class="li f"><span class="sq">■</span><p>Ignoring units, or mixing scales across coefficients.</p></div>
+  <div class="li f"><span class="sq">■</span><p>Treating a nonlinear or discrete problem as linear.</p></div>
+  <div class="li f"><span class="sq">■</span><p>Not checking the results against common sense.</p></div>
+ </div>
+ <aside>The next two examples show the first and third pitfalls.</aside>
+</section>
+
+<section class="slide tint" data-p="29">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Solvers and Good Practice</p></div><h2>A forgotten sign constraint</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
+   <p class="gx">Minimize <span class="m">z=3x_1+2x_2</span> subject to <span class="m">x_1+x_2\ge4</span> and <span class="m">x_1+3x_2\ge6</span>. The modeller forgets <span class="m">x_1,x_2\ge0</span>.</p>
+   <p class="q on"><b>(a)</b> Show that <span class="m">z</span> can be made as small as we like.</p>
+   <p class="q on"><b>(b)</b> What did the full model give?</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:42px;margin:0;">\mathbf x(t)=(4-t,\ t),\quad t\ge 1</div><p class="ann" style="margin-top:6px">a ray along the first line; <span class="m">x_1&lt;0</span> once <span class="m">t&gt;4</span></p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">2</span><div><div class="M" style="font-size:40px;margin:0;">\begin{aligned}x_1+x_2&amp;=4\ \checkmark\\x_1+3x_2&amp;=4+2t\ge6\ \checkmark\end{aligned}</div><p class="ann" style="margin-top:6px">both rows hold for <span class="m">t\ge1</span></p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">3</span><div><div class="M" style="font-size:42px;margin:0;">z=3(4-t)+2t=12-t\to-\infty</div><p class="ann" style="margin-top:6px">the solver reports Unbounded</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">4</span><div><div class="M" style="font-size:40px;margin:0;">\text{with } \mathbf x\ge\mathbf 0:\ \ \mathbf x^{*}=(0,4),\ z^{*}=8</div><p class="ann" style="margin-top:6px">the graphical minimization of Section 3</p></div></div>
+  </div>
+ </div>
+ <aside>Negative amounts make the cost fall without limit.</aside>
+</section>
+
+<section class="slide tint" data-p="29">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Solvers and Good Practice</p></div><h2>Mixed units</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
+   <p class="gx">In the traffic-mix model, <span class="m">x_1,x_2</span> are in units of <span class="m">100</span> Mb/s. The link capacity is typed as <span class="m">400</span> (Mb/s) instead of <span class="m">4</span>.</p>
+   <p class="q on"><b>(a)</b> Solve the wrong model.</p>
+   <p class="q on"><b>(b)</b> How does common sense catch the error?</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:42px;margin:0;">x_1+x_2\le2+3=5&lt;400</div><p class="ann" style="margin-top:6px">the capacity row is never tight; the demands <span class="m">2</span> and <span class="m">3</span> are the only limits</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">2</span><div><div class="M" style="font-size:42px;margin:0;">\mathbf x=(2,3),\quad z=15(2)+10(3)=60</div><p class="ann" style="margin-top:6px">the solver result</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">3</span><div><div class="M" style="font-size:34px;margin:0;">(2,3):\ x_1+x_2=5\ \text{units}=500\ \text{Mb/s}&gt;400\ \text{Mb/s}</div><p class="ann" style="margin-top:6px">the plan overloads the real link</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">4</span><div><p class="lead" style="font-size:34px">Write every row in one unit. With <span class="m">x_1+x_2\le4</span> the answer is <span class="m">z^{*}=50</span>.</p></div></div>
+  </div>
+ </div>
+ <aside>A revenue above the common-sense plan is a warning sign here.</aside>
+</section>
+
+<section class="slide dark" data-p="30">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Solvers and Good Practice</p></div><h2>Chapter summary</h2><p class="st">Introduction to Linear Programming</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+   <div class="card" style=""><h3>A tool for decisions</h3><p class="lead" style="font-size:34px">LP is a basic tool for optimal decisions. It models real limits with linear equations and inequalities.</p></div><div class="card red" style=""><h3>Corner points</h3><p class="lead" style="font-size:34px">With <span class="m">\mathbf x\ge\mathbf 0</span>: if an optimum exists, a feasible corner point is optimal.</p></div><div class="card gold" style=""><h3>Valid results</h3><p class="lead" style="font-size:34px">Results are valid only with accurate data and assumptions that hold.</p></div><div class="card" style=""><h3>Interpretation</h3><p class="lead" style="font-size:34px">Understanding the model helps us check its results and explain them.</p></div>
+  </div>
+ </div>
+ <aside>Summary of the chapter.</aside>
+</section>
+
+<section class="slide dark" data-p="31–33">
+ <div class="hd"><p class="eb" style="display:none">Home Exercise: A Meal Plan</p></div>
+ <div style="flex:1;display:grid;grid-template-columns:1fr auto;align-items:center">
+  <div>
+   <p class="op-eb">CHAPTER 2 &nbsp;•&nbsp; Introduction to Linear Programming</p>
+   <svg width="180" height="8" aria-label="Accent rule" style="display:block;margin:36px 0 48px"><rect width="180" height="8" fill="#C8102E"/></svg>
+   <p class="op-n">Section 7</p>
+   <p class="op-t" style="margin-top:20px">Home Exercise: A Meal Plan</p>
+   <div class="gvs" style="margin-top:44px"><span class="gv">Data</span><span class="gv">Formulation</span><span class="gv">Solution</span><span class="gv">Check</span></div>
+  </div>
+  <p class="bignum">7</p>
+ </div>
+ <aside>A three-variable model with an equality constraint.</aside>
+</section>
+
+<section class="slide" data-p="31–32">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Home Exercise: A Meal Plan</p></div><h2>A meal plan for an athlete</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start">
+   <div><p class="lead" style="">A nutritionist plans the daily meals of an athlete from three foods: protein-rich, carbohydrate-rich and vitamin-rich. Each row is one serving.</p><table class="tbl" style="background:#FFFFFF;font-size:28px;line-height:1.7;margin-top:24px"><tr><th>Food</th><th>Cost (₺)</th><th>Protein (g)</th><th>Carb. (g)</th><th>Vitamins (mg)</th></tr><tr><td>1:&nbsp;protein‑rich</td><td><span class="m">4</span></td><td><span class="m">30</span></td><td><span class="m">20</span></td><td><span class="m">5</span></td></tr><tr><td>2:&nbsp;carb‑rich</td><td><span class="m">3</span></td><td><span class="m">10</span></td><td><span class="m">40</span></td><td><span class="m">2</span></td></tr><tr><td>3:&nbsp;vitamin‑rich</td><td><span class="m">2</span></td><td><span class="m">5</span></td><td><span class="m">10</span></td><td><span class="m">8</span></td></tr></table></div>
+   <div class="f"><div class="tbox" style=""><p class="tab">Daily requirements</p><div class="tbody"><p class="lead" style="font-size:34px">Protein: <b>at least</b> <span class="m">180</span> g</p><p class="lead" style="font-size:34px;margin-top:8px">Carbohydrate: <b>exactly</b> <span class="m">200</span> g</p><p class="lead" style="font-size:34px;margin-top:8px">Vitamins: <b>at most</b> <span class="m">30</span> mg</p></div></div><p class="lead" style="margin-top:30px"><b>Goal:</b> choose the servings of each food that meet all requirements at the least total cost.</p></div>
+  </div>
+ </div>
+ <aside>Data of the home exercise.</aside>
+</section>
+
+<section class="slide" data-p="33">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Home Exercise: A Meal Plan</p></div><h2>Formulation</h2><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
+   <div><p class="lead" style=""><b>Variables.</b> <span class="m">x_j</span> = servings of food <span class="m">j</span> per day, <span class="m">j=1,2,3</span>.</p><p class="lead f" style="margin-top:24px"><b>Objective.</b> Total daily cost:</p><div class="M f" style="font-size:46px;margin:0;margin-top:10px">\min\ z=4x_1+3x_2+2x_3</div><p class="ann f" style="margin-top:26px">each word in the requirements gives one type of row: at least <span class="m">\to\ \ge</span>, exactly <span class="m">\to\ =</span>, at most <span class="m">\to\ \le</span></p></div>
+   <div class="f"><p class="lead" style=""><b>Constraints.</b></p><div class="M" style="font-size:34px;margin:0;margin-top:12px">\begin{aligned}30x_1+10x_2+5x_3&amp;\ge180 &amp;&amp;\text{protein}\\20x_1+40x_2+10x_3&amp;=200 &amp;&amp;\text{carbohydrate}\\5x_1+2x_2+8x_3&amp;\le30 &amp;&amp;\text{vitamins}\\x_1,x_2,x_3&amp;\ge0\end{aligned}</div></div>
+  </div>
+ </div>
+ <aside>A minimization with a ≥, an = and a ≤ row: not in standard form.</aside>
+</section>
+
+<section class="slide tint" data-p="33">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Home Exercise: A Meal Plan</p></div><h2>Solving the meal plan</h2><p class="st">Example · step 1</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXAMPLE</p></div>
+   <p class="gx">Minimize <span class="m">z=4x_1+3x_2+2x_3</span> subject to protein <span class="m">30x_1+10x_2+5x_3\ge180</span>, carbohydrate <span class="m">20x_1+40x_2+10x_3=200</span>, vitamins <span class="m">5x_1+2x_2+8x_3\le30</span>, <span class="m">x_1,x_2,x_3\ge0</span>.</p>
+   <p class="q on"><b>(a)</b> Use the equality to remove <span class="m">x_1</span>.</p>
+   <p class="q"><b>(b)</b> Rewrite the protein and vitamin rows.</p>
+   <p class="q"><b>(c)</b> Find the cheapest plan.</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION (a)</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:42px;margin:0;">\begin{aligned}20x_1&amp;=200-40x_2-10x_3\\x_1&amp;=10-2x_2-0.5x_3\end{aligned}</div><p class="ann" style="margin-top:6px">move the <span class="m">x_2,x_3</span> terms of the carbohydrate row right, divide by <span class="m">20</span></p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">2</span><div><div class="M" style="font-size:36px;margin:0;">\begin{aligned}30(10-2x_2-0.5x_3)+10x_2+5x_3&amp;\ge180\\300-60x_2-15x_3+10x_2+5x_3&amp;\ge180\\300-50x_2-10x_3&amp;\ge180\end{aligned}</div><p class="ann" style="margin-top:6px">substitute into protein, expand, collect; <span class="m">x_1\ge0</span> needs <span class="m">2x_2+0.5x_3\le10</span></p></div></div>
+  </div>
+ </div>
+ <aside>The equality ties x1 to x2 and x3.</aside>
+</section>
+
+<section class="slide tint" data-p="33">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Home Exercise: A Meal Plan</p></div><h2>Solving the meal plan</h2><p class="st">Example · step 2</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXAMPLE</p></div>
+   <p class="gx">Minimize <span class="m">z=4x_1+3x_2+2x_3</span> subject to protein <span class="m">30x_1+10x_2+5x_3\ge180</span>, carbohydrate <span class="m">20x_1+40x_2+10x_3=200</span>, vitamins <span class="m">5x_1+2x_2+8x_3\le30</span>, <span class="m">x_1,x_2,x_3\ge0</span>.</p>
+   <p class="q"><b>(a)</b> Use the equality to remove <span class="m">x_1</span>.</p>
+   <p class="q on"><b>(b)</b> Rewrite the protein and vitamin rows.</p>
+   <p class="q"><b>(c)</b> Find the cheapest plan.</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION (b)</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">3</span><div><div class="M" style="font-size:36px;margin:0;">\begin{aligned}5(10-2x_2-0.5x_3)+2x_2+8x_3&amp;\le30\\50-10x_2-2.5x_3+2x_2+8x_3&amp;\le30\\50-8x_2+5.5x_3&amp;\le30\end{aligned}</div><p class="ann" style="margin-top:6px">substitute into vitamins, expand, collect</p></div></div>
+   <div class="nstep f" style="margin-top:40px"><span class="n">4</span><div><div class="M" style="font-size:38px;margin:0;">\begin{aligned}50x_2+10x_3\le120&amp;\ \Rightarrow\ 5x_2+x_3\le12\\-8x_2+5.5x_3\le-20&amp;\ \Rightarrow\ 8x_2-5.5x_3\ge20\end{aligned}</div><p class="ann" style="margin-top:6px">protein: move terms, divide by <span class="m">10</span>; vitamins: subtract <span class="m">50</span>, multiply by <span class="m">-1</span> and reverse</p></div></div>
+  </div>
+ </div>
+ <aside>Common error: multiplying the vitamin row by −1 without reversing ≤.</aside>
+</section>
+
+<section class="slide tint" data-p="33">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Home Exercise: A Meal Plan</p></div><h2>Solving the meal plan</h2><p class="st">Example · step 3</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXAMPLE</p></div>
+   <p class="gx">Minimize <span class="m">z=4x_1+3x_2+2x_3</span> subject to protein <span class="m">30x_1+10x_2+5x_3\ge180</span>, carbohydrate <span class="m">20x_1+40x_2+10x_3=200</span>, vitamins <span class="m">5x_1+2x_2+8x_3\le30</span>, <span class="m">x_1,x_2,x_3\ge0</span>.</p>
+   <p class="q"><b>(a)</b> Use the equality to remove <span class="m">x_1</span>.</p>
+   <p class="q"><b>(b)</b> Rewrite the protein and vitamin rows.</p>
+   <p class="q on"><b>(c)</b> Find the cheapest plan.</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION (c)</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">5</span><div><div class="M" style="font-size:38px;margin:0;">\begin{aligned}x_2&amp;\le2.4-0.2\,x_3\le2.4\\x_2&amp;\ge2.5+0.6875\,x_3\ge2.5\end{aligned}</div><p class="ann" style="margin-top:6px">divide by <span class="m">5</span> and by <span class="m">8</span>; both steps use <span class="m">x_3\ge0</span></p></div></div>
+   <div class="nstep f" style="margin-top:22px"><span class="n">6</span><div><div class="M" style="font-size:40px;margin:0;">2.5&gt;2.4\ \Rightarrow\ \text{no feasible plan}</div><p class="ann" style="margin-top:6px">the model is <b>infeasible</b>: no meal plan meets all three requirements</p></div></div>
+  </div>
+ </div>
+ <aside>A solver reports the status Infeasible for this model.</aside>
+</section>
+
+<section class="slide tint" data-p="33">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Home Exercise: A Meal Plan</p></div><h2>Why no meal plan exists</h2><p class="st">Example · the picture</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:1fr 640px;gap:60px;align-items:center">
+   <div><p class="lead" style="">After <span class="m">x_1</span> is removed, each requirement keeps one side of a line in the <span class="m">(x_2,x_3)</span> plane.</p><p class="lead f" style="margin-top:18px">Protein keeps the side <b>left</b> of <span class="m">5x_2+x_3=12</span>.</p><p class="lead f" style="margin-top:14px">Vitamins keep the side <b>right</b> of <span class="m">8x_2-5.5x_3=20</span>.</p><p class="lead f" style="margin-top:18px">At <span class="m">x_3=0</span> the gap is <span class="m">2.4&lt;x_2&lt;2.5</span>. For <span class="m">x_3&gt;0</span> the lines move further apart, so the two sides never meet.</p></div>
+   <div><svg width="640" height="560" viewBox="0 0 640 560" aria-label="In the (x2, x3) plane the protein side lies left of 5x2 + x3 = 12 and the vitamin side right of 8x2 − 5.5x3 = 20; they do not meet where x3 ≥ 0" style="flex:none;display:block"><defs><clipPath id="c2cl36"><rect x="80.0" y="30.0" width="530.0" height="460.0"/></clipPath></defs><g clip-path="url(#c2cl36)"><path d="M80.0 490.0L278.8 490.0L172.8 30.0L80.0 30.0Z" fill="#D5D9E6" fill-opacity="1" stroke="none" stroke-width="0"/><path d="M311.9 490.0L610.0 490.0L610.0 113.6Z" fill="#F6E3A1" fill-opacity="1" stroke="none" stroke-width="0"/><line x1="278.8" y1="490.0" x2="172.8" y2="30.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/><line x1="610.0" y1="113.6" x2="311.9" y2="490.0" stroke="#23264A" stroke-width="3" stroke-linecap="round"/></g><line x1="146.2" y1="490.0" x2="146.2" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="146.2" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2.0</text><line x1="278.8" y1="490.0" x2="278.8" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="278.8" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2.4</text><line x1="411.3" y1="490.0" x2="411.3" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="411.3" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">2.8</text><line x1="543.8" y1="490.0" x2="543.8" y2="498.0" stroke="#23264A" stroke-width="2"/><text x="543.8" y="528.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">3.2</text><line x1="72.0" y1="490.0" x2="80.0" y2="490.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="499.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0.0</text><line x1="72.0" y1="375.0" x2="80.0" y2="375.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="384.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0.4</text><line x1="72.0" y1="260.0" x2="80.0" y2="260.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="269.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">0.8</text><line x1="72.0" y1="145.0" x2="80.0" y2="145.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="154.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1.2</text><line x1="72.0" y1="30.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2"/><text x="66.0" y="39.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:26px;fill:#23264A">1.6</text><line x1="80.0" y1="490.0" x2="610.0" y2="490.0" stroke="#23264A" stroke-width="2.5"/><line x1="80.0" y1="490.0" x2="80.0" y2="30.0" stroke="#23264A" stroke-width="2.5"/><text x="345.0" y="556.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan></text><text x="22.0" y="260.0" text-anchor="middle" transform="rotate(-90 22.0 260.0)" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;fill:#23264A"><tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">3</tspan></text><text x="213.8" y="260.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">5<tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> + <tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">3</tspan> = 12</text><text x="463.5" y="288.8" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">8<tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">2</tspan> − 5.5<tspan font-style="italic">x</tspan><tspan baseline-shift="sub" font-size="0.7em">3</tspan> = 20</text><circle cx="278.8" cy="490.0" r="8" fill="#23264A"/><text x="268.8" y="476.0" text-anchor="end" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">2.4</text><circle cx="311.9" cy="490.0" r="8" fill="#23264A"/><text x="321.9" y="476.0" text-anchor="start" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:30px;font-weight:400;fill:#23264A">2.5</text></svg></div>
+  </div>
+ </div>
+ <aside>The empty overlap is the graphical sign of an infeasible model.</aside>
+</section>
+
+<section class="slide tint" data-p="33">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Home Exercise: A Meal Plan</p></div><h2>A relaxed protein requirement</h2><p class="st">Example · check</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="ex">
+  <div class="panel">
+   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXAMPLE</p></div>
+   <p class="gx">Lower the protein need from <span class="m">180</span> g to <span class="m">175</span> g. All other data stay the same.</p>
+   <p class="q on"><b>(a)</b> Repeat steps 2–5 and find the feasible plans.</p>
+   <p class="q on"><b>(b)</b> Find the cost and check every requirement.</p>
+  </div>
+  <div class="solv">
+   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
+   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:36px;margin:0;">300-50x_2-10x_3\ge175\ \Rightarrow\ x_2\le2.5-0.2\,x_3</div><p class="ann" style="margin-top:6px">the protein row with <span class="m">175</span></p></div></div>
+   <div class="nstep f" style="margin-top:16px"><span class="n">2</span><div><div class="M" style="font-size:34px;margin:0;">\begin{aligned}2.5+0.6875\,x_3&amp;\le2.5-0.2\,x_3\\0.8875\,x_3&amp;\le0\ \Rightarrow\ x_3=0,\ \ x_2=2.5\end{aligned}</div><p class="ann" style="margin-top:6px">the lower bound on <span class="m">x_2</span> may not exceed the upper one; with <span class="m">x_3\ge0</span> only <span class="m">x_3=0</span> is left</p></div></div>
+   <div class="nstep f" style="margin-top:16px"><span class="n">3</span><div><div class="M" style="font-size:34px;margin:0;">\begin{aligned}x_1&amp;=10-2(2.5)-0=5\\z^{*}&amp;=4(5)+3(2.5)=\R{27.5}\end{aligned}</div><p class="ann" style="margin-top:6px">the only feasible plan, so it is optimal</p></div></div>
+   <div class="nstep f" style="margin-top:16px"><span class="n">4</span><div><div class="M" style="font-size:34px;margin:0;">175\ge175,\ \ 200=200,\ \ 30\le30\ \checkmark</div><p class="ann" style="margin-top:6px">protein <span class="m">150+25</span>, carbohydrate <span class="m">100+100</span>, vitamins <span class="m">25+5</span></p></div></div>
+  </div>
+ </div>
+ <aside>Relaxing protein to 175 g makes exactly one plan feasible: (5, 2.5, 0).</aside>
+</section>
+
+<section class="slide dark" data-p="31–33">
+ <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Home Exercise: A Meal Plan</p></div><h2>Summary</h2><p class="st">What the meal plan shows</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
+ <div class="stage" style="">
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:32px">
+   <div class="card" style=""><h3>Three row types</h3><p class="lead" style="font-size:34px">“At least” gives <span class="m">\ge</span>, “exactly” gives <span class="m">=</span>, “at most” gives <span class="m">\le</span>.</p></div>
+   <div class="card red" style=""><h3>Use an equality</h3><p class="lead" style="font-size:34px">Solve it for one variable and substitute. The model loses one variable.</p></div>
+   <div class="card gold" style=""><h3>Infeasible data</h3><p class="lead" style="font-size:34px">With <span class="m">180</span> g of protein no plan exists. A solver reports Infeasible.</p></div>
+   <div class="card" style=""><h3>Small change, new answer</h3><p class="lead" style="font-size:34px">With <span class="m">175</span> g the only plan is <span class="m">(5,\,2.5,\,0)</span>, cost <span class="m">27.5</span>.</p></div>
+  </div>
+ </div>
+ <aside>Summary of the home exercise.</aside>
+</section>
+

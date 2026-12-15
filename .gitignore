@@ -53,3 +53,10 @@ site/
 .vercel
 web/.cache/
 .env*
+
+# --- Lecture slides: generated decks and the local lists of note errors ---
+slides/out/
+slides/src/c*.body.html
+slides/NOTE_ERRORS.md
+slides/src/*/NOTE_ERRORS.md
+slides/pdf/

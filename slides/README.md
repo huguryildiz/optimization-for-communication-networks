@@ -1,0 +1,48 @@
+# EE 512 lecture slides
+
+These are the sources of the EE 512 lecture slides. Each chapter of the lecture notes has one deck. The decks are published as Claude Slides artifacts. A one-slide index deck links to all of them.
+
+The published artifact is the copy students open. This folder is the master copy: change a slide here, rebuild, and publish a new version of the same artifact so that its link stays the same.
+
+## Layout
+
+| Path | What it holds |
+| --- | --- |
+| `CHAPTER_MAP.md` | Which pages of the notes each deck covers, its sections and the matching site modules |
+| `src/chN/part*.body.html` | The slides of one chapter, split into parts |
+| `src/cN.figs.js` | Figure code for the Ch. N deck |
+| `src/tedu.head.html`, `src/*.css.html` | Fonts and the shared look (light, hybrid pen colours, academic style) |
+| `src/tedu-logo.png` | University logo used on the covers |
+| `assemble.py`, `inline.py`, `template_*.html` | Join a chapter into one HTML deck and inline its assets |
+| `toprint.py`, `prev.sh`, `sheet.sh`, `shot.sh` | Render a deck to PDF, contact sheets or single-slide screenshots for checking |
+| `conv/build_slides.py` | Convert a built HTML deck into the files of a Claude Slides artifact |
+| `hub/project/` | The index deck: `deck.json`, `deck.css` and its single slide |
+| `hub/DECK.md` | The index deck's slug, link and republishing notes |
+
+Generated files (`out/`, `pdf/`, `src/cN.body.html`) are not tracked. `NOTE_ERRORS.md`, the list of errors found in the lecture notes, is kept locally and not tracked.
+
+## Build one chapter
+
+Run from this folder. Replace `3` with the chapter.
+
+```bash
+cat src/tedu.head.html src/light.css.html src/hybrid.css.html src/acad.css.html src/ch3/part*.body.html > src/c3.body.html
+python3 assemble.py src/c3 "EE 512 · Ch. 3"
+python3 inline.py out/c3.html
+./prev.sh c3
+python3 conv/build_slides.py /tmp/deckc3 --deck out/c3.html --title "EE 512 · Ch. 3 · The Simplex Method" --prefix c3 --svgpath --theme tedu --light --acad --foot "EE 512 · Optimization for Communication Networks"
+```
+
+`inline.py` takes KaTeX from `../build/src/`, so a deck needs no CDN when it is viewed.
+
+`prev.sh` prints the deck to PDF in a temporary folder; `sheet.sh c3 1 9` then makes a 3×3 contact sheet of slides 1 to 9. Check for overflow below y ≈ 950, overlapping boxes and KaTeX errors.
+
+`build_slides.py` writes `project/deck.json`, `project/deck.css`, `project/slides/*.html` and the drawings as SVG files. Publish only the files that changed, in patch mode, to the existing artifact. A deck holds at most 512 files.
+
+The drawings land in `svg/`, but slides refer to them as `project/ds/figs/assets/<name>.svg`: copy them there before publishing. The source cover has no logo; add the uploaded logo (`<img src="/_blob/<id>">`, top right) to the converted cover slide each time it is republished.
+
+A transient Chrome failure in `build_slides.py` goes away on a retry.
+
+## Numbers on the slides
+
+A worked example that also appears on the interactive site keeps the site's data and numbers. Every optimal point, objective value, tableau, branch-and-bound bound and flow value on a slide is checked by a solver run before the deck is published.
