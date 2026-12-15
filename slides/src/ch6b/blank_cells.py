@@ -2,8 +2,8 @@
 import re, sys
 from pathlib import Path
 
-# the converter writes an empty table cell as an empty paragraph; the viewer shows "Text" in it
-EMPTY = re.compile(r'(<p style="[^"]*">)(</p>)')
+# the converter writes an empty table cell as an empty paragraph (or one no-break space); the viewer shows "Text" in it
+EMPTY = re.compile(r'(<p style="[^"]*">)(?:&nbsp;|&#160;|\u00a0)?(</p>)')   # empty, or holding only a no-break space
 
 n = 0
 for f in sorted(Path(sys.argv[1]).glob('*.html')):        # every converted slide

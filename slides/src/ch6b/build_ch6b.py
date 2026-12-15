@@ -15,6 +15,8 @@ except ImportError: pass
 for f in here.glob('part*.body.html'): f.unlink()
 n = 0
 for k, items in parts.items():
-    (here / f'part{k}.body.html').write_text(mathall('\n'.join(items)))
+    h = mathall('\n'.join(items))
+    h = h.replace('<span class="m">6b</span>', '6b')   # the chapter label 6b stays upright, as in the other chapters
+    (here / f'part{k}.body.html').write_text(h)
     n += sum(x.count('<section') for x in items)
 print(n, 'slides')

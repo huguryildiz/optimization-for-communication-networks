@@ -10,7 +10,7 @@ def cover():
     return ('<section class="slide cover" data-p="">\n <div style="flex:1;display:grid;grid-template-columns:1fr auto;align-items:center">\n  <div>\n'
             '   <p class="cv-eb">EE 512 &nbsp;•&nbsp; Optimization for Communication Networks</p>\n'
             '   <svg width="200" height="8" aria-label="Accent rule" style="display:block;margin:36px 0 52px"><rect width="200" height="8" fill="#C8102E"/></svg>\n'
-            '   <p class="cv-ch">CHAPTER 6𝑏</p>\n   <p class="cv-t" style="margin-top:18px">Network Flow Programming</p>\n  </div>\n  <p class="bignum" style="white-space:nowrap">6𝑏</p>\n </div>\n'
+            '   <p class="cv-ch">CHAPTER 6b</p>\n   <p class="cv-t" style="margin-top:18px">Network Flow Programming</p>\n  </div>\n  <p class="bignum" style="white-space:nowrap">6b</p>\n </div>\n'
             ' <div class="cv-band"><p><b>Dr. Huseyin Ugur Yildiz</b> &nbsp;·&nbsp; reading: Chinneck, <i>Practical Optimization: A Gentle Introduction</i>, Chapter 10</p></div>\n <aside>Cover of the Chapter 6b deck.</aside>\n</section>\n')
 
 def contents():
