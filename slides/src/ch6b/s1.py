@@ -99,7 +99,7 @@ def sec1():
         nstep(4, M('z=5f_{AB}-f_{AC}+7.5f_{AD}+3.7f_{BD}+6.5f_{CD}', 34), 'substitute and collect: 5 − 6 = −1 on ' + m('f_{AC}') + ', 5 + 2.5 on ' + m('f_{AD}') + ', 6 + 0.5 on ' + m('f_{CD}') + '', mt=18)])
     out.append(example(S1, 'Worked example: the flow program (1/4)', 'Objective', pan, sol, 'Notes pp. 59–60.', '59–60'))
     pan = panel('EXAMPLE', 'Same network. Each outside arc becomes a range on its node row.',
-                [('c', 'Write one balance row per node.', True), ('d', 'Write the bounds of the inner arcs.', True)], fig=figs.f4('luc', k=0.68, xhi='ACD', aria='The labelled flow network'))
+                [('c', 'Write one balance row per node.', True), ('d', 'Write the bounds of the inner arcs.', True)], fig=figs.f4('luc', k=0.7, xhi='ACD', aria='The labelled flow network'))
     sol = solv('SOLUTION', [
         nstep(1, M('A:\\ \\ 0\\le f_{AB}+f_{AC}+f_{AD}\\le 12', 36), m('b_A=f_{\\to A}') + ', and 0 ≤ ' + m('f_{\\to A}') + ' ≤ 12', f=False, mt=0),
         nstep(2, M('B:\\ \\ f_{BD}-f_{AB}=0', 36), 'no outside arc', mt=12),

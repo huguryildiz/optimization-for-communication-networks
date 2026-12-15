@@ -75,7 +75,7 @@ def asg_view(k, inc_at=None, ring=None, w=900, h=560):
         nodes.append(dict(id=i, p=p, lines=[fix or 'root', f'b = {b}'], st=s, reason=reason))
     return tree(nodes, w, h, bw=108, bh=64, fs=24, aria='Branch-and-bound tree of the channel assignment')
 
-def bal_view(T, upto, w=900, h=560, ring=None, bw=118, fs=20):
+def bal_view(T, upto, w=900, h=560, ring=None, bw=118, fs=20, bh=60, pad=(30, 30, 30, 50)):
     """A Balas tree as it stands once node `upto` has been visited (depth-first order).
     T rows: id, p, fix, prop, bd, br, st, imp. Visited nodes show their outcome; created, unvisited ones are bud nodes."""
     order = visit_order(T)
@@ -99,7 +99,7 @@ def bal_view(T, upto, w=900, h=560, ring=None, bw=118, fs=20):
         if ring == i: s = 'ring'
         nodes.append(dict(id=i, p=p, lines=[lab, f'b = {bd}'], st=s, reason=reason,
                           edge=(f'x_1 = {fix}' if len(fix) == 1 else None)))
-    return tree(nodes, w, h, bw=bw, bh=60, fs=fs, aria='Balas search tree')
+    return tree(nodes, w, h, bw=bw, bh=bh, fs=fs, pad=pad, aria='Balas search tree')
 
 def visit_order(T):
     """Depth-first visit order of a Balas tree (children in id order = smaller bound first)."""

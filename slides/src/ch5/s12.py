@@ -137,7 +137,7 @@ def enum_tree(ring=None, w=1300, h=500):
     for par in lvl2:
         for v in (0, 1):
             nodes.append(dict(id=k, p=par, lines=[f'{v}'])); k += 1
-    return tree(nodes, w, h, bw=92, bh=48, fs=23, aria='Complete enumeration tree of x1 in 1,2,3 and x2, x3 in 0,1',
+    return tree(nodes, w, h, bw=86, bh=48, fs=23, aria='Complete enumeration tree of x1 in 1,2,3 and x2, x3 in 0,1',
                 levels=['', '', '', 'x_3'], pad=(56, 16, 16, 16))
 
 def small_tree(spec, w=700, h=440, bw=150, bh=72, fs=26, aria='Search tree'):
@@ -202,7 +202,7 @@ def sec2():
              gap=24, align='start', style='margin-top:10px'), 'justify-content:flex-start'),
         'Notes pp. 10–11. A warm start reuses the parent’s final simplex basis: the child differs by one bound.', '10–11'))
     bds = [10, 14, 12, 16, 15, 13, 18]
-    tr = tree([dict(id=i, p=None if i == 0 else (i - 1) // 2, lines=[f'{i}', f'b = {bds[i]}']) for i in range(7)], 440, 250, bw=90, bh=54, fs=20,
+    tr = tree([dict(id=i, p=None if i == 0 else (i - 1) // 2, lines=[f'{i}', f'b = {bds[i]}']) for i in range(7)], 540, 290, bw=100, bh=56, fs=21, pad=(10, 10, 10, 10),
               aria='Seven-node tree of a minimization with bounds 10, 14, 12, 16, 15, 13, 18')
     pan = panel('EXTRA EXAMPLE', 'A minimization. All seven nodes are visited; none is pruned. Their bounds are shown in the tree.',
                 [('a', 'Give the breadth-first and the depth-first order.', True), ('b', 'Give the best-first order.', True)], fig=tr)

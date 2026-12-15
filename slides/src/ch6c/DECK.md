@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 6c · Optimization in Wireless Networks |
 | Slug | `25f40f18-eaa4-4766-bb82-9927ac460377` |
-| Version | `1797322306-d53f` |
+| Version | `1797327075-412b` |
 | URL | https://claude.ai/artifact/5gps7reQGMpktE8Ap9mAy4 |
 | Slides | 64 |
 | Cover logo asset | `/_blob/706c82589e381610fef8ab11720788d4` (left 1632 px, top 72 px, 160 × 160) |
@@ -41,3 +41,7 @@ The converted deck has 213 files (index, stylesheet, 64 slides, 147 drawings), s
 ## PDF
 
 `slides/pdf/EE512_Ch6c_Optimization_in_Wireless_Networks.pdf` is printed from the converted deck, not from `out/c6c.html`. Join it with `conv/preview.py DECKDIR OUTDIR`, point the cover logo at `src/tedu-logo.png`, add `@page { size: 1920px 1080px; margin: 0 }`, remove the gap between sections and break the page after each one, then print with headless Chrome (`--print-to-pdf --no-pdf-header-footer --virtual-time-budget=20000`). The page count must equal the slide count.
+
+## Flow animation
+
+The routing figures on slides 16, 17, 30, 35, 40, 46, 48 and 58 move: thin white dashes run along each flow arc from tail to head. The converter turns every drawing into a static SVG, so the animation is added after conversion. For each of these slides, run `anim_flow.py` on the drawing in the flow colour, put the new file in `project/ds/figs/assets/` and point the slide's `<img src>` at the new name. The animation stops for readers who ask for reduced motion. The PDF stays static.

@@ -66,6 +66,7 @@ def opener(num, title, chapter_line='CHAPTER 6b &nbsp;•&nbsp; Network Flow Pro
             f' {body}\n <aside>Opener of section {num}.</aside>\n</section>\n')
 
 # ---------------------------------------------------------------- graph figures (static SVG)
+FLOWMARK = '#14707E'   # one step off the flow colour: invisible in print, found again after conversion
 COL = dict(flow='#14707F', cut='#8B3A62', iterate='#6A5A92', constraint='#28567E', objective='#C08422',
            ink='#23264A', muted='#9AA0B8', faint='#C9CDDA', region='#4A7A46')
 FONT = "font-family=\"'Source Sans 3',Arial,sans-serif\""
@@ -97,7 +98,7 @@ class Graph:
         wd = tw(s, size); x0 = x - wd / 2 if anchor == 'middle' else (x - wd if anchor == 'end' else x)
         self._bb(x0 - 4, y - size * 0.80, x0 + wd + 4, y + size * 0.25, 'text ' + s)
 
-    def edge(self, u, v, label=None, dir=False, color=None, width=2.4, dash=None, bend=0, at=0.5, lsize=26, lcolor=None, op=1, lbox=True):
+    def edge(self, u, v, label=None, dir=False, color=None, width=2.4, dash=None, bend=0, at=0.5, lsize=26, lcolor=None, op=1, lbox=True, flow=False):
         """A link from u to v; bend (px) curves it to the left of u->v; label sits on the link with a white box."""
         import math
         (x1, y1), (x2, y2) = self.P[u], self.P[v]
@@ -119,9 +120,13 @@ class Graph:
         if bend:
             self.lines.append(f'<path d="M{sx:.1f},{sy:.1f}Q{mx:.1f},{my:.1f} {ex2:.1f},{ey2:.1f}" fill="none" stroke="{c}" stroke-width="{width}" stroke-linecap="round"{d} opacity="{op}"/>' + head)
             lx = (1 - at) ** 2 * x1 + 2 * (1 - at) * at * mx + at ** 2 * x2; ly = (1 - at) ** 2 * y1 + 2 * (1 - at) * at * my + at ** 2 * y2
+            geom = f'<path d="M{sx:.1f},{sy:.1f}Q{mx:.1f},{my:.1f} {ex2:.1f},{ey2:.1f}" fill="none"'
         else:
             self.lines.append(f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{ex2:.1f}" y2="{ey2:.1f}" stroke="{c}" stroke-width="{width}" stroke-linecap="round"{d} opacity="{op}"/>' + head)
             lx, ly = x1 + (x2 - x1) * at, y1 + (y2 - y1) * at
+            geom = f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{ex2:.1f}" y2="{ey2:.1f}"'
+        if flow:   # thin marker stroke in FLOWMARK; anim_ch6b.py turns it into moving dots in the converted drawings
+            self.lines.append(geom + f' stroke="{FLOWMARK}" stroke-width="{max(1.6, width * 0.42):.1f}" stroke-linecap="butt"/>')
         if label is not None:
             s = str(label); wd = tw(s, lsize) + 12; hh = lsize + 4
             if lbox:

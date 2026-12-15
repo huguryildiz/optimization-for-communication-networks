@@ -99,7 +99,7 @@ def sec7():
     RT = D.RDT
     pan = panel('EXTRA EXAMPLE', 'The rounding model of Section 1: ' + m('\\max z=x_1+5x_2') + ', ' + m('x_1+10x_2\\le20') + ', ' + m('x_1\\le2') + ', ' + m('x\\ge0') + ', integer. Its relaxation optimum is ' + m('(2,\\,1.8)') + ', ' + m('z=11') + '.',
                 [('a', 'Run Dakin’s method, breadth-first.', True), ('b', 'Compare with rounding.', True)],
-                fig=dak_view(RT, 3, [1, 2, 3], w=440, h=250))
+                fig=dak_view(RT, 3, [1, 2, 3], w=540, h=270))
     sol = solv('SOLUTION', [
         nstep(1, L('Node 1: ' + m('x_2=1.8') + ' is fractional. Node 2 adds ' + m('x_2\\le1') + ', node 3 adds ' + m('x_2\\ge2') + '.', 30), mt=0),
         nstep(2, M('\\text{node 2: }(2,1),\\ z=2+5=7', 34), 'corners (0,0), (2,0), (2,1), (0,1): z = 0, 2, 7, 5; integral: incumbent 7', mt=12),

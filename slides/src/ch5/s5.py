@@ -32,8 +32,8 @@ def model_tex(size=34):
              '(2)\\ \\ -5x_1-3x_2+x_3+3x_4-2x_5+x_6&\\ge -2\\\\(3)\\ \\ 5x_1-x_2+4x_3-2x_4+2x_5-x_6&\\ge 3\\\\x_j&\\in\\{0,1\\}\\end{aligned}', size)
 
 BW = 820
-def bview(k, ring=None, T=D.BALT, w=BW, h=470):
-    return bal_view(T, k, w=w, h=h, ring=ring, bw=100, fs=20)
+def bview(k, ring=None, T=D.BALT, w=BW, h=560):
+    return bal_view(T, k, w=w, h=h, ring=ring, bw=92, fs=19)
 
 def sec5():
     out = [opener(5, S5, p='23–33')]
@@ -144,9 +144,9 @@ def sec5():
     res = {'bud': 'branch', 'feasible': 'feasible', 'impossible': 'impossible', 'bound': 'bound'}
     for (i, p, fix, prop, bd, br, st, imp) in D.BALT:
         what = res[st] + (f': row {imp}' if st == 'impossible' else '') + (f' ({bd} ≥ 11)' if st == 'bound' else '') + (f', z = {bd}' if st == 'feasible' else '')
-        rows.append([str(i), vec(fix) if fix else 'root', vec(prop), str(bd), ', '.join(map(str, br)) or 'none', what])
+        rows.append([f'{i}: ' + (vec(fix) if fix else 'root'), vec(prop), str(bd), ', '.join(map(str, br)) or 'none', what])
     out.append(slide(S5, 'The Balas search as a table, and a check', stage(grid('1.35fr 1fr',
-        tbl(['#', 'Fixed', 'Proposal', 'b', 'Rows the proposal breaks', 'Result'], rows, 22, 'All 15 nodes of the Balas search') +
+        tbl(['Node: fixed', 'Proposal', 'b', 'Rows the proposal breaks', 'Result'], rows, 22, 'All 15 nodes of the Balas search') +
         '<div>' + nstep(1, L('15 nodes instead of 64 plans. No LP was solved: only sums and comparisons.', 30), f=False, mt=0) +
         nstep(2, M('x^{*}=(0,1,1,0,0,0),\\ \\ z^{*}=5+6=11', 36), mt=14) +
         nstep(3, L('Check: listing all 64 plans gives four feasible ones: 011000 → 11, 100100 → 12, 001110 → 25, 011110 → 30. The minimum 11 is unique.', 28), mt=14) +
@@ -164,10 +164,10 @@ def sec5():
     out.append(example(S5, 'A conversion (2/2)', 'Extra example', pan, sol, 'Extra example, added. Rows of the original at x = (1, 0, 0): 2 ≤ 3 and 1 ≥ 1.'))
     # four-variable example
     T4 = D.BL4T
-    def v4(k): return bal_view(T4, k, w=440, h=250, bw=92, fs=19)
+    def v4(k): return bal_view(T4, k, w=540, h=290, bw=92, fs=17, bh=44, pad=(8, 10, 8, 26))
     A4, b4 = D.BL4['A'], D.BL4['b']
     pan = panel('EXTRA EXAMPLE', m('\\min z=x_1+3x_2+4x_3+7x_4') + ', ' + m('(1)\\ -x_1+2x_2+4x_3-x_4\\ge2') + ', ' + m('(2)\\ 4x_1+x_2+x_3-2x_4\\ge3') + ', binary.',
-                [('a', 'Evaluate the root and its children.', True), ('b', 'Follow the 1-child down to the first incumbent.', True)], fig=v4(5))
+                [('a', 'Evaluate the root and its children.', True), ('b', 'Follow the 1-child down to the first incumbent.', True)], long=True, fig=v4(5))
     sol = solv('SOLUTION', [
         nstep(1, M('\\text{root }(0,0,0,0):\\ 0<2,\\ 0<3', 30), 'row 1 can reach 6, row 2 can reach 6: branch', mt=0),
         nstep(2, M('x_1=1:\\ (1,0,0,0),\\ b=1;\\ \\ x_1=0:\\ (0,1,0,0),\\ b=3', 30), 'x₁ = 1 has the smaller bound: first; x₁ = 0 waits', mt=12),

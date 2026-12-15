@@ -11,12 +11,14 @@ def _lab(v):
 
 # ------------------------------------------------------------------ the flow network of Section 1
 F4OUT = {'iA': (150, 22), 'oC': (606, 58), 'oD': (612, 444)}     # far ends of the three outside arcs
+F4SIDE = {'AB': (-14, 'end'), 'CD': (14, 'start')}                     # luc labels set beside the vertical arcs
 F4LAB = {'AB': (.5, 0), 'AC': (.5, 0), 'AD': (.42, 0), 'BD': (.5, 0), 'CD': (.5, 0)}
 
 def f4(mode='luc', f=None, x=None, hi=(), ring=(), xhi=(), aria='The flow network: four nodes A, B, C, D, five arcs and three outside arcs', k=1.1):
     """mode: luc (labels [l,u,c]), c (costs), f (a flow; f inner, x outside), plain (no labels)."""
     nodes = dict(F4['nodes']); nodes.update(F4OUT)
-    g = Graph(nodes, k, (20, 26, 20, 26), aria=aria, box=(640, 460))
+    pl, pr = (max(26, round(150 - 150 * k)), max(26, round(175 - 170 * k))) if mode == 'luc' else (26, 26)   # room for side labels
+    g = Graph(nodes, k, (20, pr, 20, pl), aria=aria, box=(640, 460))
     f = f or F4['opt']; x = x or F4['xopt']
     for t, h, lo, up, c in F4['arcs']:
         key = t + h; at = F4LAB[key][0]
@@ -27,13 +29,17 @@ def f4(mode='luc', f=None, x=None, hi=(), ring=(), xhi=(), aria='The flow networ
         on = mode == 'f' and f[key] > 0
         col = COL['iterate'] if key in hi else (COL['flow'] if on else (COL['muted'] if mode == 'f' else COL['ink']))
         wd = 4.6 if key in hi or on else 2.4
-        g.edge(t, h, lab, dir=True, color=col, width=wd, at=at, lsize=26, dash='9 7' if mode == 'f' and not on else None)
+        side = mode == 'luc' and key in F4SIDE                                 # vertical arcs: label beside the line
+        g.edge(t, h, None if side else lab, dir=True, color=col, width=wd, at=at, lsize=26, dash='9 7' if mode == 'f' and not on else None, flow=on)
+        if side:
+            (x1, y1), (x2, y2) = g.P[t], g.P[h]; dx, an = F4SIDE[key]
+            g.text((x1 + x2) / 2 + dx, (y1 + y2) / 2 + 9, lab, 26, col, an, '600')
     # outside arcs: dashed stubs, labelled beside the stub
     XT = {'A': ('iA', 'A', (26, -50), 'start'), 'C': ('C', 'oC', (-6, -70), 'middle'), 'D': ('D', 'oD', (-30, 54), 'end')}
     for nd, io, lo, up, c in F4['ext']:
         u, v, (dx, dy), an = XT[nd]
         col = COL['iterate'] if nd in xhi else (COL['flow'] if mode == 'f' else COL['ink'])
-        g.edge(u, v, None, dir=True, color=col, width=3.4 if mode == 'f' or nd in xhi else 2.4, dash='8 6')
+        g.edge(u, v, None, dir=True, color=col, width=3.4 if mode == 'f' or nd in xhi else 2.4, dash=None if mode == 'f' else '8 6', flow=mode == 'f')
         if mode == 'luc': s = f'[{_lab(lo)}, {_lab(up)}, {_lab(c)}]'
         elif mode == 'c': s = _lab(c)
         elif mode == 'f': s = f'{x[nd]}'
@@ -72,7 +78,7 @@ def bip(src, dst, arcs, lab=None, used=(), hi=(), stags=None, dtags=None, aria='
         col = COL['iterate'] if h else (COL['flow'] if on else (COL['muted'] if used or hi else COL['ink']))
         L = None if lab is None else lab.get(key)
         g.edge(s, d, L, dir=True, color=col, width=5 if on or h else 2.2, at=(at or {}).get(key, .3), lsize=24,
-               dash='8 6' if (used and not on and not h) else None)
+               dash='8 6' if (used and not on and not h) else None, flow=on and lab is not None)
     for nd in nodes: g.node(nd)
     for nd, s in (stags or {}).items():
         X, Y = g.P[nd]; g.text(X - 40, Y + 9, s, 26, COL['ink'], 'end', '600')
@@ -115,7 +121,7 @@ def ts8(mode='uc', f=None, hi=(), tags='b', aria='A transshipment network of eig
         on = mode == 'f' and f[key] > 0
         col = COL['iterate'] if key in hi else (COL['flow'] if on else (COL['muted'] if mode == 'f' else COL['ink']))
         g.edge(t, h, lab, dir=True, color=col, width=4.6 if on or key in hi else 2.2, at=TSLAB[key], lsize=24,
-               dash='8 6' if mode == 'f' and not on else None)
+               dash='8 6' if mode == 'f' and not on else None, flow=on)
     for n in TS8['nodes']: g.node(n, 'cur' if n in ('D', 'E') and tags == 'b' and mode == 'uc' else 'plain')
     if tags:
         for n, (dx, dy, an) in TSTAG.items():
@@ -136,13 +142,13 @@ def grid(W, mode='w', route=(), tree=(), flow=None, cut=None, cut_arcs=(), dim_l
     for u, v, w in W:
         key = ekey(u, v)
         if key in rset:
-            a, b = rset[key]; g.edge(a, b, str(w), dir=True, color=COL['flow'], width=5.2, lsize=lsize)
+            a, b = rset[key]; g.edge(a, b, str(w), dir=True, color=COL['flow'], width=5.2, lsize=lsize, flow=True)
         elif tree and key in tree:
             g.edge(u, v, str(w), color=COL['flow'], width=5.2, lsize=lsize)
         elif flow is not None:
             fv = flow.get(key, 0)
             if (u, v) in cut_arcs: g.edge(u, v, f'{fv}/{w}', dir=True, color=COL['cut'], width=5.2, lsize=lsize)
-            elif fv: g.edge(u, v, f'{fv}/{w}', dir=True, color=COL['flow'], width=4.4, lsize=lsize)
+            elif fv: g.edge(u, v, f'{fv}/{w}', dir=True, color=COL['flow'], width=4.4, lsize=lsize, flow=True)
             else: g.edge(u, v, f'0/{w}', color=COL['muted'], width=1.8, dash='6 5', lsize=lsize, lcolor=COL['muted'])
         elif (u, v) in cut_arcs:
             g.edge(u, v, str(w), dir=True, color=COL['cut'], width=5.2, lsize=lsize)

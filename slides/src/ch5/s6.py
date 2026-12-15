@@ -14,7 +14,7 @@ def fig_eo(w=700, h=520):
 def fig_L(w=560, h=420):
     p = Plot(w, h, (0, 4.6), (0, 4.6), aria='Either x1 <= 1 or x2 <= 1 inside the box 0..4: an L-shaped set')
     p.region([(0, 0), (1, 0), (1, 4), (0, 4)]); p.region([(0, 0), (4, 0), (4, 1), (0, 1)])
-    p.line(1, 0, 1, 'x_1 = 1', (1, 4.4), 8, 0, 'start'); p.line(0, 1, 1, 'x_2 = 1', (3.0, 1), 0, -12, 'start')
+    p.line(1, 0, 1, 'x_1 = 1', (1, 2.6), 8, 0, 'start'); p.line(0, 1, 1, 'x_2 = 1', (1.15, 1), 0, -12, 'start')
     p.line(1, 0, 4, None, color=COL['muted'], dash='6 6'); p.line(0, 1, 4, None, color=COL['muted'], dash='6 6')
     p.dot((1, 4), 'opt', '(1, 4): z = 14', 16, 8); p.dot((4, 1), 'current', '(4, 1): z = 11', -12, -22, 'end')
     return p.svg()

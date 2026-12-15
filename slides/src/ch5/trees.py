@@ -28,18 +28,36 @@ def tree(nodes, w=900, h=560, bw=120, bh=64, fs=22, pad=(30, 30, 30, 50), aria='
         for k in kids[i]: dfs(k, d + 1)
     dfs(root, 0)
     D = max(depth.values())
-    # leaf order gives x; parents centred over children
-    xs, cnt = {}, [0]
-    def place(i):
-        if not kids[i]: xs[i] = cnt[0]; cnt[0] += 1
-        else:
-            for k in kids[i]: place(k)
-            xs[i] = (xs[kids[i][0]] + xs[kids[i][-1]]) / 2
-    place(root)
+    # contour packing: each subtree sits one unit right of its left neighbours at every depth; parents centred over children
+    def lay(i):
+        pos = {i: 0.0}
+        if not kids[i]: return pos
+        acc = {}
+        for k in kids[i]:
+            sub = lay(k)
+            if acc:
+                rgt, lft = {}, {}
+                for j, x in acc.items(): rgt[depth[j]] = max(rgt.get(depth[j], -1e9), x)
+                for j, x in sub.items(): lft[depth[j]] = min(lft.get(depth[j], 1e9), x)
+                sh = max(rgt[d] - lft[d] + 1 for d in lft if d in rgt)
+                sub = {j: x + sh for j, x in sub.items()}
+            acc.update(sub)
+        c = (acc[kids[i][0]] + acc[kids[i][-1]]) / 2
+        pos.update({j: x - c for j, x in acc.items()})
+        return pos
+    xs = lay(root)
+    u0 = min(xs.values()); xs = {j: x - u0 for j, x in xs.items()}
+    um = max(xs.values())
     L, R, T, B = pad
-    nl = max(cnt[0] - 1, 1)
-    X = lambda i: L + bw / 2 + (xs[i] / nl) * (w - L - R - bw) if cnt[0] > 1 else w / 2
+    X = lambda i: L + bw / 2 + (xs[i] / um) * (w - L - R - bw) if um > 0 else w / 2
     Y = lambda i: T + bh / 2 + (depth[i] / max(D, 1)) * (h - T - B - bh)
+    # warn when boxes in one row or one column of rows come too close
+    import sys
+    rows = {}
+    for n in nodes: rows.setdefault(depth[n['id']], []).append(X(n['id']))
+    hgap = min([b - a - bw for r in rows.values() for a, b in zip(sorted(r), sorted(r)[1:])] or [99])
+    vgap = (h - T - B - bh) / max(D, 1) - bh if D else 99
+    if hgap < 14 or vgap < 30: print(f'TREE-TIGHT hgap={hgap:.0f} vgap={vgap:.0f} w={w} h={h} bw={bw} bh={bh}: {aria}', file=sys.stderr)
     g, top = [], []
     for n in nodes:
         if n['p'] is None: continue
@@ -50,7 +68,7 @@ def tree(nodes, w=900, h=560, bw=120, bh=64, fs=22, pad=(30, 30, 30, 50), aria='
             mx, my = (x1 + x2) / 2, (y1 + y2) / 2
             anc = 'end' if x2 < x1 - 1 else ('start' if x2 > x1 + 1 else 'start')
             dx = -8 if anc == 'end' else 8
-            top.append(f'<text x="{mx + dx:.1f}" y="{my + 6:.1f}" font-size="{edge_fs}" text-anchor="{anc}" fill="{INK}" '
+            top.append(f'<text x="{mx + dx:.1f}" y="{my - 8:.1f}" font-size="{edge_fs}" text-anchor="{anc}" fill="{INK}" '
                        f'stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" paint-order="stroke" {FONT}>{label_markup(n["edge"])}</text>')
     for n in nodes:
         x, y, st = X(n['id']), Y(n['id']), n.get('st', '')

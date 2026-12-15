@@ -27,7 +27,7 @@ def node_rows(ids, inc_note):
         rows.append([n[2], ','.join(n[3]), M(sumtex(n[3]), 27), inc_note.get(i, '')])
     return tbl(['Node', 'Choice', 'Bound', 'Result'], rows, 26, 'Children of the expanded node')
 
-TW, TH = 820, 440
+TW, TH = 820, 520
 def sec3():
     out = [opener(3, S3, p='16–20')]
     out.append(slide(S3, 'Channel assignment', stage(grid('1fr 1fr',
@@ -98,7 +98,7 @@ def sec3():
             if not br and inc and inc[0] == i: s = 'inc'
             elif not br and inc and b >= inc[4]: s, why = 'pruned', f'{b} ≥ {inc[4]}'
             nodes.append(dict(id=i, p=p, lines=[fix or 'root', f'b = {b}'], st=s, reason=why))
-        return tree(nodes, 420, 230, bw=96, bh=56, fs=22, aria='Branch-and-bound tree of the three-radio assignment')
+        return tree(nodes, 540, 300, bw=100, bh=56, fs=20, pad=(10, 10, 14, 30), aria='Branch-and-bound tree of the three-radio assignment')
     pan = panel('EXTRA EXAMPLE', 'Radios A, B, C on channels 1, 2, 3, one each, least total cost:' + cost_table(D.AS3, 'ABC', 22),
                 [('a', 'Compute the root bound.', True), ('b', 'Compute the three children of the root.', True)])
     sol = solv('SOLUTION', [
