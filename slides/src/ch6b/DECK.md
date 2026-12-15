@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 6b · Network Flow Programming |
 | Slug | dc209a59-d5d1-4af1-a3bf-707329156a48 |
-| Version | 1797350144-bd6e |
+| Version | 1797359437-6705 |
 | URL | https://claude.ai/artifact/UBa8ww4RG97y1DwX7uszkw |
 | Slides | 89 |
 | Cover logo asset | /_blob/8b4fe5496b6b24743841908077b8f059 |

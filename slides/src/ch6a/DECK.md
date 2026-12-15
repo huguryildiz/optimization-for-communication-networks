@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 6a · Graphs and Network Algorithms |
 | Slug | b5e3f83a-7089-4882-81cc-2afc06889694 |
-| Version | 1797348311-2fe4 |
+| Version | 1797359460-3db3 |
 | URL | https://claude.ai/artifact/PTiWYm4axrqjtCtVxEDCR9 |
 | Slides | 99 |
 | Cover logo asset | /_blob/b38b479833d7b67fd67258a0f006362e |

@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 4 · Solving General Linear Programs |
 | Slug | faa3e39f-6168-444a-976e-03bb4616ba90 |
-| Version | 1797348567-276a |
+| Version | 1797359260-1c91 |
 | URL | https://claude.ai/artifact/Xx7ChtVsSUWMxXA46YnMwm |
 | Slides | 93 |
 | Cover logo asset | /_blob/1e9b9e53cad3222e58fc9bb7ec9f9778 |
