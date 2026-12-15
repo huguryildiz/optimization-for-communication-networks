@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 6c · Optimization in Wireless Networks |
 | Slug | `25f40f18-eaa4-4766-bb82-9927ac460377` |
-| Version | `1797359460-1112` |
+| Version | `1797368463-148e` |
 | URL | https://claude.ai/artifact/5gps7reQGMpktE8Ap9mAy4 |
 | Slides | 64 |
 | Cover logo asset | `/_blob/706c82589e381610fef8ab11720788d4` (left 1632 px, top 72 px, 160 × 160) |
@@ -33,7 +33,11 @@ Both pass for the published version.
 
 ## Republishing
 
-Convert with `conv/build_slides.py` (command in `slides/README.md`), copy `svg/*.svg` to `project/ds/figs/assets/`, put the logo image above back on the converted cover (top right, 160 px), and publish only the changed files in patch mode to the slug above. Tables use the class `tbl`, which puts a block in the first header cell so that each table converts to a bordered grid.
+Convert with `conv/build_slides.py` (command in `slides/README.md`), copy `svg/*.svg` to `project/ds/figs/assets/`, then run `python3 src/ch6c/post.py <output folder>` from `slides/`: it puts the logo image above back on the converted cover (top right, 160 px) and swaps each illustration placeholder for its PNG. Publish only the changed files in patch mode to the slug above. Tables use the class `tbl`, which puts a block in the first header cell so that each table converts to a bordered grid.
+
+## Illustrations
+
+Slides 6, 32 and 61 carry raster illustrations in `img/` (`budget`, `hotspot`, `mobile`), drawn by an image model in the flat navy-and-red style of the other chapters. The slide source draws a white placeholder (`kit.illus`) labelled `ILLUS name|alt text`; `post.py` swaps it and copies the PNG into the asset folder. For the PDF, copy the PNGs into the preview folder's `project/ds/figs/assets/` as well.
 
 ## Republish note
 

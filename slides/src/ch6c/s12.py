@@ -69,13 +69,13 @@ def sec1():
         tbl(['Requirement', 'How it enters the model', 'Network form kept?'], rows, 28) ,
         'justify-content:flex-start;gap:22px'),
         'Notes p. 91. A capacity keeps the network form; an energy row does not.', '91'))
-    out.append(slide(S1, 'What a side constraint changes', stage(
+    out.append(slide(S1, 'What a side constraint changes', stage(two(
         nstep(1, L('The model becomes a general linear program. Total unimodularity is no longer guaranteed.', 34, False), f=False, mt=0) +
         nstep(2, L('An optimal corner may be fractional even when all data are integer.', 34, False)) +
         nstep(3, L('Network simplex no longer applies directly. General simplex or interior-point methods solve the model.', 34, False)) +
         nstep(4, L('Some solvers find the network part of the matrix. They solve it fast and treat the side rows separately, in turns.', 34, False)) +
         ann('A fractional flow is an average rate: 0.6 packets a round means 6 packets over 10 rounds.', 'margin-top:26px', True),
-        'justify-content:flex-start'), 'Notes p. 91. The next two slides show a fractional optimum on a three-node network.', '91'))
+        illus('budget', 'Wireless sensors with small batteries relay packets to a base station; on the red route one battery is almost empty', 560), 560)), 'Notes p. 91. The next two slides show a fractional optimum on a three-node network.', '91'))
     pan = panel('EXTRA EXAMPLE', 'A spoke: node ' + m('D') + ' is 2 from the sink ' + m('S') + ', relay ' + m('A') + ' is halfway. Energy in µJ: '
                 + 'sending over distance ' + m('d') + ' costs ' + m('e^{\\text{tx}}(d)=5+10\\,d^{2}') + ', receiving costs ' + m('e^{\\text{rx}}=5') + '. ' + m('A') + ' and ' + m('D') + ' each make one packet a round.',
                 [('a', 'Write the energy of ' + m('A') + ' and ' + m('D') + ' when ' + m('D') + ' sends ' + m('x') + ' directly, ' + m('0\\le x\\le1') + '.', True),

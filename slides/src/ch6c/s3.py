@@ -81,13 +81,13 @@ def sec3():
         figs.bars(Ei(R['HOT']['E']), peak=[2, 4, 6], rng=rng('total'), w=860, h=460,
                   aria='Node energy under a routing of least total energy that loads nodes 2, 4 and 6 at 450 nJ; brackets show each node range over all optimal routings'))),
         'Notes p. 96. The solver may return any of these routings.', '96'))
-    out.append(slide(S3, 'What minimum total energy shows', stage(
+    out.append(slide(S3, 'What minimum total energy shows', stage(two(
         nstep(1, L('Every optimal routing spends ' + m(num(ZT, 3)) + ' nJ in total: the least energy the network can spend.', 34, False), f=False, mt=0) +
         nstep(2, L('The peak node energy is not controlled: it lies between ' + m(num(tr['peak_span'][0], 4)) + ' and ' + m(num(tr['peak_span'][1], 3)) + ' nJ.', 34, False)) +
         nstep(3, L('The ring-1 nodes send their own 6 packets and forward the 12 packets of rings 2 and 3. A hotspot is a node that spends far more than the others.', 34, False)) +
         nstep(4, L('With equal batteries a hotspot dies first. Every route through it is lost, and the outer nodes must find another relay.', 34, False)) +
         ann('Low total energy does not mean long life.', 'margin-top:26px', True),
-        'justify-content:flex-start'), 'Notes p. 96.', '96'))
+        illus('hotspot', 'Sensors on rings around a base station; the crowded inner ring is drawn in red as overworked relays', 560), 560)), 'Notes p. 96.', '96'))
 
     # ---------------- min-max energy
     out.append(slide(S3, 'Min-max energy: the goal', stage(

@@ -50,12 +50,12 @@ def sec4():
         nstep(4, L('The solver finds a routing that reaches it: ' + m(f'\\lambda^*=3/7\\approx{num(R["qos_lam"], 4)}') + ', so ' + m(num(18 * R['qos_lam'], 3)) + ' packets a round instead of ' + m(num(th['delivered'], 3)) + '.', 32, False), mt=14) +
         ann('Each extra service requirement can only lower the best rate, never raise it.', 'margin-top:22px', True),
         'justify-content:flex-start'), f'Notes p. 109. Solver: lambda* = {num(R["qos_lam"], 7)} (3/7).', '109'))
-    out.append(slide(S4, 'Multi-sink and mobile-sink routing', stage(
+    out.append(slide(S4, 'Multi-sink and mobile-sink routing', stage(two(
         nstep(1, L('<b>Several sinks.</b> Let ' + m('S') + ' be the set of sinks. Add a super sink ' + m('t') + ' and an arc of zero cost from each sink to it. A real sink now has balance ' + m('0') + ', and ' + m('t') + ' collects ' + m('|V|-|S|') + ' packets.', 32, False), f=False, mt=0) +
         nstep(2, L('<b>Choosing sink places.</b> A binary ' + m('y_k=1') + ' opens candidate place ' + m('k') + ', and ' + m('f_{kt}\\le M\\,y_k') + ' with ' + m('M') + ' the number of packets made a round. With ' + m('\\sum_k y_k=p') + ', which opens ' + m('p') + ' sinks, this is a mixed-integer program, as in Chapter 5.', 32, False)) +
         nstep(3, L('<b>Mobile sink.</b> The sink stays at place ' + m('k') + ' for ' + m('t_k') + ' rounds, with its own flows ' + m('f^k') + ' and balance ' + m('t_k') + ' at each sensor. Each sensor\'s energy summed over the places is at most its battery; ' + m('\\sum_k t_k') + ' is maximized.', 32, False)) +
         ann('A sink near the busy relays shares their load: fewer packets cross the ring next to any one sink.', 'margin-top:24px', True),
-        'justify-content:flex-start'), 'Notes p. 109.', '109'))
+        illus('mobile', 'A collection vehicle follows a red route over farm fields and stops at three points to gather data from nearby sensors', 560), 560)), 'Notes p. 109.', '109'))
     lb = (18 * (55 + E21 - 50) + 12 * 55) / 6
     pan = panel('EXTRA EXAMPLE', 'The electronics energy is not known exactly: ' + m('e_{\\text{el}}') + ' lies between ' + m('50') + ' and ' + m('55') + ' nJ. A robust routing must keep the peak low in the worst case.',
                 [('a', 'Which value of ' + m('e_{\\text{el}}') + ' is the worst case?', True), ('b', 'Find the robust min-max energy.', True)])
