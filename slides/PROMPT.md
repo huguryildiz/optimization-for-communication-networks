@@ -19,7 +19,7 @@ Turn my lecture notes into one Claude Slides deck per chapter, plus an index dec
 1. Copy the pipeline into `slides/`: scripts, `conv/`, CSS, logo, templates. Do not copy chapter files, `out/` or `pdf/`. Write its README for EE 512. Add `out/`, `src/c*.body.html` and `NOTE_ERRORS.md` to `.gitignore`. KaTeX is already in `build/src/`.
 2. Read all sources and write `slides/CHAPTER_MAP.md`: title, pages in each source, sections, results stated without proof, prerequisites, and which site module (M1–M8 in `build/src/80_content_core.js`) covers the same material. Split a chapter that would pass about 130 slides. Show me the map and wait for my OK.
 3. Run each chapter in its own session. In each one:
-   1. Write the slides: cover, contents, section openers, every part of the sources, a step-by-step derivation for each result, 2–3 extra worked examples per section, summaries. For LP, simplex and branch-and-bound examples, show every tableau or tree step.
+   1. Write the slides: cover, contents, section openers, every page of the sources, summaries. Split a page over several slides only when it does not fit on one. For LP, simplex and branch-and-bound examples, show every tableau or tree step that the notes show.
    2. Build it and check every contact sheet: overflow below y ≈ 950, overlapping boxes, KaTeX errors, raw LaTeX in plain-text captions (`x_1`, `\cmd`). Open each converted plot SVG on its own and check that no curve, feasible region or network edge leaves the frame. Stay under 512 files.
    3. Review, two rounds. Codex `gpt-6.3-astra` medium and Gemini `gemini-4-neon-medium` run in parallel, read only, and check every slide one by one, one row per slide:
       `codex exec -s read-only -m gpt-6.3-astra -c model_reasoning_effort=medium "$(cat review.md)" </dev/null`
@@ -35,7 +35,8 @@ Turn my lecture notes into one Claude Slides deck per chapter, plus an index dec
 
 - Everything in the sources goes on the slides, in corrected form. Log each error in the chapter's `NOTE_ERRORS.md` (untracked) and in the report. The slide never shows or mentions the error.
 - A worked example that also appears on the site keeps the same data and numbers as the site. If the notes and the site disagree, stop and tell me.
-- Teach: why it is needed, intuition or figure, definition, result, worked example. One derivation step per line, each saying what it uses. No "it can be shown".
+- Follow the source. Add no worked example, derivation, proof or topic that the notes do not contain; a result the notes state without proof stays without proof.
+- Targets per chapter: at least 75 % of the content slides (all but cover, contents, section openers and summaries) have a direct counterpart on a notes page, and every notes page in the chapter's range has at least one slide. Measure both before publishing.
 - Write every slide in your own words and redraw every figure. Copy no sentence, table or image from the sources.
 - The Chinneck book (`source/book.pdf`) is linked, never copied: no figure, wording or story from it. No text from `source/` goes into the repo. The repo may be public.
 - Exam questions, exam solutions and the exam plan never go on a slide.

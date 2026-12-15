@@ -49,19 +49,6 @@ def stack(rows, arrows=True):
     return f.svg()
 
 
-def shares(traffic=False):
-    """One possible split of the available capacity."""
-    f = Sketch(150, 'Video and data' if traffic else 'Spectrum', 544)
-    left, right, total = ('Video', 'Data', '4 units') if traffic else ('Service 1', 'Service 2', '10 MHz')
-    # The spectrum example must satisfy the power row as well as the licence.
-    split = 272 if traffic else 220
-    f.caption((12 + split)/2, 34, left)
-    f.caption((split + 532)/2, 34, right)
-    f.box(12, 51, split-12, 34, BLUE)
-    f.box(split, 51, 532-split, 34, GOLD)
-    f.path('M12 94v10H532V94')
-    f.caption(272, 140, total)
-    return f.svg()
 
 
 def traffic_plot(corners, numbered=False):
@@ -119,20 +106,6 @@ def addition():
     return f.svg()
 
 
-def rounding():
-    f = Sketch(222, 'LP optimum and both roundings', 544)
-    # Map (x1, x2) to (62 + 120*x1, 202 - 71*x2).
-    f.path('M62 202V166.5L242 60L482 202Z', NAVY, PALE)
-    for i in range(4):
-        for j in range(3):
-            x, y = 62+120*i, 202-71*j
-            if j == 2 and i in (1, 2):
-                f.path(f'M{x-9} {y-9}l18 18m0 -18l-18 18', RED, sw=5)
-            else:
-                f.point(x, y, INK, 6)
-    f.point(242, 60, BLUE, 10)
-    f.caption(242, 31, 'LP optimum', BLUE, 26)
-    return f.svg()
 
 
 def units():

@@ -57,14 +57,6 @@ def sec6():
         nstep(4, L('Tighter values use the row that stays in force. Row 1 off: row 2 holds, so ' + m('\\max(x_1+x_2)=6') + ' and ' + m('M_1=2') + '. Row 2 off: row 1 holds, so ' + m('M_2=0') + '.', 28)) +
         ann('Common error: a huge M such as 10⁶. It is valid, but it can weaken the LP relaxation, slow the solver and cause rounding errors.', 'margin-top:20px', True),
         'justify-content:flex-start'), 'Notes p. 35. Any M from the box gives a correct integer model; a smaller valid M gives a tighter relaxation. Here M₂ = 0 shows that region 1 lies inside region 2.', '35'))
-    pan = panel('EXTRA EXAMPLE', given('', lp('z=2x_1+3x_2', ['0\\le x_1,\\,x_2\\le4', 'x_1\\le1\\ \\ \\text{or}\\ \\ x_2\\le1'], 30)),
-                [('a', 'Write the model with a binary y and the M the box gives.', True), ('b', 'Solve it case by case.', True)], fig=fig_L(420, 300))
-    sol = solv('SOLUTION', [
-        nstep(1, lp(None, ['x_1\\le1+3y', 'x_2\\le1+3(1-y)', 'y\\in\\{0,1\\}'], 30), 'M = 4 − 1 = 3: x₁ and x₂ never exceed 4', mt=0),
-        nstep(2, M('y=0:\\ x_1\\le1,\\ x_2\\le4\\ \\Rightarrow\\ (1,4),\\ z=2+12=14', 34), 'each variable at its upper limit', mt=14),
-        nstep(3, M('y=1:\\ x_1\\le4,\\ x_2\\le1\\ \\Rightarrow\\ (4,1),\\ z=8+3=11', 34), mt=14),
-        nstep(4, M('z^{*}=14\\ \\text{at }(1,4),\\ y=0', 36), 'the set is not convex: (1, 4) and (4, 1) are in it, their midpoint (2.5, 2.5) is not', mt=14)])
-    out.append(example(S6, 'Either-or on a box', 'Extra example', pan, sol, 'Extra example, added. The point (4, 4) lies in neither part, so it is excluded.'))
     out.append(slide(S6, 'k out of N constraints', stage(
         L('N rows ' + m('f_i(\\mathbf x)\\le b_i') + ' are given, each ' + m('f_i') + ' linear; at least k of them must hold. Give row i a binary switch ' + m('y_i') + ' and its own ' + m('M_i') + ':', 34) +
         M('\\begin{aligned}f_i(\\mathbf x)&\\le b_i+M_iy_i,\\quad i=1,\\dots,N\\\\\\textstyle\\sum_{i=1}^{N}y_i&=N-k,\\qquad y_i\\in\\{0,1\\}\\end{aligned}', 42, 'f') +
@@ -73,14 +65,6 @@ def sec6():
         nstep(3, L('A switched-off row may still hold. So “at least k” rows hold, which is what is wanted.', 32)) +
         ann('Use: k of N link budgets, redundant paths, or a design that may break some soft rules.', 'margin-top:16px', True),
         'justify-content:flex-start'), 'Notes p. 36. Each M_i is found from bounds on f_i, as for the either-or device.', '36'))
-    pan = panel('EXTRA EXAMPLE', given('Maximize ' + m('x_1+x_2') + ' with ' + m('0\\le x_1,x_2\\le5') + '. At least 2 of these 3 rows must hold:', lp(None, ['x_1\\le3', 'x_2\\le2', 'x_1+x_2\\le4'], 30)),
-                [('a', 'Write the k-out-of-N model with M values from the box.', True), ('b', 'Solve it case by case.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('M_1=5-3=2,\\ M_2=5-2=3,\\ M_3=10-4=6', 32), 'largest left side over the box minus b_i; valid, not the tightest', mt=0),
-        nstep(2, lp(None, ['x_1\\le3+2y_1', 'x_2\\le2+3y_2', 'x_1+x_2\\le4+6y_3', '\\textstyle\\sum y_i=1,\\ \\ y_i\\in\\{0,1\\}'], 28), 'N − k = 3 − 2 = 1', mt=14),
-        nstep(3, M('y_1=1:\\ 4;\\quad y_2=1:\\ 4;\\quad y_3=1:\\ 3+2=5', 34), 'row 3 binds in the first two cases', mt=14),
-        nstep(4, M('z^{*}=5\\ \\text{at }(3,2),\\ \\text{row 3 off}', 36), mt=14)])
-    out.append(example(S6, 'Two of three rows', 'Extra example', pan, sol, 'Extra example, added. At (3, 2) rows 1 and 2 hold with equality; row 3 gives 5 > 4. With the two rows still in force, smaller values suffice: M₁ = 1, M₂ = 2, M₃ = 1.'))
     out.append(slide(S6, 'A function with N allowed values', stage(grid('1fr 1fr',
         '<div>' + L('A linear expression ' + m('f(\\mathbf x)') + ' may take only the values ' + m('v_1,\\dots,v_N') + ', nothing in between. Give each value a binary:', 32) +
         M('\\begin{aligned}f(\\mathbf x)&=\\textstyle\\sum_{i=1}^{N}v_iy_i\\\\\\textstyle\\sum_{i=1}^{N}y_i&=1,\\quad y_i\\in\\{0,1\\}\\end{aligned}', 42, 'f') +
@@ -89,14 +73,6 @@ def sec6():
         '<div>' + tbox('Transmit power', '<p>Power may be 0.5, 1 or 2 W:</p>' + M('p=0.5y_1+1y_2+2y_3,\\ \\ y_1+y_2+y_3=1', 32), sm=True) +
         nstep(1, M('\\mathbf y=(0,0,1)\\ \\Rightarrow\\ p=2\\ \\text{W}', 36), mt=18) + '</div>', align='start')),
         'Notes p. 37. Used for capacity planning and for costs that change in steps.', '37'))
-    pan = panel('EXTRA EXAMPLE', 'A link needs received power at least 2.5 mW. The path gain is 3 mW per W, so the received power is 3p mW. The power p may be 0.5, 1 or 2 W. Use as little power as possible.',
-                [('a', 'Write the model.', True), ('b', 'Solve it.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('\\min\\ p=0.5y_1+y_2+2y_3', 36), mt=0),
-        nstep(2, M('3(0.5y_1+y_2+2y_3)\\ge2.5,\\ \\ y_1+y_2+y_3=1,\\ \\ y_i\\in\\{0,1\\}', 30), mt=14),
-        nstep(3, M('p=0.5:\\ 1.5<2.5;\\ \\ p=1:\\ 3\\ge2.5;\\ \\ p=2:\\ 6\\ge2.5', 34), 'test each allowed value', mt=14),
-        nstep(4, M('p^{*}=1\\ \\text{W},\\ \\ \\mathbf y=(0,1,0)', 36), 'the continuous answer 2.5/3 ≈ 0.83 W is not allowed', mt=14)])
-    out.append(example(S6, 'Picking a power level', 'Extra example', pan, sol, 'Extra example, added.'))
     out.append(slide(S6, 'Fixed charge', stage(grid('1fr 640px',
         '<div>' + L('A link costs K to set up as soon as it carries any traffic, plus c per unit. The cost jumps at x = 0: a linear term cannot draw the jump.', 32) +
         M('\\begin{aligned}\\min\\ &Ky+cx,\\ \\ K>0\\\\0\\le x&\\le My,\\quad y\\in\\{0,1\\}\\end{aligned}', 40, 'f') +
@@ -137,19 +113,6 @@ def sec6():
         ann('This is the inclusive OR: both inputs may be 1. To allow at most one active input, add d₁ + d₂ ≤ 1; to require exactly one, use d₁ + d₂ = 1.', 'margin-top:14px', True) +
         '</div>' + '<div>' + truth([m('d_1'), m('d_2'), 'rows allow', m('d')], [[0, 0, m('d\\le0'), 0], [0, 1, m('d\\ge1'), 1], [1, 0, m('d\\ge1'), 1], [1, 1, m('d\\ge1'), 1]], 32) + nstep(3, lp(None, ['n\\ \\text{inputs: }d\\ge d_i\\ \\forall i', 'd\\le\\textstyle\\sum_{i=1}^{n}d_i', 'd\\le1'], 30), 'so d = max(d₁, …, dₙ)') + '</div>', align='center')),
         'Notes p. 40. Used for alternative or redundant ways of switching something on.', '40'))
-    rows = []
-    for a in (0, 1):
-        for b in (0, 1):
-            for c in (0, 1):
-                e = b | c; rows.append([a, b, c, e, a & e])
-    pan = panel('EXTRA EXAMPLE', 'A relay is on (d = 1) when link 1 uses it and at least one of links 2 and 3 does: ' + m('d=d_1\\ \\text{AND}\\ (d_2\\ \\text{OR}\\ d_3)') + '.',
-                [('a', 'Write linear rows with one helper binary e.', True), ('b', 'Check them on all 8 input cases.', True)])
-    sol = solv('SOLUTION', [
-        grid('1fr 1fr', nstep(1, lp(None, ['e\\ge d_2', 'e\\ge d_3', 'e\\le d_2+d_3', 'e\\le1'], 28), 'e = d₂ OR d₃', mt=0) +
-        nstep(2, lp(None, ['d\\le d_1', 'd\\le e', 'd\\ge d_1+e-1', 'd\\ge0'], 28), 'd = d₁ AND e', mt=0), gap=24, align='start'),
-        nstep(3, truth([m('d_1'), m('d_2'), m('d_3'), m('e'), m('d')], rows, 20), mt=8),
-        nstep(4, L('d = 1 only in rows 6, 7 and 8, where d₁ = 1 and e = 1.', 28), mt=6)])
-    out.append(example(S6, 'Combining AND and OR', 'Extra example', pan, sol, 'Extra example, added. Build a nested rule from the inside out, one helper binary per inner operation.'))
     out.append(slide(S6, 'Summary', stage(grid('1fr 1fr 1fr',
         card('Either-or', lp(None, ['f_1\\le b_1+My', 'f_2\\le b_2+M(1-y)'], 30)) +
         card('k of N', lp(None, ['f_i\\le b_i+M_iy_i', '\\textstyle\\sum y_i=N-k'], 30), 'red') +

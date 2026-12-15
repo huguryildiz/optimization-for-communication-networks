@@ -43,16 +43,6 @@ def sec1():
         card('Prices of resources', lead('Its final table gives the gain from one more unit of each resource, while the basis stays feasible: the shadow price.', style='font-size:36px'), 'gold', True) +
         card('What if the data change', lead('The same table supports sensitivity analysis: how the optimum reacts when the data change.', style='font-size:36px'), '', True) +
         '</div>'), 'Notes p. 3. Shadow prices return in Section 5.', '3'))
-    pan = panel('EXTRA EXAMPLE', 'A program has <i>n</i> variables and <i>m</i> constraints of type ≤. With the <i>n</i> sign constraints there are <i>n</i> + <i>m</i> boundary lines (or planes); a corner is fixed by <i>n</i> independent ones.',
-                [('a', 'Bound the number of corners when <i>n</i> = 2 and <i>m</i> = 3.', True),
-                 ('b', 'Bound it when <i>n</i> = 10 and <i>m</i> = 20.', True),
-                 ('c', 'At one million candidates per second, how long does checking all of (b) take?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('\\binom{n+m}{n}\\ \\text{ways to pick } n \\text{ of the } n+m', 38), 'some choices give no point or an infeasible one: an upper bound', mt=0),
-        nstep(2, M('n=2,\\ m=3:\\quad \\binom{5}{2}=10', 40), 'the traffic-mix model of Ch. 2 has 5 boundary lines', mt=22),
-        nstep(3, M('n=10,\\ m=20:\\quad \\binom{30}{10}=30\\,045\\,015', 40), mt=22),
-        nstep(4, M('30\\,045\\,015\\,/\\,10^{6}\\ \\text{per s}\\approx 30\\ \\text{s}', 40), 'the simplex method often visits only a few corners', mt=16)])
-    out.append(example(S1, 'Counting candidate corners', 'Extra example', pan, sol, 'Extra example, added. The bound C(n+m, n) is used again in Section 2.'))
     out.append(slide(S1, 'Summary', stage('<div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">' +
         card('Origin', lead('Dantzig, 1947. The core steps are unchanged.', style='font-size:36px')) +
         card('Idea', lead('Move between corner points. Skip the interior.', style='font-size:36px'), 'red') +
@@ -139,31 +129,6 @@ def sec2():
         nstep(5, lead('Both are worse, so (2, 2) is optimal: z* = 50.', style='font-size:36px'), 'Property 2', mt=24) +
         '</div>' + figs.walk([(0, 0), (2, 0), (2, 2)], [0, 30, 50], True, [((1, 3), 'z = 45'), ((0, 3), 'z = 30')]) + '</div>'),
         'Notes p. 8. The corners (1,3) and (0,3) are never visited.', '8'))
-    # extra examples
-    pan = panel('EXTRA EXAMPLE', given('The traffic-mix region:', lp(None, MIXC)),
-                [('a', 'Classify (1, 1), (3, 1), (2, 3) and (1, 3).', True), ('b', 'Are (0, 0) and (2, 2) adjacent?', False)])
-    sol = solv('SOLUTION (a)', [
-        nstep(1, lead('(1, 1): 1 ≤ 2, 1 ≤ 3, 2 ≤ 4. A feasible solution, on no boundary line: not a corner.', style='font-size:32px'), f=False, mt=0),
-        nstep(2, lead('(3, 1): 3 > 2. An infeasible solution, on one boundary line only: not a corner.', style='font-size:32px'), mt=26),
-        nstep(3, lead('(2, 3): on x₁ = 2 and x₂ = 3, so a corner. But 2 + 3 = 5 > 4: an infeasible corner.', style='font-size:32px'), mt=26),
-        nstep(4, lead('(1, 3): on x₂ = 3 and x₁ + x₂ = 4, and 1 ≤ 2. A feasible corner.', style='font-size:32px'), mt=26)])
-    out.append(example(S2, 'Classifying points', 'Extra example · part (a)', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', given('The traffic-mix region:', lp(None, MIXC)),
-                [('a', 'Classify (1, 1), (3, 1), (2, 3) and (1, 3).', False), ('b', 'Are (0, 0) and (2, 2) adjacent?', True)])
-    sol = solv('SOLUTION (b)', [
-        nstep(5, lead('Active lines at (0, 0): x₁ = 0 and x₂ = 0.', style='font-size:34px'), f=False, mt=0),
-        nstep(6, lead('Active lines at (2, 2): x₁ = 2 and x₁ + x₂ = 4.', style='font-size:34px'), mt=26),
-        nstep(7, lead('They share no active line, so no edge joins them. <b>Not adjacent.</b>', style='font-size:34px'), mt=26),
-        nstep(8, lead('In this two-variable region adjacent corners share one active line: (2, 2) and (2, 0) share x₁ = 2.', style='font-size:34px'), mt=26)])
-    out.append(example(S2, 'Classifying points', 'Extra example · part (b)', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', given('Keep the traffic-mix region, but let data earn more:', lp('z = 10x_1 + 15x_2', MIXC)),
-                [('a', 'Walk from (0, 0) along edges, always to the best adjacent corner.', True), ('b', 'Show that the last corner is optimal.', True)])
-    sol = solv('SOLUTION', [
-        figs.walk_other(w=520, h=390),
-        nstep(1, lead('(0, 0) → (0, 3): z = 45, better than (2, 0) with 20.', style='font-size:30px'), mt=10),
-        nstep(2, lead('(0, 3) → (1, 3): z = 10 + 45 = 55.', style='font-size:30px'), mt=12),
-        nstep(3, lead('Neighbors of (1, 3): (0, 3) with 45 and (2, 2) with 50. Both are worse: z* = 55.', style='font-size:30px'), mt=12)])
-    out.append(example(S2, 'A corner walk with another objective', 'Extra example', pan, sol, 'Extra example, added. Checked by a solver: optimum (1,3), z = 55.'))
     out.append(slide(S2, 'Summary', stage('<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">' +
         card('Feasible corner', lead('A crossing of boundary lines that meets every constraint.', style='font-size:34px')) +
         card('Property 1', lead('If an optimum exists and the region has a corner, some corner is optimal.', style='font-size:34px'), 'red') +
@@ -215,20 +180,6 @@ def sec3():
         card('Basis', lead('The set of basic variables; their columns must be independent. It fixes the corner and z.', style='font-size:34px'), 'gold', True) +
         card('One move', lead('One nonbasic variable becomes basic and one basic variable becomes nonbasic. A positive step reaches an adjacent corner.', style='font-size:34px'), '', True) +
         '</div>'), 'Notes p. 12 and 15. A basic variable can be 0 (degeneracy, Section 7), so basic does not mean nonzero.', '12, 15'))
-    pan = panel('EXTRA EXAMPLE', given('The traffic mix as equations:', lp(None, ['x_1 + s_1 = 2', 'x_2 + s_2 = 3', 'x_1 + x_2 + s_3 = 4'])),
-                [('a', 'Find the slacks at the plans (1, 2) and (2, 2).', True), ('b', 'Which constraints are binding at (2, 2)?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('\\begin{array}{c|ccc} \\text{plan} & s_1=2-x_1 & s_2=3-x_2 & s_3=4-x_1-x_2\\\\ \\hline (1,2) & 1 & 1 & 1\\\\ (2,2) & 0 & 1 & 0 \\end{array}', 36), 'at (1, 2) x₁, x₂ and all slacks are positive: an interior point, no line active', f=False, mt=0),
-        nstep(2, lead('At (2, 2), s₁ = s₃ = 0: video demand and link capacity are binding. One unit of data demand is unused.', style='font-size:32px'))])
-    out.append(example(S3, 'Reading slacks', 'Extra example', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', 'In the traffic mix, make s₁ and s₃ nonbasic (set them to 0).',
-                [('a', 'Solve for the basic variables x₁, x₂, s₂.', True), ('b', 'Is this basic solution feasible? What is z?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('x_1+0=2\\ \\Rightarrow\\ x_1=2', 42), 'row 1 with s₁ = 0', f=False, mt=0),
-        nstep(2, M('2+x_2+0=4\\ \\Rightarrow\\ x_2=2', 42), 'row 3 with s₃ = 0 and x₁ = 2'),
-        nstep(3, M('2+s_2=3\\ \\Rightarrow\\ s_2=1', 42), 'row 2'),
-        nstep(4, M('(2,2,0,1,0)\\ge0\\ \\checkmark,\\quad z=15(2)+10(2)=50', 42), 'a BFS: the corner (2, 2)')])
-    out.append(example(S3, 'Solving one basis', 'Extra example', pan, sol, 'Extra example, added.'))
     rows = [('x₁, x₂', '(0, 0)', 'feasible, z = 0'), ('x₁, s₁', '—', 'no point: x₁ = 0 and x₁ = 2 are parallel'),
             ('x₁, s₂', '(0, 3)', 'feasible, z = 30'), ('x₁, s₃', '(0, 4)', 's₂ = −1: infeasible'),
             ('x₂, s₁', '(2, 0)', 'feasible, z = 30'), ('x₂, s₂', '—', 'no point: x₂ = 0 and x₂ = 3 are parallel'),
@@ -239,14 +190,7 @@ def sec3():
     out.append(slide(S3, 'Every basic solution of the traffic mix', stage(
         '<div style="display:grid;grid-template-columns:1fr 640px;gap:40px;align-items:center"><div>' + tbl + '</div>' +
         '<div>' + figs.cross(640, 540) + ann('C(5, 2) = 10 choices; 8 give a point; 5 are feasible corners; the best is (2, 2) with z = 50.', 'margin-top:8px') + '</div></div>'),
-        'Extra example, added. Notes p. 12 lists three of these.', '12'))
-    pan = panel('EXTRA EXAMPLE', 'The three-variable program of Section 6 has three ≤ constraints and three slacks.',
-                [('a', 'Find df.', True), ('b', 'How many ways are there to choose the nonbasic variables?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('\\mathrm{df}=\\underbrace{6}_{x_1,x_2,x_3,s_1,s_2,s_3}-\\underbrace{3}_{\\text{equations}}=3', 44), f=False, mt=0),
-        nstep(2, M('\\binom{6}{3}=\\frac{6\\cdot5\\cdot4}{3\\cdot2\\cdot1}=20', 44), 'choose 3 of the 6 variables to set to 0'),
-        nstep(3, lead('10 of these 20 are feasible, and they give only 7 distinct corners (Section 6).', style='font-size:32px'))])
-    out.append(example(S3, 'Counting bases in three variables', 'Extra example', pan, sol, 'Extra example, added. The seven corners are listed in Section 6; the corner (0,0,80) is given by four different feasible bases.'))
+        'Notes p. 12 lists three of these; the slide lists all of them.', '12'))
     out.append(slide(S3, 'Summary', stage('<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">' +
         card('Slack', M('a_i^{\\mathsf T}x+s_i=b_i,\\ s_i\\ge0', 44)) +
         card('Degrees of freedom', M('\\mathrm{df}=5-3=2', 44), 'red') +
@@ -291,28 +235,6 @@ def sec4():
         nstep(3, M('\\theta=\\min_{i:\\,a_{iq}>0}\\ \\frac{b_i}{a_{iq}}', 50), 'the row that attains θ leaves the basis') +
         nstep(4, lead('Common error: taking a ratio over a zero or negative entry. A ratio of 0 over a positive entry does count.', style='font-size:32px')),
         'justify-content:flex-start'), 'Notes pp. 18–19. The smallest nonnegative ratio wins, and 0 is allowed.', '18–19'))
-    pan = panel('EXTRA EXAMPLE', 'An entering column and the right-hand sides of three rows are given.',
-                [('a', 'Column (2, 0, −1), RHS (6, 4, 3).', True), ('b', 'Column (4, −1, 2), RHS (8, 3, 6).', True), ('c', 'Column (1, 2, −1), RHS (0, 5, 2).', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('(a)\\ \\ \\tfrac{6}{2}=3,\\ \\ \\text{rows 2, 3: entries } 0,\\,-1 \\Rightarrow \\text{no limit}', 38), 'row 1 leaves, θ = 3', f=False, mt=0),
-        nstep(2, M('(b)\\ \\ \\tfrac{8}{4}=2,\\ \\ \\text{row 2: no limit},\\ \\ \\tfrac{6}{2}=3', 38), 'row 1 leaves, θ = 2'),
-        nstep(3, M('(c)\\ \\ \\tfrac{0}{1}=0,\\ \\ \\tfrac{5}{2},\\ \\ \\text{row 3: no limit}', 38), 'row 1 leaves with θ = 0: z does not change (Section 7)')])
-    out.append(example(S4, 'Minimum-ratio drills', 'Extra example', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', 'The search is at (2, 0) with basis {x₁, s₂, s₃}. The nonbasic variables are x₂ and s₁.',
-                [('a', 'Write z through the nonbasic variables.', True), ('b', 'Choose the entering variable.', False), ('c', 'Run the ratio test and give the new corner.', False)])
-    sol = solv('SOLUTION (a)', [
-        nstep(1, M('x_1=2-s_1', 44), 'row 1: x₁ + s₁ = 2', f=False, mt=0),
-        nstep(2, M('z=15(2-s_1)+10x_2', 44), 'substitute into z'),
-        nstep(3, M('z=30+10x_2-15s_1', 44), 'raising x₂ adds 10 per unit; raising s₁ costs 15')])
-    out.append(example(S4, 'The second move', 'Extra example · part (a)', pan, sol, 'Extra example, added; the move of notes pp. 24–26 done by algebra.'))
-    pan = panel('EXTRA EXAMPLE', 'The search is at (2, 0) with basis {x₁, s₂, s₃}. The nonbasic variables are x₂ and s₁.',
-                [('a', 'Write z through the nonbasic variables.', False), ('b', 'Choose the entering variable.', True), ('c', 'Run the ratio test and give the new corner.', True)])
-    sol = solv('SOLUTION (b), (c)', [
-        figs.ray2(500, 360),
-        nstep(4, lead('Only x₂ has a positive rate, +10: x₂ enters.', style='font-size:30px'), mt=6),
-        nstep(5, M('s_2=3-x_2\\Rightarrow x_2\\le 3;\\quad s_3=2-x_2\\Rightarrow x_2\\le 2', 34), 's₃ = 4 − x₁ − x₂ = 2 + s₁ − x₂ with s₁ = 0; x₁ sets no limit', mt=12),
-        nstep(6, M('x_2=2,\\ s_3\\ \\text{leaves};\\ \\ (2,2),\\ z=30+10(2)=50', 34), mt=12)])
-    out.append(example(S4, 'The second move', 'Extra example · parts (b) and (c)', pan, sol, 'Extra example, added. Check at (2,2): 2 ≤ 2, 2 ≤ 3, 2 + 2 = 4 ≤ 4.'))
     out.append(slide(S4, 'Swapping basic and nonbasic variables', stage(
         '<div style="display:grid;grid-template-columns:1fr 760px;gap:44px;align-items:center"><div>' +
         M('\\begin{aligned}(0,0):&\\ \\{s_1,s_2,s_3\\}\\\\ (2,0):&\\ \\{x_1,s_2,s_3\\}\\\\ (2,2):&\\ \\{x_1,s_2,x_2\\}\\end{aligned}', 48) +

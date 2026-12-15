@@ -37,14 +37,6 @@ def sec3():
         L('Here ' + m('\\text{out}_i') + ' and ' + m('\\text{in}_i') + ' are the flow sums out of and into node ' + m('i') + '.', 30, style='margin-top:16px') +
         ann('The sum runs over the nodes that spend energy, not over the arcs.', 'margin-top:12px', True),
         figs.net(k=1.0, aria='The 19-node network'))), 'Notes p. 94.', '94'))
-    out.append(slide(S3, 'Minimum-cost flow form', stage(
-        L('Put each ' + m('E_i') + ' into the objective and collect the terms of each arc.', 34, False) +
-        nstep(1, L('Drop the six arcs out of the sink, ' + m('f_{sj}=0') + ': flow out of the sink only goes round a loop back to it. Removing the loop keeps every balance and lowers the energy.', 32, False), mt=8) +
-        nstep(2, M('\\sum_{i\\ne s}E_i=\\sum_{(i,j):\\,i\\ne s}e^{\\text{tx}}_{ij}f_{ij}+e^{\\text{rx}}\\!\\!\\sum_{(k,i):\\,i\\ne s}\\!\\!f_{ki}', 38), 'every arc is sent once by its tail; it is received by its head unless the head is the sink', mt=8) +
-        nstep(3, M('c_{ij}=\\begin{cases}e^{\\text{tx}}_{ij}+e^{\\text{rx}},&j\\ne s\\\\ e^{\\text{tx}}_{ij},&j=s\\end{cases}', 38), 'the cost of one packet on arc (i, j), i ≠ s', mt=8) +
-        nstep(4, M('\\min\\ \\sum_{(i,j)}c_{ij}f_{ij}\\quad\\text{s.t. balance and bandwidth}', 38), 'a minimum-cost flow: the network form of Chapter 6b', mt=8) +
-        ann('With no side row left, network simplex applies and integer bandwidths give an integer optimum.', 'margin-top:8px', True),
-        'justify-content:flex-start'), 'Notes p. 94. The energy rows only define E_i, so they can be substituted away.', '94'))
     pan = panel('EXAMPLE', 'Minimize the total energy of the 19-node network with bandwidth ' + m('B^{(1)}') + ' (every entry at least ' + m(str(min(d.B1.values()))) + ').',
                 [('a', 'Find the electronics part of the optimum.', True), ('b', 'Add the amplifier part.', True)])
     sol = solv('SOLUTION', [
@@ -70,17 +62,6 @@ def sec3():
         figs.net(f=BAL, k=1.0, aria='One routing of least total energy: ring 3 to ring 2 one packet each, ring 2 one packet to each ring-1 neighbor, ring 1 three packets to the sink'))),
         'Notes p. 95. Total checked against the optimum.', '95'))
     tr = R['total']
-    out.append(slide(S3, 'Many optimal routings', stage(two(
-        L('A ring-2 node may send both packets to one ring-1 neighbor at the same cost. The total is the same for every split.', 32, False) +
-        L('Here nodes ' + m('2,4,6') + ' take all the relaying:', 32, style='margin-top:14px') +
-        M(f'E_2=5({n4(E21)})+4(50)={num(R["HOT"]["peak"], 3)}', 38, 'f') +
-        L('The total is still ' + m(num(R['HOT']['total'], 3)) + ' nJ.', 32, style='margin-top:10px') +
-        L('A ring-1 node that receives ' + m('r') + ' packets, ' + m('0\\le r\\le4') + ', sends ' + m('1+r') + ':', 30, style='margin-top:12px') +
-        M(f'E_i={n4(E21)}(1+r)+50r={n4(E21)}+{n4(E21 + 50)}\\,r', 34, 'f') +
-        ann('So a ring-1 node spends from ' + m(n4(tr['Elo']['2'])) + ' (' + m('r=0') + ') to ' + m(num(tr['Ehi']['2'], 3)) + ' nJ (' + m('r=4') + '). Gold brackets: these ranges, from the solver.', 'margin-top:10px', True),
-        figs.bars(Ei(R['HOT']['E']), peak=[2, 4, 6], rng=rng('total'), w=860, h=460,
-                  aria='Node energy under a routing of least total energy that loads nodes 2, 4 and 6 at 450 nJ; brackets show each node range over all optimal routings'))),
-        'Notes p. 96. The solver may return any of these routings.', '96'))
     out.append(slide(S3, 'What minimum total energy shows', stage(two(
         nstep(1, L('Every optimal routing spends ' + m(num(ZT, 3)) + ' nJ in total: the least energy the network can spend.', 34, False), f=False, mt=0) +
         nstep(2, L('The peak node energy is not controlled: it lies between ' + m(num(tr['peak_span'][0], 4)) + ' and ' + m(num(tr['peak_span'][1], 3)) + ' nJ.', 34, False)) +
@@ -157,14 +138,6 @@ def sec3():
         ann('The figure shows an optimal routing found below. Over the lifetime it carries about ' + m('3999') + ' packets on each ring-3 and ring-2 arc and ' + m('11998') + ' on each arc into the sink.', 'margin-top:12px', True),
         figs.net(f={figs.key(k_): v for k_, v in R['life']['flows'].items()}, lab=lambda a: None, k=1.0,
                  aria='Lifetime flows of an optimal routing: about 3999 packets on each ring-3 and ring-2 arc, 11998 on each sink arc'))), 'Notes pp. 100–101.', '100–101'))
-    out.append(slide(S3, 'Lifetime equals battery over min-max', stage(
-        nstep(1, L('Assume ' + m('T>0') + ' and the same battery ' + m('E_0>0') + ' at every node except the sink. Divide the model by ' + m('T') + ' and write ' + m('\\tau=1/T') + ':', 32, False) +
-              M('\\text{out}_i(g)-\\text{in}_i(g)=1,\\quad E_i(g)\\le E_0\\,\\tau,\\quad g_{ij}\\le B^{(1)}_{ij}', 38), f=False, mt=0) +
-        nstep(2, L('Maximizing ' + m('T') + ' is minimizing ' + m('\\tau') + ', which is minimizing ' + m('E=E_0\\tau') + ':', 32, False) +
-              M('\\min_{g\\in\\mathcal F,\\,E}\\ E\\quad\\text{s.t.}\\quad E_i(g)\\le E,\\ i\\ne s', 38), mt=16) +
-        nstep(3, L('This is the min-max model with the same table ' + m('B^{(1)}') + '. So ' + m('E_0\\tau^*=E^*') + ':', 32, False) + M('T^*=E_0/E^*', 44), mt=16) +
-        ann('The identity needs equal batteries and the same per-round rows, the same bandwidth table included, in both models.', 'margin-top:16px', True),
-        'justify-content:flex-start'), 'Notes pp. 100–101.', '100–101'))
     lf = R['life']['flows']
     pan = panel('EXAMPLE', 'Each battery holds ' + m('E_0=1') + ' mJ. The min-max energy of one round is ' + m(f'E^*={n4(ZM)}') + ' nJ.',
                 [('a', 'Find the maximum lifetime ' + m('T^*') + '.', True), ('b', 'Find the lifetime flows on a sink arc and a ring-3 arc.', True)])
@@ -197,14 +170,6 @@ def sec3():
         ann('The sink receives ' + m('(|V|-1)\\lambda=18\\lambda') + ' packets a round. One common rate keeps any node from being starved.', 'margin-top:16px', True),
         figs.net(cap={(v, 1): str(d.B2[(v, 1)]) for v in RING1}, k=1.0, aria='The six arcs into the sink with their bandwidth in table 2'))),
         'Notes p. 103. Here E_0 is a budget for one round.', '103'))
-    out.append(slide(S3, 'Bandwidth and budget together', stage(
-        nstep(1, L('Nodes ' + m('2,6,7') + ' have ' + m('B^{(2)}=1') + ' to the sink, and only ring-1 nodes reach it.', 32, False), f=False, mt=0) +
-        nstep(2, L('Every send of a ring-1 node ' + m('k') + ' costs at least ' + m(n4(E21)) + ' (distance 1.2 or more), and ' + m('\\text{in}_k=\\text{out}_k-\\lambda') + ':', 32, False) +
-              M(f'150\\ge E_k\\ge{n4(E21)}\\,\\text{{out}}_k+50(\\text{{out}}_k-\\lambda)\\ \\Rightarrow\\ \\text{{out}}_k\\le\\frac{{150+50\\lambda}}{{{n4(E21 + 50)}}}', 38), mt=14) +
-        nstep(3, L('All ' + m('18\\lambda') + ' packets reach the sink over ring-1 arcs, and ' + m('f_{k,1}\\le\\text{out}_k') + ':', 32, False) +
-              M(f'18\\lambda\\le\\underbrace{{1+1+1}}_{{2,6,7}}+3\\cdot\\frac{{150+50\\lambda}}{{{n4(E21 + 50)}}}\\ \\Rightarrow\\ \\lambda\\le\\frac{{{n4(3 * (E21 + 50))}+450}}{{{n4(18 * (E21 + 50))}-150}}\\approx{num((3 * (E21 + 50) + 450) / (18 * (E21 + 50) - 150), 7)}', 36), mt=14) +
-        nstep(4, L('The solver reaches this bound, so ' + m(f'\\lambda^*\\approx{num(ZTH, 4)}') + '. Without the amplifier term the bound is ' + m('5/11\\approx0.45455') + '.', 32, False), mt=14),
-        'justify-content:flex-start'), 'Notes pp. 103–104.', '103–104'))
     fth = {figs.key(k): v for k, v in th['flows'].items()}
     out.append(slide(S3, 'The throughput optimum', stage(two(
         M(f'\\lambda^*\\approx{num(ZTH, 4)},\\qquad 18\\lambda^*\\approx{num(th["delivered"], 3)}\\ \\text{{packets a round}}', 40) +
@@ -251,50 +216,11 @@ def sec3():
                   aria='Node energy of the even split, all below the budget 350 nJ; brackets show that nodes 3, 6, 7 can reach 350 in other optimal routings'))),
         'Notes p. 108. Gold brackets: range over all hop-optimal routings.', '108'))
 
-    # ---------------- comparison
-    tr, mr, lr = R['total'], R['minmax'], R['life']
-    rows = [['min total energy', m(num(ZT, 3)) + ' nJ', m(f'{num(tr["peak_span"][0], 1)}\\text{{–}}{num(tr["peak_span"][1], 1)}'), m(num(tr['total_span'][0], 1)), m('36')],
-            ['min-max energy', m(n4(ZM)) + ' nJ', m(num(mr['peak_span'][0], 1)), m(f'{num(mr["total_span"][0], 1)}\\text{{–}}{num(mr["total_span"][1], 1)}'), m(f'{num(mr["hops_span"][0], 0)}\\text{{–}}{num(mr["hops_span"][1], 3)}')],
-            ['max lifetime', m(num(ZL, 3)) + ' rounds', m(num(1e6 / T, 1)), m(f'{num(lr["total_span"][0] / T, 1)}\\text{{–}}{num(lr["total_span"][1] / T, 1)}'), m(f'{num(lr["hops_span"][0] / T, 0)}\\text{{–}}{num(lr["hops_span"][1] / T, 3)}')],
-            ['max throughput', m(f'\\lambda={num(ZTH, 4)}'), m('150'), m(f'{num(th["total_span"][0], 1)}\\text{{–}}{num(th["total_span"][1], 1)}'), m(f'{num(th["hops_span"][0], 1)}\\text{{–}}{num(th["hops_span"][1], 1)}')],
-            ['min hop count', m('36') + ' hops', m(f'{num(hp["peak_span"][0], 1)}\\text{{–}}{num(hp["peak_span"][1], 1)}'), m(num(hp['total_span'][0], 1)), m('36')]]
-    out.append(slide(S3, 'Five objectives side by side', stage(
-        L('Fix the objective at its optimum, then minimize and maximize each quantity with the solver (largest peak: maximize each ' + m('E_i') + ' in turn). Values per round, rounded (lifetime: divided by ' + m('T^*') + ').', 30, False) +
-        tbl(['Objective', 'Optimum', 'Peak ' + m('E_i') + ' (nJ)', 'Total energy (nJ)', 'Hops'], rows, 28) +
-        ann('Throughput moves only ' + m(num(th['delivered'], 3)) + ' packets a round, so its energy and hops are not comparable with the other rows.', 'margin-top:16px', True),
-        'justify-content:flex-start;gap:20px'),
-        'Notes pp. 96, 99, 102, 105, 108. Solver (HiGHS); minimum and maximum of each quantity over the optimal face.', '96–108'))
-    out.append(slide(S3, 'What the comparison shows', stage(
-        nstep(1, L('Least total energy and fewest hops do not fix the peak: it can reach ' + m(num(tr['peak_span'][1], 1)) + ' or ' + m('350') + ' nJ.', 32, False), f=False, mt=0) +
-        nstep(2, L('Min-max fixes the peak at ' + m(n4(ZM)) + ' but not the total. Maximum lifetime behaves the same, scaled by ' + m('T^*') + '.', 32, False)) +
-        nstep(3, L('Lifetime follows the peak: with the worst least-energy routing it would be ' + m(f'10^6/{num(tr["peak_span"][1], 3)}={num(1e6 / tr["peak_span"][1], 1)}') + ' rounds, not ' + m(num(ZL, 1)) + '.', 32, False)) +
-        nstep(4, L('Maximum throughput is limited near the sink, by energy at nodes 3, 4, 5 and bandwidth at nodes 2, 6, 7.', 32, False)) +
-        ann('One routing, the even split, is optimal for total energy, min-max, lifetime and hop count at once. None of the single objectives guarantees that a solver returns it.', 'margin-top:22px', True),
-        'justify-content:flex-start'), 'Notes pp. 96–108.', '96–108'))
 
-    # ---------------- extra examples on the spoke
-    sp = R['spoke']
-    pan = panel('EXTRA EXAMPLE', 'The spoke of Section 1: ' + m('e^{\\text{tx}}=15') + ' over ' + m('d=1') + ', ' + m('45') + ' over ' + m('d=2') + ', ' + m('e^{\\text{rx}}=5') + ' µJ. ' + m('A') + ' and ' + m('D') + ' make one packet each.',
-                [('a', 'Find the least total energy.', True), ('b', 'Find the least hop count with no budget.', True), ('c', 'Which nodes spend more in (b) than in (a)?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('D\\to A\\to S:\\ 15+5+15=35\\ <\\ D\\to S:\\ 45', 38), 'the relay route is cheaper for the packet of D', f=False, mt=0),
-        nstep(2, M(f'z^*=\\underbrace{{15}}_{{A\\text{{’s packet}}}}+\\underbrace{{35}}_{{D\\text{{’s packet}}}}={num(sp["total"]["z"])}\\ \\mu\\text{{J}}', 38), 'energy per packet route, not per node', mt=14),
-        nstep(3, M(f'H^*=1+1={num(sp["hop0"]["z"])}', 38), 'D sends directly: one hop instead of two', mt=14),
-        nstep(4, M(f'E_D:\\ {num(sp["total"]["E"]["D"])}\\to{num(sp["hop0"]["E"]["D"])},\\quad E_A:\\ {num(sp["total"]["E"]["A"])}\\to{num(sp["hop0"]["E"]["A"])}', 38), 'fewer hops cost D more and save A', mt=14)])
-    out.append(example(S3, 'Energy against hops on the spoke', 'Extra example', pan, sol, 'Extra example, added; the spoke of the site laboratory.'))
-    pan = panel('EXTRA EXAMPLE', 'On the spoke the min-max energy of one round is ' + m(f'E^*={num(sp["minmax"]["z"])}') + ' µJ, with ' + m('x=0.4') + ' sent directly.',
-                [('a', 'Each battery holds ' + m('E_0=270') + ' µJ. Find the maximum lifetime.', True), ('b', 'Each node may spend ' + m('13.5') + ' µJ a round. Find the maximum common rate ' + m('\\lambda') + '.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M(f'T^*=E_0/E^*=270/27={num(sp["life"]["z"])}\\ \\text{{rounds}}', 38), 'no bandwidth limit, so lifetime = battery / min-max', f=False, mt=0),
-        nstep(2, M(f'f=T^*g:\\ f_{{DA}}={num(sp["life"]["f"]["DA"])},\\ f_{{AS}}={num(sp["life"]["f"]["AS"])},\\ f_{{DS}}={num(sp["life"]["f"]["DS"])}', 36), 'ten rounds of 0.6, 1.6, 0.4', mt=14),
-        nstep(3, L('Any routing at rate ' + m('\\lambda>0') + ', divided by ' + m('\\lambda') + ', is a routing of one packet each; its peak is at least 27. So its own peak is at least ' + m('27\\lambda') + ', and ' + m('27\\lambda\\le13.5') + '.', 30, False), mt=14),
-        nstep(4, M(f'\\lambda^*=13.5/27={num(sp["thr"]["z"])}', 38), 'reached by the min-max routing scaled by 0.5; below the cap λ ≤ 1', mt=14)])
-    out.append(example(S3, 'Lifetime and throughput on the spoke', 'Extra example', pan, sol,
-                       f'Extra example, added. Solver: T* = {num(sp["life"]["z"])}, lambda* = {num(sp["thr"]["z"])}.'))
     out.append(slide(S3, 'Summary', stage('<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">' +
         card('Min total energy', L('A minimum-cost flow: ' + m(num(ZT, 3)) + ' nJ. The peak is left free.', 32, False)) +
         card('Min-max', M('\\min E,\\ \\ E_i\\le E', 40) + L(m(f'E^*={n4(ZM)}') + ' nJ', 30, False), 'red') +
-        card('Lifetime', M('f=Tg,\\quad T^*=E_0/E^*', 40) + L(m(num(ZL, 3)) + ' rounds, with equal batteries and the same per-round rows', 30, False), 'gold') +
+        card('Lifetime', M('\\max T,\\ \\ f=Tg', 40) + L(m(num(ZL, 3)) + ' rounds until the first battery is empty', 30, False), 'gold') +
         card('Throughput and hops', L(m(f'\\lambda^*={num(ZTH, 4)}') + ', set by energy and bandwidth near the sink. Fewest hops: ' + m('36') + ', peak not fixed.', 32, False)) + '</div>'),
         'Summary of Section 3.', '93–108', 'dark'))
     return out

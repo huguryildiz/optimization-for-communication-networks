@@ -124,30 +124,6 @@ def sec1():
         tbox('Source and sink', '<p>The source ' + m('s') + ' puts flow into the network; the sink ' + m('t') + ' takes it out. Here ' + m('s=A') + ', ' + m('t=G') + '.</p>', f=True, style='margin-top:16px', sm=True) +
         tbox('Conservation', '<p>With ' + m('f_{ij}') + ' the flow on arc ' + m('(i,j)') + ', inflow equals outflow at every other node:</p>' + M('\\sum_i f_{ij}=\\sum_k f_{jk}', 40), True, True, 'margin-top:16px', sm=True),
         figs.flow_net(), 800)), 'Notes p. 12. Capacities in Gb/s. The links B–E, E–F and F–G carry one arc each way.', '12'))
-    # extra examples
-    pan = panel('EXTRA EXAMPLE', 'The digraph has the arcs (A,B), (C,B), (B,D), (B,E), (D,A), (D,E), (E,C).',
-                [('a', 'Is D, A, B, E a path?', True), ('b', 'Is C, E, D a path?', True), ('c', 'Is A, B, D, A a cycle?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, L('(a) ' + m('(D,A),(A,B),(B,E)') + ' are all arcs, crossed forward. <b>A path.</b>', 32, False), f=False, mt=0),
-        nstep(2, L('(b) ' + m('C\\to E') + ' needs ' + m('(C,E)') + ', but only ' + m('(E,C)') + ' exists. ' + m('E\\to D') + ' needs ' + m('(E,D)') + '; only ' + m('(D,E)') + ' exists. <b>A chain only.</b>', 32, False), mt=24),
-        nstep(3, L('(c) ' + m('(A,B),(B,D),(D,A)') + ' are arcs, forward, each used once, back to ' + m('A') + '. <b>A cycle</b>, and even a directed one.', 32, False), mt=24)])
-    out.append(example(S1, 'Reading a digraph', 'Extra example', pan, sol, 'Extra example, added. Same digraph as the earlier slides.'))
-    pan = panel('EXTRA EXAMPLE', 'The grid of six sites: two squares A, B, E, D and B, C, F, E share the link {B, E}.',
-                [('a', 'How many links does a spanning tree drop?', True), ('b', 'How many spanning trees does the grid have?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('7-(6-1)=2\\ \\text{links dropped}', 40), 'a spanning tree keeps n − 1 = 5 of the 7 links', f=False, mt=0),
-        nstep(2, L('Each cycle must lose a link. Keep ' + m('\\{B,E\\}') + ': drop one of the 3 other links of each square, ' + m('3\\times3=9') + ' ways.', 30, False), mt=18),
-        nstep(3, L('Drop ' + m('\\{B,E\\}') + ': the outer ring of 6 links is one cycle; drop one more of its 6 links, 6 ways.', 30, False), mt=18),
-        nstep(4, M('9+6=15\\ \\text{spanning trees}', 40), mt=14)])
-    out.append(example(S1, 'Counting spanning trees', 'Extra example', pan, sol, 'Extra example, added. Checked by Kirchhoff’s matrix-tree count: 15.'))
-    pan = panel('EXTRA EXAMPLE', 'In the running network a flow sends 4 on A→D→E→G, 3 on A→B→E→G and 4 on A→C→F→G.',
-                [('a', 'Check conservation at E and at F.', True), ('b', 'What is the value of the flow?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('E:\\ \\underbrace{4}_{(D,E)}+\\underbrace{3}_{(B,E)}=\\underbrace{7}_{(E,G)}', 40), f=False, mt=0),
-        nstep(2, M('F:\\ \\underbrace{4}_{(C,F)}=\\underbrace{4}_{(F,G)}', 40), mt=18),
-        nstep(3, M('v=\\underbrace{3+4+4}_{\\text{out of }A}=\\underbrace{7+4}_{\\text{into }G}=11', 40), 'the net flow out of the source equals the net flow into the sink', mt=18),
-        nstep(4, L('Each arc keeps ' + m('f\\le u') + ': AB 3/5, AC 4/4, AD 4/8, BE 3/3, CF 4/5, DE 4/4, EG 7/10, FG 4/6.', 30, False), mt=14)])
-    out.append(example(S1, 'A feasible flow', 'Extra example', pan, sol, 'Extra example, added. This is the flow after three paths of Section 4.'))
     out.append(slide(S1, 'Summary', stage('<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">' +
         card('Edge and arc', L(m('\\{i,j\\}') + ' has no direction; ' + m('(i,j)') + ' runs from ' + m('i') + ' to ' + m('j') + '.', 34, False)) +
         card('Chain, path, cycle', L('A chain ignores arc directions; a path follows them. A cycle returns to its start with no repeated link.', 32, False), 'red') +
@@ -329,22 +305,6 @@ def sec2():
         ann('Common error: freezing the first label of E, 12. A tentative label can still fall: D lowers it to 8 + 2 = 10.', 'margin-top:16px', True),
         figs.dijk(R7, S7, 7, TAG7, 'G', True, aria='Second example: the shortest route A, C, B, D, E, F, G drawn thick'), 800)),
         'Notes p. 25. Checked by NetworkX: 14, route A C B D E F G.', '25'))
-    pan = panel('EXTRA EXAMPLE', 'In the second example the delay of {F, G} rises from 1 to 3. All other delays stay.',
-                [('a', 'Which labels change?', True), ('b', 'Find the new shortest delay from A to G and its route.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, L('Labels up to ' + m('F') + ' do not use ' + m('\\{F,G\\}') + ': ' + m('d_F=13') + ', ' + m('d_E=10') + ' as before.', 30, False), f=False, mt=0),
-        nstep(2, M('d_G=\\min\\big(\\underbrace{10+5}_{\\text{via }E},\\ \\underbrace{13+3}_{\\text{via }F}\\big)=15', 40), mt=18),
-        nstep(3, L('New route: ' + m('A\\to C\\to B\\to D\\to E\\to G') + ', delay 15.', 30, False), mt=18),
-        nstep(4, L('(a) Only the label of ' + m('G') + ' changes: ' + m('[14,\\,F]') + ' becomes ' + m('[15,\\,E]') + '. Check: ' + m('2+1+5+2+5=15') + '.', 30, False), mt=14)])
-    out.append(example(S2, 'A slower link', 'Extra example', pan, sol, 'Extra example, added. Checked by NetworkX: 15.'))
-    pan = panel('EXTRA EXAMPLE', 'Labels on the running graph: ' + m('d_B=3') + ' is permanent; ' + m('d_D=4') + ' and ' + m('d_F=16') + ' (from B) are tentative.',
-                [('a', 'D is made permanent. Update F (link {D, F} weighs 6).', True), ('b', 'Later, after E, G is made permanent with ' + m('d_G=7') + '. Update F again ({F, G} weighs 2).', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('d_F=\\min(16,\\,4+6)=10,\\quad p_F=D', 42), f=False, mt=0),
-        nstep(2, M('d_F=\\min(10,\\,7+2)=9,\\quad p_F=G', 42), mt=20),
-        nstep(3, L('The label of ' + m('F') + ' fell twice: 16, 10, 9. Only the last one is used for the route.', 30, False), mt=20),
-        nstep(4, L('Common error: keeping the first label because a link reached the node first.', 30, False), mt=14)])
-    out.append(example(S2, 'A label that falls twice', 'Extra example', pan, sol, 'Extra example, added; steps 3, 4 and 6 of the run.'))
     out.append(slide(S2, 'Summary', stage('<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">' +
         card('Update', M('d_j\\leftarrow\\min(d_j,\\,d_i+w_{ij})', 42)) +
         card('Select', L('The smallest tentative label becomes permanent. With weights ≥ 0 it is final.', 34, False), 'red') +

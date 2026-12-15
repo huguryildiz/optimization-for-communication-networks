@@ -280,7 +280,7 @@ except ImportError:
 parts = ''.join(p.read_text() for p in sorted(HERE.glob('part*.body.html')))
 if parts:
     txt = re.sub(r'<[^>]+>', ' ', parts)
-    for s in ['41.25', '365/9', '40.556', 'D, B, A, C', 'C, B, D, A', 'B, C, D, A', 'D, C, A, B', '1\\,048\\,576', '(0,1,1,0,0,0)', '(1,0,0,1,0,0)', '(5,0)', 'C, A, B', '8.3', '16.7', '=45', '=47']:
+    for s in ['41.25', '365/9', '40.556', 'D, B, A, C', 'C, B, D, A', 'B, C, D, A', '1\\,048\\,576', '(0,1,1,0,0,0)', '(1,0,0,1,0,0)', '(5,0)', '=45', '=47']:
         ok(s.replace(' ', '') in txt.replace(' ', ''), f'slides state {s}')
     for s in ['40.5555', '40.555 ']:
         ok(s not in txt, f'slides do not state {s.strip()}')

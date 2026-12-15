@@ -261,6 +261,6 @@ for line in out.stdout.strip().splitlines():
 
 # ---------------------------------------------------------------- 5. text
 text = ''.join(open(os.path.join(HERE, f'part{k}.body.html')).read() for k in range(1, 7))
-for s in ['54.8', '55.9', '56.8', '67.8', 'z=52+2.2', '\\tfrac73', '\\tfrac32', '=22', '=24', '=43', '=44', '=27', '=15', '=325', '=330', '=315', '=370', '=31', '=46', '=20', '=63', '=9', '=8']:
+for s in ['=22', '=43', '=325', '=31', '=63', '=9']:
     chk(f'slides state {s}', s in text.replace(' ', ''))
 print(f'\n{len(P)} passed, {len(F)} failed'); print('ALL PASSED' if not F else 'FAILED'); sys.exit(1 if F else 0)

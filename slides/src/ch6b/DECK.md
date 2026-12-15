@@ -4,12 +4,16 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 6b · Network Flow Programming |
 | Slug | dc209a59-d5d1-4af1-a3bf-707329156a48 |
-| Version | 1797368261-1cf7 |
+| Version | 1797374480-91e2 |
 | URL | https://claude.ai/artifact/UBa8ww4RG97y1DwX7uszkw |
-| Slides | 89 |
+| Slides | 50 |
 | Cover logo asset | /_blob/8b4fe5496b6b24743841908077b8f059 |
 
-The deck covers notes pages 56–90 of Chapter 6: network flows as linear programs, total unimodularity and network simplex, transportation, assignment, transshipment, and the 25-node grid solved as programs (shortest route, MTZ spanning tree, maximum flow, minimum cut). Every network and number is the one of site module M7.
+The deck covers notes pages 56–90 of Chapter 6: network flows as linear programs, unimodularity and network simplex, transportation, assignment, transshipment, and the 25-node grid solved as programs (shortest route, MTZ spanning tree, maximum flow, minimum cut). Every network and number is the one of site module M7.
+
+## Scope
+
+The deck follows the pages of the notes. Extra examples and material the notes do not have were removed: the total-supply rule, the incidence matrix, the solution of the flow program, the proofs of total unimodularity, the network-simplex tree and node prices, fractional data and side constraints, the transportation constraint matrix and optimality test, the transshipment proof and tie, the distance-label proof, the Kruskal check and the flow split into routes. `check_ch6b.py` and `check_ch6b.js` still verify some of the removed results; those checks pass but no slide shows their numbers.
 
 ## How the deck is made
 
@@ -29,12 +33,12 @@ Then build the deck as in `slides/README.md`.
 
 ## Republishing
 
-Convert with `conv/build_slides.py` (command in `slides/README.md`, prefix `c6b`), keep a copy of `svg/` for the PDF, run `python3 src/ch6b/anim_ch6b.py OUTDIR/svg` (it adds the flow animation to the drawings), run `python3 src/ch6b/post.py OUTDIR` (it puts the logo image above back on the converted cover and swaps each illustration placeholder for its PNG), run `python3 src/ch6b/blank_cells.py OUTDIR/project/slides` (the converter writes an empty table cell as an empty paragraph, which the editor shows as "Text"; this puts a zero-width space in it), copy `svg/*.svg` to `project/ds/figs/assets/`, and publish only the changed files in patch mode to the slug above. The converted deck has 378 files (index, stylesheet, 89 slides, 284 drawings, 3 illustrations). One publish call takes at most 256 files, so send the drawings in two calls: the first holds only drawings, the second the index, the stylesheet, every slide and the remaining drawings.
+Convert with `conv/build_slides.py` (command in `slides/README.md`, prefix `c6b`), keep a copy of `svg/` for the PDF, run `python3 src/ch6b/anim_ch6b.py OUTDIR/svg` (it adds the flow animation to the drawings), run `python3 src/ch6b/post.py OUTDIR` (it puts the logo image above back on the converted cover and swaps each illustration placeholder for its PNG), run `python3 src/ch6b/blank_cells.py OUTDIR/project/slides` (the converter writes an empty table cell as an empty paragraph, which the editor shows as "Text"; this puts a zero-width space in it), copy `svg/*.svg` to `project/ds/figs/assets/`, and publish only the changed files in patch mode to the slug above. The converted deck has 167 files (deck record, stylesheet, 50 slides, 112 drawings, 3 illustrations). One publish call takes at most 256 paths in files and remove together; when more change, send the new files first and remove stale drawings in a later call.
 
 ## Illustrations
 
-Slides 4, 21 and 71 carry raster illustrations in `img/` (`network`, `whole`, `route`), drawn by an image model in the flat navy-and-red style of the other chapters. The slide source draws a white placeholder (`kit.illus`) labelled `ILLUS name|alt text`; `post.py` swaps it and copies the PNG into the asset folder. For the PDF, copy the PNGs into the preview folder's `project/ds/figs/assets/` as well.
+Slides 4, 14 and 40 carry raster illustrations in `img/` (`network`, `whole`, `route`), drawn by an image model in the flat navy-and-red style of the other chapters. The slide source draws a white placeholder (`kit.illus`) labelled `ILLUS name|alt text`; `post.py` swaps it and copies the PNG into the asset folder. For the PDF, copy the PNGs into the preview folder's `project/ds/figs/assets/` as well.
 
 ## PDF
 
-`slides/pdf/EE512_Ch6b_Network_Flow_Programming.pdf` is printed from the converted deck, not from `out/c6b.html`. Join it with `conv/preview.py DECKDIR OUTDIR`, point the cover logo at `src/tedu-logo.png`, put the drawings from before `anim_ch6b.py` in place so the print shows no dots, add `@page { size: 1920px 1080px; margin: 0 }`, remove the gap between sections and break the page after each one, then print with headless Chrome (`--print-to-pdf --no-pdf-header-footer --virtual-time-budget=20000`). The page count must equal the slide count (89).
+`slides/pdf/EE512_Ch6b_Network_Flow_Programming.pdf` is printed from the converted deck, not from `out/c6b.html`. Join it with `conv/preview.py DECKDIR OUTDIR`, point the cover logo at `src/tedu-logo.png`, put the drawings from before `anim_ch6b.py` in place so the print shows no dots, add `@page { size: 1920px 1080px; margin: 0 }`, remove the gap between sections and break the page after each one, then print with headless Chrome (`--print-to-pdf --no-pdf-header-footer --virtual-time-budget=20000`). The page count must equal the slide count (50).

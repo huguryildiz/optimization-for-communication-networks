@@ -100,15 +100,6 @@ def sec1():
         nstep(4, M('x_2\\ge 3:\\ x_1+30>20', 38), 'no feasible point') +
         ann('The integer optimum is (0, 2) with z* = 10. Rounding down gives only 7.', 'margin-top:10px', True) +
         '</div>' + fig_round(2, 660, 480))), 'Notes p. 3. The relaxation value 11 is an upper bound: 10 ≤ 11.', '3'))
-    pan = panel('EXTRA EXAMPLE', given('', lp('z=4x_1+5x_2', ['3x_1+4x_2\\le 16', 'x_1\\le 3', 'x_1,\\,x_2\\ge 0,\\ \\text{integer}'], 26)),
-                [('a', 'Find the relaxation optimum from the corners.', True), ('b', 'Round it up and down.', True), ('c', 'Find the integer optimum.', True)],
-                fig=fig_rn2(540, 240))
-    sol = solv('SOLUTION', [
-        nstep(1, M('\\begin{aligned}&(0,0):0,\\ (3,0):12,\\ (0,4):20\\\\&(3,\\,1.75):\\ 12+8.75=20.75\\end{aligned}', 34), 'x₂ = (16 − 9)/4 = 1.75 on x₁ = 3', mt=0),
-        nstep(2, M('(3,2):\\ 9+8=17>16;\\quad (3,1):\\ z=17', 34), 'up is infeasible, down is feasible', mt=14),
-        nstep(3, M('x_1=0,1,2,3:\\ \\ x_2\\le 4,3,2,1', 34), 'largest x₂: (16 − 3x₁)/4 rounded down to an integer', mt=14),
-        nstep(4, M('z=20,\\ 19,\\ 18,\\ 17\\ \\Rightarrow\\ z^{*}=20\\ \\text{at }(0,4)', 34), 'the best plan is at the other end of the region', mt=14)])
-    out.append(example(S1, 'Rounding a second program', 'Extra example', pan, sol, 'Extra example, added. Rounding down is 17; the optimum 20 is three units away in x₁.'))
     out.append(slide(S1, 'Combinatorial explosion', stage(grid('1fr 700px',
         '<div>' + L('Full enumeration checks every candidate plan and keeps the best feasible one. Count the plans:', 32) +
         nstep(1, M('n\\ \\text{binary variables}:\\ \\ 2\\cdot2\\cdots2=2^{n}', 38), 'each variable doubles the number of plans', mt=14) +
@@ -116,16 +107,6 @@ def sec1():
         nstep(3, M('2^{100}\\approx1.27\\times10^{30}>10^{30}', 38)) +
         nstep(4, M('n\\ \\text{variables with } k \\text{ values each}:\\ k^{n}', 38), 'general integers grow faster: k > 2') +
         '</div>' + bin_tree())), 'Notes p. 4. Three binary variables give 2³ = 8 leaves in the tree on the right.', '4'))
-    pan = panel('EXTRA EXAMPLE', 'A computer checks one million plans per second.',
-                [('a', 'How long does it take to list all plans of 40 binary variables?', True),
-                 ('b', 'How many ways are there to give 10 radios to 10 channels, one each?', True),
-                 ('c', 'How many plans have 3 integer variables with values 0 to 9?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('2^{40}=1\\,099\\,511\\,627\\,776\\approx1.1\\times10^{12}', 36), mt=0),
-        nstep(2, M('\\frac{1.1\\times10^{12}}{10^{6}\\ /\\text{s}}=1.1\\times10^{6}\\ \\text{s}\\approx12.7\\ \\text{days}', 36), 'one day is 86 400 s', mt=16),
-        nstep(3, M('10!=10\\cdot9\\cdots1=3\\,628\\,800', 36), '10 choices for channel 1, 9 for channel 2, and so on', mt=16),
-        nstep(4, M('10\\cdot10\\cdot10=10^{3}=1000', 36), 'k = 10 values, n = 3 variables', mt=16)])
-    out.append(example(S1, 'Counting plans', 'Extra example', pan, sol, 'Extra example, added. Adding one binary variable doubles the time.'))
     out.append(slide(S1, 'Summary', stage(grid('1fr 1fr',
         card('Integer program', L('Some variables must be integers. Binary variables model yes-or-no choices.', 34)) +
         card('Relaxation', L('Drop the integer conditions. Its optimum bounds the integer optimum.', 34), 'red') +
@@ -176,14 +157,6 @@ def sec2():
              tbox('Bud node', '<p>A node that is not yet expanded and not yet ruled out. The search keeps a list of bud nodes.</p>', True, sm=True),
              gap=24, align='start', style='margin-top:14px'), 'justify-content:flex-start'),
         'Notes pp. 6–7. The tree enumerates x₁ ∈ {1, 2, 3} and x₂, x₃ ∈ {0, 1}; the leaf label is the value of x₃.', '6–7'))
-    pan = panel('EXTRA EXAMPLE', 'The complete tree of the previous slide: ' + m('x_1\\in\\{1,2,3\\}') + ', ' + m('x_2,x_3\\in\\{0,1\\}') + '.',
-                [('a', 'How many nodes does each level have?', True), ('b', 'How many nodes and leaves in total?', True),
-                 ('c', 'How many leaves lie under the node ' + m('x_1=2') + '?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('1,\\quad 3,\\quad 3\\cdot2=6,\\quad 6\\cdot2=12', 38), 'each level multiplies by the number of values of its variable', mt=0),
-        nstep(2, M('1+3+6+12=22\\ \\text{nodes},\\ \\ 12\\ \\text{leaves}', 38), 'leaves = plans = 3 · 2 · 2', mt=20),
-        nstep(3, M('2\\cdot2=4\\ \\text{leaves}', 38), 'x₂ and x₃ are still free under it', mt=20)])
-    out.append(example(S2, 'Counting the nodes of a tree', 'Extra example', pan, sol, 'Extra example, added. Pruning one node at level 1 removes 1 + 2 + 4 = 7 nodes.'))
     out.append(slide(S2, 'The bounding function', stage(grid('1fr 700px',
         '<div>' + tbox('Bound', '<p>A value that no plan in the node can beat. For a minimization: a lower bound on the cost. For a maximization: an upper bound on the profit.</p>', sm=True) +
         tbox('Incumbent', '<p>The best feasible plan found so far. Its value is ' + m('z_{\\text{inc}}') + '. N denotes a node.</p>', f=True, style='margin-top:16px', sm=True) +
@@ -210,17 +183,6 @@ def sec2():
              tbox('Best-first', '<p>Expand the bud node with the best bound. Often expands the fewest nodes when the bounds are strong.</p>', True, sm=True),
              gap=24, align='start', style='margin-top:10px'), 'justify-content:flex-start'),
         'Notes pp. 10–11. A warm start reuses the parent’s final simplex basis: the child differs by one bound.', '10–11'))
-    bds = [10, 14, 12, 16, 15, 13, 18]
-    tr = tree([dict(id=i, p=None if i == 0 else (i - 1) // 2, lines=[f'{i}', f'b = {bds[i]}']) for i in range(7)], 540, 290, bw=100, bh=56, fs=21, pad=(10, 10, 10, 10),
-              aria='Seven-node tree of a minimization with bounds 10, 14, 12, 16, 15, 13, 18')
-    pan = panel('EXTRA EXAMPLE', 'A minimization. All seven nodes are visited; none is pruned. Their bounds are shown in the tree.',
-                [('a', 'Give the breadth-first and the depth-first order.', True), ('b', 'Give the best-first order.', True)], fig=tr)
-    sol = solv('SOLUTION', [
-        nstep(1, M('\\text{breadth: }0,1,2,3,4,5,6', 36), 'level by level, left to right', mt=0),
-        nstep(2, M('\\text{depth: }0,1,3,4,2,5,6', 36), 'down the left branch first', mt=16),
-        nstep(3, L('Best-first: start at 0. Bud nodes 1 (14) and 2 (12): take 2. Bud 1, 5, 6 with 14, 13, 18: take 5. Then 1 (14), 4 (15), 3 (16), 6 (18).', 30), mt=16),
-        nstep(4, M('\\text{best: }0,2,5,1,4,3,6', 36), 'smallest bound first among the bud nodes', mt=16)])
-    out.append(example(S2, 'Three orders on one tree', 'Extra example', pan, sol, 'Extra example, added. A child is a bud node only after its parent is expanded.'))
     out.append(slide(S2, 'Pruning an infeasible node', stage(grid('1fr 700px',
         '<div>' + L('Prune a node when no completion of it can meet some constraint. Example, binary variables:', 32) +
         M('-10x_1-5x_2+6x_3+4x_4\\ge 0', 40, 'f') +
@@ -231,15 +193,6 @@ def sec2():
         small_tree([(0, None, ['(1,?,?,?)'], '', None, None), (1, 0, ['(1,1,?,?)'], 'pruned', 'left side ≤ −5 < 0', 'x_2 = 1'),
                     (2, 0, ['(1,0,?,?)'], 'ring', None, 'x_2 = 0')], aria='Node (1,1,?,?) is pruned because the constraint cannot reach 0'))),
         'Notes p. 12. The test needs no LP: it only adds the coefficients that can help.', '12'))
-    pan = panel('EXTRA EXAMPLE', 'Binary variables. Test each node: can some completion still meet the constraint?',
-                [('a', m('-10x_1-5x_2+6x_3+4x_4\\ge 0') + ' at (1, 0, ?, ?).', True), ('b', m('3x_1-4x_2+2x_3-x_4\\ge 4') + ' at (0, 1, ?, ?).', True),
-                 ('c', 'The constraint of (b) at (1, 0, ?, ?).', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('-10+0+6+4=0\\ge 0', 38), 'reached at x₃ = x₄ = 1: keep the node', mt=0),
-        nstep(2, M('0-4+2+0=-2<4', 38), 'x₃ = 1 helps, x₄ = 0 is best: prune', mt=20),
-        nstep(3, M('3-0+2+0=5\\ge 4', 38), 'keep the node', mt=20),
-        nstep(4, L('A free variable with a positive coefficient is set to 1. Any other free variable is set to 0.', 30), mt=20)])
-    out.append(example(S2, 'Infeasibility tests', 'Extra example', pan, sol, 'Extra example, added. A kept node is not yet feasible; it only may become feasible.'))
     out.append(slide(S2, 'Pruning by bound', stage(
         L('A node is pruned when its bound is no better than the incumbent.', 36) +
         nstep(1, M('\\text{minimization: prune if } b(N)\\ge z_{\\text{inc}}', 42), mt=22) +

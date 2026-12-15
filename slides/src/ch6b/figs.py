@@ -49,18 +49,6 @@ def f4(mode='luc', f=None, x=None, hi=(), ring=(), xhi=(), aria='The flow networ
     for n in F4['nodes']: g.node(n, 'cur' if n in ring else 'plain')
     return g.svg()
 
-def f4_tree(aria='A spanning tree of the network, the basis of the optimal flow'):
-    """The optimal basis as a tree: basic arcs thick, nonbasic arcs dashed with their bound."""
-    nodes = dict(F4['nodes']); nodes['O'] = (310, 30)
-    g = Graph(nodes, 1.1, (20, 20, 20, 20), aria=aria, box=(640, 440))
-    basic = {('O', 'A'): 'OA', ('A', 'B'): 'AB', ('C', 'D'): 'CD', ('C', 'O'): 'CO'}
-    non = {('A', 'C'): 'at upper 6', ('A', 'D'): 'at lower 0', ('B', 'D'): 'at lower 4', ('D', 'O'): 'fixed 8'}
-    for (u, v), _ in basic.items(): g.edge(u, v, None, dir=True, color=COL['flow'], width=5.2)
-    for (u, v), s in non.items():
-        bend = -40 if (u, v) == ('D', 'O') else 0
-        g.edge(u, v, s, dir=True, color=COL['muted'], width=2.2, dash='8 6', lsize=22, bend=bend, at=.5 if (u, v) != ('A', 'D') else .38)
-    for n in nodes: g.node(n, 'done' if n == 'O' else 'plain')
-    return g.svg()
 
 # ------------------------------------------------------------------ bipartite networks (transportation, assignment)
 def bip(src, dst, arcs, lab=None, used=(), hi=(), stags=None, dtags=None, aria='', k=1.1, at=None, gap=None):
@@ -167,24 +155,7 @@ def _small_names(svg):
 
 def grid_s(*a, **kw): return _small_names(grid(*a, **kw))
 
-# ------------------------------------------------------------------ small figures
-def triangle(aria='Three nodes joined by three edges: a triangle', k=0.9):
-    g = Graph({'1': (120, 330), '2': (320, 70), '3': (520, 330)}, k, (20, 20, 20, 20), aria=aria, box=(640, 400))
-    for u, v in (('1', '2'), ('2', '3'), ('1', '3')): g.edge(u, v, '½', lsize=28, color=COL['flow'], width=4)
-    for n in '123': g.node(n)
-    return g.svg()
 
-def side(x=None, aria='Two parallel links from s to t', k=1.0):
-    g = Graph({'s': (90, 200), 't': (550, 200)}, k, (20, 20, 20, 20), aria=aria, box=(640, 400))
-    s1 = 'link 1: cost 1, delay 4' + (f', carries {x[0]}' if x else '')
-    s2 = 'link 2: cost 3, delay 1' + (f', carries {x[1]}' if x else '')
-    g.edge('s', 't', None, dir=True, bend=70 * k, color=COL['flow'], width=4)
-    g.edge('s', 't', None, dir=True, bend=-70 * k, color=COL['flow'], width=4)
-    X = (g.P['s'][0] + g.P['t'][0]) / 2; Y = g.P['s'][1]
-    g.text(X, Y - 70 * k - 14, s1, 26, COL['flow'], 'middle', '600')   # above the upper link
-    g.text(X, Y + 70 * k + 32, s2, 26, COL['flow'], 'middle', '600')   # below the lower link
-    for n in 'st': g.node(n)
-    return g.svg()
 
 def node_kinds(aria='Three nodes: a source with net outflow, a transshipment node, and a sink with net inflow'):
     """Three small stars: source (b > 0), transshipment (b = 0), sink (b < 0)."""

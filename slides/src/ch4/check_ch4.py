@@ -20,7 +20,6 @@ MODELS = {  # (sense, c, [(a, rel, b)])
     'inf':  ('max', [15, 10], [([1, 0], '<=', 2), ([0, 1], '<=', 3), ([1, 1], '>=', 6)]),
     'conv': ('min', [15, 10], [([1, 0], '<=', 2), ([0, 1], '=', 3), ([1, 1], '>=', 4)]),
     'convmax': ('max', [15, 10], [([1, 0], '<=', 2), ([0, 1], '=', 3), ([1, 1], '>=', 4)]),
-    'red':  ('max', [2, 1], [([1, 1], '=', 2), ([2, 2], '=', 4), ([1, 0], '<=', 1)]),
 }
 fails = 0
 def report(ok, msg):
@@ -139,23 +138,7 @@ for nm, (mname, ph) in {'TRUN': ('run', None), 'TRUNM': ('run', 'M'), 'TMIN': ('
 # ---------------------------------------------------------------- 3. stated numbers by HiGHS
 CLAIMS = [  # (label, sense, c, cons, status, x, z)
     ('running model', 'max', [15, 10], MODELS['run'][2], 'optimal', [2, 2], 50),
-    ('minimization', 'min', [3, 2], MODELS['min'][2], 'optimal', [0, 4], 8),
-    ('infeasible variant', 'max', [15, 10], MODELS['inf'][2], 'infeasible', None, None),
     ('combined example (min)', 'min', [15, 10], MODELS['conv'][2], 'optimal', [1, 3], 45),
-    ('combined example (max)', 'max', [15, 10], MODELS['conv'][2], 'optimal', [2, 3], 60),
-    ('redundant equalities', 'max', [2, 1], MODELS['red'][2], 'optimal', [1, 1], 3),
-    ('running model, b1 = 1', 'max', [15, 10], [([1, 0], '<=', 1), ([0, 1], '<=', 3), ([1, 1], '=', 4)], 'optimal', [1, 3], 45),
-    ('running model, b1 = 3', 'max', [15, 10], [([1, 0], '<=', 3), ([0, 1], '<=', 3), ([1, 1], '=', 4)], 'optimal', [3, 1], 55),
-    ('running model, b1 = 4', 'max', [15, 10], [([1, 0], '<=', 4), ([0, 1], '<=', 3), ([1, 1], '=', 4)], 'optimal', [4, 0], 60),
-    ('running model, b1 = 5', 'max', [15, 10], [([1, 0], '<=', 5), ([0, 1], '<=', 3), ([1, 1], '=', 4)], 'optimal', [4, 0], 60),
-    ('running model, b1 = 0.5', 'max', [15, 10], [([1, 0], '<=', 0.5), ([0, 1], '<=', 3), ([1, 1], '=', 4)], 'infeasible', None, None),
-    ('running model, capacity 5', 'max', [15, 10], [([1, 0], '<=', 2), ([0, 1], '<=', 3), ([1, 1], '=', 5)], 'optimal', [2, 3], 60),
-    ('running model, x2 <= 4', 'max', [15, 10], [([1, 0], '<=', 2), ([0, 1], '<=', 4), ([1, 1], '=', 4)], 'optimal', [2, 2], 50),
-    ('running model, c1 = 12', 'max', [12, 10], MODELS['run'][2], 'optimal', [2, 2], 44),
-    ('running model, c1 = 9', 'max', [9, 10], MODELS['run'][2], 'optimal', [1, 3], 39),
-    ('free variable example', 'max', [2, -1], [([1, 0], '<=', 3), ([1, 1], '>=', 1)], 'optimal', [3, -2], 8),
-    ('negative-rhs example', 'min', [1, 1], [([-3, 2], '<=', -12)], 'optimal', [4, 0], 4),
-    ('IIS example', 'max', [0, 0], [([1, 0], '<=', 2), ([1, 0], '>=', 3), ([0, 1], '<=', 5)], 'infeasible', None, None),
 ]
 try:
     from scipy.optimize import linprog
@@ -166,24 +149,12 @@ try:
             if rel == '<=': Aub.append(a); bub.append(b)
             elif rel == '>=': Aub.append([-v for v in a]); bub.append(-b)
             else: Aeq.append(a); beq.append(b)
-        bounds = [(0, None), (None, None)] if lab == 'free variable example' else [(0, None)] * len(c)
+        bounds = [(0, None)] * len(c)
         r = linprog([sg * v for v in c], A_ub=Aub or None, b_ub=bub or None, A_eq=Aeq or None, b_eq=beq or None, bounds=bounds, method='highs')
         if st == 'infeasible': report(r.status == 2, f'HiGHS: {lab} is infeasible'); continue
         okz = r.status == 0 and abs(sg * r.fun - z) < 1e-9
         okx = x is None or all(abs(a - e) < 1e-9 for a, e in zip(r.x, x))
         report(okz and okx, f'HiGHS: {lab}: z* = {sg * r.fun:g} (slide {z}), x = {[round(v, 6) for v in r.x]}')
-    # shadow prices of the running model: 5, 0, 10 (duals of the three rows)
-    r = linprog([-15, -10], A_ub=[[1, 0], [0, 1]], b_ub=[2, 3], A_eq=[[1, 1]], b_eq=[4], bounds=[(0, None)] * 2, method='highs')
-    y = [-v for v in r.ineqlin.marginals] + [-v for v in r.eqlin.marginals]
-    report(all(abs(a - b) < 1e-9 for a, b in zip(y, [5, 0, 10])), f'HiGHS duals of the running model {y} (slide 5, 0, 10)')
-    # numeric M in the combined example: M = 5 -> (0,0) cost 35; M = 12 -> (0,3), a2 = 1, cost 42; M = 20 -> (1,3), cost 45
-    for Mv, x, a, cost in ((5, [0, 0], [3, 4], 35), (12, [0, 3], [0, 1], 42), (20, [1, 3], [0, 0], 45)):
-        r = linprog([15, 10, 0, Mv, Mv], A_ub=[[1, 0, 0, 0, 0]], b_ub=[2], A_eq=[[0, 1, 0, 1, 0], [1, 1, -1, 0, 1]], b_eq=[3, 4], bounds=[(0, None)] * 5, method='highs')
-        ok = abs(r.fun - cost) < 1e-9 and all(abs(u - v) < 1e-9 for u, v in zip(list(r.x[:2]) + list(r.x[3:]), x + a))
-        report(ok, f'HiGHS: numeric M = {Mv}: point {list(r.x[:2])}, artificials {list(r.x[3:])}, cost {r.fun:g} (slide {x}, {a}, {cost})')
-    # phase I of the IIS example: min a1 with x1 <= 2, x1 - s + a1 = 3 gives W* = 1 at x1 = 2
-    r = linprog([0, 0, 1], A_ub=[[1, 0, 0]], b_ub=[2], A_eq=[[1, -1, 1]], b_eq=[3], bounds=[(0, None)] * 3, method='highs')
-    report(abs(r.fun - 1) < 1e-9 and abs(r.x[0] - 2) < 1e-9, f'HiGHS: IIS example Phase I W* = {r.fun:g} at x1 = {r.x[0]:g} (slide 1 at 2)')
 except ImportError:
     print('SKIP HiGHS checks: scipy not importable with this Python')
 print('FAILED:', fails) if fails else print('ALL PASSED')

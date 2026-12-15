@@ -95,17 +95,6 @@ def sec7():
         nstep(2, L('Check: for x₁ = 0 to 5 the region holds 7, 6, 5, 4, 2, 1 integer plans, 25 in all. The best z in each group is 30, 33, 36, 39, 37, 40: the unique maximum is 40 at (5, 0).', 28), mt=14) +
         nstep(3, L('The relaxation 41.25 rounded down is 41, but no plan reaches 41.', 30), mt=14) + '</div>', align='start')),
         'Notes pp. 42–43. (3, 3) and (5, 0) are the two integer plans that updated the incumbent.', '42–43'))
-    # extra: Dakin on the rounding model
-    RT = D.RDT
-    pan = panel('EXTRA EXAMPLE', 'The rounding model of Section 1: ' + m('\\max z=x_1+5x_2') + ', ' + m('x_1+10x_2\\le20') + ', ' + m('x_1\\le2') + ', ' + m('x\\ge0') + ', integer. Its relaxation optimum is ' + m('(2,\\,1.8)') + ', ' + m('z=11') + '.',
-                [('a', 'Run Dakin’s method, breadth-first.', True), ('b', 'Compare with rounding.', True)],
-                fig=dak_view(RT, 3, [1, 2, 3], w=540, h=270))
-    sol = solv('SOLUTION', [
-        nstep(1, L('Node 1: ' + m('x_2=1.8') + ' is fractional. Node 2 adds ' + m('x_2\\le1') + ', node 3 adds ' + m('x_2\\ge2') + '.', 30), mt=0),
-        nstep(2, M('\\text{node 2: }(2,1),\\ z=2+5=7', 34), 'corners (0,0), (2,0), (2,1), (0,1): z = 0, 2, 7, 5; integral: incumbent 7', mt=12),
-        nstep(3, M('\\text{node 3: }0\\le x_1\\le20-10x_2\\le0\\ \\Rightarrow\\ (0,2),\\ z=10', 34), 'integral and 10 > 7: new incumbent', mt=12),
-        nstep(4, L('Optimum (0, 2), z* = 10, with 3 LPs. Rounding (2, 1.8) down gave only 7.', 30), mt=12)])
-    out.append(example(S7, 'Dakin on the rounding model', 'Extra example', pan, sol, 'Extra example, added. The answer agrees with the listing of Section 1.'))
     out.append(slide(S7, 'Summary', stage(grid('1fr 1fr',
         card('Bound', L('The LP relaxation of the node, solved with the node’s added bounds.', 32)) +
         card('Branch', M('x_j\\le\\lfloor v\\rfloor\\ \\ \\text{or}\\ \\ x_j\\ge\\lceil v\\rceil', 40), 'red') +

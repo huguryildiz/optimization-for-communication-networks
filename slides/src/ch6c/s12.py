@@ -50,7 +50,6 @@ def contents():
 
 # ------------------------------------------------------------------ section 1
 def sec1():
-    sp = R['spoke']
     out = [opener(1, S1, p='91')]
     out.append(slide(S1, 'Pure network models', stage(
         li('In a pure network model every row is a flow balance or a bound on one arc.') +
@@ -75,41 +74,11 @@ def sec1():
         nstep(3, L('Network simplex no longer applies directly. General simplex or interior-point methods solve the model.', 34, False)) +
         nstep(4, L('Some solvers find the network part of the matrix. They solve it fast and treat the side rows separately, in turns.', 34, False)) +
         ann('A fractional flow is an average rate: 0.6 packets a round means 6 packets over 10 rounds.', 'margin-top:26px', True),
-        illus('budget', 'Wireless sensors with small batteries relay packets to a base station; on the red route one battery is almost empty', 560), 560)), 'Notes p. 91. The next two slides show a fractional optimum on a three-node network.', '91'))
-    pan = panel('EXTRA EXAMPLE', 'A spoke: node ' + m('D') + ' is 2 from the sink ' + m('S') + ', relay ' + m('A') + ' is halfway. Energy in µJ: '
-                + 'sending over distance ' + m('d') + ' costs ' + m('e^{\\text{tx}}(d)=5+10\\,d^{2}') + ', receiving costs ' + m('e^{\\text{rx}}=5') + '. ' + m('A') + ' and ' + m('D') + ' each make one packet a round.',
-                [('a', 'Write the energy of ' + m('A') + ' and ' + m('D') + ' when ' + m('D') + ' sends ' + m('x') + ' directly, ' + m('0\\le x\\le1') + '.', True),
-                 ('b', 'Find the routing that minimizes the larger of the two.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('f_{DS}=x,\\quad f_{DA}=1-x,\\quad f_{AS}=2-x', 38), 'balance at D, then at A: A sends its own packet and the 1 − x it receives', f=False, mt=0),
-        nstep(2, M('E_D=15(1-x)+45x=15+30x', 38), 'D sends 1 − x over d = 1 and x over d = 2', mt=14),
-        nstep(3, M('E_A=5(1-x)+15(2-x)=35-20x', 38), 'A receives 1 − x and sends 2 − x', mt=10),
-        nstep(4, M('15+30x=35-20x\\ \\Rightarrow\\ 50x=20\\ \\Rightarrow\\ x=0.4', 38), 'one energy rises with x, the other falls: the larger is least where they meet', mt=10),
-        nstep(5, M('E_D=E_A=15+30(0.4)=27\\ \\mu\\text{J},\\quad 0\\le0.4\\le1', 38), 'the meeting point is feasible', mt=10)])
-    out.append(example(S1, 'A fractional optimum (1/2)', 'Extra example', pan, sol,
-                       f'Extra example, added; the same spoke as the site laboratory. Solver: x = {num(sp["minmax"]["f"]["DS"])}, E = {num(sp["minmax"]["z"])}.'))
-    f = sp['minmax']['f']
-    out.append(slide(S1, 'A fractional optimum (2/2)', stage(two(
-        L('The optimum sends ' + m(f'f_{{DA}}={num(f["DA"])}') + ', ' + m(f'f_{{AS}}={num(f["AS"])}') + ', ' + m(f'f_{{DS}}={num(f["DS"])}') + '.', 34, False) +
-        tbox('Why it is fractional', '<p>The energy rows have coefficients 15, 45 and 5. They are not ' + m('\\pm1') + ', so integer corners are no longer guaranteed. Here the optimum is the point ' + m('x=0.4') + ' where the two energies meet.</p>', f=True, style='margin-top:20px', sm=True) +
-        tbox('Check', '<p>' + m('E_D=15(0.6)+45(0.4)=27') + ' and ' + m('E_A=5(0.6)+15(1.6)=27') + '.</p>', True, True, 'margin-top:12px', sm=True) +
-        ann('With integer flows only, the two choices give a larger energy of 35 µJ (' + m('x=0') + ') and 45 µJ (' + m('x=1') + '). The integer best is 35 µJ.', 'margin-top:18px', True),
-        figs.spoke(f, sp['minmax']['E'], aria='The min-max routing of the spoke: 0.6 from D to A, 1.6 from A to S, 0.4 from D to S; both nodes spend 27'), 700)),
-        'Extra example, added. At x = 0: E_A = 35, E_D = 15; at x = 1: E_A = 15, E_D = 45. Flows are average packets per round: D sends directly in 2 of every 5 rounds.', ''))
-    pan = panel('EXTRA EXAMPLE', 'Candidate rows for the sensor model of Section 2: flow balance at each node, the energy row ' + m('E_i=\\sum_j e^{\\text{tx}}_{ij}f_{ij}+e^{\\text{rx}}\\sum_k f_{ki}') +
-                ', a budget ' + m('E_i\\le E_0') + ', a bandwidth ' + m('f_{ij}\\le B_{ij}') + ' and a hop limit ' + m('\\sum f_{ij}\\le H_{\\max}') + '.',
-                [('a', 'Which rows keep the network form?', True), ('b', 'Which rows are side constraints, and why?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, L('Flow balance: one ' + m('+1') + ' for each arc out, one ' + m('-1') + ' for each arc in. <b>Network row.</b>', 32, False), f=False, mt=0),
-        nstep(2, L(m('f_{ij}\\le B_{ij}') + ' bounds one variable. <b>A capacity, network form kept.</b>', 32, False), mt=20),
-        nstep(3, L('The energy row has coefficients ' + m('e^{\\text{tx}}_{ij}') + ' and ' + m('e^{\\text{rx}}') + ', not ' + m('\\pm1') + '. <b>Side constraint.</b>', 32, False), mt=20),
-        nstep(4, L('With ' + m('E_i') + ' put in, ' + m('E_i\\le E_0') + ' is a row over all arcs at node ' + m('i') + '. <b>Side constraint.</b>', 32, False), mt=20),
-        nstep(5, L(m('\\sum f_{ij}\\le H_{\\max}') + ' joins arcs from many nodes in one row. <b>Side constraint.</b>', 32, False), mt=20)])
-    out.append(example(S1, 'Spotting side constraints', 'Extra example', pan, sol, 'Extra example, added.'))
+        illus('budget', 'Wireless sensors with small batteries relay packets to a base station; on the red route one battery is almost empty', 560), 560)), 'Notes p. 91.', '91'))
     out.append(slide(S1, 'Summary', stage('<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">' +
         card('Pure network', L('Balance rows and arc bounds only: integer corners for integer data.', 34, False)) +
         card('Side constraint', L('Any other row: energy, battery, delay. The model becomes a general LP.', 34, False), 'red') +
-        card('Fractional optimum', M('x=0.4,\\ \\ E=27\\ \\mu\\text{J}', 44), 'gold') +
+        card('Cost', L('Classical network solvers can lose their speed on the general LP.', 34, False), 'gold') +
         card('Solvers', L('Some solvers detect the network part and handle the side rows separately.', 34, False)) + '</div>'),
         'Summary of Section 1.', '91', 'dark'))
     return out
@@ -179,42 +148,6 @@ def sec2():
         ann('The figure shows ' + m('B^{(2)}') + ' on the six arcs into the sink: ' + m('1+2+2+2+1+1=9') + ' packets a round at most.', 'margin-top:12px', True),
         figs.net(cap={a: str(d.B2[a]) for a in sink}, k=1.0, aria='The six arcs into the sink with their bandwidth in table 2: 1 from nodes 2, 6, 7 and 2 from nodes 3, 4, 5'))),
         'Notes pp. 93–94. Each table gives one value per arc (60 values).', '93–94'))
-    out.append(slide(S2, 'Size of the model', stage(
-        L('Count the parts of the minimum-energy model before solving it.', 34, False) +
-        tbl(['Part', 'Count', 'Reason'], [
-            ['flow variables ' + m('f_{ij}'), m(str(len(d.ARCS))), 'one per arc'],
-            ['energy variables ' + m('E_i'), m('18'), 'one per node except the sink'],
-            ['balance rows', m('18'), 'one per node; the sink row is implied'],
-            ['energy rows', m('18'), 'one per node except the sink'],
-            ['bandwidth bounds', m(str(len(d.ARCS))), 'one per arc']], 30) +
-        ann('Total: ' + m('60+18=78') + ' variables and ' + m('36') + ' rows besides the bounds.', 'margin-top:24px', True),
-        'justify-content:flex-start;gap:20px'), 'Notes p. 94.', '94'))
-    # worked examples
-    pan = panel('EXAMPLE', 'The packet of node ' + m('14') + ' takes the route ' + m('14\\to8\\to2\\to1') + '.',
-                [('a', 'How much energy does the network spend on this one packet?', True), ('b', 'How much of it is amplifier energy?', True)])
-    tx = E148 + E82 + E21
-    sol = solv('SOLUTION', [
-        nstep(1, M(f'{n4(E148)}+{n4(E82)}+{n4(E21)}={n4(tx)}', 38), 'three sends', f=False, mt=0),
-        nstep(2, M('2\\times50=100', 38), 'the relays 8 and 2 each receive once; the sink pays nothing', mt=16),
-        nstep(3, M(f'{n4(tx)}+100={n4(tx + 100)}\\ \\text{{nJ}}', 38), mt=16),
-        nstep(4, M(f'0.01({n4(D148)}+{n4(D82)}+1.44)\\approx{n4(0.01 * (D148 + D82 + 1.44))}\\ \\text{{nJ}}', 38), mt=16),
-        nstep(5, M(f'{n4(0.01 * (D148 + D82 + 1.44))}/{n4(tx + 100)}\\approx{num(100 * 0.01 * (D148 + D82 + 1.44) / (tx + 100), 4)}\\%', 38), 'the amplifier share of the total', mt=16)])
-    out.append(example(S2, 'Energy of one packet', 'Worked example', pan, sol, 'Notes p. 93; worked example, added. On a fewest-hop route a packet from ring k makes k sends and k − 1 receives.', '93'))
-    pan = panel('EXAMPLE', 'The even split: each ring-3 node sends its packet to its ring-2 neighbor. Each ring-2 node sends one packet to each ring-1 neighbor. Each ring-1 node sends 3 to the sink.',
-                [('a', 'Find ' + m('E_2') + ': node 2 receives one packet from 8 and one from 13.', True), ('b', 'Find ' + m('E_8') + ': node 8 receives one packet from 14 and sends one to 2 and one to 3.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M(f'E_2=3({n4(E21)})+2(50)', 38), 'three sends at d = 1.2, two receives', f=False, mt=0),
-        nstep(2, M(f'={n4(3 * E21)}+100={n4(EB["2"])}\\ \\text{{nJ}}', 38), mt=14),
-        nstep(3, M(f'E_8=2({num(E82, 6)})+1(50)', 38), 'two sends at d = 1.3067 (send energy to six decimals), one receive', mt=20),
-        nstep(4, M(f'={num(2 * E82, 6)}+50\\approx{n4(EB["8"])}\\ \\text{{nJ}}', 38), mt=14)])
-    out.append(example(S2, 'Energy of a relay node', 'Worked example', pan, sol, 'Notes p. 94; worked example, added.', '94'))
-    pan = panel('EXAMPLE', 'The even split: each ring-3 node sends 1 to its ring-2 neighbor (so ' + m('f_{14,8}=1') + '), each ring-2 node 1 to each ring-1 neighbor (' + m('f_{8,2}=f_{8,3}=1') + '), and each ring-1 node ' + m('3') + ' to the sink.',
-                [('a', 'Check the balance of node 8.', True), ('b', 'Check the balance of the sink.', True), ('c', 'Is every flow within ' + m('B^{(3)}') + '?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('(1+1)-1=1', 40), 'node 8: out to 2 and 3, in from 14', f=False, mt=0),
-        nstep(2, M('0-6(3)=-18', 40), 'the sink receives 3 from each of the six ring-1 nodes', mt=18),
-        nstep(3, L('The largest flow is ' + m('3') + ', and every entry of ' + m('B^{(3)}') + ' is at least ' + m(str(min(d.B3.values()))) + '. <b>Yes.</b>', 32, False), mt=18)])
-    out.append(example(S2, 'Checking a routing', 'Worked example', pan, sol, 'Worked example, added.'))
     out.append(slide(S2, 'Summary', stage('<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">' +
         card('Network', L('19 nodes, sink 1, 60 arcs within range 1.5.', 34, False)) +
         card('Send energy of a packet', M('e^{\\text{tx}}_{ij}=50+0.01\\,d_{ij}^2', 40), 'red') +

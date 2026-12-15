@@ -118,47 +118,6 @@
  <aside>In communication networks LP appears in routing, flow assignment, scheduling and resource allocation.</aside>
 </section>
 
-<section class="slide tint" data-p="7">
- <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Elements of an Optimization Problem</p></div><h2>Is the model linear?</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
- <div class="ex">
-  <div class="panel">
-   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
-   <p class="gx">Decide whether each expression can appear in a linear program.</p>
-   <p class="q on"><b>(a)</b> <span class="m">3x_1-2x_2+7x_3</span></p>
-   <p class="q on"><b>(b)</b> <span class="m">4x_1x_2+x_3</span></p>
-   <p class="q on"><b>(c)</b> <span class="m">2x_1+\sqrt{x_2}</span></p>
-   <p class="q on"><b>(d)</b> <span class="m">\dfrac{x_1+x_2}{5}\le 8</span></p>
-  </div>
-  <div class="solv">
-   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
-   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:46px;margin:0;">3x_1-2x_2+7x_3</div><p class="ann" style="margin-top:6px">constants times single variables, added: <b>linear</b></p></div></div>
-   <div class="nstep f" style="margin-top:40px"><span class="n">2</span><div><div class="M" style="font-size:46px;margin:0;">4x_1x_2+x_3</div><p class="ann" style="margin-top:6px">the product <span class="m">x_1x_2</span> ties two variables: <b>not linear</b></p></div></div>
-   <div class="nstep f" style="margin-top:40px"><span class="n">3</span><div><div class="M" style="font-size:46px;margin:0;">2x_1+\sqrt{x_2}</div><p class="ann" style="margin-top:6px"><span class="m">\sqrt{x_2}</span> is not a constant times <span class="m">x_2</span>: <b>not linear</b></p></div></div>
-   <div class="nstep f" style="margin-top:40px"><span class="n">4</span><div><div class="M" style="font-size:46px;margin:0;">\tfrac{1}{5}x_1+\tfrac{1}{5}x_2\le 8</div><p class="ann" style="margin-top:6px">divide each term by the constant <span class="m">5</span>: <b>linear</b></p></div></div>
-  </div>
- </div>
- <aside>A division by a constant is a multiplication by a constant, so it keeps the expression linear.</aside>
-</section>
-
-<section class="slide tint" data-p="3–6">
- <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Elements of an Optimization Problem</p></div><h2>Sharing spectrum between two services</h2><p class="st">Extra example · formulation</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
- <div class="ex">
-  <div class="panel long">
-   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
-   <p class="gx">A base station has <span class="m">10</span> MHz of spectrum for two services. Service 1 earns <span class="m">3</span> and service 2 earns <span class="m">2</span> per MHz per hour. Service 1 may use at most <span class="m">6</span> MHz. Service 1 needs <span class="m">2</span> W of power per MHz, service 2 needs <span class="m">1</span> W per MHz; <span class="m">14</span> W are available.</p>
-   <p class="q on"><b>(a)</b> Name the decision variables.</p>
-   <p class="q on"><b>(b)</b> Write the objective and the constraints.</p>
-<svg width="544" height="150" viewBox="0 0 544 150" style="display:block;margin:12px auto 0" aria-label="Spectrum"><rect x="12" y="51" width="208" height="34" fill="#1F5FBF" stroke="none" stroke-width="3"/><rect x="220" y="51" width="312" height="34" fill="#E9B824" stroke="none" stroke-width="3"/><path d="M12 94v10H532V94" fill="none" stroke="#1C2A5E" stroke-width="3"/><text x="116.0" y="34.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:28px;font-weight:600;fill:#1C2A5E;stroke:#fff;stroke-width:7px;stroke-linejoin:round;paint-order:stroke">Service 1</text><text x="376.0" y="34.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:28px;font-weight:600;fill:#1C2A5E;stroke:#fff;stroke-width:7px;stroke-linejoin:round;paint-order:stroke">Service 2</text><text x="272.0" y="140.0" text-anchor="middle" style="font-family:'Source Sans 3',Arial,sans-serif;font-size:28px;font-weight:600;fill:#1C2A5E;stroke:#fff;stroke-width:7px;stroke-linejoin:round;paint-order:stroke">10 MHz</text></svg>  </div>
-  <div class="solv">
-   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
-   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:40px;margin:0;">x_1,\ x_2=\text{MHz given to services 1 and 2}</div></div></div>
-   <div class="nstep f" style="margin-top:40px"><span class="n">2</span><div><div class="M" style="font-size:42px;margin:0;">\max\ z=3x_1+2x_2</div><p class="ann" style="margin-top:6px">revenue per MHz times MHz, added</p></div></div>
-   <div class="nstep f" style="margin-top:28px"><span class="n">3</span><div><div class="M" style="font-size:40px;margin:0;">\begin{aligned}x_1+x_2&amp;\le 10 &amp;&amp;\text{spectrum}\\x_1&amp;\le 6 &amp;&amp;\text{licence}\\2x_1+x_2&amp;\le 14 &amp;&amp;\text{power}\\x_1,x_2&amp;\ge 0\end{aligned}</div></div></div>
-  </div>
- </div>
- <aside>This model is solved by the graphical method in Section 3.</aside>
-</section>
-
 <section class="slide dark" data-p="2–8">
  <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">Elements of an Optimization Problem</p></div><h2>Summary</h2><p class="st">Elements of a linear program</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
  <div class="stage" style="">
@@ -242,46 +201,6 @@
  <aside>Section 3 shows that (2, 2) is in fact optimal.</aside>
 </section>
 
-<section class="slide tint" data-p="11">
- <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">The Traffic-Mix Example</p></div><h2>When common sense is not enough</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
- <div class="ex">
-  <div class="panel">
-   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
-   <p class="gx">Use the spectrum model:<br><span class="m">\max z=3x_1+2x_2</span> subject to<br><span class="m">x_1+x_2\le10</span><br><span class="m">x_1\le6</span><br><span class="m">2x_1+x_2\le14</span><br><span class="m">x_1,x_2\ge0</span>.</p>
-   <p class="q on"><b>(a)</b> Give service 1 (higher revenue) as much as possible first. Find the plan and <span class="m">z</span>.</p>
-   <p class="q on"><b>(b)</b> Compare with the plan <span class="m">(4,6)</span>.</p>
-  </div>
-  <div class="solv">
-   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
-   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:46px;margin:0;">x_1=6</div><p class="ann" style="margin-top:6px">licence limit; power used <span class="m">2(6)=12</span> W</p></div></div>
-   <div class="nstep f" style="margin-top:24px"><span class="n">2</span><div><div class="M" style="font-size:46px;margin:0;">x_2=\min(10-6,\ 14-12)=2</div><p class="ann" style="margin-top:6px">spare spectrum <span class="m">4</span> MHz, spare power <span class="m">2</span> W: power is the tighter limit</p></div></div>
-   <div class="nstep f" style="margin-top:24px"><span class="n">3</span><div><div class="M" style="font-size:46px;margin:0;">z=3(6)+2(2)=22</div></div></div>
-   <div class="nstep f" style="margin-top:24px"><span class="n">4</span><div><div class="M" style="font-size:38px;margin:0;">\begin{aligned}(4,6)&amp;:\ 4+6\le10,\ \ 8+6\le14\\z&amp;=12+12=\R{24}\end{aligned}</div><p class="ann" style="margin-top:6px">feasible and better than <span class="m">22</span></p></div></div>
-  </div>
- </div>
- <aside>Filling the best item first gives a feasible plan but not always the optimal one.</aside>
-</section>
-
-<section class="slide tint" data-p="9–11">
- <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">The Traffic-Mix Example</p></div><h2>A larger link</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
- <div class="ex">
-  <div class="panel">
-   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
-   <p class="gx">In the traffic-mix model the link capacity grows from <span class="m">4</span> to <span class="m">5</span> units. All other data stay the same.</p>
-   <p class="q on"><b>(a)</b> Write the changed constraint.</p>
-   <p class="q on"><b>(b)</b> Find the common-sense plan and its revenue.</p>
-  </div>
-  <div class="solv">
-   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
-   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:46px;margin:0;">x_1+x_2\le 5</div><p class="ann" style="margin-top:6px">only the capacity row changes</p></div></div>
-   <div class="nstep f" style="margin-top:40px"><span class="n">2</span><div><div class="M" style="font-size:46px;margin:0;">x_1=2</div><p class="ann" style="margin-top:6px">video first, up to its demand</p></div></div>
-   <div class="nstep f" style="margin-top:40px"><span class="n">3</span><div><div class="M" style="font-size:46px;margin:0;">x_2=\min(3,\ 5-2)=3</div><p class="ann" style="margin-top:6px">both limits equal <span class="m">3</span>, so both hold with equality</p></div></div>
-   <div class="nstep f" style="margin-top:40px"><span class="n">4</span><div><div class="M" style="font-size:46px;margin:0;">z=15(2)+10(3)=\R{60}</div><p class="ann" style="margin-top:6px">one more unit of capacity adds <span class="m">10</span> per hour</p></div></div>
-  </div>
- </div>
- <aside>The extra unit of capacity is filled with data, which earns 10.</aside>
-</section>
-
 <section class="slide dark" data-p="9–11">
  <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming</p><p class="eb">The Traffic-Mix Example</p></div><h2>Summary</h2><p class="st">The traffic-mix model</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
  <div class="stage" style="">
@@ -289,7 +208,7 @@
    <div class="card" style=""><h3>Model</h3><div class="M" style="font-size:38px;margin:0;">\begin{aligned}\max\ z&amp;=15x_1+10x_2\\x_1\le 2,\ x_2&amp;\le 3,\ x_1+x_2\le 4\\x_1,x_2&amp;\ge 0\end{aligned}</div></div>
    <div class="card red" style=""><h3>Common-sense plan</h3><div class="M" style="font-size:46px;margin:0;">(2,2),\quad z=50</div><p class="ann" style="margin-top:10px">video first, then data</p></div>
    <div class="card gold" style=""><h3>Check</h3><p class="lead" style="font-size:34px">Every constraint holds at the plan, so <span class="m">z^{*}\ge50</span>.</p></div>
-   <div class="card" style=""><h3>Limit of intuition</h3><p class="lead" style="font-size:34px">Filling the best item first can miss the optimum: <span class="m">22</span> instead of <span class="m">24</span>.</p></div>
+   <div class="card" style=""><h3>Next</h3><p class="lead" style="font-size:34px">Section 3 shows that <span class="m">(2,2)</span> is the optimum.</p></div>
   </div>
  </div>
  <aside>Summary of Section 2.</aside>

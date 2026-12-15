@@ -4,10 +4,14 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 3 · The Simplex Method |
 | Slug | 6bd53267-dc44-4ffb-b82f-d8e15922c1d9 |
-| Version | 1797361903-51af |
+| Version | 1797373475-b20d |
 | URL | https://claude.ai/artifact/EKJrsB6PxFLyGm5piKyZhA |
-| Slides | 93 |
+| Slides | 70 |
 | Cover logo asset | /_blob/c3c7d90b2288d039a39d17272df42948 |
+
+## Scope
+
+The deck follows the pages of the notes. The extra worked examples were removed. Slide 25 lists every basic solution of the traffic mix, where the notes (p. 12) list three.
 
 ## How the deck is made
 
@@ -29,7 +33,7 @@ Both print `ALL PASSED` for the published version.
 
 ## Republishing
 
-Convert with `conv/build_slides.py` (command in `slides/README.md`), copy `svg/*.svg` to `project/ds/figs/assets/`, put the logo image above back on the converted cover (top right, 160 px), and publish only the changed files in patch mode to the slug above.
+Convert with `conv/build_slides.py` (command in `slides/README.md`), copy `svg/*.svg` to `project/ds/figs/assets/`, run `python3 src/ch3/post.py <output folder>` (it puts the cover logo back and places the illustration), and publish only the changed files in patch mode to the slug above.
 
 ## PDF
 

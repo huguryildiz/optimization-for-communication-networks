@@ -109,14 +109,6 @@ def sec3():
         ann('Common error: adding {A, C} because it touches A. Once A, B and C are in the tree, it would close a cycle.', 'margin-top:14px', True),
         figs.primfig(T8, P, 7, final=True, aria='Second example: the minimum spanning tree, seven thick edges of total cost 23'), 800)),
         'Notes p. 38. Checked by NetworkX: 23.', '38'))
-    pan = panel('EXTRA EXAMPLE', 'In the second example the cost of {D, F} falls from 8 to 3.',
-                [('a', 'Which cycle does {D, F} close with the tree?', True), ('b', 'Find the new minimum cost.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, L('In the tree, ' + m('D') + ' and ' + m('F') + ' are joined by ' + E('DE') + ' and ' + E('EF') + '. Cycle: ' + m('D,E,F,D') + '.', 30, False), f=False, mt=0),
-        nstep(2, L('The heaviest edge on that cycle is ' + E('EF') + ' with 4, more than 3.', 30, False), mt=18),
-        nstep(3, M('23-4+3=22', 44), 'swap {E,F} for {D,F}', mt=18),
-        nstep(4, L('Check: Prim from ' + m('A') + ' adds AB, BC, CE, DE, DF, FG, GH: ' + m('4+3+5+2+3+3+2=22') + '.', 30, False), mt=14)])
-    out.append(example(S3, 'A cheaper link', 'Extra example', pan, sol, 'Extra example, added. Checked by NetworkX: 22.'))
     out.append(slide(S3, 'Summary', stage('<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">' +
         card('Goal', L('Join all nodes at the least total weight: a tree of ' + m('n-1') + ' edges.', 34, False)) +
         card('Greedy', L('Add the cheapest edge leaving the tree, until all nodes are in.', 34, False), 'red') +
@@ -308,23 +300,6 @@ def sec5():
         nstep(4, M('u(X,\\bar X)=u_{GT}+u_{HT}=4+5=9=v', 38), 'flow and cut meet: both are optimal', mt=12),
         figs.resfig(F9, f9, aria='Final residual graph of the second example; every node but T is reachable from A', reach_=X9, cut=CUT9), 800)),
         'Notes p. 55. Checked by NetworkX: max flow 9, min cut 9.', '55'))
-    pan = panel('EXTRA EXAMPLE', 'In the second example, compare three cuts.',
-                [('a', 'X = {A}.', True), ('b', 'X = {A, B, C}.', True), ('c', 'X = {A, B, C, D, E, F}.', True)])
-    vals = [cut_value(F9['arcs'], S) for S in (['A'], ['A', 'B', 'C'], list('ABCDEF'))]
-    sol = solv('SOLUTION', [
-        nstep(1, M(f'(a)\\ \\ 6+7={vals[0]}', 40), 'arcs ' + A('A', 'B') + ', ' + A('A', 'C'), f=False, mt=0),
-        nstep(2, M(f'(b)\\ \\ 4+5+3+4={vals[1]}', 40), 'arcs ' + A('B', 'D') + ', ' + A('B', 'E') + ', ' + A('C', 'E') + ', ' + A('C', 'F'), mt=18),
-        nstep(3, M(f'(c)\\ \\ 3+5+4+3={vals[2]}', 40), 'arcs ' + A('D', 'G') + ', ' + A('E', 'G') + ', ' + A('E', 'H') + ', ' + A('F', 'H'), mt=18),
-        nstep(4, L('All exceed 9. For ' + m('\\bar X=\\{T\\}') + ' the crossing arcs ' + m('(G,T),(H,T)') + ' give 9, the smallest.', 30, False), 'no arc points back into X in any of the three', mt=14)])
-    out.append(example(S5, 'Other cuts are larger', 'Extra example', pan, sol, 'Extra example, added. Checked by enumerating all cuts: minimum 9.'))
-    pan = panel('EXTRA EXAMPLE', 'In the second example the capacity of (E, H) rises from 4 to 5.',
-                [('a', 'Can the maximum flow reach 10?', True), ('b', 'What is the new maximum flow?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, L('The cut ' + m('\\bar X=\\{T\\}') + ' does not contain ' + A('E', 'H') + '. Its capacity stays ' + m('4+5=9') + '.', 30, False), f=False, mt=0),
-        nstep(2, M('v\\le u(X,\\bar X)=9', 42), 'every flow is at most every cut', mt=18),
-        nstep(3, L('The old flow of 9 is still feasible. <b>So the maximum flow stays 9</b>; 10 is impossible.', 30, False), mt=18),
-        nstep(4, L('If some minimum cut does not contain an arc, raising that arc leaves the cut, and so the bound, unchanged.', 30, False), mt=14)])
-    out.append(example(S5, 'A larger capacity that does not help', 'Extra example', pan, sol, 'Extra example, added. Checked by NetworkX: 9.'))
     out.append(slide(S5, 'Summary', stage('<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">' +
         card('Cut capacity', M('u(X,\\bar X)=\\textstyle\\sum_{i\\in X,\\,j\\notin X}u_{ij}', 40)) +
         card('Weak bound', M('v\\le u(X,\\bar X)', 44), 'red') +

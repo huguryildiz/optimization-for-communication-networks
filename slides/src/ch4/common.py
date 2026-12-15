@@ -6,11 +6,7 @@ S1, S2, S3 = 'What Makes a Program General', 'The Two-Phase Method', 'Detecting 
 S4, S5, S6 = 'The Big-M Method', 'A Combined Example', 'Solvers in Practice'
 
 RUN = ('max', [15, 10], [([1, 0], '<=', 2), ([0, 1], '<=', 3), ([1, 1], '=', 4)])
-MIN = ('min', [3, 2], [([1, 1], '>=', 4), ([1, 3], '>=', 6)])
-INF = ('max', [15, 10], [([1, 0], '<=', 2), ([0, 1], '<=', 3), ([1, 1], '>=', 6)])
 CONV = ('min', [15, 10], [([1, 0], '<=', 2), ([0, 1], '=', 3), ([1, 1], '>=', 4)])
-CONVMAX = ('max', [15, 10], [([1, 0], '<=', 2), ([0, 1], '=', 3), ([1, 1], '>=', 4)])
-RED = ('max', [2, 1], [([1, 1], '=', 2), ([2, 2], '=', 4), ([1, 0], '<=', 1)])
 
 def chain(model, seq):
     """Tableaux of a run: [(tableau, entering, leaving, ops of the pivot that follows)], last with None."""

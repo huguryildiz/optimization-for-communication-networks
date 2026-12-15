@@ -4,10 +4,14 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 5 · Integer, Binary and Mixed-Integer Programming |
 | Slug | `1df3a38d-6943-41de-9a98-45685d1dfa72` |
-| Version | `1797365500-0464` |
+| Version | `1797373750-9423` |
 | URL | https://claude.ai/artifact/4hWyVLHedMbRHxbhLKJEXj |
-| Slides | 89 |
+| Slides | 71 |
 | Cover logo asset | `/_blob/92b70c2e5faa5c50f441c3716e7f78ee` (left 1632 px, top 72 px, 160 × 160) |
+
+## Scope
+
+The deck follows the pages of the notes. The extra worked examples were removed. `check_ch5.py` and `check_ch5.js` still verify some of the removed examples; those checks pass but no slide shows their numbers.
 
 ## How the deck is made
 

@@ -136,27 +136,6 @@ def build():
   </div>''' + two(lead('Its simplicity and generality make LP a core method of optimization.', 'margin-top:40px', f=True), illus('s10', 'Cell tower, power line, factory, truck, ship and plane joined by a network with one route highlighted', 640), rw=640, gap=40),
         p='8', aside='In communication networks LP appears in routing, flow assignment, scheduling and resource allocation.'))
 
-    # extra example: linear or not
-    s.append(example('Is the model linear?', E1, 'Extra example', 'Decide whether each expression can appear in a linear program.',
-                     [('a', '$3x_1-2x_2+7x_3$', True), ('b', '$4x_1x_2+x_3$', True), ('c', '$2x_1+\\sqrt{x_2}$', True), ('d', '$\\dfrac{x_1+x_2}{5}\\le 8$', True)],
-                     'SOLUTION', [
-                         nstep(1, '3x_1-2x_2+7x_3', 'constants times single variables, added: \\textbf{linear}'.replace('\\textbf{linear}', '<b>linear</b>'), top=0),
-                         nstep(2, '4x_1x_2+x_3', 'the product $x_1x_2$ ties two variables: <b>not linear</b>'),
-                         nstep(3, '2x_1+\\sqrt{x_2}', '$\\sqrt{x_2}$ is not a constant times $x_2$: <b>not linear</b>'),
-                         nstep(4, '\\tfrac{1}{5}x_1+\\tfrac{1}{5}x_2\\le 8', 'divide each term by the constant $5$: <b>linear</b>'),
-                     ], p='7', aside='A division by a constant is a multiplication by a constant, so it keeps the expression linear.'))
-
-    # extra example: formulate the spectrum model
-    s.append(example('Sharing spectrum between two services', E1, 'Extra example · formulation',
-                     'A base station has $10$ MHz of spectrum for two services. Service 1 earns $3$ and service 2 earns $2$ per MHz per hour. '
-                     'Service 1 may use at most $6$ MHz. Service 1 needs $2$ W of power per MHz, service 2 needs $1$ W per MHz; $14$ W are available.',
-                     [('a', 'Name the decision variables.', True), ('b', 'Write the objective and the constraints.', True)],
-                     'SOLUTION', [
-                         nstep(1, 'x_1,\\ x_2=\\text{MHz given to services 1 and 2}', None, 40, top=0),
-                         nstep(2, '\\max\\ z=3x_1+2x_2', 'revenue per MHz times MHz, added', 42),
-                         nstep(3, '\\begin{aligned}x_1+x_2&\\le 10 &&\\text{spectrum}\\\\x_1&\\le 6 &&\\text{licence}\\\\2x_1+x_2&\\le 14 &&\\text{power}\\\\x_1,x_2&\\ge 0\\end{aligned}', None, 40, top=28),
-                     ], p='3–6', long=True, extra_panel=vis.shares(), aside='This model is solved by the graphical method in Section 3.'))
-
     s.append(summary((E1, 'Elements of a linear program'), [
         card('Variables', M('x_1,\\dots,x_n', 46) + ann('what we choose, with bounds', 'margin-top:10px')),
         card('Objective', M('\\max\\text{ or }\\min\\ z=\\textstyle\\sum_j c_jx_j', 44), 'red'),
@@ -214,32 +193,10 @@ def build():
         + tbox('Common error', lead('Trusting a solver output that is worse than an obvious feasible plan. Check the solver status first; then suspect the model or the data.', 'font-size:32px'), f=True, style='margin-top:30px') + '''</div>
   </div>''', p='11', aside='Section 3 shows that (2, 2) is in fact optimal.'))
 
-    # extra example: greedy fails on the spectrum model
-    s.append(example('When common sense is not enough', E2, 'Extra example',
-                     'Use the spectrum model:<br>$\\max z=3x_1+2x_2$ subject to<br>$x_1+x_2\\le10$<br>$x_1\\le6$<br>$2x_1+x_2\\le14$<br>$x_1,x_2\\ge0$.',
-                     [('a', 'Give service 1 (higher revenue) as much as possible first. Find the plan and $z$.', True),
-                      ('b', 'Compare with the plan $(4,6)$.', True)],
-                     'SOLUTION', [
-                         nstep(1, 'x_1=6', 'licence limit; power used $2(6)=12$ W', top=0),
-                         nstep(2, 'x_2=\\min(10-6,\\ 14-12)=2', 'spare spectrum $4$ MHz, spare power $2$ W: power is the tighter limit', top=24),
-                         nstep(3, 'z=3(6)+2(2)=22', None, top=24),
-                         nstep(4, '\\begin{aligned}(4,6)&:\\ 4+6\\le10,\\ \\ 8+6\\le14\\\\z&=12+12=\\R{24}\\end{aligned}', 'feasible and better than $22$', 38, top=24),
-                     ], p='11', aside='Filling the best item first gives a feasible plan but not always the optimal one.'))
-
-    s.append(example('A larger link', E2, 'Extra example',
-                     'In the traffic-mix model the link capacity grows from $4$ to $5$ units. All other data stay the same.',
-                     [('a', 'Write the changed constraint.', True), ('b', 'Find the common-sense plan and its revenue.', True)],
-                     'SOLUTION', [
-                         nstep(1, 'x_1+x_2\\le 5', 'only the capacity row changes', top=0),
-                         nstep(2, 'x_1=2', 'video first, up to its demand'),
-                         nstep(3, 'x_2=\\min(3,\\ 5-2)=3', 'both limits equal $3$, so both hold with equality'),
-                         nstep(4, 'z=15(2)+10(3)=\\R{60}', 'one more unit of capacity adds $10$ per hour'),
-                     ], p='9–11', aside='The extra unit of capacity is filled with data, which earns 10.'))
-
     s.append(summary((E2, 'The traffic-mix model'), [
         card('Model', M('\\begin{aligned}\\max\\ z&=15x_1+10x_2\\\\x_1\\le 2,\\ x_2&\\le 3,\\ x_1+x_2\\le 4\\\\x_1,x_2&\\ge 0\\end{aligned}', 38)),
         card('Common-sense plan', M('(2,2),\\quad z=50', 46) + ann('video first, then data', 'margin-top:10px'), 'red'),
         card('Check', lead('Every constraint holds at the plan, so $z^{*}\\ge50$.', 'font-size:34px'), 'gold'),
-        card('Limit of intuition', lead('Filling the best item first can miss the optimum: $22$ instead of $24$.', 'font-size:34px')),
+        card('Next', lead('Section 3 shows that $(2,2)$ is the optimum.', 'font-size:34px')),
     ], p='9–11', aside='Summary of Section 2.'))
     return '\n'.join(s)

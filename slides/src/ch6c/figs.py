@@ -1,5 +1,5 @@
-"""Figures of the Ch. 6c deck, drawn as static SVG: the 19-node network (kit.Graph), node-energy bars and
-the three-node spoke. Every drawing asserts that nothing leaves its frame."""
+"""Figures of the Ch. 6c deck, drawn as static SVG: the 19-node network (kit.Graph), node-energy bars.
+Every drawing asserts that nothing leaves its frame."""
 import json, math
 from kit import Graph, COL, FONT, esc, tw
 import data as d
@@ -98,20 +98,3 @@ def bars(E, peak=(), E0=None, E0lab=None, unit='nJ', ystep=100, dec=0, w=900, h=
             + ''.join(out) + '</svg>')
 
 SPOS = {'D': (70, 230), 'A': (320, 230), 'S': (570, 230)}
-def spoke(f=None, E=None, aria='', k=1.0, cost=False):
-    """The three-node spoke D -> A -> S with the long hop D -> S. f: flows; E: node energies shown under D and A;
-    cost: label each arc with its send energy instead."""
-    g = Graph(SPOS, k, (10, 20, 20, 20), r=26, aria=aria, box=(640, 330))
-    arcs = [('D', 'A', 1, None), ('A', 'S', 1, None), ('D', 'S', 2, 55)]
-    for u, v, dd, bend in arcs:
-        x = (f or {}).get(u + v)
-        if cost: L = f'{5 + 10 * dd * dd} µJ'
-        elif f is None: L = f'd = {dd}'
-        else: L = num(x) if x > 1e-9 else '0'
-        on = f is None or x > 1e-9
-        g.edge(u, v, L, dir=True, bend=bend or 0, color=COL['flow'] if (f and on) else (COL['muted'] if f else COL['ink']),
-               width=4 if (f and on) else 2.4, dash=None if on else '8 6', lsize=24)
-    for v in SPOS: g.node(v, 'done' if v == 'S' else 'plain')
-    if E:
-        for v in ('D', 'A'): g.tag(v, f'E = {num(E[v])}', 0, 58, boxed=True)
-    return g.svg()

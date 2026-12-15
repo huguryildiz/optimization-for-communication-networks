@@ -85,36 +85,6 @@ def sec3():
         nstep(3, L('The next best cost is 12 (B, C, D, A). So the first incumbent 13 was not optimal.', 30), mt=14) +
         ann('Common error: stopping at the first complete assignment. It is only an incumbent until every bud node is closed.', 'margin-top:18px', True) +
         '</div>', align='start')), 'Notes pp. 17–20. Nodes are numbered in the order they are created. The Result column compares each bound with the incumbent at the moment the node is tested; the final tree compares each closed node with the final incumbent.', '17–20'))
-    # extra 3x3
-    T3 = D.AS3T
-    def v3(k):
-        feas = [n for n in T3 if n[0] <= k and n[5] == 'feasible']
-        inc = min(feas, key=lambda n: n[4]) if feas else None
-        nodes = []
-        for (i, p, fix, rel, b, st) in T3:
-            if i > k: nodes.append(dict(id=i, p=p, st='dim')); continue
-            br = any(mm[1] == i and mm[0] <= k for mm in T3)
-            s, why = '', None
-            if not br and inc and inc[0] == i: s = 'inc'
-            elif not br and inc and b >= inc[4]: s, why = 'pruned', f'{b} ≥ {inc[4]}'
-            nodes.append(dict(id=i, p=p, lines=[fix or 'root', f'b = {b}'], st=s, reason=why))
-        return tree(nodes, 540, 300, bw=100, bh=56, fs=20, pad=(10, 10, 14, 30), aria='Branch-and-bound tree of the three-radio assignment')
-    pan = panel('EXTRA EXAMPLE', 'Radios A, B, C on channels 1, 2, 3, one each, least total cost:' + cost_table(D.AS3, 'ABC', 22),
-                [('a', 'Compute the root bound.', True), ('b', 'Compute the three children of the root.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('\\min(4,3,2)+\\min(6,9,7)+\\min(5,6,9)=2+6+5=13', 32), 'C, A, A: not an assignment', mt=0),
-        nstep(2, M('A:\\ A,C,B:\\ 4+7+6=17', 34), 'complete: the first incumbent 17', mt=14),
-        nstep(3, M('B:\\ B,A,A:\\ 3+6+5=14', 34), 'not complete: bud node', mt=14),
-        nstep(4, M('C:\\ C,A,A:\\ 2+6+5=13', 34), 'not complete: bud node; best-first expands C next', mt=14)])
-    out.append(example(S3, 'A three-radio assignment (1/2)', 'Extra example', pan, sol, 'Extra example, added. Six assignments in all, so the result can be checked by listing.'))
-    pan = panel('EXTRA EXAMPLE', 'Continue the search: bud nodes B (14) and C (13), incumbent 17.',
-                [('a', 'Expand C.', True), ('b', 'Which nodes are pruned, and what is the optimum?', True)], fig=v3(5))
-    sol = solv('SOLUTION', [
-        nstep(1, M('CA:\\ C,A,B:\\ 2+6+6=14<17', 34), 'complete: new incumbent 14', mt=0),
-        nstep(2, M('CB:\\ C,B,A:\\ 2+9+5=16\\ge14', 34), 'complete but worse: pruned', mt=14),
-        nstep(3, M('B:\\ 14\\ge 14', 34), 'pruned without expanding: it cannot hold a cheaper assignment', mt=14),
-        nstep(4, L('Optimum C, A, B with cost 14. Check: the six costs are 22, 17, 18, 15, 14, 16.', 30), 'listed in the order ABC, ACB, BAC, BCA, CAB, CBA', mt=14)])
-    out.append(example(S3, 'A three-radio assignment (2/2)', 'Extra example', pan, sol, 'Extra example, added. Six nodes were created; node B was never expanded.'))
     out.append(slide(S3, 'Summary', stage(grid('1fr 1fr',
         card('Branching', L('Level t fixes the radio on channel t.', 34)) +
         card('Bound', L('Each open channel takes its cheapest free radio; radios may repeat.', 34), 'red') +
@@ -132,14 +102,6 @@ def sec4():
         gap=28, align='start') + grid('1fr 480px', ann('Integer solvers combine all four.', 'margin-top:26px', True) +
         illus('search', 'A tree of plans spreads down from one node above a landscape of towers, a factory and a port; faded branches are cut off and a red path leads to a flagged leaf', 480), align='start'),
         'justify-content:flex-start'), 'Notes p. 21. A heuristic is a fast rule that finds a good plan without a proof of optimality.', '21'))
-    pan = panel('EXTRA EXAMPLE', 'The channel assignment of Section 3. A greedy rule fills channels 1 to 4 in order, each with its cheapest free radio.' + cost_table(size=22),
-                [('a', 'Find the greedy assignment and its cost.', True), ('b', 'Which children of the root are pruned at once if it is the starting incumbent?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, L('Channel 1: D (2). Channel 2: C (1). Channel 3: A (4), since D and C are taken. Channel 4: B (6), the only one left.', 30), mt=0),
-        nstep(2, M('D,C,A,B:\\ 2+1+4+6=13', 36), 'a complete assignment found without any search', mt=14),
-        nstep(3, L('Root children: A (14), B (9), C (13), D (8). With incumbent 13, A and C are pruned when they are created.', 30), '13 ≥ 13 for C: it cannot be cheaper', mt=14),
-        nstep(4, L('The greedy plan is not optimal (11), but it lets the bound test start at once.', 30), mt=14)])
-    out.append(example(S4, 'A heuristic starting incumbent', 'Extra example', pan, sol, 'Extra example, added. Greedy choices made early can force expensive choices later, as channel 4 shows.'))
     out.append(slide(S4, 'Stopping early: the optimality gap', stage(grid('1fr 1fr',
         '<div>' + L('Sometimes a good plan now is worth more than a proved optimum later. For a minimization:', 32) +
         nstep(1, M('z_{\\text{inc}}\\ge z^{*}\\ge b_{\\text{best}}', 40), 'the incumbent is a plan; the best open bound is no greater than any feasible plan left', mt=16) +
@@ -150,19 +112,9 @@ def sec4():
         tbox('Depth-first', '<p>Often finds a feasible plan early. An early stop gives a usable plan only if an incumbent exists.</p>', f=True, style='margin-top:18px', sm=True) +
         tbox('Use', '<p>Very large integer programs, and problems with little memory or time.</p>', True, True, 'margin-top:18px', sm=True) + '</div>', align='start')),
         'Notes p. 22. The gap is often written relative to the incumbent, as here; solvers report it in percent.', '22'))
-    pan = panel('EXTRA EXAMPLE', 'Two moments of a minimization search.',
-                [('a', 'Channel assignment, just after B, C, D, A (12) became the incumbent. Bud nodes: DB with bound 10. Compute the gap.', True),
-                 ('b', 'With β = 20 %, the search stops there. How much could the optimum 11 improve on 12, relative to 12?', True),
-                 ('c', 'Another search: incumbent 50, best open bound 48, β = 5 %. Stop?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('\\frac{12-10}{12}=\\frac{1}{6}\\approx16.7\\%', 38), 'the only bud node gives b_best = 10', mt=0),
-        nstep(2, M('16.7\\%\\le20\\%:\\ \\text{stop with }12', 38), mt=14),
-        nstep(3, M('\\frac{12-11}{12}\\approx8.3\\%\\le16.7\\%', 38), 'the true loss is below the gap, as the bound promises', mt=14),
-        nstep(4, M('\\frac{50-48}{50}=4\\%\\le5\\%:\\ \\text{stop}', 38), mt=14)])
-    out.append(example(S4, 'Using the gap', 'Extra example', pan, sol, 'Extra example, added. Part (b) uses the optimum found in Section 3 only to show the true loss.'))
     out.append(slide(S4, 'Summary', stage(grid('1fr 1fr',
         card('Speed', L('Strong bounds, early tests, a good variable order and a heuristic incumbent.', 32)) +
-        card('Heuristic', L('A greedy plan is quick and often good; it is a starting incumbent, not an answer.', 32), 'red') +
+        card('Heuristic', L('A heuristic plan is quick and often good; it is a starting incumbent, not an answer.', 32), 'red') +
         card('Gap', M('\\frac{z_{\\text{inc}}-b_{\\text{best}}}{z_{\\text{inc}}}', 46), 'gold') +
         card('Early stop', L('Minimization, incumbent above 0: stop at gap ≤ β %. The optimum improves on the incumbent by at most β % of its value.', 28)), gap=32)), 'Summary of Section 4.', '21–22', 'dark'))
     return out

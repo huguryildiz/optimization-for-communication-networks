@@ -85,45 +85,7 @@
  <aside>Notes p.8. The figure shows why a heuristic can miss the best plan.</aside>
 </section>
 
-<section class="slide tint" data-p="8">
- <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 1 &nbsp;|&nbsp; Introduction to Optimization</p><p class="eb">A Short History</p></div><h2>Hill climbing</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
- <div class="ex">
-  <div class="panel">
-   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
-   <p class="gx">A plan is a whole number <span class="m">x\in\{0,\ldots,8\}</span> with value <span class="m">f(x)</span> in the table. <b>Hill climbing</b>: move to the better neighbour <span class="m">x\pm1</span> while it improves <span class="m">f</span>; stop otherwise.<table class="tbl" style="font-size:30px;margin-top:6px;background:#FFFFFF"><tr><th><span class="m">x</span></th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr><tr><th><span class="m">f(x)</span></th><td>2</td><td>5</td><td>7</td><td>6</td><td>3</td><td>4</td><td>8</td><td>11</td><td>9</td></tr></table></p>
-   <p class="q on"><b>(a)</b> Start at <span class="m">x=0</span>. Where does the climb stop?</p>
-   <p class="q on"><b>(b)</b> Start at <span class="m">x=5</span>. Where does it stop?</p>
-   <p class="q on"><b>(c)</b> Which answer is the best plan?</p>
-  </div>
-  <div class="solv">
-   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
-   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><div class="M" style="font-size:32px;margin:0;">\begin{aligned}&0\to1\to2:\quad f=2\to5\to7\\ &f(1)=5\lt 7,\ f(3)=6\lt 7\ \Rightarrow\ \text{stop at }x=2\end{aligned}</div><p class="ann" style="margin-top:4px;font-size:27px">(a) each move goes to the neighbour with the higher f; at <span class="m">x = 2</span> no neighbour is better: a local best</p></div></div>
-   <div class="nstep f" style="margin-top:16px"><span class="n">2</span><div><div class="M" style="font-size:34px;margin:0;">5\to6\to7:\quad f=4\to8\to11;\ \ f(8)=9\lt 11</div><p class="ann" style="margin-top:4px;font-size:27px">(b) from <span class="m">x = 5</span> the climb stops at <span class="m">x = 7</span></p></div></div>
-   <div class="nstep f" style="margin-top:16px"><span class="n">3</span><div><div class="M" style="font-size:34px;margin:0;">\R{x^{*}=7,\ f^{*}=11}</div><p class="ann" style="margin-top:4px;font-size:27px">(c) check all nine values: 11 is the largest</p></div></div>
-<div style="margin-top:10px"><div class="tbox f"><div class="tab"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Warning icon"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><p>Common error</p></div><div class="tbody"><p>Taking the end of one climb as the best plan. It depends on the start.</p></div></div></div>  </div>
- </div>
- <aside>Extra example, added. Numbers chosen for the slide.</aside>
-</section>
 
-<section class="slide tint" data-p="5–8">
- <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 1 &nbsp;|&nbsp; Introduction to Optimization</p><p class="eb">A Short History</p></div><h2>Exact method or heuristic</h2><p class="st">Extra example</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>
- <div class="ex">
-  <div class="panel">
-   <div class="ph"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1C2A5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Open book icon" style="flex:none"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5V19c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg><p class="gt">EXTRA EXAMPLE</p></div>
-   <p class="gx">Two tools return a plan for the same model.</p>
-   <p class="q on"><b>(a)</b> A genetic algorithm runs one hour and returns a plan. Is that plan proved optimal?</p>
-   <p class="q on"><b>(b)</b> The simplex method reports an optimal solution of a linear program. Is the plan proved optimal?</p>
-   <p class="q on"><b>(c)</b> Hill climbing on the table of the last slide starts at <span class="m">x=7</span>. Is the end point the best plan?</p>
-  </div>
-  <div class="solv">
-   <div class="srow"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Check icon"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><p>SOLUTION</p></div>
-   <div class="nstep f" style="margin-top:0px"><span class="n">1</span><div><p class="lead" style="font-size:38px">(a) No. Its quality is unknown without further checks.</p><p class="ann" style="margin-top:4px;font-size:27px">a heuristic carries no optimality proof</p></div></div>
-   <div class="nstep f" style="margin-top:16px"><span class="n">2</span><div><p class="lead" style="font-size:38px">(b) Yes. Simplex is an exact method.</p><p class="ann" style="margin-top:4px;font-size:27px">simplex reports optimal only when no edge from the current corner improves <span class="m">z</span>; Chapter 3 shows this proves optimality</p></div></div>
-   <div class="nstep f" style="margin-top:16px"><span class="n">3</span><div><p class="lead" style="font-size:38px">(c) Yes, <span class="m">f(7)=11</span> is the largest value. We know it only by checking all nine values.</p><p class="ann" style="margin-top:4px;font-size:27px">it happens to start on the global best, but the method itself does not prove it</p></div></div>
-  </div>
- </div>
- <aside>Extra example, added.</aside>
-</section>
 
 <section class="slide dark" data-p="4–8">
  <div class="hd"><div class="crumb"><p>EE 512 &nbsp;|&nbsp; Ch. 1 &nbsp;|&nbsp; Introduction to Optimization</p><p class="eb">A Short History</p></div><h2>Summary</h2><p class="st">A short history</p><svg class="rule" width="1664" height="8" aria-label="Title rule"><rect y="3" width="1664" height="2" fill="#D5D9E6"/><rect width="180" height="8" fill="#C8102E"/></svg></div>

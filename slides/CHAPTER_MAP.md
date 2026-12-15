@@ -2,22 +2,22 @@
 
 This file says which pages of the lecture notes each deck covers, how the deck is divided into sections, and which module of the interactive site teaches the same material. A chapter session reads its row here before it writes any slide.
 
-The notes are the six chapter PDFs in `source/lecture-notes/` (not tracked). Page numbers below are PDF pages. The slide estimate counts the cover, contents, section openers, a step-by-step derivation for each result, 2–3 extra worked examples per section and the summaries.
+The notes are the six chapter PDFs in `source/lecture-notes/` (not tracked). Page numbers below are PDF pages. The slide count includes the cover, contents, section openers and summaries; the rest follows the notes pages.
 
 Chapter 6 is 109 pages and would pass 130 slides by a wide margin, so it is split into three decks along its own topic boundaries, which are also the site's M6/M7/M8 boundaries. Chapter 5 is close to the limit; its fallback split point is given in its row.
 
 ## Decks
 
-| Deck | Title | Notes pages | Site module | Estimated slides |
+| Deck | Title | Notes pages | Site module | Slides |
 | --- | --- | --- | --- | --- |
-| `ch1` | Introduction to Optimization | CH1 1–25 | M1 (M0 has no chapter in the notes) | 50–60 |
-| `ch2` | Introduction to Linear Programming | CH2 1–33 | M2 | 70–80 |
-| `ch3` | The Simplex Method | CH3 1–36 | M3 | 95–110 |
-| `ch4` | Solving General Linear Programs | CH4 1–23 | M4 | 70–85 |
-| `ch5` | Integer, Binary and Mixed-Integer Programming | CH5 1–43 | M5 | 115–130 |
-| `ch6a` | Graphs and Network Algorithms | CH6 1–55 | M6 | 115–130 |
-| `ch6b` | Network Flow Programming | CH6 56–90 | M7 | 85–100 |
-| `ch6c` | Optimization in Wireless Networks | CH6 91–109 | M8 | 55–65 |
+| `ch1` | Introduction to Optimization | CH1 1–25 | M1 (M0 has no chapter in the notes) | 37 (follows the notes) |
+| `ch2` | Introduction to Linear Programming | CH2 1–33 | M2 | 52 (follows the notes) |
+| `ch3` | The Simplex Method | CH3 1–36 | M3 | 70 (follows the notes) |
+| `ch4` | Solving General Linear Programs | CH4 1–23 | M4 | 50 (follows the notes) |
+| `ch5` | Integer, Binary and Mixed-Integer Programming | CH5 1–43 | M5 | 71 (follows the notes) |
+| `ch6a` | Graphs and Network Algorithms | CH6 1–55 | M6 | 91 (follows the notes) |
+| `ch6b` | Network Flow Programming | CH6 56–90 | M7 | 50 (follows the notes) |
+| `ch6c` | Optimization in Wireless Networks | CH6 91–109 | M8 | 44 (follows the notes) |
 
 Titles follow `EE 512 · Ch. N · <Title>`; the three Chapter 6 decks use `Ch. 6a`, `Ch. 6b` and `Ch. 6c`.
 
@@ -129,5 +129,5 @@ Titles follow `EE 512 · Ch. N · <Title>`; the three Chapter 6 decks use `Ch. 6
 
 - The site already carries the slide examples with the same data (Acme, the three-variable LP, the meal plan, the assignment and Balas examples, the Chapter 6 networks). A chapter session takes the numbers from the site module named above and stops if the notes disagree.
 - The status column in `source/slide-inventory/` (SAME, CHANGED, MISSING) is older than the site's current examples. Use those files only as a list of examples to cover, and take the status from the site.
-- Items listed as stated without proof get a derivation, or, where a full proof is beyond the course, a short argument on the slide that says what it rests on.
+- Items listed as stated without proof stay as the notes state them; the slides add no derivation.
 - Items in the notes that look wrong at first reading, to be confirmed in the chapter session and logged in `NOTE_ERRORS.md`: the origin is called always feasible in standard form (CH2 p. 26) without the condition on the right-hand side; anti-cycling is described as perturbing ratios (CH3 p. 34), which fits the perturbation method but not Bland's rule.

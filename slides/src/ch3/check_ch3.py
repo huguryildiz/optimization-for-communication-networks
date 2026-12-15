@@ -106,16 +106,11 @@ print(f'{len(tables)} tableaux read from the slides')
 # ---------------------------------------------------------------- 2. stated optima and other numbers
 CLAIMS = [  # (label, c, A, b, expected status, x*, z*)
     ('traffic mix', [15, 10], [[1, 0], [0, 1], [1, 1]], [2, 3, 4], 'optimal', [2, 2], 50),
-    ('z = 10x1 + 15x2', [10, 15], [[1, 0], [0, 1], [1, 1]], [2, 3, 4], 'optimal', [1, 3], 55),
     ('capacity 5', [15, 10], [[1, 0], [0, 1], [1, 1]], [2, 3, 5], 'optimal', [2, 3], 60),
-    ('video demand 3', [15, 10], [[1, 0], [0, 1], [1, 1]], [3, 3, 4], 'optimal', [3, 1], 55),
-    ('complete run', [3, 2], [[1, 1], [1, 3], [1, 0]], [4, 9, 3], 'optimal', [3, 1], 11),
     ('three variables', [20, 30, 40], [[1, 2, 3], [1, 1, 2], [2, 1, 1]], [240, 160, 200], 'optimal', [F(160, 3), F(280, 3), 0], F(11600, 3)),
-    ('three variables, b1 = 241', [20, 30, 40], [[1, 2, 3], [1, 1, 2], [2, 1, 1]], [241, 160, 200], 'optimal', [53, 94, 0], 3880),
     ('tie 10x1 + 10x2', [10, 10], [[1, 0], [0, 1], [1, 1]], [2, 3, 4], 'optimal', None, 40),
     ('degenerate', [15, 10], [[1, 0], [0, 1], [3, 1]], [2, 3, 6], 'optimal', [1, 3], 45),
     ('unbounded', [1, 1], [[-1, 1], [1, -2]], [1, 2], 'unbounded', None, None),
-    ('unbounded extra', [1, 2], [[1, -1], [1, 0]], [2, 4], 'unbounded', None, None),
 ]
 try:
     from scipy.optimize import linprog
@@ -140,23 +135,14 @@ for trio in itertools.combinations(planes, 3):
     except StopIteration: continue
     if all(x >= 0 for x in p) and all(sum(F(a) * x for a, x in zip(A3[i], p)) <= b3[i] for i in range(3)): found.add(tuple(p))
 report(found == {tuple(map(F, v)) for v in V3.values()}, f'three variables: the seven corners V1..V7 ({len(found)} found by enumeration)')
-# count the feasible trios (= feasible bases): the slide says 10 of 20, giving 7 corners
-nfeas = 0
-for trio in itertools.combinations(planes, 3):
-    M = [list(t[0]) for t in trio]; v = [t[1] for t in trio]
-    try: p = solve(M, v)
-    except StopIteration: continue
-    if all(x >= 0 for x in p) and all(sum(F(a) * x for a, x in zip(A3[i], p)) <= b3[i] for i in range(3)): nfeas += 1
-report(nfeas == 10, f'three variables: {nfeas} of the 20 bases are feasible (slide: 10)')
 # traffic mix: 8 of the 10 line pairs cross
 L2 = [([1, 0], 0), ([0, 1], 0), ([1, 0], 2), ([0, 1], 3), ([1, 1], 4)]
 ncross = sum(1 for a, b in itertools.combinations(L2, 2) if a[0][0] * b[0][1] - a[0][1] * b[0][0] != 0)
 report(ncross == 8, f'traffic mix: {ncross} of the 10 line pairs cross (slide: 8)')
 zs = {k: sum(F(a) * x for a, x in zip(c3, v)) for k, v in V3.items()}
 report([zs[k] for k in ('V7', 'V6', 'V2', 'V5', 'V4', 'V1', 'V3')] == [0, 2000, 3200, 3200, 3600, 3800, F(11600, 3)], 'three variables: z at each corner as listed')
-report(comb(5, 2) == 10 and comb(30, 10) == 30045015 and comb(6, 3) == 20, 'counts C(5,2) = 10, C(30,10) = 30045015, C(6,3) = 20')
+report(comb(5, 2) == 10, 'count C(5,2) = 10')
 mixc = {(0, 0): 0, (2, 0): 30, (2, 2): 50, (1, 3): 45, (0, 3): 30}
 report(all(15 * x + 10 * y == z for (x, y), z in mixc.items()), 'traffic-mix corner values 0, 30, 50, 45, 30')
-report(all(10 * x + 15 * y == z for (x, y), z in {(0, 0): 0, (2, 0): 20, (2, 2): 50, (1, 3): 55, (0, 3): 45}.items()), 'z = 10x1 + 15x2 corner values')
 print('FAILED:', fails) if fails else print('ALL PASSED')
 sys.exit(1 if fails else 0)

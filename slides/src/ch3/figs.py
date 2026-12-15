@@ -73,12 +73,6 @@ def ray(w=W, h=H):
     p.dot((4, 0), 'hollow', 's_3 = 0', 14, -16, color=COL['muted'])
     return p.svg()
 
-def ray2(w=W, h=H):
-    p = mix_plot('From (2,0) x2 grows upward; s3 reaches 0 at x2 = 2, before s2 would at x2 = 3', w=w, h=h)
-    p.seg((0, 0), (2, 0), op=.5); p.seg((2, 0), (2, 2)); p.arrow((2, 2), (2, 2.6))
-    p.dot((2, 0), 'plain', 'z = 30', 14, -16); p.dot((2, 2), 'current', 's_3 = 0', -22, 30, 'end')
-    p.dot((2, 3), 'hollow', 's_2 = 0', 14, -16, color=COL['muted'])
-    return p.svg()
 
 def shadow(w=W, h=H):
     p = Plot(w, h, aria='Link capacity raised from 4 to 5: the optimum moves from (2,2) to (2,3) and z grows from 50 to 60')
@@ -90,20 +84,6 @@ def shadow(w=W, h=H):
     p.dot((2, 2), 'plain', 'z = 50', -16, 30, 'end'); p.dot((2, 3), 'opt', 'z* = 60', 18, -14)
     return p.svg()
 
-def new_lp(k=2, w=W, h=H):
-    """max 3x1 + 2x2, x1 + x2 <= 4, x1 + 3x2 <= 9, x1 <= 3."""
-    p = Plot(w, h, aria='Region of max 3x1 + 2x2 with x1 + x2 <= 4, x1 + 3x2 <= 9, x1 <= 3, and the simplex path from the origin to (3,1)')
-    p.region([(0, 0), (3, 0), (3, 1), (1.5, 2.5), (0, 3)])
-    p.line(1, 1, 4, 'x_1 + x_2 = 4', (0.3, 3.7), 16, -8)
-    p.line(1, 3, 9, 'x_1 + 3x_2 = 9', (4.75, 2.15), 0, 0, 'end')
-    p.line(1, 0, 3, 'x_1 = 3', (3, 4.5), 10, 0)
-    path = [(0, 0), (3, 0), (3, 1)][:k + 1]; zs = [0, 9, 11]
-    for a, b in zip(path, path[1:]): p.seg(a, b)
-    for i, pt in enumerate(path):
-        last = i == len(path) - 1
-        dx, dy, an = {(3, 1): (16, -4, 'start'), (3, 0): (-14, -10, 'end')}.get(pt, (14, -16, 'start'))
-        p.dot(pt, 'opt' if (last and k == 2) else ('current' if last else 'plain'), ('z* = ' if (last and k == 2) else 'z = ') + str(zs[i]), dx, dy, an)
-    return p.svg()
 
 def tie(w=W, h=H):
     p = mix_plot('z = 10x1 + 10x2: the x1-first path (solid) ends at (2,2) and the x2-first path (dashed) ends at (1,3); both give z = 40', w=w, h=h)
@@ -137,14 +117,6 @@ def unb(w=W, h=H):
     p.dot((0, 0), 'plain', 'z = 0', 14, -16); p.dot((2, 0), 'current', 'z = 2', -18, -20, 'end')
     return p.svg()
 
-def unb2(w=W, h=H):
-    p = Plot(w, h, xr=(0, 5), yr=(0, 5), aria='Region x1 - x2 <= 2, x1 <= 4 is open upward; x2 can grow without limit from the origin')
-    p.region([(0, 0), (2, 0), (4, 2), (4, 5), (0, 5)])
-    p.line(1, -1, 2, 'x_1 − x_2 = 2', (4.4, 2.4), 8, 18)
-    p.line(1, 0, 4, 'x_1 = 4', (4, 4.75), 10, 0)
-    p.arrow((0, 0), (0, 3.2)); p.text((0, 2.2), 'x_2 grows: z = 2x_2 → ∞', 18, 0, 'start', COL['iterate'], 25)
-    p.dot((0, 0), 'current', 'z = 0', 16, -18)
-    return p.svg()
 
 def mult(w=W, h=H):
     p = mix_plot('For z = 10x1 + 10x2 the whole edge from (2,2) to (1,3) is optimal with z = 40; the dashed line z = 40 runs along it', w=w, h=h)
@@ -154,9 +126,6 @@ def mult(w=W, h=H):
     p.dot((1.5, 2.5), 'small', '(1.5, 2.5)', -14, 30, 'end')
     return p.svg()
 
-def walk_other(w=W, h=H):
-    return walk([(0, 0), (0, 3), (1, 3)], [0, 45, 55], True, [((2, 2), 'z = 50'), ((2, 0), 'z = 20')], w, h,
-                aria='Corner walk for z = 10x1 + 15x2: (0,0) to (0,3) to (1,3), where z = 55')
 
 def cycle(w=640, h=430):
     cx, cy, R = 320, 205, 150; n = 6; g = []

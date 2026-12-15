@@ -52,16 +52,8 @@ def sec3():
         nstep(1, M('\\sum_{j}\\sum_{i}x_{ij}=\\sum_j d_j', 40), 'add the demand rows', mt=18) +
         nstep(2, M('\\sum_{i}\\sum_{j}x_{ij}\\le\\sum_i s_i', 40), 'add the supply rows; the left side is the same double sum', mt=18) +
         nstep(3, M('\\sum_j d_j\\le\\sum_i s_i:\\qquad 9\\le 11', 40), 'so total supply must cover total demand', mt=18) +
-        tbox('Necessary, not sufficient', '<p>The test can pass while no plan exists: a cell may be linked only to gateways with too little supply. The extra examples show a case.</p>', True, True, 'margin-top:26px', sm=True),
+        tbox('Necessary, not sufficient', '<p>The test can pass while no plan exists: a cell may be linked only to gateways with too little supply.</p>', True, True, 'margin-top:26px', sm=True),
         'justify-content:flex-start'), 'Notes p. 63. Here 11 ≥ 9 passes, and a plan exists.', '63'))
-    mat = [['A', '1', '1', '', '', '', '', '', '≤ 5'], ['B', '', '', '1', '1', '1', '', '', '≤ 3'], ['C', '', '', '', '', '', '1', '1', '≤ 3'],
-           ['D', '1', '', '1', '', '', '', '', '= 3'], ['E', '', '1', '', '1', '', '1', '', '= 3'], ['F', '', '', '', '', '1', '', '1', '= 3']]
-    out.append(slide(S3, 'The constraint matrix', stage(
-        tbl(['Row', m('x_{AD}'), m('x_{AE}'), m('x_{BD}'), m('x_{BE}'), m('x_{BF}'), m('x_{CE}'), m('x_{CF}'), 'Right side'], mat, 30) +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px">' +
-        card('Two ones per column', L('One in the gateway row, one in the cell row. Blank entries are 0.', 30, False)) +
-        card('TU', L('Multiply the cell rows by ' + m('-1') + ': an incidence matrix. With integral ' + m('s') + ' and ' + m('d') + ', every corner is integral.', 30, False), 'red') +
-        '</div>', 'justify-content:flex-start'), 'Notes pp. 64–67, 70.', '64–67'))
     # worked example
     pan = panel('EXAMPLE', 'Gateways A, B, C hold 5, 3, 3; cells D, E, F need 3 each; costs as in the figure.',
                 [('a', 'Build a starting plan: fill the cheapest open link first. The rule does not guarantee the optimum.', True), ('b', 'Give its cost.', True)], fig=figs.tp3('cost', k=0.62))
@@ -72,58 +64,11 @@ def sec3():
         nstep(4, M('x_{AD}=\\min(5-3,3)=2,\\quad x_{CF}=\\min(3,3)=3', 36), 'next links of cost 3', mt=12),
         nstep(5, M('x_{BD}=\\min(3,3-2)=1', 36), 'D still needs 1; BF is closed, F is full', mt=12),
         nstep(6, M('z=3(2)+1(3)+4(1)+3(3)=22', 38), 'B keeps 2 units', mt=12)])
-    out.append(example(S3, 'Worked example: a plan (1/3)', 'Cheapest link first', pan, sol, 'Notes p. 68. This greedy rule gives a good plan, not always an optimal one; the next two slides test it.', '68'))
-    pan = panel('EXAMPLE', 'The plan ' + m('x_{AD}=2,\\ x_{AE}=3,\\ x_{BD}=1,\\ x_{CF}=3') + '. Put one unit on a link that is unused. Keep every demand met and every supply within limit.',
-                [('c', 'Price the move for each unused link.', True), ('d', 'Price one unit less from A and from C.', True)], fig=figs.tp3('flow', k=0.55, aria='The plan of cost 22'))
-    sol = solv('SOLUTION', [
-        nstep(1, M('BE:\\ +2-1+3-4=0', 36), 'on BE, off AE (E stays at 3), on AD, off BD (D stays at 3)', f=False, mt=0),
-        nstep(2, M('BF:\\ +4-3=1', 36), 'on BF, off CF; B still sends 2 ≤ 3', mt=12),
-        nstep(3, M('CE:\\ +3-1+3-4-3+4=2', 36), 'as BE, but C is full: off CF, on BF', mt=12),
-        nstep(4, M('\\text{less from }A:\\ -3+4=1,\\quad \\text{less from }C:\\ -3+4=1', 34), 'B, which has room, takes over D or F', mt=12),
-        nstep(5, L('No move lowers the cost. The move onto ' + m('BE') + ' costs 0.', 30, False), mt=12)])
-    out.append(example(S3, 'Worked example: a plan (2/3)', 'Cycle test', pan, sol, 'Notes p. 68; the test is added. A move is a cycle of + and − changes that keeps every row satisfied.', '68'))
-    pan = panel('EXAMPLE', 'Prove that 22 is optimal with prices: ' + m('u_i\\ge0') + ' for each gateway, ' + m('v_j') + ' for each cell, with ' + m('v_j-u_i\\le c_{ij}') + ' on every link.',
-                [('e', 'Find prices with ' + m('v_j-u_i=c_{ij}') + ' on used links.', True), ('f', 'Derive z ≥ 22.', True)], fig=figs.tp3('flow', TP3['x2'], k=0.55, aria='The second optimal plan'))
-    sol = solv('SOLUTION', [
-        nstep(1, M('u_A=1,\\ u_B=u_C=0;\\quad v_D=4,\\ v_E=2,\\ v_F=3', 34), 'B has room, so ' + m('u_B=0') + '; ' + m('u_C=0') + ' (BF needs ' + m('3+u_C\\le4') + '); then BD, AD, AE, CF give the rest', f=False, mt=0),
-        nstep(2, L('Unused links: ' + m('BE:\\ 2-0\\le2') + ', ' + m('BF:\\ 3\\le4') + ', ' + m('CE:\\ 2\\le3') + '. All hold.', 30, False), mt=12),
-        nstep(3, M('\\begin{aligned}z&=\\textstyle\\sum c_{ij}x_{ij}\\ge\\sum(v_j-u_i)x_{ij}\\\\&=\\textstyle\\sum_j v_jd_j-\\sum_i u_i\\sum_j x_{ij}\\end{aligned}', 30), m('x\\ge0') + '; regroup by cell and by gateway', mt=12),
-        nstep(4, M('z\\ge 3(4+2+3)-1\\cdot5=22', 38), m('u\\ge0') + ' and each gateway sends at most ' + m('s_i'), mt=12),
-        nstep(5, L('Second optimum (figure): ' + m('x_{AD}=3,\\ x_{AE}=2,\\ x_{BE}=1,\\ x_{CF}=3') + ', cost 22. A simplex solver returns one of these two corners.', 30, False), mt=12)])
-    out.append(example(S3, 'Worked example: a plan (3/3)', 'Optimality', pan, sol, 'Notes p. 68 shows one optimal plan; the price proof and the second plan are added. BE has v − u = c, which is why the move onto BE costs 0.', '68'))
-    # extras
-    pan = panel('EXTRA EXAMPLE', 'Same data, but link AE now costs 4 per unit.',
-                [('a', 'Build a plan with the cheapest link first.', True), ('b', 'Prove it optimal with prices.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('x_{BE}=3,\\quad x_{AD}=3,\\quad x_{CF}=3', 36), 'BE (2) first, then the links of cost 3; CE is closed once E is full', f=False, mt=0),
-        nstep(2, M('z=2(3)+3(3)+3(3)=24', 38), 'A keeps 2 units', mt=14),
-        nstep(3, M('u_A=u_B=u_C=0;\\quad v_D=3,\\ v_E=2,\\ v_F=3', 34), 'A has room: ' + m('u_A=0') + '; the used links give ' + m('v') + '; ' + m('u_B=u_C=0') + ' also works', mt=14),
-        nstep(4, L('Check: ' + m('AE:\\ 2\\le4') + ', ' + m('BD:\\ 3\\le4') + ', ' + m('BF:\\ 3\\le4') + ', ' + m('CE:\\ 2\\le3') + '.', 30, False), mt=14),
-        nstep(5, M('z\\ge 3(3+2+3)-0=24', 38), 'the bound of (3/3); the plan is optimal', mt=14)])
-    out.append(example(S3, 'A costlier link', 'Extra example', pan, sol, 'Extra example, added. Checked with an LP solver.'))
-    pan = panel('EXTRA EXAMPLE', 'Gateway A holds 4 units and links only to cell C. Gateway B holds 2 units and links to C and D. Cells C and D need 3 each.',
-                [('a', 'Does the supply check pass?', True), ('b', 'Is there a feasible plan?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('s_A+s_B=4+2=6\\ \\ge\\ 6=d_C+d_D', 38), 'the check passes', f=False, mt=0),
-        nstep(2, M('x_{BD}=3', 38), 'D is linked to B only', mt=16),
-        nstep(3, M('x_{BC}+x_{BD}\\le 2\\ \\Rightarrow\\ x_{BD}\\le 2\\lt 3', 38), 'B holds only 2', mt=16),
-        nstep(4, L('(b) No plan exists. The check is necessary but not sufficient.', 32, False), mt=16)])
-    out.append(example(S3, 'A supply check that misleads', 'Extra example', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', 'Add a dummy cell G with demand 11 − 9 = 2 and cost 0 on links from A, B and C.',
-                [('a', 'Write the supply rows.', True), ('b', 'What does ' + m('x_{BG}') + ' mean in the optimal plan?', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('x_{AD}+x_{AE}+x_{AG}=5', 38), 'now every row is an equality: supply 11 = demand 11', f=False, mt=0),
-        nstep(2, M('\\begin{aligned}x_{BD}+x_{BE}+x_{BF}+x_{BG}&=3\\\\ x_{CE}+x_{CF}+x_{CG}&=3\\end{aligned}', 34), '', mt=14),
-        nstep(3, L('The links to ' + m('G') + ' cost 0, so ' + m('z') + ' is unchanged: ' + m('z^{*}=22') + '.', 32, False), mt=14),
-        nstep(4, M('x_{AG}=0,\\quad x_{BG}=2,\\quad x_{CG}=0', 38), 'the units a gateway keeps', mt=14),
-        nstep(5, L('(b) ' + m('x_{BG}') + ' is the slack of the supply row of ' + m('B') + '.', 32, False), mt=14)])
-    out.append(example(S3, 'A balanced version', 'Extra example', pan, sol, 'Extra example, added. A balanced problem has equality rows only, which some solution methods need.'))
+    out.append(example(S3, 'Worked example: a plan', 'Cheapest link first', pan, sol, 'Notes p. 68. This greedy rule gives a good plan, not always an optimal one.', '68'))
     out.append(secsum(S3, [('Model', 'One ' + m('x_{ij}') + ' per link; supply rows ' + m('\\le s_i') + ', demand rows ' + m('=d_j') + '.'),
                            ('Compact form', 'Sums over the links that exist; one row per gateway and per cell.'),
                            ('Supply check', m('\\sum d_j\\le\\sum s_i') + ' is necessary, not sufficient.'),
-                           ('Matrix', 'Two ones per column; TU after negating the demand rows.'),
-                           ('Test', 'Price each move along a cycle; no negative move means optimal.'),
-                           ('Example', 'Least cost 22, reached by two plans.')], '62–68'))
+                           ('Example', 'Cheapest link first gives a plan of cost 22.')], '62–68'))
     return out
 
 # ------------------------------------------------------------------ section 4
@@ -178,30 +123,6 @@ def sec4():
         nstep(4, L('Every point between the two corners also costs 43, but it is not a corner.', 30, False), mt=14),
         nstep(5, L('Common error: giving each transmitter its cheapest channel. ' + m('A,B,C') + ' would all take channel 3.', 30, False), mt=14)])
     out.append(example(S4, 'Worked example: an assignment (2/2)', 'Solution', pan, sol, 'Notes p. 74 shows the first optimum; the second is added.', '74'))
-    # extras
-    c3 = [[6, 4, None], [5, 9, 7], [8, 5, 6]]
-    pan = panel('EXTRA EXAMPLE', 'Three transmitters, three channels. A may not use channel 3.', [('a', 'List the allowed assignments.', True), ('b', 'Find the optimum.', True)],
-                fig=costtab(c3, ['A', 'B', 'C'], ['1', '2', '3'], 28))
-    sol = solv('SOLUTION', [
-        nstep(1, M('A1:\\ \\ B2,C3:\\ 6+9+6=21;\\quad B3,C2:\\ 6+7+5=18', 34), 'A takes channel 1', f=False, mt=0),
-        nstep(2, M('A2:\\ \\ B1,C3:\\ 4+5+6=15;\\quad B3,C1:\\ 4+7+8=19', 34), 'A takes channel 2', mt=16),
-        nstep(3, M('z^{*}=15:\\quad A2,\\ B1,\\ C3', 40), 'four allowed assignments of the 3! = 6', mt=16)])
-    out.append(example(S4, 'A three-channel assignment', 'Extra example', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', 'The four-transmitter example, but D may no longer use channel 1.', [('a', 'Which assignments of the table survive?', True), ('b', 'Find the new optimum.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, L('Drop the three rows of the table with ' + m('D1') + ': five remain.', 30, False), f=False, mt=0),
-        nstep(2, M('\\begin{aligned}A2,B3,C1,D4&:\\ 44\\\\ A3,B2,C1,D4&:\\ 47\\\\ A2,B1,C3,D4&:\\ 48\\\\ A4,B2,C1,D3&:\\ 49\\\\ A2,B1,C4,D3&:\\ 53\\end{aligned}', 32), '', mt=14),
-        nstep(3, M('z^{*}=44:\\quad A2,\\ B3,\\ C1,\\ D4', 40), 'the ban costs 1 more than before', mt=14)])
-    out.append(example(S4, 'One more pair not allowed', 'Extra example', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', 'Only A, B, C need a channel; there are still four channels.', [('a', 'Change the model.', True), ('b', 'Find the optimum by cases on channel 3.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, L('(a) Channel rows become ' + m('\\sum_i x_{ij}\\le 1') + ': one channel stays free.', 30, False), f=False, mt=0),
-        nstep(2, M('\\text{3 to }A:\\ 7+\\min(13+10,\\ 13+15,\\ 16+15)=30', 34), 'then B on 1 or 2, C on 1 or 4', mt=12),
-        nstep(3, M('\\text{3 to }B:\\ 8+\\min(9+10,\\ 9+15,\\ 13+10)=27', 34), 'A on 2 or 4, C on 1 or 4', mt=12),
-        nstep(4, M('\\text{3 to }C:\\ 6+\\min(9+16,\\ 13+16,\\ 13+13)=31', 34), 'A on 2 or 4, B on 1 or 2', mt=12),
-        nstep(5, M('\\text{3 free}:\\ \\min(9+16+15,\\ 13+13+10)=36', 34), '', mt=12),
-        nstep(6, M('z^{*}=27:\\quad A2,\\ B3,\\ C1', 38), 'channel 4 stays free', mt=12)])
-    out.append(example(S4, 'More channels than transmitters', 'Extra example', pan, sol, 'Extra example, added.'))
     out.append(secsum(S4, [('Problem', 'Match each transmitter to one channel and each channel to one transmitter.'),
                            ('Network', 'Supply 1 at each transmitter, demand 1 at each channel.'),
                            ('Model', 'One variable per allowed pair; two sets of rows equal to 1.'),

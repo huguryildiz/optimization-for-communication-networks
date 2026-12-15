@@ -4,10 +4,14 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 6c · Optimization in Wireless Networks |
 | Slug | `25f40f18-eaa4-4766-bb82-9927ac460377` |
-| Version | `1797368463-148e` |
+| Version | `1797374719-8b8c` |
 | URL | https://claude.ai/artifact/5gps7reQGMpktE8Ap9mAy4 |
-| Slides | 64 |
+| Slides | 44 |
 | Cover logo asset | `/_blob/706c82589e381610fef8ab11720788d4` (left 1632 px, top 72 px, 160 × 160) |
+
+## Scope
+
+The deck follows the pages of the notes. Extra examples and material the notes do not have were removed: the fractional optimum on the three-node spoke, the model size, the worked energy examples of Section 2, the minimum-cost flow form, the list of tied routings, the lifetime-equals-battery-over-min-max result, the bandwidth-and-budget analysis, the side-by-side comparison of the five objectives, the spoke examples, and the solved models for fairness, energy–delay, QoS, multi-sink and robust routing. Notes p. 109 is covered by one table. `check_ch6c.py` still verifies some of the removed results; those checks pass but no slide shows their numbers.
 
 ## How the deck is made
 
@@ -37,11 +41,11 @@ Convert with `conv/build_slides.py` (command in `slides/README.md`), copy `svg/*
 
 ## Illustrations
 
-Slides 6, 32 and 61 carry raster illustrations in `img/` (`budget`, `hotspot`, `mobile`), drawn by an image model in the flat navy-and-red style of the other chapters. The slide source draws a white placeholder (`kit.illus`) labelled `ILLUS name|alt text`; `post.py` swaps it and copies the PNG into the asset folder. For the PDF, copy the PNGs into the preview folder's `project/ds/figs/assets/` as well.
+Slides 6 and 23 carry raster illustrations in `img/` (`budget`, `hotspot`; `mobile` is no longer used), drawn by an image model in the flat navy-and-red style of the other chapters. The slide source draws a white placeholder (`kit.illus`) labelled `ILLUS name|alt text`; `post.py` swaps it and copies the PNG into the asset folder. For the PDF, copy the PNGs into the preview folder's `project/ds/figs/assets/` as well.
 
 ## Republish note
 
-The converted deck has 213 files (index, stylesheet, 64 slides, 147 drawings), so one publish call (at most 256 files) holds it all. The cover slide carries the logo as an absolutely placed image; add it again after each conversion.
+The converted deck has 124 files (deck record, stylesheet, 44 slides, drawings and 2 illustrations), so one publish call (at most 256 files) holds it all. The cover slide carries the logo as an absolutely placed image; add it again after each conversion.
 
 ## PDF
 
@@ -49,4 +53,4 @@ The converted deck has 213 files (index, stylesheet, 64 slides, 147 drawings), s
 
 ## Flow animation
 
-The routing figures on slides 16, 17, 30, 35, 40, 46, 48 and 58 move: thin white dashes run along each flow arc from tail to head. The converter turns every drawing into a static SVG, so the animation is added after conversion. For each of these slides, run `anim_flow.py` on the drawing in the flow colour, put the new file in `project/ds/figs/assets/` and point the slide's `<img src>` at the new name. The animation stops for readers who ask for reduced motion. The PDF stays static.
+The routing figures on slides 13, 14, 22, 26, 31, 35 and 37 move: thin white dashes run along each flow arc from tail to head. The converter turns every drawing into a static SVG, so the animation is added after conversion. For each of these slides, run `anim_flow.py` on the drawing in the flow colour, put the new file in `project/ds/figs/assets/` and point the slide's `<img src>` at the new name. The animation stops for readers who ask for reduced motion. The PDF stays static.

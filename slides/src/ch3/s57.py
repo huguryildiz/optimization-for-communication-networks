@@ -93,53 +93,6 @@ def sec5():
         nstep(3, M('z=50-10(-1)=60', 38), mt=10) + nstep(4, M('x_2=2+s_1-s_3=3,\\ x_1=2', 38), 'rows 3 and 1; s₂ = 1 − s₁ + s₃ = 0 ≥ 0', mt=10) +
         nstep(5, lead('New optimum (2, 3), z* = 60.', style='font-size:30px'), mt=10) +
         '</div>' + figs.shadow() + '</div>'), 'Notes pp. 3 and 27. Checked by a solver: capacity 5 gives (2,3), z = 60. Chapter 4 gives the range.', '3, 27'))
-    pan = panel('EXTRA EXAMPLE', 'Optimal row 0 of the traffic mix: z + 5s₁ + 10s₃ = 50. Video demand grows from 2 to 3.',
-                [('a', 'Predict the new z* from the shadow price.', True), ('b', 'Find the new plan from the optimal rows.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('\\text{demand } 2\\to3:\\ s_1^{\\text{old}}=2-x_1=-1', 42), 'the new limit is met with equality, x₁ = 3', f=False, mt=0),
-        nstep(2, M('z=50-5(-1)-10(0)=55', 44)),
-        nstep(3, M('x_1=2-s_1=3,\\quad x_2=2+s_1-s_3=1', 42), 'rows 1 and 3 of the optimal tableau'),
-        nstep(4, M('s_2=1-s_1+s_3=2\\ge0', 42), 'row 2: the basis stays feasible, so the prediction holds'),
-        nstep(5, lead('Check: 3 ≤ 3, 1 ≤ 3, 3 + 1 = 4 ≤ 4; z = 45 + 10 = 55.', style='font-size:30px'))])
-    out.append(example(S5, 'A shadow price at work', 'Extra example', pan, sol, 'Extra example, added. Checked by a solver: (3,1), z = 55.'))
-    # another entering choice: x2 first
-    R2 = run(Tab.start([15, 10], C2, B2), [('x_2', None), ('x_1', None), ('s_2', None)])
-    notes2 = ['Any column with a negative row-0 entry may enter. Take x₂ (−10). Ratios 3 ÷ 1 = 3, 4 ÷ 1 = 4: s₂ leaves.',
-              'x₁ enters (−15). Ratios 2 ÷ 1 = 2, 1 ÷ 1 = 1; row 2 has 0: s₃ leaves. Corner (1, 3), z = 45.',
-              'Only s₂ has a negative entry (−5). Ratios 1 ÷ 1 = 1 for s₁, 3 ÷ 1 = 3 for x₂; row 3 has −1: s₁ leaves.']
-    for k in range(3):
-        T, e, r, ops = R2[k]; nxt = R2[k + 1][0]
-        ex2 = nstep(3, lead('Row 0 has no negative entry: optimum (2, 2), z* = 50, in three pivots instead of two.', style='font-size:28px'), mt=10) if k == 2 else ''
-        out.append(pivot_pair(S5, 'Another entering choice', f'Extra example · pivot {k + 1} of 3', T, e, r, ops, nxt, 'mix', notes2[k],
-                              ['Extra example, added: x2 enters first. The walk is (0,0) to (0,3) to (1,3) to (2,2).',
-                               'Extra example, added. After this pivot the search is at (1,3) with z = 45.',
-                               'Extra example, added. A slack may enter. The final tableau is the same optimal tableau as before: (2,2), z = 50; three pivots instead of two.'][k], size=25, extra=ex2))
-    # a fresh LP
-    R3 = run(Tab.start([3, 2], [[1, 1], [1, 3], [1, 0]], [4, 9, 3]), [('x_1', None), ('x_2', None)])
-    (u0, _, ur0, uo0), (u1, _, ur1, uo1), (u2, *_ ) = R3
-    pan = panel('EXTRA EXAMPLE', lp('z = 3x_1 + 2x_2', ['x_1 + x_2 \\le 4', 'x_1 + 3x_2 \\le 9', 'x_1 \\le 3', 'x_1,\\ x_2 \\ge 0']),
-                [('a', 'Write the first tableau and choose the first pivot.', True), ('b', 'Pivot to the optimum.', False), ('c', 'Check the answer.', False)], long=True)
-    sol = solv('SOLUTION (a)', [
-        tableau(u0, 'x_1', ur0, True, 26, 'new', 'First tableau of the extra example with x1 entering and s3 leaving'),
-        nstep(1, lead('x₁ enters (−3). Ratios 4 ÷ 1 = 4, 9 ÷ 1 = 9, 3 ÷ 1 = 3: s₃ leaves; pivot 1.', style='font-size:30px'), mt=16),
-        f'<div style="margin-top:16px;display:flex;justify-content:center">{figs.new_lp(0, 500, 260)}</div>'])
-    out.append(example(S5, 'A complete run', 'Extra example · part (a)', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', lp('z = 3x_1 + 2x_2', ['x_1 + x_2 \\le 4', 'x_1 + 3x_2 \\le 9', 'x_1 \\le 3', 'x_1,\\ x_2 \\ge 0']),
-                [('a', 'Write the first tableau and choose the first pivot.', False), ('b', 'Pivot to the optimum.', True), ('c', 'Check the answer.', False)], long=True)
-    sol = solv('SOLUTION (b)', [
-        nstep(2, opslead(uo0, 28), f=False, mt=0),
-        f'<div class="f" style="margin-top:10px">{tableau(u1, "x_2", ur1, True, 26, "new", "Second tableau with x2 entering and s1 leaving")}</div>',
-        nstep(3, lead('Corner (3, 0), z = 9. x₂ enters (−2). Ratios 1 ÷ 1 = 1, 6 ÷ 3 = 2; row 3 has 0: s₁ leaves.', style='font-size:28px'), mt=12),
-        nstep(4, opslead(uo1, 28), mt=10)])
-    out.append(example(S5, 'A complete run', 'Extra example · part (b)', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', lp('z = 3x_1 + 2x_2', ['x_1 + x_2 \\le 4', 'x_1 + 3x_2 \\le 9', 'x_1 \\le 3', 'x_1,\\ x_2 \\ge 0']),
-                [('a', 'Write the first tableau and choose the first pivot.', False), ('b', 'Pivot to the optimum.', False), ('c', 'Check the answer.', True)], long=True)
-    sol = solv('SOLUTION (b), (c)', [
-        tableau(u2, size=24, model='new', label='Optimal tableau of the extra example'),
-        nstep(5, lead('Row 0 has no negative entry: x* = (3, 1), z* = 11, slacks (0, 3, 0).', style='font-size:28px'), mt=8),
-        nstep(6, lead('Check: 3 + 1 = 4 ≤ 4, 3 + 3 = 6 ≤ 9, 3 ≤ 3; z = 9 + 2 = 11.', style='font-size:28px'), mt=4),
-        f'<div style="margin-top:6px;display:flex;justify-content:center">{figs.new_lp(2, 500, 290)}</div>'])
-    out.append(example(S5, 'A complete run', 'Extra example · part (c)', pan, sol, 'Extra example, added. Checked by a solver: (3,1), z = 11.'))
     out.append(slide(S5, 'Summary', stage('<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">' +
         card('One iteration', lead('Most negative row-0 entry enters; minimum ratio leaves; pivot to proper form.', style='font-size:32px')) +
         card('Row operations', M("R_r'=R_r/a_{rq},\\quad R_i'=R_i-a_{iq}R_r'\\ (i\\ne r)", 40), 'red') +
@@ -195,34 +148,6 @@ def sec6():
         lead('→ V₃ = (160/3, 280/3, 0), z = 11600/3', style='font-size:34px;margin-top:10px') +
         ann('Never visited: V₄ = (0, 120, 0), V₅ = (80, 0, 40), V₆ = (100, 0, 0).', 'margin-top:22px', True) +
         '</div>' + figs.poly3(4, 760, 600) + '</div>'), 'Notes p. 32. Four pivots, four distinct corners visited out of seven.', '32'))
-    rows = [('V₇', '(0, 0, 0)', '0'), ('V₆', '(100, 0, 0)', '2000'), ('V₂', '(0, 0, 80)', '3200'), ('V₅', '(80, 0, 40)', '3200'),
-            ('V₄', '(0, 120, 0)', '3600'), ('V₁', '(60, 60, 20)', '3800'), ('V₃', '(160/3, 280/3, 0)', '11600/3 ≈ 3866.7')]
-    tbl = ('<table class="tbl" style="font-size:26px;line-height:1.25;background:#FFFFFF"><tr><th>Corner</th><th>(x₁, x₂, x₃)</th><th>z</th></tr>' +
-           ''.join(f'<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>' for a, b, c in rows) + '</table>')
-    pan = panel('EXTRA EXAMPLE', 'The seven feasible corners of the three-variable program are known.',
-                [('a', 'Verify that V₁ = (60, 60, 20) is a corner.', True), ('b', 'Rank all seven corners by z.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('60+120+60=240,\\ \\ 60+60+40=160,\\ \\ 120+60+20=200', 30), 'all three constraints active: three planes meet, and x ≥ 0', f=False, mt=0),
-        f'<div class="f" style="margin-top:14px">{tbl}</div>',
-        nstep(2, lead('The largest value is at V₃, as the tableau found.', style='font-size:28px'), mt=10)])
-    out.append(example(S6, 'Listing the corners as a check', 'Extra example', pan, sol, 'Extra example, added. Corners enumerated and checked by a solver.'))
-    pan = panel('EXTRA EXAMPLE', 'Optimal row 0: z + (10/3)x₃ + (40/3)s₁ + 0s₂ + (10/3)s₃ = 11600/3.',
-                [('a', 'Give the shadow price of each constraint.', True), ('b', 'Raise the first right-hand side from 240 to 241. Find the new plan and z*.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('y_1=\\tfrac{40}{3},\\quad y_2=0,\\quad y_3=\\tfrac{10}{3}', 42), 'yᵢ is the shadow price of constraint i: the row-0 entry under sᵢ; y₂ = 0 since constraint 2 has room', f=False, mt=0),
-        nstep(2, M('b_1\\to241:\\ s_1^{\\text{old}}=240-(x_1+2x_2+3x_3)=-1', 40), 'the s₁ column holds (−1/3, −1/3, 2/3) in rows s₂, x₁, x₂'),
-        nstep(3, M('s_2=\\tfrac{40}{3}-\\tfrac13=13,\\ \\ x_1=\\tfrac{160}{3}-\\tfrac13=53,\\ \\ x_2=\\tfrac{280}{3}+\\tfrac23=94', 36), 'with s₁ = −1, each basic value is its RHS plus its s₁ entry; all stay ≥ 0, so the basis holds'),
-        nstep(4, M('z^{*}=\\tfrac{11600}{3}+\\tfrac{40}{3}=3880=20(53)+30(94)', 40))])
-    out.append(example(S6, 'Shadow prices of the three-variable program', 'Extra example', pan, sol, 'Extra example, added. Checked by a solver: b1 = 241 gives (53, 94, 0), z = 3880.'))
-    B = run(T0, [('x_1', None)])
-    pan = panel('EXTRA EXAMPLE', 'Run the first pivot of the same program with the smallest-index rule: the first column with a negative row-0 entry enters.',
-                [('a', 'Which variable enters, and which leaves?', True), ('b', 'Where does the search go?', True)])
-    sol = solv('SOLUTION', [
-        tableau(B[0][0], 'x_1', B[0][2], True, 24, 'three', 'First tableau with x1 entering and s3 leaving'),
-        nstep(1, lead('x₁ enters (first negative entry, −20). Ratios 240, 160, 200 ÷ 2 = 100: s₃ leaves, pivot 2.', style='font-size:28px'), mt=14),
-        nstep(2, lead('x₁ = 100, z = 20 × 100 = 2000: the corner V₆ = (100, 0, 0).', style='font-size:28px'), mt=10),
-        nstep(3, lead('A different path from the most-negative rule. Every run that reaches an optimum gives the same z*.', style='font-size:28px'), mt=10)])
-    out.append(example(S6, 'Another entering rule', 'Extra example', pan, sol, 'Extra example, added. The smallest-index rule is the entering half of Bland’s rule (Section 7).'))
     out.append(slide(S6, 'Summary', stage('<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">' +
         card('Same steps in 3-D', lead('Six variables, three rows, df = 3; four pivots from V₇ to V₃.', style='font-size:32px')) +
         card('Optimum', M('x^{*}=\\left(\\tfrac{160}{3},\\tfrac{280}{3},0\\right),\\ z^{*}=\\tfrac{11600}{3}', 40), 'red') +
@@ -242,12 +167,6 @@ def sec7():
         lead('Both reach z* = 40. The number of pivots can differ; z* cannot.', style='font-size:32px;margin-top:14px', f=True) +
         ann('Solvers break the tie by a fixed order, often the smallest index.', 'margin-top:16px', True) +
         '</div>' + figs.tie() + '</div>'), 'Notes p. 33. Checked by a solver: z = 40.', '33'))
-    for k in range(2):
-        T, e, r, ops = RT[k]; nxt = RT[k + 1][0]
-        note = ['Tie: −10 under x₁ and x₂. Take x₁. Ratios 2 ÷ 1 = 2, 4 ÷ 1 = 4: s₁ leaves.',
-                'x₂ enters (−10). Ratios 3 ÷ 1 = 3, 2 ÷ 1 = 2: s₃ leaves. The next tableau is optimal with z = 40.'][k]
-        out.append(pivot_pair(S7, 'Tie for entering: the run', f'Extra example · pivot {k + 1} of 2', T, e, r, ops, nxt, 'tie', note,
-                              'Extra example, added. The final tableau has 0 under the nonbasic s1: see multiple optima below.'))
     TD = Tab.start([15, 10], [[1, 0], [0, 1], [3, 1]], [2, 3, 6])
     RD = run(TD, [('x_1', 1), ('x_2', None), ('s_1', None)])
     out.append(slide(S7, 'Tie for leaving: degeneracy', stage(
@@ -286,15 +205,6 @@ def sec7():
         nstep(1, lead('x₂ enters (−3). Its column (−1, −2) has no positive entry: no row limits it.', style='font-size:30px'), mt=14) +
         nstep(2, M('s_1=3+x_2,\\ \\ x_1=2+2x_2,\\ \\ z=2+3x_2\\to\\infty', 38), 'every basic variable grows; none reaches 0', mt=10) +
         '</div>' + figs.unb(700, 560) + '</div>'), 'Notes p. 35. Checked by a solver: unbounded. In a minimization the objective can fall without limit in the same way; a solver stops with the status unbounded, which usually signals a missing constraint.', '35'))
-    TU2 = Tab.start([1, 2], [[1, -1], [1, 0]], [2, 4])
-    pan = panel('EXTRA EXAMPLE', lp('z = x_1 + 2x_2', ['x_1 - x_2 \\le 2', 'x_1 \\le 4', 'x_1,\\ x_2 \\ge 0']),
-                [('a', 'Run the first step of the tableau.', True), ('b', 'What is missing from the model?', True)])
-    sol = solv('SOLUTION', [
-        tableau(TU2, 'x_2', None, True, 26, 'unb2', 'First tableau with x2 entering and no positive entry'),
-        nstep(1, lead('x₂ enters (−2). Its column (−1, 0) has no positive entry: unbounded at the first step.', style='font-size:28px'), mt=14),
-        nstep(2, M('s_1=2+x_2,\\ s_2=4,\\ z=2x_2\\to\\infty', 36), mt=10),
-        nstep(3, lead('No constraint limits x₂ from above. Check the model for a missing demand limit, resource limit or other assumption.', style='font-size:28px'), mt=10)])
-    out.append(example(S7, 'Spotting an unbounded model', 'Extra example', pan, sol, 'Extra example, added. Checked by a solver: unbounded.'))
     out.append(slide(S7, 'Multiple optimal solutions', stage(
         '<div style="display:grid;grid-template-columns:1fr 700px;gap:36px;align-items:center"><div>' +
         f'<div>{tableau(RT[2][0], "s_1", RT[2][2], True, 26, "tie", "Optimal tableau with a zero under the nonbasic s1")}</div>' +

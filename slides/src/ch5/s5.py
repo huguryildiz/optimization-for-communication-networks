@@ -63,16 +63,6 @@ def sec5():
         nstep(5, L('Renumber the variables by cost, cheapest first.', 34)) +
         ann('Common error: forgetting to renumber after the conversion. The variable with the smallest cost must come first.', 'margin-top:18px', True),
         'justify-content:flex-start'), 'Notes p. 24. The complement x′ = 1 − x is again binary.', '24'))
-    pan = panel('EXTRA EXAMPLE', m('\\max z=4x_1+x_2-3x_3') + ' subject to ' + m('2x_1+x_2+3x_3\\le3') + ', ' + m('x_1-x_2+2x_3\\ge1') + ', ' + m('x_j\\in\\{0,1\\}') + '.',
-                [('a', 'Bring the program to Balas form.', True), ('b', 'Rename the variables cheapest first.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('\\min w=-4x_1-x_2+3x_3,\\quad w=-z', 32), 'step 1', mt=0),
-        nstep(2, M('x_1=1-y_1,\\ x_2=1-y_2:\\ \\ w=4y_1+y_2+3x_3-5', 32), 'step 3: −4 and −1 are negative', mt=12),
-        nstep(3, M('-2x_1-x_2-3x_3\\ge-3\\ \\Rightarrow\\ 2y_1+y_2-3x_3\\ge 0', 32), 'step 2, then substitute: −2 − 1 moves right', mt=12),
-        nstep(4, M('(1-y_1)-(1-y_2)+2x_3\\ge1\\ \\Rightarrow\\ -y_1+y_2+2x_3\\ge1', 32), 'row 2 is already ≥', mt=12),
-        nstep(5, M('u_1=y_2,\\ u_2=x_3,\\ u_3=y_1:\\ \\min\\ u_1+3u_2+4u_3-5', 32), 'costs 1 ≤ 3 ≤ 4', mt=8),
-        nstep(6, M('u_1-3u_2+2u_3\\ge0,\\ \\ u_1+2u_2-u_3\\ge1,\\ \\ u_j\\in\\{0,1\\}', 30), 'the rows in the new names; solved later in this section', mt=8)])
-    out.append(example(S5, 'A conversion (1/2)', 'Extra example', pan, sol, 'Extra example, added. The rows in u: u₁ − 3u₂ + 2u₃ ≥ 0 and u₁ + 2u₂ − u₃ ≥ 1.'))
     out.append(slide(S5, 'Branching and the bound in Balas', stage(grid('1fr 1fr',
         '<div>' + L('Variables are fixed in their order. At level N the node fixes ' + m('x_N') + ': one child takes ' + m('x_N=1') + ', the other ' + m('x_N=0') + '.', 32) +
         L('Each node proposes one cheap completion, its <b>proposal</b>. Its cost is the bound b.', 32, 14) +
@@ -153,38 +143,6 @@ def sec5():
         nstep(3, L('Check: listing all 64 plans gives four feasible ones: 011000 → 11, 100100 → 12, 001110 → 25, 011110 → 30. The minimum 11 is unique.', 28), mt=14) +
         ann('Nodes 10, 13 and 14 are pruned by bound; their rows were never tested in the search and are listed only as a check.', 'margin-top:16px', True) + '</div>', align='start')),
         'Notes pp. 26–33. The node numbers give the order of creation; the visit order is 0, 1, 3, 4, 5, 6, 2, 7, 9, 10, 8, 11, 13, 14, 12.', '26–33'))
-    # conversion example, solved
-    pan = panel('EXTRA EXAMPLE', 'The converted program: ' + m('\\min\\ u_1+3u_2+4u_3-5') + ', ' + m('u_1-3u_2+2u_3\\ge0') + ', ' + m('u_1+2u_2-u_3\\ge1') + ', ' + m('u_j\\in\\{0,1\\}') + '.',
-                [('a', 'Run the Balas algorithm on ' + m('q=u_1+3u_2+4u_3') + '; then ' + m('w=q-5') + '.', True), ('b', 'Translate the answer back to x and z.', True)])
-    sol = solv('SOLUTION', [
-        nstep(1, M('\\text{root }(0,0,0):\\ b=0,\\ \\ (1)\\ 0\\ge0,\\ (2)\\ 0<1', 32), 'row 2 can reach 1 + 2 = 3: branch on u₁', mt=0),
-        nstep(2, M('u_1=1:\\ (1,0,0),\\ b=1;\\ \\ 1\\ge0,\\ 1\\ge1', 32), 'feasible: incumbent q = 1, so w = −4', mt=12),
-        nstep(3, M('u_1=0:\\ (0,1,0),\\ b=3\\ge1', 32), 'pruned by bound', mt=12),
-        nstep(4, M('u=(1,0,0):\\ x_2=1-u_1=0,\\ x_3=u_2=0,\\ x_1=1-u_3=1', 32), mt=12),
-        nstep(5, M('z=-w=-(q-5)=-(1-5)=4;\\ \\ \\text{check }4(1)+0-0=4', 32), 'listing the 8 plans of the original gives 4 too', mt=12)])
-    out.append(example(S5, 'A conversion (2/2)', 'Extra example', pan, sol, 'Extra example, added. Rows of the original at x = (1, 0, 0): 2 ≤ 3 and 1 ≥ 1.'))
-    # four-variable example
-    T4 = D.BL4T
-    def v4(k): return bal_view(T4, k, w=540, h=290, bw=92, fs=17, bh=44, pad=(8, 10, 8, 26))
-    A4, b4 = D.BL4['A'], D.BL4['b']
-    pan = panel('EXTRA EXAMPLE', m('\\min z=x_1+3x_2+4x_3+7x_4') + ', ' + m('(1)\\ -x_1+2x_2+4x_3-x_4\\ge2') + ', ' + m('(2)\\ 4x_1+x_2+x_3-2x_4\\ge3') + ', binary.',
-                [('a', 'Evaluate the root and its children.', True), ('b', 'Follow the 1-child down to the first incumbent.', True)], long=True, fig=v4(5))
-    sol = solv('SOLUTION', [
-        nstep(1, M('\\text{root }(0,0,0,0):\\ 0<2,\\ 0<3', 30), 'row 1 can reach 6, row 2 can reach 6: branch', mt=0),
-        nstep(2, M('x_1=1:\\ (1,0,0,0),\\ b=1;\\ \\ x_1=0:\\ (0,1,0,0),\\ b=3', 30), 'x₁ = 1 has the smaller bound: first; x₁ = 0 waits', mt=12),
-        nstep(3, M('(1):\\ (1)\\ -1<2,\\ (2)\\ 4\\ge3', 30), 'row 1 can reach −1 + 2 + 4 = 5: branch on x₂', mt=12),
-        nstep(4, M('(1,1):\\ (1,1,0,0),\\ b=4;\\ \\ (1)\\ 1<2', 30), 'can reach 1 + 4 = 5; (1, 0) with b = 5 waits', mt=12),
-        nstep(5, M('(1,1,1):\\ (1,1,1,0),\\ b=8;\\ \\ 5\\ge2,\\ 6\\ge3', 30), 'feasible: incumbent 8', mt=12)])
-    out.append(example(S5, 'A four-variable Balas run (1/2)', 'Extra example', pan, sol, 'Extra example, added. Depth-first, smaller bound first: the visit order is root, (1), (1, 1), (1, 1, 1).'))
-    pan = panel('EXTRA EXAMPLE', 'Continue from the incumbent 8 found at (1, 1, 1).',
-                [('a', 'Finish the search.', True), ('b', 'Check the answer by listing.', True)], fig=v4(2))
-    sol = solv('SOLUTION', [
-        nstep(1, M('(1,1,0):\\ (1,1,0,1),\\ b=1+3+7=11\\ge8', 30), 'pruned by bound', mt=0),
-        nstep(2, M('(1,0):\\ (1,0,1,0),\\ b=5<8', 30), 'the bud node left from before', mt=12),
-        nstep(3, M('(1)\\ -1+4=3\\ge2,\\ \\ (2)\\ 4+1=5\\ge3', 30), 'feasible: new incumbent 5', mt=12),
-        nstep(4, M('(0):\\ (0,1,0,0),\\ b=3<5;\\ \\ (2)\\ 1<3;\\ \\ 0+1+1=2<3', 28), 'the proposal fails row 2, and row 2 cannot reach 3: pruned', mt=12),
-        nstep(5, M('x^{*}=(1,0,1,0),\\ z^{*}=5', 32), '7 nodes. Listing: 1010 → 5, 1110 → 8, 1011 → 12, 1111 → 15; the other 12 plans break a row', mt=12)])
-    out.append(example(S5, 'A four-variable Balas run (2/2)', 'Extra example', pan, sol, 'Extra example, added. Depth-first found 8 first; the better plan 5 waited in the other branch.'))
     out.append(slide(S5, 'Summary', stage(grid('1fr 1fr 1fr',
         card('Form', L('min, rows ≥, binary, 0 ≤ c₁ ≤ … ≤ cₙ. Complement a variable with a negative cost.', 30)) +
         card('Proposal', L('1-child: free variables 0. 0-child: the next variable 1, if one is left.', 30), 'red') +

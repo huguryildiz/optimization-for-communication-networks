@@ -4,12 +4,16 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 6a · Graphs and Network Algorithms |
 | Slug | b5e3f83a-7089-4882-81cc-2afc06889694 |
-| Version | 1797366453-fc3d |
+| Version | 1797374032-6b16 |
 | URL | https://claude.ai/artifact/PTiWYm4axrqjtCtVxEDCR9 |
-| Slides | 99 |
+| Slides | 91 |
 | Cover logo asset | /_blob/b38b479833d7b67fd67258a0f006362e |
 
 The deck covers notes pages 1–55 (graphs, shortest routes, minimum spanning trees, maximum flow, minimum cut) and uses the graphs and numbers of site module M6.
+
+## Scope
+
+The deck follows the pages of the notes. The extra worked examples were removed.
 
 ## How the deck is made
 
@@ -36,7 +40,7 @@ Convert with `conv/build_slides.py` (command in `slides/README.md`) and copy `sv
 
 ## Illustrations
 
-Slides 6, 24, 48 and 71 carry raster illustrations in `img/` (`systems`, `routes`, `cabling`, `flow`), drawn by an image model in the flat navy-and-red style of the other chapters. The slide source draws a white placeholder (`kit.illus`) labelled `ILLUS name|alt text`; `post.py` swaps it and copies the PNG into the asset folder. For the PDF, copy the PNGs into the preview folder's `project/ds/figs/assets/` as well.
+Slides 6, 21, 43 and 65 carry raster illustrations in `img/` (`systems`, `routes`, `cabling`, `flow`), drawn by an image model in the flat navy-and-red style of the other chapters. The slide source draws a white placeholder (`kit.illus`) labelled `ILLUS name|alt text`; `post.py` swaps it and copies the PNG into the asset folder. For the PDF, copy the PNGs into the preview folder's `project/ds/figs/assets/` as well.
 
 ## PDF
 
