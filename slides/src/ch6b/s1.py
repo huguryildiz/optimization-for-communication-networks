@@ -30,12 +30,14 @@ def secsum(sec, items, p=''):
 def sec1():
     out = [opener(1, S1, p='56–60')]
     out.append(slide(S1, 'From a network to a linear program', stage(
-        li('Many network problems can be written as linear programs (LPs). The constraint matrix then has a special pattern.') +
-        li('One variable per arc: the amount of flow it carries.', True) +
-        li('One equation per node: what leaves the node minus what enters it equals the net supply of the node. This is flow conservation.', True) +
-        li('Each arc has bounds on its flow and a cost per unit of flow. The objective is the total cost.', True) +
-        li('An arc with one end outside the network brings flow in or takes it out. It models a source or a sink.', True) +
-        li('Network flow programming means writing a network problem in this form and solving it as an LP.', True)),
+        '<div style="display:grid;grid-template-columns:minmax(0,1fr) 600px;gap:40px;align-items:center"><div>' +   # bullets left, illustration right
+        li('Many network problems can be written as linear programs (LPs). The constraint matrix then has a special pattern.', size=32) +
+        li('One variable per arc: the amount of flow it carries.', True, 32) +
+        li('One equation per node: what leaves the node minus what enters it equals the net supply of the node. This is flow conservation.', True, 32) +
+        li('Each arc has bounds on its flow and a cost per unit of flow. The objective is the total cost.', True, 32) +
+        li('An arc with one end outside the network brings flow in or takes it out. It models a source or a sink.', True, 32) +
+        li('Network flow programming means writing a network problem in this form and solving it as an LP.', True, 32) + '</div>' +
+        illus('network', 'Ship, truck, factory, power line, cell tower and plane joined by a network; one route highlighted', 600) + '</div>'),
         'Notes p. 56.', '56'))
     out.append(slide(S1, 'Flow variables and the total cost', stage(two(
         tbox('Flow variable', '<p>Arc ' + m('(i,j)') + ' carries ' + m('f_{ij}\\ge 0') + ' units, from ' + m('i') + ' to ' + m('j') + '.</p>', sm=True) +
@@ -166,11 +168,13 @@ def sec1():
 def sec2():
     out = [opener(2, S2, p='61')]
     out.append(slide(S2, 'Why integral flows matter', stage(
-        li('Many network decisions are whole: a channel is given to one transmitter, a cable is laid or not.') +
-        li('General integer programs are often solved by branch and bound, which may solve very many LPs.', True) +
-        li('A network LP with integral supplies and bounds has integral corners. The simplex method stops at a corner, so one LP gives a whole-number answer.', True) +
-        li('The reason is a property of the constraint matrix: total unimodularity.', True) +
-        li('Network simplex works on a tree-shaped basis, so its pivots need only additions and subtractions. LP solvers find such network parts inside larger LPs.', True)),
+        '<div style="display:grid;grid-template-columns:minmax(0,1fr) 600px;gap:40px;align-items:center"><div>' +   # bullets left, illustration right
+        li('Many network decisions are whole: a channel is given to one transmitter, a cable is laid or not.', size=32) +
+        li('General integer programs are often solved by branch and bound, which may solve very many LPs.', True, 32) +
+        li('A network LP with integral supplies and bounds has integral corners. The simplex method stops at a corner, so one LP gives a whole-number answer.', True, 32) +
+        li('The reason is a property of the constraint matrix: total unimodularity.', True, 32) +
+        li('Network simplex works on a tree-shaped basis, so its pivots need only additions and subtractions. LP solvers find such network parts inside larger LPs.', True, 32) + '</div>' +
+        illus('whole', 'Transmitters each given one channel, a cable laid in full, whole containers on a truck', 600) + '</div>'),
         'Notes p. 61.', '61'))
     out.append(slide(S2, 'Totally unimodular matrices', stage(
         tbox('Totally unimodular (TU)', '<p>A matrix is TU when every square submatrix has determinant ' + m('0') + ', ' + m('+1') + ' or ' + m('-1') + '. Each entry is a ' + m('1\\times1') + ' submatrix, so every entry is ' + m('0') + ' or ' + m('\\pm1') + '.</p>', sm=True) +

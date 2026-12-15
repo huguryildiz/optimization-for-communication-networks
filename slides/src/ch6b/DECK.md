@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 6b · Network Flow Programming |
 | Slug | dc209a59-d5d1-4af1-a3bf-707329156a48 |
-| Version | 1797367320-1bd2 |
+| Version | 1797367587-32e8 |
 | URL | https://claude.ai/artifact/UBa8ww4RG97y1DwX7uszkw |
 | Slides | 89 |
 | Cover logo asset | /_blob/8b4fe5496b6b24743841908077b8f059 |
@@ -29,7 +29,11 @@ Then build the deck as in `slides/README.md`.
 
 ## Republishing
 
-Convert with `conv/build_slides.py` (command in `slides/README.md`, prefix `c6b`), keep a copy of `svg/` for the PDF, run `python3 src/ch6b/anim_ch6b.py OUTDIR/svg` (it adds the flow animation to the drawings), run `python3 src/ch6b/blank_cells.py OUTDIR/project/slides` (the converter writes an empty table cell as an empty paragraph, which the editor shows as "Text"; this puts a zero-width space in it), copy `svg/*.svg` to `project/ds/figs/assets/`, put the logo image above back on the converted cover (an absolutely placed `<img>` at left 1632 px, top 72 px, 160 × 160, first child of the cover section), and publish only the changed files in patch mode to the slug above. The converted deck has 375 files (index, stylesheet, 89 slides, 284 drawings). One publish call takes at most 256 files, so send the drawings in two calls: the first holds only drawings, the second the index, the stylesheet, every slide and the remaining drawings.
+Convert with `conv/build_slides.py` (command in `slides/README.md`, prefix `c6b`), keep a copy of `svg/` for the PDF, run `python3 src/ch6b/anim_ch6b.py OUTDIR/svg` (it adds the flow animation to the drawings), run `python3 src/ch6b/post.py OUTDIR` (it swaps each illustration placeholder for its PNG), run `python3 src/ch6b/blank_cells.py OUTDIR/project/slides` (the converter writes an empty table cell as an empty paragraph, which the editor shows as "Text"; this puts a zero-width space in it), copy `svg/*.svg` to `project/ds/figs/assets/`, put the logo image above back on the converted cover (an absolutely placed `<img>` at left 1632 px, top 72 px, 160 × 160, first child of the cover section), and publish only the changed files in patch mode to the slug above. The converted deck has 378 files (index, stylesheet, 89 slides, 284 drawings, 3 illustrations). One publish call takes at most 256 files, so send the drawings in two calls: the first holds only drawings, the second the index, the stylesheet, every slide and the remaining drawings.
+
+## Illustrations
+
+Slides 4, 21 and 71 carry raster illustrations in `img/` (`network`, `whole`, `route`), drawn by an image model in the flat navy-and-red style of the other chapters. The slide source draws a white placeholder (`kit.illus`) labelled `ILLUS name|alt text`; `post.py` swaps it and copies the PNG into the asset folder. For the PDF, copy the PNGs into the preview folder's `project/ds/figs/assets/` as well.
 
 ## PDF
 

@@ -225,3 +225,10 @@ TABCSS = '''<style>
 .tb td.k{font-weight:600;color:#1C2A5E;background:#F5F7FC}
 .tbox.sm .tbody{padding:12px 26px}.tbox.sm .tbody p{font-size:30px}.tbox.sm .tab{padding:9px 18px;font-size:24px}
 </style>'''
+
+
+def illus(name, alt, w, ratio=1024 / 1536, style=''):
+    """Placeholder drawing for a raster illustration; post.py swaps the converted image for img/<name>.png."""
+    h = round(w * ratio)                                  # keep the PNG's aspect ratio
+    return (f'<div style="{style}"><svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-label="ILLUS {name}|{esc(alt)}" '
+            f'style="display:block"><rect width="{w}" height="{h}" fill="#fff"/></svg></div>')

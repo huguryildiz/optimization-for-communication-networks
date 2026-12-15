@@ -108,7 +108,9 @@ def sec6():
         figs.grid_s(W1, aria='The grid with the delay of every link'), al='center')), 'Notes p. 78. Nodes are numbered row by row: node k is in row ⌈k/5⌉.', '78'))
     out.append(slide(S6, 'The shortest route as a flow program', stage(
         L('Send one unit from node 1 to node 25. The cost of the flow is the delay of the route it takes.', 34, False) +
+        '<div style="display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:40px;align-items:center">' +   # program left, illustration right
         M('\\begin{aligned}\\min\\ & \\sum_{(i,j)\\in\\mathcal A}w_{ij}f_{ij}\\\\ \\text{s.t.}\\ & \\sum_{j}f_{vj}-\\sum_{i}f_{iv}=\\begin{cases}1&v=1\\\\-1&v=25\\\\0&\\text{otherwise}\\end{cases}\\\\ & f_{ij}\\ge0\\end{aligned}', 40, 'f') +
+        illus('route', 'A grid network with one shortest route from a laptop to a server', 420) + '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:16px">' +
         card('Integral flow', L('TU and ' + m('\\mathbf b') + ' of 1, −1, 0 give an integral optimal corner. With no loops, one integral unit follows one path, so every ' + m('f_{ij}\\in\\{0,1\\}') + ': the unit is not split.', 29, False)) +
         card('No loops', L('Every delay is positive. A unit circling a loop only adds cost, so the optimum has none.', 29, False), 'red') +
