@@ -183,3 +183,9 @@ class Graph:
         assert not bad, f'outside the frame {self.w}x{self.h}: ' + '; '.join(f'{b[4]} ({b[0]:.0f},{b[1]:.0f},{b[2]:.0f},{b[3]:.0f})' for b in bad[:4])
         return (f'<svg width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}" xmlns="http://www.w3.org/2000/svg" '
                 f'role="img" aria-label="{esc(self.aria)}" style="flex:none;{style}">' + ''.join(self.under) + ''.join(self.lines) + ''.join(self.over) + '</svg>')
+
+def illus(name, alt, w, ratio=1024 / 1536, style=''):
+    """Placeholder drawing for a raster illustration; post.py swaps the converted image for img/<name>.png."""
+    h = round(w * ratio)                                  # keep the PNG's aspect ratio
+    return (f'<div style="{style}"><svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-label="ILLUS {name}|{esc(alt)}" '
+            f'style="display:block"><rect width="{w}" height="{h}" fill="#fff"/></svg></div>')

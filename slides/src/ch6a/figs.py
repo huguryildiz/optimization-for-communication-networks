@@ -63,7 +63,17 @@ def grid_tree(k, w=None):
 def ank(road=False):
     k0 = math.cos(39.9 * math.pi / 180); s = 17 * 111.19
     nodes = {n: (66 + s * k0 * (lo - 32.5727), 56 + s * (39.9779 - la)) for n, (la, lo) in ANK_GEO.items()}
-    g = Graph(nodes, 1.0, (20, 120, 20, 70), r=9, aria=('Road tree' if road else 'Straight-line tree') + ' joining nine sites of a city, drawn to scale with north up', box=(640, 460))
+    g = Graph(nodes, 1.0, (20, 120, 20, 70), r=9, aria=('Road tree' if road else 'Straight-line tree') + ' joining nine sites of Ankara, drawn to scale with north up over the main roads and lakes', box=(640, 460))
+    # background: OpenStreetMap main roads and the Mogan and Eymir lakes, same projection as the nodes
+    import json, pathlib
+    osm = json.loads(pathlib.Path(__file__).with_name('osm_ankara.json').read_text())
+    pt = lambda la, lo: f'{g.l + 66 + s * k0 * (lo - 32.5727):.1f},{g.t + 56 + s * (39.9779 - la):.1f}'
+    lake = ''.join('M' + 'L'.join(pt(*q) for q in r) + 'Z' for r in osm['lakes'])
+    rd = ''.join('M' + 'L'.join(pt(*q) for q in r) for r in osm['roads'])
+    g.under.insert(0, f'<defs><clipPath id="ankclip{int(road)}"><rect width="{g.w}" height="{g.h}"/></clipPath></defs>'
+                      f'<g clip-path="url(#ankclip{int(road)})"><path d="{lake}" fill="#DCE8F4"/>'
+                      f'<path d="{rd}" fill="none" stroke="#D3D7E3" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g>')
+    g.text(g.w - 6, g.h - 8, '© OpenStreetMap contributors', 15, COL['muted'], 'end')
     E = ANK_ROAD if road else ANK_TREE
     other = ANK_TREE[6] if road else ANK_ALT
     g.edge(other[0], other[1], None, color=COL['muted'], width=2.4, dash='8 6')

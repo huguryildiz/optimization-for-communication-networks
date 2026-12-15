@@ -12,7 +12,7 @@ A = lambda u, v: m(f'({u},{v})')                    # an arc as TeX
 # ------------------------------------------------------------------ section 3
 def pstep(G, steps, k, title, extra, aside, p, fw=800):
     S = steps[k]; prev = steps[k - 1]['tree']
-    cand = ', '.join(f'{E(e)}\\,{e[2]}' if False else f'{E(e)} {e[2]}' for e in S['cand'])
+    cand = ', '.join(f'{E(e)}: {e[2]}' for e in S['cand'])   # edge and its weight, as {A,C}: 2
     ties = S['ties']
     pick = S['add']; tot = sum(e[2] for e in S['edges'])
     body = (L('Tree: ' + m('\\{' + ','.join(prev) + '\\}') + '. Edges with one end in the tree:', 30, False) +
@@ -30,13 +30,13 @@ def sec3():
         nstep(3, L('It is not a shortest-route problem: no origin or destination is chosen.', 30, False)) +
         ann('Uses: cabling, backbone and power-grid design, and grouping similar data points (clustering). Here each weight is the cost of building that link.', 'margin-top:14px', True),
         figs.plain(R8, aria='The running graph with link costs'), 800)), 'Notes p. 28.', '28'))
-    out.append(slide(S3, 'The greedy algorithm (Prim)', stage(
+    out.append(slide(S3, 'The greedy algorithm (Prim)', stage(two(
         L('The graph has edges and is connected.', 34, False) + nstep(1, L('<b>Start.</b> Take any one node as the tree.', 36, False), mt=14) +
         nstep(2, L('<b>Select.</b> Among the edges with one end in the tree and one end outside, take the cheapest.', 36, False)) +
         nstep(3, L('<b>Grow.</b> Add that edge and its outside node to the tree.', 36, False)) +
         nstep(4, L('<b>Repeat</b> until all ' + m('n') + ' nodes are in the tree.', 36, False)) +
         ann('An edge with both ends in the tree is never taken, so no cycle can form. Each step takes the cheapest edge available and never undoes it.', 'margin-top:26px', True),
-        'justify-content:flex-start'), 'Notes p. 29.', '29'))
+        illus('cabling', 'Sites joined by cables that form a tree; unbuilt links dashed, the next cable in red', 560), 560)), 'Notes p. 29.', '29'))
     S = PR8
     out.append(pstep(R8, S, 1, 'Step 1: start at E', '', 'Notes p. 30. Ringed: the node added at this step. Dashed: nodes not yet in the tree.', '30'))
     out.append(pstep(R8, S, 2, 'Step 2: a tie at weight 2', ann('Either choice gives a tree of the same total weight.', 'margin-top:12px', True), 'Notes p. 31.', '31'))
@@ -97,7 +97,7 @@ def sec3():
     rows = []
     for k in range(1, 8):
         Sk = P[k]
-        rows.append([str(k), m('\\{' + ','.join(P[k - 1]['tree']) + '\\}'), ', '.join(f'{e[0]}{e[1]} {e[2]}' for e in Sk['cand']), E(Sk['add']), str(sum(e[2] for e in Sk['edges']))])
+        rows.append([str(k), m('\\{' + ','.join(P[k - 1]['tree']) + '\\}'), ', '.join(f'{e[0]}{e[1]}: {e[2]}' for e in Sk['cand']), E(Sk['add']), str(sum(e[2] for e in Sk['edges']))])
     out.append(slide(S3, 'Second example: the run', stage(
         tbl(['Step', 'Tree', 'Edges leaving the tree', 'Added', 'Total'], rows, 26) +
         ann('Each step adds the cheapest edge leaving the tree. No ties occur.', 'margin-top:16px', True),
@@ -164,13 +164,13 @@ def sec4():
         nstep(4, M('r_{ij}=u_{ij}-f_{ij}+f_{ji}', 40), 'arcs both ways add; a missing arc has u = f = 0', mt=10),
         tbox('Residual graph', '<p>All positive residual capacities together. Solid: some forward room, possibly with flow to cancel. Dashed: only flow that could be sent back.</p>', True, sm=True), 560)),
         'Notes p. 41. Where arcs run both ways between two nodes, their residuals add.', '41'))
-    out.append(slide(S4, 'The Ford–Fulkerson method', stage(
+    out.append(slide(S4, 'The Ford–Fulkerson method', stage(two(
         nstep(1, L('<b>Start</b> with ' + m('f=0') + ' on every arc.', 36, False), f=False, mt=0) +
         nstep(2, L('<b>Find</b> an augmenting path: a path from ' + m('s') + ' to ' + m('t') + ' in the residual graph, every residual positive.', 36, False)) +
         nstep(3, L('<b>Push</b> its bottleneck ' + m('\\delta=\\min r_{ij}') + ' along it. A backward step cancels flow.', 36, False)) +
         nstep(4, L('<b>Update</b> each step ' + m('i\\to j') + ' of the path: ' + m('r_{ij}\\leftarrow r_{ij}-\\delta') + ', ' + m('r_{ji}\\leftarrow r_{ji}+\\delta') + '. <b>Stop</b> when no augmenting path is left.', 36, False)) +
         ann('Any augmenting path with no repeated node may be taken. Capacities are integers here. Each arc label reads f/u (flow/capacity).', 'margin-top:26px', True),
-        'justify-content:flex-start'), 'Notes p. 41.', '41'))
+        illus('flow', 'Pipes from a data center to a city, some full; one red path carries extra flow', 560), 560)), 'Notes p. 41.', '41'))
     S = FF7
     out.append(ffstep(F7, S, 1, 'Path 1', ann('Arc ' + A('D', 'E') + ' is now full: 4 of 4. Thick arcs are saturated.', 'margin-top:14px', True), 'Notes p. 42. Each arc reads f/u; the path of this step is in the iterate color.', '42'))
     out.append(ffstep(F7, S, 2, 'Path 2', ann('Arc ' + A('B', 'E') + ' is now full: 3 of 3.', 'margin-top:14px', True), 'Notes p. 43.', '43'))

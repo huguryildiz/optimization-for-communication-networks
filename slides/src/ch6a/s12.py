@@ -59,10 +59,10 @@ def sec1():
         figs.kinds(), 800)), 'Notes pp. 3–4. Left: 7 edges on A–E. Right: 7 arcs on A–E.', '3–4'))
     rows = [['data network', 'routers', 'optical fibers', 'data packets'], ['telephone network', 'switching centers', 'trunk lines', 'calls'],
             ['road network', 'cities', 'highways', 'vehicles'], ['water supply', 'pipe junctions', 'pipes', 'water']]
-    out.append(slide(S1, 'One model, many systems', stage(
-        tbl(['System', 'Nodes', 'Links', 'What moves'], rows, 34) +
+    out.append(slide(S1, 'One model, many systems', stage(two(
+        tbl(['System', 'Nodes', 'Links', 'What moves'], rows, 30) +
         ann('The algorithms of this chapter use only the nodes, the links and the numbers on them.', 'margin-top:30px', True),
-        'justify-content:flex-start'), 'Notes p. 4. The same three roles appear in every system.', '4'))
+        illus('systems', 'Routers, a telephone exchange, a highway junction and water pipes under one network of nodes and links', 600), 600)), 'Notes p. 4. The same three roles appear in every system.', '4'))
     out.append(slide(S1, 'Chains and paths', stage(two(
         tbox('Chain', '<p>A sequence of nodes in which each neighboring pair is joined by a link. Arc directions do not matter. A chain is simple when no node repeats.</p>', sm=True) +
         tbox('Path', '<p>A chain that crosses every arc forward, from tail to head.</p>', f=True, style='margin-top:18px', sm=True) +
@@ -186,13 +186,13 @@ def sec2():
         M('d_j\\ \\leftarrow\\ \\min\\big(d_j,\\ d_i+w_{ij}\\big)', 52, 'f') +
         ann('If the second term is strictly smaller, ' + m('p_j') + ' becomes ' + m('i') + ' (the new route goes through ' + m('i') + '); on a tie, ' + m('p_j') + ' stays.', 'margin-top:10px', True),
         'justify-content:flex-start'), 'Notes pp. 15–16.', '15–16'))
-    out.append(slide(S2, 'Dijkstra’s algorithm', stage(
+    out.append(slide(S2, 'Dijkstra’s algorithm', stage(two(
         nstep(1, L('<b>Start.</b> Give the origin the label ' + m('[0,\\,–]') + ' and every other node ' + m('\\infty') + '.', 36, False), f=False, mt=0) +
         nstep(2, L('<b>Select.</b> Among the tentative labels, take the smallest. Make that node permanent.', 36, False)) +
         nstep(3, L('<b>Update.</b> Update every tentative node joined to it by an edge, or by an arc out of it.', 36, False)) +
         nstep(4, L('<b>Repeat</b> until the destination is permanent. If no finite tentative label is left first, the destination cannot be reached.', 36, False)) +
         ann('Ties: either node may be taken; the final distances are the same. Here a tie goes to the node first in the alphabet. The weights must be nonnegative.', 'margin-top:26px', True),
-        'justify-content:flex-start'), 'Notes pp. 15–16. Why nonnegative weights are needed comes after the run.', '15–16'))
+        illus('routes', 'A city network: settled nodes near the start, open rings farther out, and the fastest route in red', 560), 560)), 'Notes pp. 15–16. Why nonnegative weights are needed comes after the run.', '15–16'))
     S = DJ8
     out.append(dstep(R8, S, 1, TAG8, 'Step 1: the origin A',
         L('Start: ' + m('A') + ' gets ' + m('[0,\\,–]') + '. It is the only finite label, so it becomes permanent.', 32, False) +
@@ -213,7 +213,7 @@ def sec2():
         ann(m('A') + ' is permanent already, so the link ' + m('\\{A,B\\}') + ' is not used for an update.', 'margin-top:16px', True),
         'Notes p. 18.', '18'))
     out.append(dstep(R8, S, 4, TAG8, 'Step 4: D becomes permanent',
-        L('Smallest tentative label: ' + m('d_D=4') + ' (against ' + m('d_E=7,\\ d_F=16') + '). Make ' + m('D') + ' permanent.', 32, False) +
+        L('Smallest tentative label: ' + m('d_D=4') + '; the others are ' + m('d_E=7') + ' and ' + m('d_F=16') + '. Make ' + m('D') + ' permanent.', 32, False) +
         nstep(1, M('d_E=\\min(7,\\,4+4)=7', 40), 'no change', mt=14) +
         nstep(2, M('d_F=\\min(16,\\,4+6)=10', 40), 'F now comes from D', mt=14) +
         nstep(3, M('d_G=\\min(\\infty,\\,4+3)=7', 40), mt=14),
@@ -230,7 +230,7 @@ def sec2():
         nstep(2, M('d_H=\\min(\\infty,\\,7+6)=13', 40), mt=16),
         'Notes pp. 20–21.', '20–21'))
     out.append(dstep(R8, S, 7, TAG8, 'Step 7: F becomes permanent',
-        L('Smallest tentative label: ' + m('d_F=9') + ' (against ' + m('d_H=13') + '). Make ' + m('F') + ' permanent.', 32, False) +
+        L('Smallest tentative label: ' + m('d_F=9') + '; the other is ' + m('d_H=13') + '. Make ' + m('F') + ' permanent.', 32, False) +
         nstep(1, M('d_H=\\min(13,\\,9+3)=12', 40), 'H now comes from F', mt=16) +
         ann('The link ' + m('\\{B,F\\}') + ' gives no update: ' + m('B') + ' is permanent.', 'margin-top:16px', True),
         'Notes p. 21.', '21'))
@@ -296,7 +296,7 @@ def sec2():
         nstep(2, M('m\\approx n^2:\\quad n^2\\log^{2/3}n\\ \\text{ vs. }\\ n^2', 38), 'on dense graphs Dijkstra’s bound is smaller', mt=16) +
         '</div><div class="f">' + tbl([m('n'), m('\\log_2 n'), m('\\log_2^{2/3} n')], rows, 30) +
         ann('Big-O hides constant factors, so these are growth rates, not running times.', 'margin-top:10px') +
-        ann('Source: Duan et al., STOC 2025; J. ACM 2026.', 'margin-top:10px') + '</div></div>',
+        f'<p style="font-size:22px;line-height:1.35;color:#4E5370;margin-top:14px">R. Duan, J. Mao, X. Mao, X. Shu, L. Yin, “Breaking the sorting barrier for directed single-source shortest paths,” in <i>Proc. ACM STOC</i>, 2025, pp. 36–44, doi:10.1145/3717823.3718179. Journal version: <i>J. ACM</i>, vol. 73, no. 6, 2026, doi:10.1145/3849867.</p>' + '</div></div>',
         'justify-content:flex-start'),
         'Notes pp. 26–27. Source: R. Duan, J. Mao, X. Mao, X. Shu, L. Yin, “Breaking the Sorting Barrier for Directed Single-Source Shortest Paths,” in Proc. STOC 2025, pp. 36–44, doi:10.1145/3717823.3718179; journal version J. ACM 73(6), 2026, doi:10.1145/3849867; preprint arXiv:2504.17033. Abstract and Theorem 1.1: deterministic O(m log^(2/3) n), directed graphs, real nonnegative weights, comparison-addition model; first to beat O(m + n log n) on sparse graphs.', '26–27'))
     # second example
