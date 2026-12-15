@@ -1,5 +1,6 @@
 """Ch. 2 deck, part 1: cover, contents, Section 1 (elements of a model), Section 2 (traffic-mix example)."""
 from lib import *
+import vis
 
 E1, E2 = 'Elements of an Optimization Problem', 'The Traffic-Mix Example'
 
@@ -63,13 +64,14 @@ def build():
         f.svg(f=True)), p='2', aside='With the limit x ≤ 2 the peak at x = 4 is not allowed; the best allowed point is x = 2.'))
 
     # p.3: three elements
-    s.append(slide('Elements of an optimization problem', E1, '''  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:36px;align-items:stretch">
-   ''' + card('Decision variables', M('x_1,\\,x_2,\\,\\dots,\\,x_n', 46) + ann('the values we choose', 'margin-top:14px'))
-        + card('Objective function', M('z=c_1x_1+\\dots+c_nx_n', 42) + ann('scores a choice: profit or cost', 'margin-top:14px'), 'red', f=True)
-        + card('Constraints', M('a_{i1}x_1+\\dots+a_{in}x_n\\le b_i', 40) + ann('say which choices are allowed; $\\ge$ and $=$ also occur', 'margin-top:14px'), 'gold', f=True) + '''
-  </div>
-  <div class="f" style="margin-top:54px">''' + lead('A point that satisfies every constraint is <span class="term">feasible</span>.')
-        + lead('The best feasible point is <span class="term">optimal</span>. The goal is to find it.', 'margin-top:14px') + '</div>',
+    s.append(slide('Elements of an optimization problem', E1, two(
+        M('x_1,\\,x_2,\\,\\dots,\\,x_n', 46) + ann('the values we choose', 'margin:6px 0 24px')
+        + M('z=c_1x_1+\\dots+c_nx_n', 42) + ann('scores a choice: profit or cost', 'margin:6px 0 24px', f=True)
+        + M('a_{i1}x_1+\\dots+a_{in}x_n\\le b_i', 40) + ann('say which choices are allowed; $\\ge$ and $=$ also occur', 'margin:6px 0 24px', f=True) + '''
+  <div class="f">''' + lead('A point that satisfies every constraint is <span class="term">feasible</span>.', 'font-size:36px')
+        + lead('The best feasible point is <span class="term">optimal</span>. The goal is to find it.', 'font-size:36px;margin-top:14px') + '</div>',
+        vis.stack([('Decision variables', 'x_1, x_2, …, x_n'), ('Objective function', 'profit or cost'),
+                   ('Constraints', '≤     ≥     =')])),
         p='3', aside='The formulas show the linear case used in this chapter; a constraint may also be of the ≥ or = type.'))
 
     # p.4: decision variables
@@ -104,6 +106,8 @@ def build():
     f.region([(1, 1, '<=', 4)])
     f.line(1, 1, 4, label='x_1 + x_2 = 4', at=(3.15, 0.85), dx=18, dy=0)
     f.dot(1, 3, label='(1, 3)', dx=-14, dy=30, anchor='end')
+    f.seg((4, 2), (4, 0), color=MUTED, sw=2.5, dash='9 8')
+    f.seg((4, 2), (0, 2), color=MUTED, sw=2.5, dash='9 8')
     f.dot(4, 2, 'hollow', '(4, 2)', dx=-14, anchor='end', color=MUTED)
     s.append(slide('Constraints', E1, two(
         lead('A <span class="term">constraint</span> is a relation or a limit among the variables.')
@@ -129,7 +133,7 @@ def build():
         + card('Large models', lead('Real models have millions of variables and constraints.', 'font-size:36px'), 'red', f=True)
         + card('Fast solvers', lead('Modern algorithms and computers solve large LPs efficiently.', 'font-size:36px'), 'gold', f=True)
         + card('Decisions', lead('LP supports decisions in industry, networks and operations research.', 'font-size:36px'), f=True) + '''
-  </div>''' + lead('Its simplicity and generality make LP a core method of optimization.', 'margin-top:40px', f=True),
+  </div>''' + two(lead('Its simplicity and generality make LP a core method of optimization.', 'margin-top:40px', f=True), illus('s10', 'Cell tower, power line, factory, truck, ship and plane joined by a network with one route highlighted', 640), rw=640, gap=40),
         p='8', aside='In communication networks LP appears in routing, flow assignment, scheduling and resource allocation.'))
 
     # extra example: linear or not
@@ -151,7 +155,7 @@ def build():
                          nstep(1, 'x_1,\\ x_2=\\text{MHz given to services 1 and 2}', None, 40, top=0),
                          nstep(2, '\\max\\ z=3x_1+2x_2', 'revenue per MHz times MHz, added', 42),
                          nstep(3, '\\begin{aligned}x_1+x_2&\\le 10 &&\\text{spectrum}\\\\x_1&\\le 6 &&\\text{licence}\\\\2x_1+x_2&\\le 14 &&\\text{power}\\\\x_1,x_2&\\ge 0\\end{aligned}', None, 40, top=28),
-                     ], p='3–6', long=True, aside='This model is solved by the graphical method in Section 3.'))
+                     ], p='3–6', long=True, extra_panel=vis.shares(), aside='This model is solved by the graphical method in Section 3.'))
 
     s.append(summary((E1, 'Elements of a linear program'), [
         card('Variables', M('x_1,\\dots,x_n', 46) + ann('what we choose, with bounds', 'margin-top:10px')),
@@ -170,7 +174,7 @@ def build():
         + lead('The operator earns more per unit of video, but video demand is small.', 'margin-top:30px', f=True)
         + lead('<b>Goal:</b> choose how much of each class to carry so that the revenue per hour is as large as possible.', 'margin-top:30px', f=True) + '''</div>
    <div>''' + table(['', 'Video', 'Data'], [['Revenue per unit', '$15$', '$10$'], ['Demand (at most)', '$2$ units', '$3$ units']], 'font-size:34px;line-height:1.9')
-        + '<div class="f">' + tbox('Shared limit', lead('The link carries at most $4$ units in total.', 'font-size:34px'), style='margin-top:34px') + '</div>' + '''</div>
+        + '<div class="f">' + tbox('Shared limit', lead('The link carries at most $4$ units in total.', 'font-size:34px'), style='margin-top:34px') + illus('s15', 'A cell tower and a data centre joined by one link that carries video and data streams', 600, 'margin-top:20px') + '</div>' + '''</div>
   </div>''', p='9', aside='The traffic-mix examples of the chapter use these data unless stated otherwise.'))
 
     s.append(slide('Formulation: variables and objective', E2, '''  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
@@ -212,7 +216,7 @@ def build():
 
     # extra example: greedy fails on the spectrum model
     s.append(example('When common sense is not enough', E2, 'Extra example',
-                     'Use the spectrum model: $\\max z=3x_1+2x_2$, $x_1+x_2\\le10$, $x_1\\le6$, $2x_1+x_2\\le14$, $x_1,x_2\\ge0$.',
+                     'Use the spectrum model:<br>$\\max z=3x_1+2x_2$ subject to<br>$x_1+x_2\\le10$<br>$x_1\\le6$<br>$2x_1+x_2\\le14$<br>$x_1,x_2\\ge0$.',
                      [('a', 'Give service 1 (higher revenue) as much as possible first. Find the plan and $z$.', True),
                       ('b', 'Compare with the plan $(4,6)$.', True)],
                      'SOLUTION', [

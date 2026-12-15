@@ -1,10 +1,50 @@
 """Ch. 2 deck, part 3: Sections 4 (assumptions), 5 (standard form), 6 (solvers and practice), 7 (meal plan)."""
 from lib import *
+import vis
 from s1 import MIX, MIXC, mix_fig
 
 E4, E5, E6, E7 = 'Assumptions of Linear Programming', 'Standard Form', 'Solvers and Good Practice', 'Home Exercise: A Meal Plan'
 
 
+
+
+def codesvg(code, label, fs=25, lh=38, pad=30, w=1094):
+    """Monospace code drawn as an image with simple colouring; every token sits at its own column."""
+    cw = fs * 0.602                                       # Menlo advance width
+    lines = code.split('\n')
+    h = len(lines) * lh + 2 * 22
+    KW = {'import', 'if', 'print'}
+    rx = re.compile(r'(#.*$)|("[^"]*")|([A-Za-z_][A-Za-z_0-9]*)|(\s+)|(.)')
+    out = [f'<rect x="0" y="0" width="{w}" height="{h}" fill="#F5F7FC"/><rect x="0" y="0" width="10" height="{h}" fill="{NAVY}"/>']
+    for i, ln in enumerate(lines):
+        y = 22 + i * lh + lh * 0.7
+        col = 0
+        for m in rx.finditer(ln):
+            tok = m.group(0)
+            if m.group(4) is None:
+                if m.group(1):
+                    st, fill = 'font-style:italic', MUTED
+                elif m.group(2):
+                    st, fill = '', '#1B7F4B'
+                elif m.group(3) and tok in KW:
+                    st, fill = 'font-weight:700', NAVY
+                else:
+                    st, fill = '', INK
+                x = pad + 10 + col * cw
+                out.append(f'<text x="{x:.1f}" y="{y:.1f}" style="font-family:Menlo,Consolas,monospace;font-size:{fs}px;fill:{fill};{st}">{html.escape(tok)}</text>')
+            col += len(tok)
+    return (f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-label="{html.escape(label)}" style="flex:none;display:block">'
+            + ''.join(out) + '</svg>')
+
+
+def codehtml(code):
+    """Code lines joined by <br>; indent and comment gaps kept with no-break spaces."""
+    out = []
+    for ln in code.split('\n'):
+        ln = re.sub(r' {2,}#', '  #', ln)
+        ln = re.sub(r'^( +)', lambda m: '\u00a0' * len(m.group(1)), ln)
+        out.append(html.escape(ln).replace('  ', '\u00a0\u00a0') or '\u00a0')
+    return '<br>'.join(out)
 
 
 def build():
@@ -13,22 +53,24 @@ def build():
     s.append(opener(4, E4, ['Additivity', 'Proportionality', 'Real-valued variables', 'Exact data', 'Sensitivity'], '19–23',
                     'A linear program approximates the real system; these properties must hold at least nearly.'))
 
-    s.append(slide('Assumptions of linear programming', E4, '''  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
-   ''' + card('Linear functions', lead('The objective and every constraint are linear combinations of the variables. The real system is approximated by straight lines.', 'font-size:34px'))
-        + card('Additivity and proportionality', lead('The terms add up, and each term grows in step with its variable.', 'font-size:34px'), 'red', f=True)
-        + card('Real-valued variables', lead('Variables may take fractional values, such as $1.5$.', 'font-size:34px'), 'gold', f=True)
-        + card('Exact data', lead('Every coefficient $c_j$, $a_{ij}$, $b_i$ is known exactly and does not change.', 'font-size:34px'), f=True) + '''
-  </div>''' + lead('If one of them fails, the LP solution may be suboptimal, or even infeasible, for the real problem.', 'margin-top:36px', f=True),
+    s.append(slide('Assumptions of linear programming', E4, two(
+        lead('<b>Linear functions.</b> The objective and every constraint are linear combinations of the variables. The real system is approximated by straight lines.', 'font-size:34px;line-height:1.2;margin-bottom:20px')
+        + lead('<b>Additivity and proportionality.</b> The terms add up, and each term grows in step with its variable.', 'font-size:34px;line-height:1.2;margin-bottom:20px', f=True)
+        + lead('<b>Real-valued variables.</b> Variables may take fractional values, such as $1.5$.', 'font-size:34px;line-height:1.2;margin-bottom:20px', f=True)
+        + lead('<b>Exact data.</b> Every coefficient $c_j$, $a_{ij}$, $b_i$ is known exactly and does not change.', 'font-size:34px;line-height:1.2;margin-bottom:20px', f=True)
+        + lead('If one of them fails, the LP solution may be suboptimal, or even infeasible, for the real problem.', 'font-size:34px', f=True),
+        vis.assumptions()),
         p='19', aside='The next slides look at each assumption.'))
 
     # additivity
     s.append(slide('Additivity', E4, '''  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
    <div>''' + lead('<span class="term">Additivity:</span> the total effect is the sum of the separate effects of the variables.')
         + M('z=c_1x_1+c_2x_2+\\dots+c_nx_n', 46, 'margin-top:20px')
-        + lead('No <b>interaction term</b> such as $5x_1x_2$ is allowed. It makes the effect of $x_1$ depend on $x_2$.', 'margin-top:26px', f=True) + '''</div>
+        + lead('No <b>interaction term</b> such as $5x_1x_2$ is allowed. It makes the effect of $x_1$ depend on $x_2$.', 'margin-top:26px', f=True)
+        + vis.addition() + '''</div>
    <div class="f">''' + tbox('Example that is not additive', lead('A joint discount: buying both items together costs less than the sum of the two prices.', 'font-size:34px')
                                + M('\\text{cost}=4x_1+3x_2-0.5\\,x_1x_2', 40, 'margin-top:16px'))
-        + tbox('Common error', lead('Writing a joint discount as a product $x_1x_2$ in an LP. The model is then no longer linear.', 'font-size:32px'), style='margin-top:30px') + '''</div>
+        + tbox('Common error', lead('Writing a joint discount as a product $x_1x_2$ in an LP. The model is then no longer linear.', 'font-size:34px'), style='margin-top:30px') + '''</div>
   </div>''', p='20', aside='Products of decision variables break linearity.'))
 
     # proportionality
@@ -71,14 +113,14 @@ def build():
         f.svg(f=True)), p='21', aside='The next example shows rounding failing.'))
 
     s.append(example('Rounding an LP solution', E4, 'Extra example',
-                     'Maximize $z=x_1+2x_2$ subject to $-2x_1+2x_2\\le1$, $\\ 2x_1+2x_2\\le7$, $\\ x_1,x_2\\ge0$.',
+                     'Maximize $z=x_1+2x_2$ subject to<br>$-2x_1+2x_2\\le1$<br>$2x_1+2x_2\\le7$<br>$x_1,x_2\\ge0$.',
                      [('a', 'The LP optimum is where both lines cross. Find it.', True), ('b', 'Round it to whole numbers. Is the result feasible?', True),
                       ('c', 'Find the best whole-number plan.', True)],
                      'SOLUTION', [
                          nstep(1, '\\begin{aligned}(-2x_1+2x_2)+(2x_1+2x_2)&=1+7\\\\4x_2=8\\ \\Rightarrow\\ x_2&=2\\\\2x_1+2(2)=7\\ \\Rightarrow\\ x_1&=1.5\\end{aligned}', 'add the two lines, then substitute; $z=1.5+4=5.5$, against $0$, $3.5$, $1$ at the corners $(0,0)$, $(3.5,0)$, $(0,0.5)$', 34, top=0),
                          nstep(2, '\\begin{aligned}(1,2)&:\\ -2+4=2&gt;1\\ \\times\\\\(2,2)&:\\ 4+4=8&gt;7\\ \\times\\end{aligned}'.replace('&gt;', '>'), 'both roundings break a row', 34, top=16),
                          nstep(3, '(2,1):\\ z=2+2=\\R{4}', 'feasible whole points $(0,0),(1,0),(1,1),(2,0),(2,1),(3,0)$ give $z=0,1,3,2,4,3$', 36, top=16),
-                     ], p='21', aside='Neither rounding of the LP point gives the best integer plan.'))
+                     ], p='21', extra_panel=vis.rounding().replace('width="544" height="222"', 'width="330" height="135"'), aside='Neither rounding of the LP point gives the best integer plan.'))
 
     # data accuracy
     s.append(slide('Data accuracy', E4, '''  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
@@ -151,7 +193,9 @@ def build():
    <div>''' + lead('$m$ functional constraints and $n$ variables.')
         + lead('In a resource model, $a_{ij}$ is how much of resource $i$ one unit of $x_j$ uses.', 'margin-top:18px', f=True)
         + lead('$b_i$: how much of resource $i$ is available.', 'margin-top:14px', f=True)
-        + lead('Each variable adds $c_jx_j$ to $z$ and uses some of the resources.', 'margin-top:14px', f=True) + '''</div>
+        + lead('Each variable adds $c_jx_j$ to $z$ and uses some of the resources.', 'margin-top:14px', f=True)
+        + vis.stack([('Objective', 'max z'), ('Constraints', 'Ax ≤ b'),
+                     ('Resources', 'b ≥ 0'), ('Variables', 'x ≥ 0')], arrows=False) + '''</div>
    <div class="f">''' + tbox('Traffic-mix model', M('\\begin{aligned}\\max\\ z&=15x_1+10x_2\\\\x_1&\\le2,\\ \\ x_2\\le3,\\ \\ x_1+x_2\\le4\\\\x_1,\\,x_2&\\ge0\\end{aligned}', 38)
                                + M('\\mathbf c=\\begin{bmatrix}15\\\\10\\end{bmatrix},\\ A=\\begin{bmatrix}1&0\\\\0&1\\\\1&1\\end{bmatrix},\\ \\mathbf b=\\begin{bmatrix}2\\\\3\\\\4\\end{bmatrix}', 38, 'margin-top:16px')
                                + ann('$m=3$, $n=2$: $A$ is $3\\times2$', 'margin-top:8px')) + '''</div>
@@ -248,12 +292,12 @@ def build():
     s.append(opener(6, E6, ['Solvers', 'Modelling tools', 'Good practice', 'Pitfalls'], '28–30',
                     'Solving LPs with software, and how to trust the answer.'))
 
-    s.append(slide('LP solvers and modelling tools', E6, '''  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
-   ''' + card('Solvers', lead('Available in Excel, MATLAB and Python. The simplex method moves between corners. Interior-point methods move through the inside of the region.', 'font-size:34px'))
-        + card('Modelling tools', lead('Pyomo, PuLP and GAMS state the model and pass it to a solver, such as CPLEX, Gurobi or HiGHS, which computes the solution.', 'font-size:34px'), 'red', f=True)
-        + card('Data links', lead('Tools read data from databases, update it, and switch between solver engines.', 'font-size:34px'), 'gold', f=True)
-        + card('Formulation first', lead('A solver solves the model it is given. A correct formulation is what makes the result meaningful.', 'font-size:34px'), f=True) + '''
-  </div>''', p='28', aside='This course uses PuLP with the HiGHS solver.'))
+    s.append(slide('LP solvers and modelling tools', E6, two(
+        lead('<b>Solvers.</b> Available in Excel, MATLAB and Python. The simplex method moves between corners. Interior-point methods move through the inside of the region.', 'font-size:34px;line-height:1.2;margin-bottom:20px')
+        + lead('<b>Modelling tools.</b> Pyomo, PuLP and GAMS state the model and pass it to a solver, such as CPLEX, Gurobi or HiGHS, which computes the solution.', 'font-size:34px;line-height:1.2;margin-bottom:20px', f=True)
+        + lead('<b>Data links.</b> Tools read data from databases, update it, and switch between solver engines.', 'font-size:34px;line-height:1.2;margin-bottom:20px', f=True)
+        + lead('<b>Formulation first.</b> A solver solves the model it is given. A correct formulation is what makes the result meaningful.', 'font-size:34px;line-height:1.2;margin-bottom:20px', f=True),
+        illus('s71', 'A laptop with model code and a feasible region, an arrow to a solver gear', 640)), p='28', aside='This course uses PuLP with the HiGHS solver.'))
 
     code = '''import pulp
 
@@ -271,7 +315,7 @@ print(pulp.LpStatus[prob.status])           # read the status first
 if prob.status == pulp.LpStatusOptimal:
     print(x1.value(), x2.value(), pulp.value(prob.objective))'''
     s.append(slide('The traffic-mix model in Python', E6, '''  <div style="display:grid;grid-template-columns:1fr 520px;gap:50px;align-items:start">
-   <pre style="margin:0;background:#F5F7FC;border-left:10px solid #1C2A5E;padding:24px 30px;font:400 26px/1.4 Menlo,Consolas,monospace;color:#23264A;white-space:pre">''' + html.escape(code) + '''</pre>
+   ''' + codesvg(code, 'Python code for the traffic-mix model') + '''
    <div class="f">''' + tbox('Output', '<pre style="margin:0;font:400 28px/1.4 Menlo,Consolas,monospace;color:#23264A">Optimal<br>2.0 2.0 50.0</pre>')
         + lead('Each line of the model is one line of code: variables with their bounds, objective, constraints.', 'margin-top:30px')
         + lead('Always read the <b>status</b> first: Optimal, Infeasible or Unbounded.', 'margin-top:18px') + '''</div>
@@ -309,7 +353,7 @@ if prob.status == pulp.LpStatusOptimal:
                          nstep(2, '\\mathbf x=(2,3),\\quad z=15(2)+10(3)=60', 'the solver result', 42),
                          nstep(3, '(2,3):\\ x_1+x_2=5\\ \\text{units}=500\\ \\text{Mb/s}&gt;400\\ \\text{Mb/s}'.replace('&gt;', '>'), 'the plan overloads the real link', 34),
                          nstep(4, None, None, html_=lead('Write every row in one unit. With $x_1+x_2\\le4$ the answer is $z^{*}=50$.', 'font-size:34px')),
-                     ], p='29', aside='A revenue above the common-sense plan is a warning sign here.'))
+                     ], p='29', extra_panel=vis.units(), aside='A revenue above the common-sense plan is a warning sign here.'))
 
     s.append(slide('Chapter summary', E6, '''  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
    ''' + card('A tool for decisions', lead('LP is a basic tool for optimal decisions. It models real limits with linear equations and inequalities.', 'font-size:34px'))
@@ -329,7 +373,7 @@ if prob.status == pulp.LpStatusOptimal:
                 'font-size:28px;line-height:1.7;margin-top:24px') + '''</div>
    <div class="f">''' + tbox('Daily requirements', lead('Protein: <b>at least</b> $180$ g', 'font-size:34px') + lead('Carbohydrate: <b>exactly</b> $200$ g', 'font-size:34px;margin-top:8px')
                                + lead('Vitamins: <b>at most</b> $30$ mg', 'font-size:34px;margin-top:8px'))
-        + lead('<b>Goal:</b> choose the servings of each food that meet all requirements at the least total cost.', 'margin-top:30px') + '''</div>
+        + lead('<b>Goal:</b> choose the servings of each food that meet all requirements at the least total cost.', 'margin-top:30px') + illus('s79', 'A runner beside a balanced plate of protein, carbohydrate and vegetables', 500, 'margin-top:14px') + '''</div>
   </div>''', p='31–32', aside='Data of the home exercise.'))
 
     s.append(slide('Formulation', E7, '''  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">

@@ -1,5 +1,6 @@
 """Ch. 2 deck, part 2: Section 3 (the graphical method)."""
 from lib import *
+import vis
 from s1 import MIX, MIXC, mix_fig
 
 E3 = 'The Graphical Method'
@@ -149,14 +150,15 @@ def build():
    <div>''' + lead('<b>Condition.</b> The iso-profit line is parallel to the edge where it <i>last</i> touches the region.')
         + M('-\\frac{c_1}{c_2}=-1\\ \\Rightarrow\\ c_1=c_2', 46, 'margin-top:16px') + ann('for the edge $x_1+x_2=4$ of the traffic-mix region; a maximization also needs $c_1=c_2>0$, so that $z$ grows towards that edge', 'margin-top:6px')
         + lead('A simplex-based solver reports one optimal corner. Two solvers can report different corners of the same optimal edge.', 'margin-top:26px', f=True) + '''</div>
-   <div class="f">''' + tbox('Common error', lead('Matching slopes alone is not enough. Minimize $z=10x_1+10x_2$: the slope is the same, but the iso-cost line last touches the region at the origin only.', 'font-size:32px'))
+   <div class="f">''' + vis.traffic_plot(MIXC) + tbox('Common error', lead('Matching slopes alone is not enough. Minimize $z=10x_1+10x_2$: the slope is the same, but the iso-cost line last touches the region at the origin only.', 'font-size:34px'))
         + M('\\min\\ 10x_1+10x_2:\\ \\ \\mathbf x^{*}=(0,0),\\ z^{*}=0', 34, 'margin-top:26px') + '''</div>
   </div>''', p='17', aside='Here one solver returned (2,2) and another returned (1,3); both have z = 40.'))
 
     s.append(slide('Why a corner search is finite', E3, '''  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">
-   <div>''' + lead('In $n$ variables a corner is a <b>feasible</b> point where $n$ of the $m+n$ boundary lines (or planes) meet in a single point.')
-        + lead('Choose $n$ of them in at most $\\binom{m+n}{n}$ ways, so the number of corners is finite.', 'margin-top:18px', f=True)
-        + M('\\begin{aligned}\\text{traffic mix: }\\tbinom{5}{2}&=10\\ \\text{pairs}\\\\&\\to 8\\ \\text{crossings}\\ \\to\\ 5\\ \\text{corners}\\end{aligned}', 40, 'margin-top:20px', f=True) + '''</div>
+   <div>''' + lead('In $n$ variables a corner is a <b>feasible</b> point where $n$ of the $m+n$ boundary lines (or planes) meet in a single point.', 'font-size:36px;line-height:1.2')
+        + lead('Choose $n$ of them in at most $\\binom{m+n}{n}$ ways, so the number of corners is finite.', 'font-size:36px;line-height:1.2;margin-top:12px', f=True)
+        + M('\\begin{aligned}\\text{traffic mix: }\\tbinom{5}{2}&=10\\ \\text{pairs}\\\\&\\to 8\\ \\text{crossings}\\ \\to\\ 5\\ \\text{corners}\\end{aligned}', 36, 'margin-top:12px', f=True)
+        + vis.traffic_plot(MIXC, numbered=True) + '''</div>
    <div class="f">''' + lead('With $m=n=50$ the bound is')
         + M('\\binom{100}{50}\\approx 1.0\\times10^{29}', 46, 'margin-top:12px')
         + lead('Listing every corner is hopeless. The simplex method moves from a corner to a neighbouring corner along an edge.', 'margin-top:20px')
@@ -173,8 +175,9 @@ def build():
     f.arrow((2.6, 1.9), (3.5, 2.8), label='z → ∞', dx=10, dy=-6)
     f.dot(0, 0, label='(0, 0)', dx=14, dy=-14)
     s.append(slide('Unbounded linear programs', E3, two(
-        lead('Maximize $z=x_1+x_2$ subject to $-x_1+x_2\\le1$, $\\ x_1-2x_2\\le2$, $\\ x_1,x_2\\ge0$.')
-        + lead('Follow the ray $\\mathbf x(t)=(2+2t,\\ t)$, $t\\ge0$:', 'margin-top:22px', f=True)
+        lead('Maximize $z=x_1+x_2$ subject to')
+        + M('\\begin{aligned}-x_1+x_2&\\le1\\\\x_1-2x_2&\\le2\\\\x_1,x_2&\\ge0\\end{aligned}', 40, 'margin-top:6px')
+        + lead('Follow the ray $\\mathbf x(t)=(2+2t,\\ t)$, $t\\ge0$:', 'margin-top:16px', f=True)
         + M('\\begin{aligned}-x_1+x_2&=-2-t\\le1\\ \\checkmark\\\\x_1-2x_2&=2\\le2\\ \\checkmark\\\\z&=2+3t\\to\\infty\\end{aligned}', 42, 'margin-top:10px', f=True)
         + lead('No iso-profit line is the last. The LP is <span class="term">unbounded</span> and has no optimum.', 'margin-top:18px', f=True),
         f.svg(f=True)), p='16', aside='Minimizing the same z over the same region gives (0,0) with z = 0: an unbounded region need not give an unbounded LP.'))

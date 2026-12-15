@@ -334,3 +334,11 @@ def frac(v):
     """A number as a slide prints it."""
     f = Fraction(v).limit_denominator(100)
     return str(f.numerator) if f.denominator == 1 else f'{float(v):g}'
+
+
+def illus(name, alt, w, style=''):
+    """Placeholder drawing for a raster illustration; post.py swaps the converted image for the PNG."""
+    ratio = {'s10': 458 / 1100, 's79': 487 / 1100, 's15': 487 / 1100, 's71': 487 / 1100}[name]
+    h = round(w * ratio)
+    return (f'<div style="{style}"><svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-label="ILLUS {name}|{html.escape(alt)}" '
+            f'style="display:block"><rect width="{w}" height="{h}" fill="#fff"/></svg></div>')
