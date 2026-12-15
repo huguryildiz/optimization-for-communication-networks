@@ -92,10 +92,10 @@ def sec3():
     out = [opener(3, S3, p='13')]
     out.append(slide(S3, 'A positive minimum of W', stage(two(
         lead('Phase I also answers a second question: does any feasible point exist?', style='font-size:34px') +
-        nstep(1, L('Suppose some x satisfies every true row and x ≥ 0.'), mt=16) +
-        nstep(2, L('Give it slacks and surpluses from its rows, and set every artificial to 0. This is a feasible point of the Phase I rows.'), 'each row then holds as an equation') +
-        nstep(3, M('W=0\\ \\text{there, and}\\ W\\ge 0\\ \\text{everywhere}\\ \\Rightarrow\\ \\min W=0', 34)) +
-        nstep(4, M('\\min W>0\\ \\Rightarrow\\ \\text{no feasible point}', 44), 'the contrapositive of steps 1–3') +
+        nstep(1, L('If Phase I ends with min W > 0, some artificial stays positive: a constraint is still violated.'), mt=16) +
+        nstep(2, L('No point satisfies all the original constraints at once. The problem is infeasible.')) +
+        nstep(3, L('The simplex method stops here; there is no Phase II.')) +
+        nstep(4, M('\\min W>0\\ \\Rightarrow\\ \\text{no feasible point}', 44)) +
         ann('Only the optimal W decides. A positive W in the middle of Phase I says nothing yet.', 'margin-top:18px', True),
         illus('infeasible', 'Trucks and data packets queue at a narrow link between two groups of buildings and towers; a red barrier marks the overloaded link', 560),
         '1fr 560px', 40, 'center'), 'justify-content:flex-start'), 'Notes p. 13.', '13'))
@@ -115,7 +115,7 @@ def sec3():
         'justify-content:flex-start'), 'Notes pp. 13 and 22. An IIS is minimal for inclusion; it need not be the smallest conflicting set.', '13, 22'))
     out.append(summary(S3, [
         ('Test', M('\\min W>0\\Rightarrow\\text{infeasible}', 40)),
-        ('Reason', L('Any feasible point would give W = 0.', 32)),
+        ('Meaning', L('Some constraint stays violated; the simplex method stops before Phase II.', 32)),
         ('Causes', L('Conflicting rows, sign mistakes, wrong relations.', 32)),
         ('IIS', L('A conflicting set whose proper subsets are all feasible.', 32))], 'Summary of Section 3.', '13'))
     return out

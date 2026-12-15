@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 4 · Solving General Linear Programs |
 | Slug | faa3e39f-6168-444a-976e-03bb4616ba90 |
-| Version | 1797370272-a156 |
+| Version | 1797375248-c42e |
 | URL | https://claude.ai/artifact/Xx7ChtVsSUWMxXA46YnMwm |
 | Slides | 50 |
 | Cover logo asset | /_blob/1e9b9e53cad3222e58fc9bb7ec9f9778 |
@@ -54,4 +54,4 @@ A short formula that must stay on one line, such as `2 + 3 = 5`, uses non-breaki
 
 ## Scope
 
-The deck follows the pages of the notes: added worked examples, extra examples and numeric walks were removed. A few kept slides still go past their page: the proof on slide 30, the three conflicting rows and the pairwise IIS test on slides 31–32, the proper-form tableau on slide 40 and the PuLP program on slide 48. Slide 4 lists a variable that may be negative, which no later slide converts.
+The deck follows the pages of the notes: added worked examples, extra examples and numeric walks were removed. Slide 30 states the result of page 13 without a proof, as the notes do. A few kept slides still go past their page, within the 25 % the content target allows: the three conflicting rows and the pairwise IIS test on slides 31–32, the proper-form tableau on slide 40 and the PuLP program on slide 48. Slide 4 lists unrestricted variables because page 2 does; no later slide converts one, since the notes do not.
