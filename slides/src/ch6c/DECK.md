@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 6c · Optimization in Wireless Networks |
 | Slug | `25f40f18-eaa4-4766-bb82-9927ac460377` |
-| Version | `1797293533-44b7` |
+| Version | `1797322306-d53f` |
 | URL | https://claude.ai/artifact/5gps7reQGMpktE8Ap9mAy4 |
 | Slides | 64 |
 | Cover logo asset | `/_blob/706c82589e381610fef8ab11720788d4` (left 1632 px, top 72 px, 160 × 160) |

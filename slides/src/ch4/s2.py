@@ -11,7 +11,7 @@ def sec2():
     p0 = t2.drop_art(); p1, po = p0.pivot('s_2', 's_1')
     out.append(slide(S2, 'Artificial variables', stage(two(
         M('\\begin{aligned}x_1+s_1&=2\\\\x_2+s_2&=3\\\\x_1+x_2+a_1&=4\\end{aligned}', 44) +
-        tbox('Artificial variable', '<p>A variable added to a = or ≥ row only to give it a starting basic variable. A point is feasible for the true model only when every artificial is 0.</p>', f=True, style='margin-top:22px') +
+        tbox('Artificial variable', '<p>A variable added to a = or ≥ row only to give it a starting basic variable. A solution with every artificial at 0 is feasible for the true model.</p>', f=True, style='margin-top:22px') +
         nstep(1, M('a_1=4-x_1-x_2', 40), 'the shortfall of x₁ + x₂ below the capacity 4', mt=18) +
         nstep(2, L('First basis s₁, s₂, a₁ at the origin: s₁ = 2, s₂ = 3, a₁ = 4.', 32), mt=10),
         figs.run_path(2, ['a_1 = 4', 'a_1 = 1', 'a_1 = 0'], aria='The artificial a1 is 4 at the origin, 1 at (0,3) and 0 at (1,3), on the capacity line'), f'1fr {figs.W}px', 36, 'center')),
@@ -163,7 +163,7 @@ def sec2():
     out.append(summary(S2, [
         ('Phase I', M('\\min W=\\textstyle\\sum a_i', 42)),
         ('Proper form', L('Subtract each row holding an artificial from row −W.', 32)),
-        ('End of Phase I', L('W = 0: feasible corner. Pivot out or delete any artificial basic at 0, then drop row −W and the artificial columns.', 30)),
+        ('End of Phase I', L('W = 0: feasible corner. Pivot out any artificial basic at 0 (delete its row if redundant), then drop row −W and the artificial columns.', 30)),
         ('Phase II', L('Continue with row z by the rules of Chapter 3.', 32))], 'Summary of Section 2.', '5–12'))
     return out
 

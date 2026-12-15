@@ -95,7 +95,7 @@ def sec1():
         tbox('Check', '<p>' + m('E_D=15(0.6)+45(0.4)=27') + ' and ' + m('E_A=5(0.6)+15(1.6)=27') + '.</p>', True, True, 'margin-top:12px', sm=True) +
         ann('With integer flows only, the two choices give a larger energy of 35 µJ (' + m('x=0') + ') and 45 µJ (' + m('x=1') + '). The integer best is 35 µJ.', 'margin-top:18px', True),
         figs.spoke(f, sp['minmax']['E'], aria='The min-max routing of the spoke: 0.6 from D to A, 1.6 from A to S, 0.4 from D to S; both nodes spend 27'), 700)),
-        'Extra example, added. At x = 0: E_A = 35, E_D = 15; at x = 1: E_A = 15, E_D = 45.', ''))
+        'Extra example, added. At x = 0: E_A = 35, E_D = 15; at x = 1: E_A = 15, E_D = 45. Flows are average packets per round: D sends directly in 2 of every 5 rounds.', ''))
     pan = panel('EXTRA EXAMPLE', 'Candidate rows for the sensor model of Section 2: flow balance at each node, the energy row ' + m('E_i=\\sum_j e^{\\text{tx}}_{ij}f_{ij}+e^{\\text{rx}}\\sum_k f_{ki}') +
                 ', a budget ' + m('E_i\\le E_0') + ', a bandwidth ' + m('f_{ij}\\le B_{ij}') + ' and a hop limit ' + m('\\sum f_{ij}\\le H_{\\max}') + '.',
                 [('a', 'Which rows keep the network form?', True), ('b', 'Which rows are side constraints, and why?', True)])

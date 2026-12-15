@@ -102,7 +102,7 @@ def build():
         f.svg(f=True)), p='23', aside='For c1 > 10 the corner (2,2) is the only optimum; at c1 = 10 the whole edge to (1,3) is optimal.'))
 
     s.append(slide('Robust and fragile decisions', E4, '''  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
-   ''' + card('Stable decision', lead('The optimal plan stays the same over a range of the data. Only $z^{*}$ moves.', 'font-size:34px'))
+   ''' + card('Stable decision', lead('The optimal plan stays the same over a range of the data. Only $z^{*}$ may move.', 'font-size:34px'))
         + card('Unstable decision', lead('A small change moves the optimum to another corner. Check what choosing the wrong corner would cost.', 'font-size:34px'), 'red', f=True) + '''
   </div>''' + lead('If the plan changes a lot for a small change of the data, check how much $z^{*}$ changes too before acting on it.', 'margin-top:40px', f=True)
         + lead('A robust model gives similar results under small changes of its data.', 'margin-top:18px', f=True),
@@ -169,7 +169,7 @@ def build():
         + M('A\\mathbf 0=\\mathbf 0\\le\\mathbf b', 46, 'margin-top:10px') + ann('uses $\\mathbf b\\ge\\mathbf 0$', 'margin-top:4px')
         + lead('It is a corner: the $n$ sign constraints $x_j\\ge0$ all hold with equality there.', 'margin-top:20px', f=True)
         + lead('So a search can start at the origin. The simplex method does this.', 'margin-top:16px', f=True)
-        + lead('Here each move goes along an edge to a neighbouring corner and never lowers $z$. The search ends the search ends at $(2,2)$, which has no better neighbour.', 'margin-top:16px', f=True),
+        + lead('Here each move goes along an edge to a neighbouring corner and never lowers $z$. The search ends at $(2,2)$, which has no better neighbour.', 'margin-top:16px', f=True),
         f.svg(f=True)), p='26', aside='Path (0,0) → (2,0) → (2,2) with z = 0, 30, 50.'))
 
     s.append(slide('Why the condition $b_i\\ge 0$ matters', E5, '''  <div style="display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start">

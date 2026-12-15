@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 4 · Solving General Linear Programs |
 | Slug | faa3e39f-6168-444a-976e-03bb4616ba90 |
-| Version | 1797292836-c4dd |
+| Version | 1797322381-5357 |
 | URL | https://claude.ai/artifact/Xx7ChtVsSUWMxXA46YnMwm |
 | Slides | 93 |
 | Cover logo asset | /_blob/1e9b9e53cad3222e58fc9bb7ec9f9778 |
@@ -37,3 +37,10 @@ Convert with `conv/build_slides.py` (command in `slides/README.md`), copy `svg/*
 `slides/pdf/EE512_Ch4_Solving_General_Linear_Programs.pdf` is printed from the converted deck, not from `out/c4.html`. Join it with `python3 conv/preview.py /tmp/deckc4 /tmp/deckc4prev`. In a copy of its `index.html`, point the cover logo at a local copy of `src/tedu-logo.png`, and add `<style>@page{size:1920px 1080px;margin:0} body{background:none} body>section{margin:0 !important;break-after:page}</style>` before `</head>`. Print it with headless Chrome (`--no-pdf-header-footer --virtual-time-budget=20000 --print-to-pdf=...`). The page count must equal the slide count (93).
 
 A short formula that must stay on one line, such as `2 + 3 = 5`, uses non-breaking spaces in the source; the converter keeps them.
+
+## Clean-text review
+
+A third check gave both reviewers the slide text taken straight from the slide sources, with every formula intact. The text used in the second round had lost `$$` and `<` in some formulas. Every slide was checked.
+
+- GPT: 25 rows. Fixed: slide 63 (an optimum, not feasibility, makes both methods agree; W > 0 means infeasible), slide 89 (dense columns; dual simplex after a new row: the two halves of the p. 21 error row), slide 9 (an equality with right-hand side 0 keeps the origin: the p. 4 row), slide 21 (artificials at 0 give a true solution), slides 5, 16, 44, 65, 85, 90, and the aside of slide 77. Not taken: the artificial-per-row rule is the method as taught; the reduced-cost sign follows the deck's own maximization tableau; points of wording with no effect on the result.
+- Gemini: 4 rows (W before its definition on slide 16, crash basis before its definition on slide 65, c_B and x_B on slide 85, the doubled phrase in Ch. 2). All fixed.

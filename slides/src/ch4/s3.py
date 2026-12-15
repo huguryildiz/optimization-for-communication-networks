@@ -50,9 +50,9 @@ def sec4():
     out.append(slide(S4, 'Why Big-M and two-phase agree', stage(
         nstep(1, M('\\text{row }0=M\\cdot(\\text{row }-W)+(\\text{row }z)', 42), 'both start this way, and every pivot is linear in the rows', f=False, mt=0) +
         nstep(2, L('Comparing M parts first means: while some M part is negative, the M parts choose the entering column, and the constants only break ties. That is Phase I.')) +
-        nstep(3, L('When the M parts are all ≥ 0, the constants decide among columns with M part 0. That is Phase II.')) +
+        nstep(3, L('When the M parts are all ≥ 0: if W > 0 the program is infeasible; if W = 0 the constants decide among columns with M part 0. That is Phase II.')) +
         nstep(4, M('\\text{RHS of row }0=-MW+z', 42), 'once W = 0, the value is the true z') +
-        nstep(5, L('So both reach the same optimum when the program is feasible. Ties may be broken differently, so the paths can differ.')) +
+        nstep(5, L('So when the program has an optimum, both reach the same optimal value. Ties may be broken differently, so the paths can differ.')) +
         ann('A numeric M behaves the same only if it is large enough for the data. A symbolic M is always large enough.', 'margin-top:16px', True),
         'justify-content:flex-start'), 'Notes p. 14.', '14'))
     Ri = chain(INF, [('x_1', 's_1'), ('x_2', 's_2')])
@@ -70,7 +70,7 @@ def sec4():
              L('An infeasible model is reported at the end of Phase I.', 32, 'margin-top:10px')),
         card('Big-M', L('One problem with a penalty.', 32) + L('By hand: M as a symbol. In floating point: a number that must be large enough.', 32, 'margin-top:10px') +
              L('A huge M next to small data loses digits to round-off.', 32, 'margin-top:10px'), 'red')) +
-        ann('Solvers use the two-phase idea, or start from a crash basis, rather than a numeric M.', 'margin-top:26px', True),
+        ann('Solvers use the two-phase idea, or start from a crash basis (a quick starting basis, Section 6), rather than a numeric M.', 'margin-top:26px', True),
         'justify-content:flex-start'), 'Notes pp. 14 and 18.', '14, 18'))
     out.append(summary(S4, [
         ('Penalty', M('\\max z=c^{\\mathsf T}x-M\\textstyle\\sum a_i', 38)),
@@ -150,7 +150,7 @@ def sec5():
         f'<div style="margin-top:8px">{gtable(g2, "M", size=24, model="conv", label="Optimal Big-M tableau of the combined example", zl="-z")}</div>',
         nstep(5, L('Entries M + 5 and M − 15 are positive (M part 1): optimal. x* = (1, 3), z* = 45, as by two phases.', 27), mt=10),
         nstep(6, L('With a number for M: M − 15 > 0 needs M > 15. At M = 5 every (0, t) with 0 ≤ t ≤ 3 ties at cost 35, and none is feasible.', 27), mt=10)])
-    out.append(example(S5, 'The same model by Big-M (2/2)', 'Extra example', pan, sol, 'Extra example, added. Checked by a solver: with M = 5 the penalized optimum is (0, 0), cost 35 (every (0, t) with t ≤ 3 ties); for M > 15 it is (1, 3), cost 45.'))
+    out.append(example(S5, 'The same model by Big-M (2/2)', 'Extra example', pan, sol, 'Extra example, added. Checked by a solver: with M = 5 the penalized optimum is (0, 0), cost 35 (every (0, t) with 0 ≤ t ≤ 3 ties); for M > 15 it is (1, 3), cost 45.'))
     out.append(slide(S5, 'How large must a numeric M be?', stage(
         lead('Solve the penalized model min 15x₁ + 10x₂ + M(a₁ + a₂) with a number for M.', style='font-size:34px') +
         f'<table class="tb" style="font-size:32px;margin-top:20px"><tr><th>M</th><th>One optimal point</th><th>Artificials</th><th>Penalized cost</th><th>Right answer?</th></tr>'
@@ -216,8 +216,8 @@ def sec6():
         figs.rhs_range(w=figs.SW, h=figs.SH), f'1fr {figs.SW}px', 32), 'justify-content:flex-start'),
         'Checked by a solver: b₁ = 1 gives 45, b₁ = 4 gives 60. The final column of s₁ is B⁻¹ times its first column e₁.', '19'))
     out.append(slide(S6, 'The basis stays, the values move', stage(
-        nstep(1, M('\\text{rows: } B^{-1}A,\\ \\ B^{-1}b\\qquad\\text{row }z:\\ c_B^{\\mathsf T}B^{-1}A-c^{\\mathsf T}', 40), 'B holds the basic columns', f=False, mt=0) +
-        nstep(2, L('The entries of row z do not depend on b. A change in b leaves every reduced cost as it was.')) +
+        nstep(1, M('\\text{rows: } B^{-1}A,\\ \\ B^{-1}b\\qquad\\text{row }z:\\ c_B^{\\mathsf T}B^{-1}A-c^{\\mathsf T}', 40), 'B holds the basic columns; c_B, x_B: their costs and values', f=False, mt=0) +
+        nstep(2, L('The column entries of row z do not depend on b. A change in b leaves every reduced cost as it was.')) +
         nstep(3, L('If B⁻¹b stays ≥ 0, the basis is still feasible and still optimal.')) +
         nstep(4, M('x_B^{*}=B^{-1}b,\\quad z^{*}=c_B^{\\mathsf T}B^{-1}b', 42), 'these do change, linearly in b') +
         nstep(5, M('b_1=3:\\ x^{*}=(3,1),\\ z^{*}=55,\\ \\text{basis } s_2,x_2,x_1', 40), 'same basis as at b₁ = 2, new values') +
@@ -250,9 +250,9 @@ def sec6():
         'justify-content:flex-start'), 'Notes p. 20.', '20'))
     out.append(slide(S6, 'Linear programming algorithms', stage(two(
         card('Simplex family', L('Revised simplex keeps B⁻¹ or its factors, not the whole tableau.', 30) +
-             L('Dual simplex keeps row 0 optimal and repairs a negative RHS. It restarts well after a change in b.', 30, 'margin-top:8px') +
+             L('Dual simplex keeps row 0 optimal and repairs a negative RHS. It restarts well after a change in b or a new row.', 30, 'margin-top:8px') +
              L('Network simplex works directly on the graph of a flow problem.', 30, 'margin-top:8px')) +
-        card('Interior point', L('A few costly steps through the inside of the region. Strong on very large sparse models.', 30) +
+        card('Interior point', L('A few costly steps through the inside of the region. Strong on very large sparse models; dense columns make each step costly.', 30) +
              L('Hybrid: an interior-point solve, then a crossover to a corner.', 30, 'margin-top:8px'), 'red', True, 'margin-top:20px'),
         figs.algos(w=figs.SW, h=figs.SH), f'1fr {figs.SW}px', 32), 'justify-content:flex-start'),
         'Notes p. 21. Dual simplex fits when the old basis is still dual feasible (row z optimal) but no longer primal feasible.', '21'))
@@ -260,7 +260,7 @@ def sec6():
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">' +
         card('Warm and hot starts', L('Reuse the basis of an earlier, similar run.', 31)) +
         card('Crash basis', L('Build a good starting basis quickly, with few artificials.', 31), 'red') +
-        card('Scaling', L('Rescale rows and columns so coefficients have similar sizes.', 31), 'gold') +
+        card('Scaling', L('Rescale rows and columns so coefficients have similar sizes, to cut round-off error.', 31), 'gold') +
         card('Presolve', L('Remove redundant rows and fixed variables before solving.', 31)) + '</div>' +
         tbox('IIS detection', '<p>For an infeasible model, report an irreducible infeasible subset of rows (Section 3).</p>', True, True, 'margin-top:24px'),
         'justify-content:flex-start'), 'Notes p. 22.', '22'))

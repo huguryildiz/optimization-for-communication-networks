@@ -27,7 +27,7 @@ def sec1():
         ann('Each one is converted. Some leave the origin infeasible, and the slack basis is lost.', 'margin-top:20px', True)),
         'justify-content:flex-start'), 'Notes p. 2. The simplex method of Chapter 3 assumed standard form.', '2'))
     out.append(slide(S1, 'Why a feasible start is needed', stage(
-        nstep(1, L('Each simplex pivot changes the basis and keeps a basic feasible solution, usually at an adjacent corner.'), 'the ratio test keeps every basic variable ≥ 0', f=False, mt=0) +
+        nstep(1, L('Each primal simplex pivot changes the basis and keeps a basic feasible solution, usually at an adjacent corner.'), 'the ratio test keeps every basic variable ≥ 0', f=False, mt=0) +
         nstep(2, L('So the method needs one basic feasible solution to begin with.')) +
         nstep(3, L('In standard form the slack basis at the origin gives it for free.')) +
         nstep(4, L('A general program may give no such start. The origin may break a row.')) +
@@ -62,7 +62,7 @@ def sec1():
         lead('The running model: an access link carries video x₁ and data x₂ (units of 100 Mb/s). Now the link must be used to exactly its capacity.', style='font-size:32px') +
         M('\\begin{aligned}\\max\\ z&=15x_1+10x_2\\\\x_1&\\le 2\\\\x_2&\\le 3\\\\x_1+x_2&=4\\\\x_1,x_2&\\ge0\\end{aligned}', 42, 'f') +
         nstep(1, L('The feasible set is a segment, not an area.', 32), mt=14) +
-        nstep(2, L('At the origin the equality reads 0 = 4: the origin is infeasible.', 32), mt=10),
+        nstep(2, L('At the origin the equality reads 0 = 4: the origin is infeasible. An equality with right-hand side 0 would keep it.', 32), mt=10),
         figs.equality(), f'1fr {figs.W}px', 36, 'center')),
         'Notes p. 4. An equality with a nonzero right-hand side removes the origin.', '4'))
     out.append(slide(S1, 'No slack for an equality', stage(
@@ -118,7 +118,7 @@ def sec1():
                 [('a', 'Convert the model to equation form for Phase I.', True), ('b', 'Find the optimum from the converted row.', True)])
     sol = solv('SOLUTION', [
         nstep(1, M('3x_1-2x_2\\ge 12', 38), 'multiply by −1 and flip', f=False, mt=0),
-        nstep(2, M('\\max\\ (-z)=-x_1-x_2,\\ \\ 3x_1-2x_2-s_1+a_1=12', 36), 'surplus and artificial; Phase I maximizes −W = −a₁ from a₁ = 12', mt=12),
+        nstep(2, M('\\max\\ (-z)=-x_1-x_2,\\ \\ 3x_1-2x_2-s_1+a_1=12', 36), 'surplus and artificial; Phase I drives a₁ from 12 to 0', mt=12),
         nstep(3, M('x_1\\ge 4+\\tfrac23 x_2\\ \\Rightarrow\\ z\\ge 4+\\tfrac53 x_2\\ge 4', 38), 'solve the row for x₁, then add x₂', mt=12),
         nstep(4, M('x^{*}=(4,0),\\ \\ z^{*}=4', 40), 'equality holds when x₂ = 0 and x₁ = 4', mt=12),
         nstep(5, L('Check: −3(4) + 2(0) = −12 ≤ −12.', 30), mt=12)])

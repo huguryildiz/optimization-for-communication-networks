@@ -207,9 +207,9 @@ def sec3():
         'justify-content:flex-start'), 'Notes pp. 103–104.', '103–104'))
     fth = {figs.key(k): v for k, v in th['flows'].items()}
     out.append(slide(S3, 'The throughput optimum', stage(two(
-        M(f'\\lambda^*={num(ZTH, 4)},\\qquad 18\\lambda^*={num(th["delivered"], 3)}\\ \\text{{packets a round}}', 40) +
+        M(f'\\lambda^*\\approx{num(ZTH, 4)},\\qquad 18\\lambda^*\\approx{num(th["delivered"], 3)}\\ \\text{{packets a round}}', 40) +
         nstep(1, L('The bound is reached, so its bandwidth rows (nodes 2, 6, 7) and budget rows (nodes 3, 4, 5) are tight. In every optimal routing nodes ' + m('2,6,7') + ' send ' + m('1') + ' to the sink: their bandwidth is full.', 30, False), mt=16) +
-        nstep(2, L('Nodes ' + m('3,4,5') + ' send ' + m(num(th['fixed']['3-1'], 3)) + ' each and spend the whole budget: ' + m(f'{n4(E21)}\\,\\text{{out}}_k+50(\\text{{out}}_k-\\lambda^*)=150') + '.', 30, False), mt=14) +
+        nstep(2, L('Nodes ' + m('3,4,5') + ' send ' + m('\\approx' + num(th['fixed']['3-1'], 3)) + ' each and spend the whole budget: ' + m(f'{n4(E21)}\\,\\text{{out}}_k+50(\\text{{out}}_k-\\lambda^*)=150') + '.', 30, False), mt=14) +
         nstep(3, L('The figure shows one optimal routing; the inner flows are not unique.', 30, False), mt=14) +
         ann('Bandwidth alone allows ' + m(f'\\lambda=9/18={num(th["bw_only"], 3)}') + ': the sink arcs take 9 packets (the solver confirms it is reachable). The budget alone allows ' + m(f'150/{n4(ZM)}\\approx{num(th["budget_only"], 4)}') + ': the min-max routing scaled by ' + m('\\lambda') + '. Together they allow less.', 'margin-top:14px', True),
         figs.net(f=fth, peak=[3, 4, 5], k=1.04, lsize=18, fdec=3,

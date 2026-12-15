@@ -111,7 +111,7 @@ def sec1():
         tbl(['Link', 'km'], rows, 24, extra='margin-top:10px;line-height:1.3') +
         M(f'\\text{{total}}=50.61\\ \\text{{km}}', 40, 'f') + ann('Gölbaşı joins Bilkent: 9.91 km is less than 10.59 km to ODTÜ (dashed).', 'margin-top:8px', True),
         figs.ank(), 800, al='start')),
-        'Notes p. 10. Lengths are great-circle distances from latitude and longitude. The dashed link ODTÜ–Gölbaşı (10.59 km) is the next shortest way to reach Gölbaşı.', '10'))
+        'Notes p. 10. Lengths are straight-line (great-circle) distances from latitude and longitude. The dashed link ODTÜ–Gölbaşı (10.59 km) is the next shortest way to reach Gölbaşı.', '10'))
     rows = [[f'{nm(u)}–{nm(v)}', f'{w:.2f}'] for u, v, w in figs.ANK_ROAD]
     out.append(slide(S1, 'The same sites by road', stage(two(
         L('Now a link follows the roads, so it costs the driving length. The tree built on the given road lengths joins Gölbaşı to ODTÜ.', 32, False) +
