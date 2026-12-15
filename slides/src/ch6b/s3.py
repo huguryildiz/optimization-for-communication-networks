@@ -41,13 +41,13 @@ def sec5():
         '<div>' + M('\\begin{aligned}\\min\\ & \\sum_{(i,j)\\in\\mathcal A}c_{ij}f_{ij}\\\\ \\text{s.t.}\\ & \\sum_{j:(i,j)\\in\\mathcal A}f_{ij}-\\sum_{k:(k,i)\\in\\mathcal A}f_{ki}=b_i\\quad\\forall i\\in N\\\\ & 0\\le f_{ij}\\le u_{ij}\\quad\\forall (i,j)\\in\\mathcal A\\end{aligned}', 38) +
         ann('This is the minimum-cost flow program of Section 1 with zero lower bounds. Its matrix is TU; with integral b and u, every corner is integral.', 'margin-top:18px', True) + '</div></div>',
         'justify-content:flex-start'), 'Notes p. 76.', '76'))
-    pan = panel('EXAMPLE', 'The network in the figure.', [('a', 'Write the balance row of every node.', True)], fig=figs.ts8('uc', k=0.62, tags=None, aria='The transshipment network'))
+    pan = panel('EXAMPLE', 'The network in the figure.', [('a', 'Write the balance row of every node.', True)], fig=figs.ts8('uc', k=0.78, tags=None, aria='The transshipment network'))
     sol = solv('SOLUTION', [
         nstep(1, M('\\begin{aligned}A&:\\ f_{AB}+f_{AD}+f_{AF}=20\\\\ B&:\\ f_{BD}+f_{BE}-f_{AB}=25\\\\ C&:\\ f_{CE}+f_{CH}=15\\end{aligned}', 34), 'sources: out minus in = supply', f=False, mt=0),
         nstep(2, M('\\begin{aligned}D&:\\ f_{DF}+f_{DG}-f_{AD}-f_{BD}=0\\\\ E&:\\ f_{EG}+f_{EH}-f_{BE}-f_{CE}=0\\end{aligned}', 34), 'routers: out = in', mt=12),
         nstep(3, M('\\begin{aligned}F&:\\ -f_{AF}-f_{DF}-f_{GF}=-10\\\\ G&:\\ f_{GF}-f_{DG}-f_{EG}=-20\\\\ H&:\\ -f_{CH}-f_{EH}=-30\\end{aligned}', 34), 'sinks; G also passes flow on to F', mt=12)])
     out.append(example(S5, 'Worked example: transshipment (1/4)', 'Balance rows', pan, sol, 'Notes p. 76. Common error: leaving the routers out; a router gets the row out − in = 0.', '76'))
-    pan = panel('EXAMPLE', 'A flow that meets every row, drawn in the figure.', [('b', 'Check the rows.', True), ('c', 'Compute its cost.', True)], fig=figs.ts8('f', k=0.62, aria='A least-cost flow of the network'))
+    pan = panel('EXAMPLE', 'A flow that meets every row, drawn in the figure.', [('b', 'Check the rows.', True), ('c', 'Compute its cost.', True)], fig=figs.ts8('f', k=0.58, aria='A least-cost flow of the network'))
     sol = solv('SOLUTION', [
         nstep(1, M('\\begin{aligned}&f_{AD}=20,\\ f_{BD}=10,\\ f_{BE}=15\\\\ &f_{CH}=15,\\ f_{DF}=10,\\ f_{DG}=20,\\ f_{EH}=15\\end{aligned}', 30), 'every other arc carries 0', f=False, mt=0),
         nstep(2, L('A: 20. B: ' + m('10+15') + '. C: 15. ' + m('D') + ': in ' + m('20+10') + ', out ' + m('10+20') + '. ' + m('E') + ': in 15, out 15. ' + m('H') + ': ' + m('15+15=30') + '. ' + m('F') + ': 10. ' + m('G') + ': 20.', 30, False), mt=14),
@@ -56,7 +56,7 @@ def sec5():
     out.append(example(S5, 'Worked example: transshipment (2/4)', 'A flow of cost 325', pan, sol, 'Notes p. 77.', '77'))
     rc = [['AD, BD, BE', '−1'], ['GF', '+2'], ['all other arcs', '0']]
     pan = panel('EXAMPLE', 'Node prices for A to H: ' + m('\\pi=(4,3,1,0,-1,-2,-3,-4)') + '.', [('d', 'Write z with reduced costs.', True), ('e', 'Show that ' + m('z\\ge325') + ' for every feasible flow.', True)],
-                fig=figs.ts8('f', k=0.62, tags='pi', aria='The flow with a price at each node'))
+                fig=figs.ts8('f', k=0.58, tags='pi', aria='The flow with a price at each node'))
     sol = solv('SOLUTION', [
         nstep(1, M('\\sum_v\\pi_vb_v=80+75+15+20+60+120=370', 34), m('4\\cdot20+3\\cdot25+1\\cdot15+(-2)(-10)+(-3)(-20)+(-4)(-30)'), f=False, mt=0),
         nstep(2, M('z=\\sum_v\\pi_vb_v+\\sum_{(i,j)}(c_{ij}-\\pi_i+\\pi_j)f_{ij}', 34), 'add and subtract ' + m('\\sum(\\pi_i-\\pi_j)f_{ij}') + '; it equals ' + m('\\sum_v\\pi_vb_v') + ' by the balance rows', mt=12),

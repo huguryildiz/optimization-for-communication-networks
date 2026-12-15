@@ -179,7 +179,12 @@ class Graph:
             X, Y = self.l + at[0] * self.k, self.t + at[1] * self.k
             self.text(X, Y, label, size, c, anchor, '700')
 
-    def svg(self, style='', margin=2):
+    def svg(self, style='', margin=2, fit=False):
+        if fit:   # trim the width to the drawn content and shift it, so the drawing sits centred in its column
+            x0 = min(b[0] for b in self.boxes) - 8; x1 = max(b[2] for b in self.boxes) + 8
+            self.boxes = [(b[0] - x0, b[1], b[2] - x0, b[3], b[4]) for b in self.boxes]   # boxes in the new frame
+            self.under.insert(0, f'<g transform="translate({-x0:.1f},0)">'); self.over.append('</g>')
+            self.w = round(x1 - x0)
         bad = [b for b in self.boxes if b[0] < margin or b[1] < margin or b[2] > self.w - margin or b[3] > self.h - margin]
         assert not bad, f'outside the frame {self.w}x{self.h}: ' + '; '.join(f'{b[4]} ({b[0]:.0f},{b[1]:.0f},{b[2]:.0f},{b[3]:.0f})' for b in bad[:4])
         return (f'<svg width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}" xmlns="http://www.w3.org/2000/svg" '
@@ -201,7 +206,8 @@ def tbl(head, rows, size=28, label='', extra=''):
     """A plain table; a block in the first header cell keeps the converted table a bordered grid."""
     lab = f' aria-label="{label}"' if label else ''
     h = '<tr>' + ''.join(f'<th>{"<div>" + c + "</div>" if i == 0 else c}</th>' for i, c in enumerate(head)) + '</tr>'
-    b = ''.join('<tr>' + ''.join(f'<td>{c}</td>' for c in r) + '</tr>' for r in rows)
+    # a blank cell holds a no-break space; blank_cells.py keeps it blank after conversion
+    b = ''.join('<tr>' + ''.join(f'<td>{c if str(c).strip() else "&#160;"}</td>' for c in r) + '</tr>' for r in rows)
     return f'<table class="tb"{lab} style="font-size:{size}px;{extra}">{h}{b}</table>'
 
 def L(t, size=34, f=True, style=''):

@@ -130,7 +130,7 @@ def ts8(mode='uc', f=None, hi=(), tags='b', aria='A transshipment network of eig
             s = (f'b = {v}' if tags == 'b' else f'π = {v}').replace('-', '−')
             if n == 'D' and k < 0.8: dy = g.P['A'][1] - 10 - Y   # small drawing: above the A-F link, not on it
             g.text(X + dx, Y + dy, s, 24, COL['ink'], an, '600')
-    return g.svg()
+    return g.svg(fit=k < 0.8, style='display:block;margin:0 auto' if k < 0.8 else '')   # small drawing: as wide as its content, centred
 
 # ------------------------------------------------------------------ the grid
 def ekey(u, v): return f'{min(u, v)}-{max(u, v)}'
