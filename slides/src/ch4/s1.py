@@ -19,20 +19,21 @@ def sec1():
     out = [opener(1, S1, p='2–5, 15–16')]
     out.append(slide(S1, 'Standard form and its starting corner', stage(two(
         tbox('Standard form', '<p>Maximize, every constraint of type ≤, every right-hand side b ≥ 0, every variable ≥ 0.</p>') +
-        '<div class="f" style="margin-top:24px">' + M('\\max\\ c^{\\mathsf T}x,\\quad Ax\\le b,\\quad x\\ge 0,\\quad b\\ge 0', 42) + '</div>' +
+        '<div class="f" style="margin-top:24px">' + lp('c^{\\mathsf T}x', ['Ax\\le b', 'x\\ge 0'], 38) + '</div>' + L('with data b ≥ 0', 30) +
         nstep(1, L('Add one slack per row: the slacks form the first basis.'), mt=20) +
         nstep(2, L('With x = 0 each slack equals its b ≥ 0, so the origin is a feasible corner.')),
         card('A general program may have', li('a minimization objective', size=34) + li('an equality row', True, 34) +
              li('a ≥ row', True, 34) + li('a negative right-hand side', True, 34) + li('a variable that may be negative', True, 34)) +
         ann('Each one is converted. Some leave the origin infeasible, and the slack basis is lost.', 'margin-top:20px', True)),
         'justify-content:flex-start'), 'Notes p. 2. The simplex method of Chapter 3 assumed standard form.', '2'))
-    out.append(slide(S1, 'Why a feasible start is needed', stage(
+    out.append(slide(S1, 'Why a feasible start is needed', stage(two(
         nstep(1, L('Each primal simplex pivot changes the basis and keeps a basic feasible solution, usually at an adjacent corner.'), 'the ratio test keeps every basic variable ≥ 0', f=False, mt=0) +
         nstep(2, L('So the method needs one basic feasible solution to begin with.')) +
         nstep(3, L('In standard form the slack basis at the origin gives it for free.')) +
         nstep(4, L('A general program may give no such start. The origin may break a row.')) +
         tbox('Plan of this chapter', '<p>Convert the program. Find a feasible corner first (Phase I). Then optimize the true objective from it (Phase II).</p>', True, True, 'margin-top:30px'),
-        'justify-content:flex-start'), 'Notes p. 2.', '2'))
+        illus('start', 'A network region drawn among cell towers and a data center; a red path leads from a point outside the region to a flag on one of its corners', 640),
+        '1fr 640px', 40, 'center'), 'justify-content:flex-start'), 'Notes p. 2.', '2'))
     # minimization
     out.append(slide(S1, 'Minimization as maximization', stage(
         lead('Minimizing f and maximizing −f give the same optimal plan. Only the sign of the optimal value changes.', style='font-size:34px') +
@@ -49,7 +50,7 @@ def sec1():
              L('The most positive entry enters.', st='margin-top:12px') + L('Stop when no entry of row z under a variable is positive.', st='margin-top:12px'), 'red', True)) +
         ann('With the same tie rule, both make the same pivots. We convert, so one set of rules serves every program.', 'margin-top:28px', True),
         'justify-content:flex-start'), 'Notes p. 3. The second rule is the mirror image of the first, not a harder method.', '3'))
-    pan = panel('EXTRA EXAMPLE', 'Minimize z = 3x₁ + 2x₂ subject to x₁ + x₂ ≥ 4, x₁ + 3x₂ ≥ 6, x₁, x₂ ≥ 0.',
+    pan = panel('EXTRA EXAMPLE', (lp('z = 3x_1 + 2x_2', ['x_1 + x_2 \\ge 4', 'x_1 + 3x_2 \\ge 6', 'x_1,\\ x_2 \\ge 0'], sense='min')),
                 [('a', 'Write the objective that the tableau maximizes.', True), ('b', 'A run ends with RHS −8 in row −z at x = (0, 4). Find z*.', True), ('c', 'Check the value.', True)])
     sol = solv('SOLUTION', [
         nstep(1, M('\\max\\ (-z)=-3x_1-2x_2', 42), 'change both signs; the two rows stay as they are', f=False, mt=0),
@@ -104,26 +105,30 @@ def sec1():
         nstep(3, L('In each row and in z, replace the column Aⱼ of xⱼ by two columns: Aⱼ for xⱼ⁺ and −Aⱼ for xⱼ⁻.')) +
         nstep(4, L('The two columns are negatives of each other, so a basis never holds both. At a basic solution one of them is 0.')),
         'justify-content:flex-start'), 'Notes p. 2 names unrestricted variables; this is the standard substitution.', '2'))
-    pan = panel('EXTRA EXAMPLE', 'Maximize z = 2x₁ − x₂ subject to x₁ ≤ 3, x₁ + x₂ ≥ 1, x₁ ≥ 0, x₂ unrestricted.',
-                [('a', 'Write the model with nonnegative variables only.', True), ('b', 'Find the optimum.', True), ('c', 'Read x₂⁺ and x₂⁻.', True)],
-                fig=f'<div style="margin-top:18px">{figs.free(w=540, h=230)}</div>')
-    sol = solv('SOLUTION', [
-        nstep(1, M('\\max\\ 2x_1-x_2^{+}+x_2^{-},\\ \\ x_1\\le3,\\ \\ x_1+x_2^{+}-x_2^{-}\\ge1', 34), 'substitute x₂ = x₂⁺ − x₂⁻; all three variables ≥ 0', f=False, mt=0),
-        nstep(2, M('x_2\\ge 1-x_1\\ \\Rightarrow\\ z\\le 2x_1-(1-x_1)=3x_1-1', 34), 'z falls as x₂ grows, so x₂ takes its lowest value', mt=10),
-        nstep(3, M('x_1=3:\\ z^{*}=8,\\ x_2=1-3=-2', 36), '3x₁ − 1 grows with x₁, and x₁ ≤ 3', mt=10),
+    FREE_LP = lp('z = 2x_1 - x_2', ['x_1 \\le 3', 'x_1 + x_2 \\ge 1', 'x_1 \\ge 0,\\ x_2\\ \\text{unrestricted}'], 28)
+    FREE_Q = ['Write the model with nonnegative variables only.', 'Find the optimum.', 'Read x₂⁺ and x₂⁻.']
+    pan = panel('EXTRA EXAMPLE', FREE_LP, [(l, t, l in 'ab') for l, t in zip('abc', FREE_Q)])
+    sol = solv('SOLUTION (a, b)', [
+        nstep(1, lp('2x_1-x_2^{+}+x_2^{-}', ['x_1\\le3', 'x_1+x_2^{+}-x_2^{-}\\ge1', 'x_1,\\ x_2^{+},\\ x_2^{-}\\ge 0'], 32), 'substitute x₂ = x₂⁺ − x₂⁻', f=False, mt=0),
+        nstep(2, M('x_2\\ge 1-x_1\\ \\Rightarrow\\ z\\le 2x_1-(1-x_1)=3x_1-1', 34), 'z falls as x₂ grows, so x₂ takes its lowest value', mt=16)])
+    out.append(example(S1, 'An unrestricted variable (1/2)', 'Extra example', pan, sol, 'Extra example, added. Checked by a solver: (3, −2), z* = 8.'))
+    pan = panel('EXTRA EXAMPLE', FREE_LP, [(l, t, l in 'bc') for l, t in zip('abc', FREE_Q)])
+    sol = solv('SOLUTION (b, c)', [
+        nstep(3, M('x_1=3:\\ z^{*}=8,\\ x_2=1-3=-2', 36), '3x₁ − 1 grows with x₁, and x₁ ≤ 3', f=False, mt=0),
         nstep(4, M('x_2^{+}=0,\\ x_2^{-}=2', 36), 'the basic solution', mt=10),
-        nstep(5, L('Check: 3 ≤ 3; 3 + (−2) = 1 ≥ 1; z = 6 + 2 = 8.', 30), mt=10)])
-    out.append(example(S1, 'An unrestricted variable', 'Extra example', pan, sol, 'Extra example, added. Checked by a solver: (3, −2), z* = 8.'))
-    pan = panel('EXTRA EXAMPLE', 'Minimize z = x₁ + x₂ subject to −3x₁ + 2x₂ ≤ −12, x₁, x₂ ≥ 0.',
+        nstep(5, L('Check: 3 ≤ 3; 3 + (−2) = 1 ≥ 1; z = 6 + 2 = 8.', 30), mt=10),
+        f'<div style="margin-top:20px">{figs.free(w=540, h=230)}</div>'])
+    out.append(example(S1, 'An unrestricted variable (2/2)', 'Extra example', pan, sol, 'Extra example, added. Checked by a solver: (3, −2), z* = 8.'))
+    pan = panel('EXTRA EXAMPLE', (lp('z = x_1 + x_2', ['-3x_1 + 2x_2 \\le -12', 'x_1,\\ x_2 \\ge 0'], sense='min')),
                 [('a', 'Convert the model to equation form for Phase I.', True), ('b', 'Find the optimum from the converted row.', True)])
     sol = solv('SOLUTION', [
         nstep(1, M('3x_1-2x_2\\ge 12', 38), 'multiply by −1 and flip', f=False, mt=0),
-        nstep(2, M('\\max\\ (-z)=-x_1-x_2,\\ \\ 3x_1-2x_2-s_1+a_1=12', 36), 'surplus and artificial; Phase I drives a₁ from 12 to 0', mt=12),
+        nstep(2, lp(None, ['\\max\\ (-z)=-x_1-x_2', '3x_1-2x_2-s_1+a_1=12'], 34), 'surplus and artificial; Phase I drives a₁ from 12 to 0', mt=12),
         nstep(3, M('x_1\\ge 4+\\tfrac23 x_2\\ \\Rightarrow\\ z\\ge 4+\\tfrac53 x_2\\ge 4', 38), 'solve the row for x₁, then add x₂', mt=12),
         nstep(4, M('x^{*}=(4,0),\\ \\ z^{*}=4', 40), 'equality holds when x₂ = 0 and x₁ = 4', mt=12),
         nstep(5, L('Check: −3(4) + 2(0) = −12 ≤ −12.', 30), mt=12)])
     out.append(example(S1, 'Converting a negative right-hand side', 'Extra example', pan, sol, 'Extra example, added. Checked by a solver: (4, 0), z* = 4.'))
-    pan = panel('EXTRA EXAMPLE', 'A model has four rows: x₁ + x₂ ≤ 8, x₁ − x₂ ≥ 1, x₁ + 2x₂ = 6, −x₁ + x₂ ≤ −2.',
+    pan = panel('EXTRA EXAMPLE', (lp(None, ['x_1 + x_2 \\le 8', 'x_1 - x_2 \\ge 1', 'x_1 + 2x_2 = 6', '-x_1 + x_2 \\le -2'])),
                 [('a', 'Which rows need an artificial variable?', True), ('b', 'How many slack, surplus and artificial variables are added?', True)])
     sol = solv('SOLUTION', [
         nstep(1, L('Row 4 has b < 0: multiply by −1 to get x₁ − x₂ ≥ 2.', 32), f=False, mt=0),

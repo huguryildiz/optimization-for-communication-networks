@@ -79,6 +79,9 @@ def sec4():
         ('Infeasible', L('Optimal tableau with an artificial > 0.', 32))], 'Summary of Section 4.', '14'))
     return out
 
+BIGM_LP = given('Solve by Big-M:', lp('z = 15x_1 + 10x_2', ['x_1 \\le 2', 'x_2 = 3', 'x_1 + x_2 \\ge 4'], 26, 'min')
+                + '<p class="gx">The objective is max (−z) = −15x₁ − 10x₂ − Ma₁ − Ma₂.</p>')
+
 def sec5():
     out = [opener(5, S5, p='17')]
     R = chain(CONV, [('x_2', 'a_1'), ('x_1', 'a_2')])
@@ -91,8 +94,9 @@ def sec5():
         ann('The feasible set is the segment of x₂ = 3 from x₁ = 1 to x₁ = 2. The origin breaks two rows.', 'margin-top:16px', True),
         figs.conv_path(0, ['(0, 0)']), f'1fr {figs.W}px', 36, 'center')), 'Notes p. 17. A link with data fixed at 3 units, video at most 2, and at least 4 units in total; the cost is minimized.', '17'))
     out.append(slide(S5, 'Equation form and the Phase I rows', stage(
-        nstep(1, M('\\max\\ (-z)=-15x_1-10x_2', 40), 'row −z', f=False, mt=0) +
-        nstep(2, M('x_1+s_1=2,\\quad x_2+a_1=3,\\quad x_1+x_2-s_2+a_2=4', 40), 'slack; artificial; surplus and artificial', mt=10) +
+        '<div style="display:grid;grid-template-columns:auto 1fr;gap:48px;align-items:start">'
+        + nstep(1, M('\\max\\ (-z)=-15x_1-10x_2', 36), 'row −z', f=False, mt=0)
+        + nstep(2, lp(None, ['x_1+s_1=2', 'x_2+a_1=3', 'x_1+x_2-s_2+a_2=4'], 30), 'slack; artificial; surplus and artificial', f=False, mt=0) + '</div>' +
         nstep(3, M('\\min\\ W=a_1+a_2,\\quad R_W\\leftarrow R_W-R_2-R_3', 40), 'clear the 1s under a₁ and a₂', mt=10) +
         f'<div class="f" style="margin-top:18px">{gtable(c0, "1", size=27, model="conv", zl="-z", label="Phase I tableau in proper form")}</div>' +
         nstep(4, L('At the origin W = 3 + 4 = 7.', 31), mt=10),
@@ -134,7 +138,7 @@ def sec5():
     # extra: Big-M on the same model
     Rb = chain(CONV, [('x_2', 'a_1'), ('x_1', 'a_2')])
     (g0, _, _, go0), (g1, _, _, go1), (g2, *_ ) = Rb
-    pan = panel('EXTRA EXAMPLE', 'Solve min z = 15x₁ + 10x₂, x₁ ≤ 2, x₂ = 3, x₁ + x₂ ≥ 4 by Big-M. The objective is max (−z) = −15x₁ − 10x₂ − Ma₁ − Ma₂.',
+    pan = panel('EXTRA EXAMPLE', BIGM_LP,
                 [('a', 'Set up row 0.', True), ('b', 'Make the two pivots.', True), ('c', 'Read the optimum.', False)])
     sol = solv('SOLUTION (a, b)', [
         nstep(1, M('R_0\\leftarrow R_0-M R_2-M R_3', 32), 'clear the M under a₁ and a₂', f=False, mt=0),
@@ -143,7 +147,7 @@ def sec5():
         f'<div style="margin-top:6px">{gtable(g1, "M", "x_1", "a_2", True, 21, "conv", "Big-M tableau after pivot 1", zl="-z")}</div>',
         nstep(3, L('−M + 15 enters (x₁); ratios 2 and 1: a₂ leaves.', 25), mt=6)])
     out.append(example(S5, 'The same model by Big-M (1/2)', 'Extra example', pan, sol, 'Extra example, added. Pivot 1 adds (2M − 10) times row 2 to row 0 and subtracts row 2 from row 3.'))
-    pan = panel('EXTRA EXAMPLE', 'Solve min z = 15x₁ + 10x₂, x₁ ≤ 2, x₂ = 3, x₁ + x₂ ≥ 4 by Big-M. The objective is max (−z) = −15x₁ − 10x₂ − Ma₁ − Ma₂.',
+    pan = panel('EXTRA EXAMPLE', BIGM_LP,
                 [('a', 'Set up row 0.', False), ('b', 'Make the two pivots.', False), ('c', 'Read the optimum.', True)])
     sol = solv('SOLUTION (c)', [
         nstep(4, opslead(go1, 'M', 27), f=False, mt=0),
@@ -166,6 +170,34 @@ def sec5():
         ('Phase II', L('No pivot: x* = (1, 3), z* = 45.', 32)),
         ('Big-M', L('Same optimum when M > 15; symbolic M always works.', 32))], 'Summary of Section 5.', '17'))
     return out
+
+import re
+
+def codesvg(code, label, fs=21, lh=35, pad=22, w=800):
+    """Monospace code drawn as an image, one token per column, so every line and indent survives conversion."""
+    cw = fs * 0.602                                        # Menlo advance width
+    lines = code.split('\n')
+    h = len(lines) * lh + 2 * 18                           # rows plus top and bottom margin
+    KW = {'import', 'print'}                               # keywords in bold navy
+    rx = re.compile(r'(#.*$)|("[^"]*")|([A-Za-z_][A-Za-z_0-9]*)|(\s+)|(.)')
+    out = [f'<rect x="0" y="0" width="{w}" height="{h}" fill="#F5F7FC" stroke="#B9BFD3" stroke-width="2"/>']
+    for i, ln in enumerate(lines):
+        y = 18 + i * lh + lh * 0.7                         # baseline of this row
+        col = 0
+        for m in rx.finditer(ln):
+            tok = m.group(0)
+            if m.group(4) is None:                         # skip blanks, keep their width
+                if m.group(2):
+                    st, fill = '', '#1B7F4B'               # strings in green
+                elif m.group(3) and tok in KW:
+                    st, fill = 'font-weight:700', '#1C2A5E'
+                else:
+                    st, fill = '', '#23264A'
+                x = pad + col * cw
+                out.append(f'<text x="{x:.1f}" y="{y:.1f}" style="font-family:Menlo,Consolas,monospace;font-size:{fs}px;fill:{fill};{st}">{esc(tok)}</text>')
+            col += len(tok)
+    return (f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-label="{esc(label)}" style="flex:none;display:block">'
+            + ''.join(out) + '</svg>')
 
 CODE = '''import pulp
 
@@ -241,13 +273,14 @@ def sec6():
         nstep(3, L('(c) 9 < 10: the basis changes. The other end (1, 3) wins: 9 + 30 = 39 > 9(2) + 20 = 38.', 30), mt=14),
         nstep(4, L('(d) 5 is outside 1 to 4: no. x₂ = 2 − 3 < 0. The new optimum is (4, 0), z* = 60, not 50 + 15 = 65.', 30), mt=14)])
     out.append(example(S6, 'Reading sensitivity', 'Extra example', pan, sol, 'Extra example, added. Every value checked by a solver.'))
-    out.append(slide(S6, 'Linear programming in practice', stage(
+    out.append(slide(S6, 'Linear programming in practice', stage(two(
         li('Linear programs plan large systems in industry, engineering and logistics, and in networks.') +
         li('Decades of research made the algorithms much faster and more reliable.', True) +
         li('Large models often need a specialized method rather than the textbook tableau.', True) +
         li('Run time depends on sparsity (the share of zero entries), structure and the numbers of rows and columns.', True) +
         li('In practice, speed on real models matters more than the worst-case bound.', True),
-        'justify-content:flex-start'), 'Notes p. 20.', '20'))
+        illus('practice', 'A landscape with a cell tower, a wind turbine, a power pylon, a factory, a port with a container ship, a truck and an airplane, joined by a network with one red route', 720),
+        '1fr 720px', 40, 'center'), 'justify-content:flex-start'), 'Notes p. 20.', '20'))
     out.append(slide(S6, 'Linear programming algorithms', stage(two(
         card('Simplex family', L('Revised simplex keeps B⁻¹ or its factors, not the whole tableau.', 30) +
              L('Dual simplex keeps row 0 optimal and repairs a negative RHS. It restarts well after a change in b or a new row.', 30, 'margin-top:8px') +
@@ -270,7 +303,7 @@ def sec6():
         li('Index sets are expanded into rows and columns automatically.', True, 32) +
         li('The same model can be sent to another solver with one change.', True, 32) +
         li('In this course: PuLP in Python, solved by HiGHS.', True, 32),
-        f'<pre style="font-size:23px;line-height:1.35;background:#F5F7FC;border:2px solid #B9BFD3;padding:18px 22px;margin:0;white-space:pre">{esc(CODE)}</pre>'
+        codesvg(CODE, 'PuLP program of the running model, one statement per line')
         + ann('It prints 2.0 2.0 50.0: the optimum of Section 2.', 'margin-top:14px', True), '1fr 1fr', 36), 'justify-content:flex-start'),
         'Notes p. 23. The program states the running model; the equality row has no slack in the code either.', '23'))
     out.append(summary(S6, [

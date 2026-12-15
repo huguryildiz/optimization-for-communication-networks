@@ -4,6 +4,8 @@ from common import *
 WL = ['W = 4', 'W = 1', 'W = 0']
 ZL = ['z = 0', 'z = 30', 'z = 45', 'z* = 50']
 
+RED_LP = lp('z = 2x_1 + x_2', ['x_1 + x_2 = 2', '2x_1 + 2x_2 = 4', 'x_1 \\le 1', 'x \\ge 0'], 26)
+
 def sec2():
     out = [opener(2, S2, p='5–12')]
     R = chain(RUN, [('x_2', 's_2'), ('x_1', 'a_1')])
@@ -94,34 +96,35 @@ def sec2():
     r3 = r2.drop_row('a_2'); r4 = r3.drop_art()
     def redtab(T, mode, **k):
         return gtable(T, mode, model='red', **k)
-    pan = panel('EXTRA EXAMPLE', 'Maximize z = 2x₁ + x₂ subject to x₁ + x₂ = 2, 2x₁ + 2x₂ = 4, x₁ ≤ 1, x ≥ 0.',
-                [('a', 'Set up the first Phase I tableau.', True), ('b', 'Run Phase I.', False), ('c', 'Start Phase II.', False)])
+    pan = panel('EXTRA EXAMPLE', RED_LP,
+                [('a', 'Set up the first Phase I tableau.', True), ('b', 'Run Phase I.', False), ('c', 'Start Phase II.', False)], side=True)
     sol = solv('SOLUTION (a)', [
-        nstep(1, M('x_1+x_2+a_1=2,\\ \\ 2x_1+2x_2+a_2=4,\\ \\ x_1+s_1=1', 32), 'two artificials, one slack', f=False, mt=0),
-        nstep(2, M('R_W\\leftarrow R_W-R_1-R_2', 34), 'clear the 1s under a₁ and a₂', mt=10),
+        '<div style="display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:start">'
+        + nstep(1, lp(None, ['x_1+x_2+a_1=2', '2x_1+2x_2+a_2=4', 'x_1+s_1=1'], 28), 'two artificials, one slack', f=False, mt=0)
+        + nstep(2, M('R_W\\leftarrow R_W-R_1-R_2', 34), 'clear the 1s under a₁ and a₂', f=False, mt=0) + '</div>',
         f'<div style="margin-top:14px">{redtab(r0, "1", e="x_1", l="s_1", ratios=True, size=23, label="First Phase I tableau of the redundant model")}</div>',
         nstep(3, L('x₁ and x₂ tie at −3; take x₁. Smallest ratio 1 ÷ 1 = 1: s₁ leaves.', 27), mt=10)])
     out.append(example(S2, 'Redundant equalities (1/4)', 'Extra example', pan, sol, 'Extra example, added. The two equalities describe the same line.'))
-    pan = panel('EXTRA EXAMPLE', 'Maximize z = 2x₁ + x₂ subject to x₁ + x₂ = 2, 2x₁ + 2x₂ = 4, x₁ ≤ 1, x ≥ 0.',
+    pan = panel('EXTRA EXAMPLE', RED_LP,
                 [('a', 'Set up the first Phase I tableau.', False), ('b', 'Run Phase I.', True), ('c', 'Start Phase II.', False)],
-                fig=f'<div style="margin-top:16px">{figs.red_path(1, ["W = 6", "W = 3"], w=540, h=280)}</div>')
+                side=True, fig=f'<div style="margin-top:12px">{figs.red_path(1, ["W = 6", "W = 3"], w=540, h=260)}</div>')
     sol = solv('SOLUTION (b) · pivot 1', [
         nstep(4, opslead(ro0, '1', 25), f=False, mt=0),
         f'<div style="margin-top:12px">{redtab(r1, "1", e="x_2", l="a_1", ratios=True, size=25, label="Phase I tableau after pivot 1")}</div>',
         nstep(5, L('Read: x₁ = 1, a₁ = 1, a₂ = 2. The point (1, 0), W = 3.', 29), mt=12),
         nstep(6, L('x₂ enters (−3). Ratios 1 ÷ 1 = 1 and 2 ÷ 2 = 1 tie; take the smaller index: a₁ leaves.', 29), mt=12)])
     out.append(example(S2, 'Redundant equalities (2/4)', 'Extra example', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', 'Maximize z = 2x₁ + x₂ subject to x₁ + x₂ = 2, 2x₁ + 2x₂ = 4, x₁ ≤ 1, x ≥ 0.',
+    pan = panel('EXTRA EXAMPLE', RED_LP,
                 [('a', 'Set up the first Phase I tableau.', False), ('b', 'Run Phase I.', True), ('c', 'Start Phase II.', False)],
-                fig=f'<div style="margin-top:16px">{figs.red_path(2, ["W = 6", "W = 3", "W = 0"], w=540, h=280)}</div>')
+                side=True, fig=f'<div style="margin-top:12px">{figs.red_path(2, ["W = 6", "W = 3", "W = 0"], w=540, h=260)}</div>')
     sol = solv('SOLUTION (b) · pivot 2', [
         nstep(7, opslead(ro1, '1', 25), f=False, mt=0),
         f'<div style="margin-top:12px">{redtab(r2, "1", size=25, label="Phase I tableau after pivot 2")}</div>',
         nstep(8, L('Row −W has no negative entry under a variable and W = 0: Phase I ends at (1, 1).', 29), mt=12),
         nstep(9, L('But a₂ is still basic, at value 0.', 29), mt=12)])
     out.append(example(S2, 'Redundant equalities (3/4)', 'Extra example', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', 'Maximize z = 2x₁ + x₂ subject to x₁ + x₂ = 2, 2x₁ + 2x₂ = 4, x₁ ≤ 1, x ≥ 0.',
-                [('a', 'Set up the first Phase I tableau.', False), ('b', 'Run Phase I.', False), ('c', 'Start Phase II.', True)])
+    pan = panel('EXTRA EXAMPLE', RED_LP,
+                [('a', 'Set up the first Phase I tableau.', False), ('b', 'Run Phase I.', False), ('c', 'Start Phase II.', True)], side=True)
     sol = solv('SOLUTION (c)', [
         nstep(10, L('W = 0, but a₂ is still basic at 0. Its row holds 0 under x₁, x₂, s₁: it is redundant (the second equality is twice the first).', 28), f=False, mt=0),
         nstep(11, L('Delete that row, the row −W and the artificial columns:', 28), mt=10),
@@ -136,11 +139,11 @@ def sec2():
     rawm = GT.start(*MIN, proper=False)
     MG = 'Minimize z = 3x₁ + 2x₂ subject to x₁ + x₂ ≥ 4, x₁ + 3x₂ ≥ 6, x ≥ 0.'
     out.append(slide(S2, 'A minimization (1/5)', stage(two(
-        L(MG, 28) + nstep(1, M('\\max\\ (-z)=-3x_1-2x_2', 38), 'minimization as maximization', mt=12) +
+        nstep(1, M('\\max\\ (-z)=-3x_1-2x_2', 38), 'minimization as maximization', f=False, mt=0) +
         nstep(2, M('\\begin{aligned}x_1+x_2-s_1+a_1&=4\\\\x_1+3x_2-s_2+a_2&=6\\end{aligned}', 38), 'each ≥ row: surplus and artificial', mt=10) +
         nstep(3, M('R_W\\leftarrow R_W-R_1-R_2', 38), 'clear the 1s under a₁ and a₂', mt=10) +
         f'<div class="f" style="margin-top:18px">{gtable(m0, "1", size=26, model="min", zl="-z", label="Phase I tableau in proper form").replace("<table class=\"tb\" ", "<table class=\"tb\" data-site=\"TMIN:0\" ", 1)}</div>',
-        figs.min_path(0, ['W = 10'], w=figs.SW, h=figs.SH), f'1fr {figs.SW}px', 30, 'start'), 'justify-content:flex-start'),
+        lp('z = 3x_1 + 2x_2', ['x_1 + x_2 \\ge 4', 'x_1 + 3x_2 \\ge 6', 'x \\ge 0'], 28, 'min', 'margin-bottom:16px') + figs.min_path(0, ["W = 10"], w=figs.SW, h=figs.SH - 40), f'1fr {figs.SW}px', 30, 'start'), 'justify-content:flex-start'),
         'Extra example, added. The minimization of Chapter 2, now by two phases. ' + MG, 'Ch. 2'))
     out.append(choose(S2, 'A minimization (2/5)', 'Extra example · Phase I pivot 1', m0, '1', 'x_2', 'a_2', 'min', [
         'Row −W: −2 under x₁, −4 under x₂. The most negative is −4: x₂ enters.',
@@ -169,23 +172,23 @@ def sec2():
 
 def sec3():
     out = [opener(3, S3, p='13')]
-    out.append(slide(S3, 'A positive minimum of W', stage(
+    out.append(slide(S3, 'A positive minimum of W', stage(two(
         lead('Phase I also answers a second question: does any feasible point exist?', style='font-size:34px') +
         nstep(1, L('Suppose some x satisfies every true row and x ≥ 0.'), mt=16) +
         nstep(2, L('Give it slacks and surpluses from its rows, and set every artificial to 0. This is a feasible point of the Phase I rows.'), 'each row then holds as an equation') +
-        nstep(3, M('W=0\\ \\text{there, and}\\ W\\ge 0\\ \\text{everywhere}\\ \\Rightarrow\\ \\min W=0', 42)) +
+        nstep(3, M('W=0\\ \\text{there, and}\\ W\\ge 0\\ \\text{everywhere}\\ \\Rightarrow\\ \\min W=0', 34)) +
         nstep(4, M('\\min W>0\\ \\Rightarrow\\ \\text{no feasible point}', 44), 'the contrapositive of steps 1–3') +
         ann('Only the optimal W decides. A positive W in the middle of Phase I says nothing yet.', 'margin-top:18px', True),
-        'justify-content:flex-start'), 'Notes p. 13.', '13'))
+        illus('infeasible', 'Trucks and data packets queue at a narrow link between two groups of buildings and towers; a red barrier marks the overloaded link', 560),
+        '1fr 560px', 40, 'center'), 'justify-content:flex-start'), 'Notes p. 13.', '13'))
     Ri = chain(INF, [('x_1', 's_1'), ('x_2', 's_2')])
     (i0, _, _, io0), (i1, _, _, io1), (i2, *_ ) = Ri
     out.append(slide(S3, 'An infeasible program (1/4)', stage(two(
         L('The running link with a new demand: at least 6 units in total.', 32) +
-        M('\\begin{aligned}\\max\\ z&=15x_1+10x_2\\\\x_1&\\le 2,\\quad x_2\\le 3\\\\x_1+x_2&\\ge 6,\\quad x_1,x_2\\ge0\\end{aligned}', 38, 'f') +
         nstep(1, M('x_1+x_2-s_3+a_1=6,\\quad R_W\\leftarrow R_W-R_3', 34), 'surplus and artificial; clear a₁ in row −W', mt=12) +
         f'<div class="f" style="margin-top:12px">{gtable(i0, "1", "x_1", "s_1", True, 23, "inf", "First Phase I tableau of the infeasible variant").replace("<table class=\"tb\" ", "<table class=\"tb\" data-site=\"TINF:0\" ", 1)}</div>' +
         nstep(2, L('x₁ and x₂ tie at −1; take x₁. Ratios 2 and 6: s₁ leaves.', 29), mt=10),
-        figs.inf_path(0, ['W = 6'], w=figs.SW, h=figs.SH), f'1fr {figs.SW}px', 30), 'justify-content:flex-start'),
+        lp('z = 15x_1 + 10x_2', ['x_1 \\le 2', 'x_2 \\le 3', 'x_1 + x_2 \\ge 6', 'x_1,\\ x_2 \\ge 0'], 28, style='margin-bottom:16px') + figs.inf_path(0, ["W = 6"], w=figs.SW, h=figs.SH - 70), f'1fr {figs.SW}px', 30), 'justify-content:flex-start'),
         'Notes p. 13. With x₁ ≤ 2 and x₂ ≤ 3 the sum is at most 5.', '13'))
     out.append(result(S3, 'An infeasible program (2/4)', 'Phase I pivot 1', io0, i1, '1', 'inf', [
         'Read: x₁ = 2, s₂ = 3, a₁ = 4. The point (2, 0), W = 4.',
@@ -201,8 +204,8 @@ def sec3():
         nstep(4, L('Read: x = (2, 3) with a₁ = 1. The best the box can do is 2 + 3 = 5, one unit short of 6.', 32), mt=14),
         figs.inf_path(2, ['W = 6', 'W = 4', 'W = 1']), f'1fr {figs.W}px', 36, 'center')), 'Notes p. 13. Checked by a solver: infeasible.', '13'))
     out.append(slide(S3, 'Where infeasibility comes from', stage(
-        card('Rows that contradict each other', L('x₁ ≤ 2, x₂ ≤ 3 and x₁ + x₂ ≥ 6 cannot all hold.', 32)) +
-        card('A sign or direction mistake', L('A limit typed as ≥ instead of ≤, or a row multiplied by −1 without the flip.', 32), 'red', True, 'margin-top:22px') +
+        card('Rows that contradict each other', L('These three rows cannot all hold:', 32) + lp(None, ['x_1 \\le 2', 'x_2 \\le 3', 'x_1 + x_2 \\ge 6'], 30, style='margin:4px 0 0')) +
+        card('A sign or direction mistake', L('A limit typed as ≥ instead of ≤, or a row multiplied by −1 without the flip.', 32), 'red', True, 'margin-top:16px') +
         card('A relation modeled wrongly', L('Wrong units, a demand larger than the capacity, an equality where a limit was meant.', 32), 'gold', True, 'margin-top:22px') +
         ann('An infeasible result is often a modeling error. Check the data and the signs first.', 'margin-top:22px', True),
         'justify-content:flex-start'), 'Notes p. 13.', '13'))
@@ -214,7 +217,7 @@ def sec3():
         nstep(4, L('All three together fail, so the IIS is all three rows.')) +
         ann('Many solvers compute an IIS on request, so the modeler knows which rows to look at. It is minimal, not always the smallest.', 'margin-top:18px', True),
         'justify-content:flex-start'), 'Notes pp. 13 and 22. An IIS is minimal for inclusion; it need not be the smallest conflicting set.', '13, 22'))
-    pan = panel('EXTRA EXAMPLE', 'A model has the rows x₁ ≤ 2, x₁ ≥ 3, x₂ ≤ 5 and x₁, x₂ ≥ 0.',
+    pan = panel('EXTRA EXAMPLE', (lp(None, ['x_1 \\le 2', 'x_1 \\ge 3', 'x_2 \\le 5', 'x_1,\\ x_2 \\ge 0'])),
                 [('a', 'Is it feasible?', True), ('b', 'Find an IIS.', True), ('c', 'What does Phase I report?', True)])
     sol = solv('SOLUTION', [
         nstep(1, L('x₁ ≤ 2 and x₁ ≥ 3 cannot both hold: infeasible.', 32), f=False, mt=0),

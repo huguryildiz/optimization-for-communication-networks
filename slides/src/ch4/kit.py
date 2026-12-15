@@ -112,11 +112,25 @@ def nstep(n, body, note=None, f=True, mt=36):
     a = f'<p class="ann" style="margin-top:6px">{note}</p>' if note else ''
     return f'<div class="nstep{" f" if f else ""}" style="margin-top:{mt}px"><span class="n">{n}</span><div>{body}{a}</div></div>'
 
-def panel(kind, given, qs, long=False, fig=''):
-    """kind: 'EXAMPLE' or 'EXTRA EXAMPLE'; qs: list of (label, text, on)."""
+def panel(kind, given, qs, long=False, fig='', side=False):
+    """kind: 'EXAMPLE' or 'EXTRA EXAMPLE'; qs: list of (label, text, on); side: stacked model left, questions right."""
     q = ''.join(f'<p class="q{" on" if on else ""}"><b>({lab})</b> {t}</p>' for lab, t, on in qs)
+    g = given if given.startswith('<div') else f'<p class="gx">{given}</p>'
+    if side:                                               # two columns save the height of the stacked model
+        g, q = f'<div style="display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start">{g}<div>{q}</div></div>', ''
     return (f'<div class="panel{" long" if long else ""}"><div class="ph">{BOOK}<p class="gt">{kind}</p></div>'
-            f'<p class="gx">{given}</p>{q}{fig}</div>')
+            f'{g}{q}{fig}</div>')
+
+def lp(obj, cons, size=30, sense='max', style=''):
+    """An LP stated with one constraint per line, as a KaTeX block (obj=None: the rows alone)."""
+    head = [f'\\{sense}\\ & {obj}'] if obj else []              # objective row
+    rows = head + [('\\text{s.t.}\\ ' if (i == 0 and obj) else '') + f'& {c}' for i, c in enumerate(cons)]
+    return (f'<div class="M" style="font-size:{size}px;margin:4px 0 10px;text-align:left;{style}">'
+            '\\begin{aligned}' + '\\\\[-0.25em]'.join(rows) + '\\end{aligned}</div>')
+
+def given(text, block):
+    """Panel statement: a line of text followed by a stacked KaTeX block."""
+    return f'<div><p class="gx">{text}</p>{block}</div>'
 
 def solv(label, steps):
     return f'<div class="solv"><div class="srow">{CHECK}<p>{label}</p></div>{"".join(steps)}</div>'
@@ -465,3 +479,9 @@ def gops(ops, mode, zl='z'):
         sgn = '+'
         out.insert(0, f"R_0' = R_0 + ({k})R_{Mrow['r']}'")
     return out
+
+def illus(name, alt, w, ratio=1024 / 1536, style=''):
+    """Placeholder drawing for a raster illustration; post.py swaps the converted image for img/<name>.png."""
+    h = round(w * ratio)
+    return (f'<div style="{style}"><svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-label="ILLUS {name}|{esc(alt)}" '
+            f'style="display:block"><rect width="{w}" height="{h}" fill="#fff"/></svg></div>')
