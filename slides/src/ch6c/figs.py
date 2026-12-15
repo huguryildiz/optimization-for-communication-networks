@@ -22,8 +22,9 @@ SC = 92
 POS = {v: (320 + SC * d.xy(v)[0], 320 - SC * d.xy(v)[1]) for v in d.V}
 LINKS = sorted({tuple(sorted(a)) for a in d.ARCS})
 
-def net(f=None, lab=None, hi=(), peak=(), links=None, cap=None, k=1.1, aria='', lsize=20, fdec=3, wide=None):
+def net(f=None, lab=None, hi=(), peak=(), links=None, cap=None, k=1.1, aria='', lsize=20, fdec=3, wide=None, side=None, lat=None):
     """The 19-node network. f: {arc: flow} drawn as directed thick arcs labelled with their flow (or lab(arc));
+    side: {arc: +1 or -1} side for a label too long for its arc; lat: {arc: (x, y)} a hand-placed label centre;
     hi: arcs drawn in the iterate role; peak: nodes ringed; links: {link: label} on undrawn links;
     cap: {arc: label} drawn directed in the constraint role."""
     f = f or {}; cap = cap or {}
@@ -36,10 +37,10 @@ def net(f=None, lab=None, hi=(), peak=(), links=None, cap=None, k=1.1, aria='', 
     for a in list(f) + list(cap):
         if not used(a): continue
         if a in cap:
-            g.edge(a[0], a[1], cap[a], dir=True, color=COL['constraint'], width=3, lsize=lsize, at=0.55); continue
+            g.edge(a[0], a[1], cap[a], dir=True, color=COL['constraint'], width=3, lsize=lsize, side=(side or {}).get(a, 1)); continue
         h = a in hi
         L = lab(a) if lab else num(f[a], fdec)
-        g.edge(a[0], a[1], L, dir=True, color=COL['iterate'] if h else COL['flow'], width=4.2 if h else 3.2, lsize=lsize, at=0.55)
+        g.edge(a[0], a[1], L, dir=True, color=COL['iterate'] if h else COL['flow'], width=4.2 if h else 3.2, lsize=lsize, side=(side or {}).get(a, 1), lat=(lat or {}).get(a))
     for v in d.V: g.node(v, 'cur' if v in peak else ('done' if v == d.SINK else 'plain'), name=str(v))
     s = g.svg()
     return s.replace('font-size="28" font-weight="700"', 'font-size="22" font-weight="700"')
@@ -64,7 +65,8 @@ def bars(E, peak=(), E0=None, E0lab=None, unit='nJ', ystep=100, dec=0, w=900, h=
         text(L - 10, Y(yv) + 7, num(yv, 2), 20, COL['ink'], 'end'); yv += ystep
     out.append(f'<line x1="{L}" y1="{Y(0):.1f}" x2="{w - Rm}" y2="{Y(0):.1f}" stroke="{COL["ink"]}" stroke-width="2"/>')
     out.append(f'<line x1="{L}" y1="{T - 6}" x2="{L}" y2="{Y(0):.1f}" stroke="{COL["ink"]}" stroke-width="2"/>')
-    yl = f'<tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="16">i</tspan> ({unit})'
+    # subscripts are shifted with dy, which every renderer draws the same way
+    yl = f'<tspan font-style="italic">E</tspan><tspan dy="5" font-size="16">i</tspan><tspan dy="-5"> ({unit})</tspan>'
     out.append(f'<text x="22" y="{(T + Y(0)) / 2:.1f}" font-size="22" text-anchor="middle" fill="{COL["ink"]}" transform="rotate(-90 22 {(T + Y(0)) / 2:.1f})" {FONT}>{yl}</text>')
     boxes.append((10, (T + Y(0)) / 2 - tw(yl, 22) / 2, 30, (T + Y(0)) / 2 + tw(yl, 22) / 2, 'ylabel'))
     for i, v in enumerate(ks):
@@ -76,7 +78,12 @@ def bars(E, peak=(), E0=None, E0lab=None, unit='nJ', ystep=100, dec=0, w=900, h=
                 out.append(f'<path d="M{xr - 4:.1f},{Y(lo):.1f}H{xr:.1f}V{Y(hi):.1f}H{xr - 4:.1f}" fill="none" stroke="{COL["objective"]}" stroke-width="2.6"/>')
                 boxes.append((xr - 4, Y(hi) - 2, xr + 2, Y(lo) + 2, 'range'))
         out.append(f'<rect x="{x - bw / 2:.1f}" y="{Y(val):.1f}" width="{bw:.1f}" height="{Y(0) - Y(val):.1f}" fill="#D5D9E6" stroke="{COL["iterate"] if p else COL["ink"]}" stroke-width="{3.2 if p else 1.3}"/>')
-        text(x, Y(val) - 8, num(val, dec), 17, COL['iterate'] if p else COL['ink'], 'middle', '700' if p else '400')
+        lab, lx = num(val, dec), x
+        if rng and rng[v][1] - rng[v][0] > 1e-3 * max(1, rng[v][1]):
+            lx = min(x, x + bw / 2 + 1 - 3 - tw(lab, 17) / 2)   # keep the value clear of its range bracket
+            left = (X(i - 1) + bw / 2 + 8) if i else L + 4       # and of the previous bracket or the axis
+            lx = max(lx, left + tw(lab, 17) / 2)
+        text(lx, Y(val) - 8, lab, 17, COL['iterate'] if p else COL['ink'], 'middle', '700' if p else '400')
         text(x, Y(0) + 26, str(v), 20)
     for r in (1, 2, 3):
         xa, xb = X(6 * (r - 1)) - bw / 2, X(6 * r - 1) + bw / 2
@@ -84,7 +91,7 @@ def bars(E, peak=(), E0=None, E0lab=None, unit='nJ', ystep=100, dec=0, w=900, h=
         text((xa + xb) / 2, Y(0) + 70, f'ring {r}', 21)
     if E0 is not None:
         out.append(f'<line x1="{L}" y1="{Y(E0):.1f}" x2="{w - Rm + 8}" y2="{Y(E0):.1f}" stroke="{COL["constraint"]}" stroke-width="2.6" stroke-dasharray="10 6"/>')
-        text(w - Rm + 14, Y(E0) + 7, f'<tspan font-style="italic">E</tspan><tspan baseline-shift="sub" font-size="15">0</tspan> = {E0lab or num(E0)}', 21, COL['constraint'], 'start', '700')
+        text(w - Rm + 14, Y(E0) + 7, f'<tspan font-style="italic">E</tspan><tspan dy="5" font-size="15">0</tspan><tspan dy="-5"> = {E0lab or num(E0)}</tspan>', 21, COL['constraint'], 'start', '700')
     bad = [b for b in boxes if b[0] < 1 or b[1] < 1 or b[2] > w - 1 or b[3] > h - 1]
     assert not bad, f'bars outside the frame {w}x{h}: {bad[:3]}'
     return (f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{esc(aria)}" style="flex:none">'

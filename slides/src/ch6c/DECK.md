@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 6c · Optimization in Wireless Networks |
 | Slug | `25f40f18-eaa4-4766-bb82-9927ac460377` |
-| Version | `1797327075-412b` |
+| Version | `1797350249-58b1` |
 | URL | https://claude.ai/artifact/5gps7reQGMpktE8Ap9mAy4 |
 | Slides | 64 |
 | Cover logo asset | `/_blob/706c82589e381610fef8ab11720788d4` (left 1632 px, top 72 px, 160 × 160) |
@@ -18,6 +18,7 @@ The slide parts `part1.body.html` to `part4.body.html` are generated; do not edi
 - `site_dump.js` loads `build/src/77_labs_m8.js` and dumps its routings, optima, tables and the spoke laboratory to `site.json`: run `node slides/src/ch6c/site_dump.js > slides/src/ch6c/site.json` from the repository root.
 - `solve.py` solves the five routing models (total energy, min-max, lifetime, throughput, hop count) and the extension examples with SciPy HiGHS, computes the ranges over each optimal face, checks every value against `site.json`, and writes `results.json`. Every number on a slide comes from `results.json` or from `data.py`.
 - `figs.py` draws the network, the bar charts and the spoke as static SVG and asserts that every drawing stays inside its frame.
+- Edge labels on straight arcs are placed by `kit.Graph` when the drawing is finished: on the arc if the label fits between the circle and the arrowhead, otherwise beside it, at the first spot clear of nodes, arrowheads, other lines and other labels. `side` picks the preferred side of an arc and `lat` fixes a label by hand (used on the route 14, 8, 2, 1). Subscripts in the bar charts are shifted with `dy`, not `baseline-shift`.
 - `s12.py` writes the cover, the contents and Sections 1–2; `s3.py` Section 3 (the five objectives and their comparison); `s4.py` Section 4 and the chapter summary.
 - `build_ch6c.py` writes the four parts: `cd slides/src/ch6c && python3 build_ch6c.py` (with a Python that has scipy).
 

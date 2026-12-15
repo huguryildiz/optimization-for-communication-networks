@@ -185,32 +185,48 @@ COL = dict(region='#4A7A46', wash='rgba(74,122,70,0.16)', constraint='#28567E', 
            iterate='#6A5A92', ink='#23264A', muted='#8A8FA8', grid='#E1E4EC')
 FONT = "style=\"font-family:'Source Sans 3',Arial,sans-serif\""
 
+# Sub- and superscripts move with dy (shifts every renderer honours); the next text moves back by the same amount.
+SUB, SUP = 0.3, -0.5                                   # shift in em of the small (0.72em) glyph
+def _small(t, shift):
+    return f'<tspan dy="{shift}em" font-size="0.72em">{esc(t)}</tspan>'
+def _back(shift): return f'{-shift * 0.72:.3f}'        # the same shift in em of the parent text
+
 def sub(name):
     """'x_1' -> SVG text with a subscript; plain text otherwise."""
     if '_' in name:
         a, b = name.split('_', 1)
-        return f'<tspan font-style="italic">{esc(a)}</tspan><tspan baseline-shift="sub" font-size="0.72em">{esc(b)}</tspan>'
+        return f'<tspan font-style="italic">{esc(a)}</tspan>' + _small(b, SUB)
     return esc(name)
 
 def label_markup(s):
     """Text with $x_1$-style variables: each token x_1, s_3, z, V_2 written with a subscript."""
     import re
-    out = ''
+    out, back = '', None                               # back: the dy owed by the next piece of text
+    def put(piece, raw=False):
+        nonlocal out, back
+        t = piece if raw else esc(piece)
+        if back is not None:
+            out += f'<tspan dy="{back}em">{t}</tspan>'; back = None   # return to the baseline
+        else: out += t
     for tok in re.split(r'([A-Za-z]_\{?\w+\}?|\bz\*|\bz\b)', s):
         if not tok: continue
         if re.fullmatch(r'[A-Za-z]_\{?\w+\}?', tok):
             a, b = tok.split('_', 1); b = b.strip('{}')
-            out += f'<tspan font-style="italic">{esc(a)}</tspan><tspan baseline-shift="sub" font-size="0.72em">{esc(b)}</tspan>'
+            if back is not None: put('<tspan font-style="italic">' + esc(a) + '</tspan>', raw=True)
+            else: out += f'<tspan font-style="italic">{esc(a)}</tspan>'
+            out += _small(b, SUB); back = _back(SUB)
         elif tok == 'z*':
-            out += '<tspan font-style="italic">z</tspan><tspan baseline-shift="super" font-size="0.72em">*</tspan>'
+            if back is not None: put('<tspan font-style="italic">z</tspan>', raw=True)
+            else: out += '<tspan font-style="italic">z</tspan>'
+            out += _small('*', SUP); back = _back(SUP)
         elif tok == 'z':
-            out += '<tspan font-style="italic">z</tspan>'
-        else: out += esc(tok)
+            put('<tspan font-style="italic">z</tspan>', raw=True)
+        else: put(tok)
     return out
 
 class Plot:
     """A 2-D LP figure in plot units, drawn as one SVG."""
-    def __init__(self, w=760, h=640, xr=(0, 4.8), yr=(0, 4.8), pad=(78, 30, 34, 72), step=1, xl='x_1', yl='x_2', aria=''):
+    def __init__(self, w=760, h=640, xr=(0, 4.8), yr=(0, 4.8), pad=(78, 30, 34, 72), step=1, xl='x_1', yl='x_2', aria='', ystep=None):
         self.w, self.h, self.xr, self.yr = w, h, xr, yr
         self.l, self.r, self.t, self.b = pad
         self.g, self.top, self.aria = [], [], aria
@@ -219,14 +235,15 @@ class Plot:
         # grid, axes, ticks, axis names
         for k in range(int(math.ceil(xr[0])), int(xr[1]) + 1, step):
             X = self.sx(k); self.g.append(f'<line x1="{X:.1f}" y1="{self.t}" x2="{X:.1f}" y2="{h-self.b}" stroke="{COL["grid"]}" stroke-width="1.2"/>')
-            self.g.append(f'<text x="{X:.1f}" y="{h-self.b+30}" font-size="24" text-anchor="middle" fill="{COL["ink"]}" {FONT}>{k}</text>')
+            self.g.append(f'<text x="{X:.1f}" y="{h-self.b+36}" font-size="24" text-anchor="middle" fill="{COL["ink"]}" {FONT}>{k}</text>')
         for k in range(int(math.ceil(yr[0])), int(yr[1]) + 1, step):
             Y = self.sy(k); self.g.append(f'<line x1="{self.l}" y1="{Y:.1f}" x2="{w-self.r}" y2="{Y:.1f}" stroke="{COL["grid"]}" stroke-width="1.2"/>')
-            if k: self.g.append(f'<text x="{self.l-12}" y="{Y+8:.1f}" font-size="24" text-anchor="end" fill="{COL["ink"]}" {FONT}>{k}</text>')
+            # y tick labels sit clear of point markers on the axis; ystep thins them on a short axis
+            if k and k % (ystep or step) == 0: self.g.append(f'<text x="{self.l-22}" y="{Y+8:.1f}" font-size="24" text-anchor="end" fill="{COL["ink"]}" {FONT}>{k}</text>')
         self.g.append(f'<line x1="{self.l}" y1="{h-self.b}" x2="{w-self.r+4}" y2="{h-self.b}" stroke="{COL["ink"]}" stroke-width="2.2"/>')
         self.g.append(f'<line x1="{self.l}" y1="{h-self.b}" x2="{self.l}" y2="{self.t-4}" stroke="{COL["ink"]}" stroke-width="2.2"/>')
         self.g.append(f'<text x="{w-self.r-6}" y="{h-self.b+62}" font-size="28" text-anchor="end" fill="{COL["ink"]}" {FONT}>{sub(xl)}</text>')
-        self.g.append(f'<text x="{self.l-50}" y="{self.t+20}" font-size="28" text-anchor="middle" fill="{COL["ink"]}" {FONT}>{sub(yl)}</text>')
+        self.g.append(f'<text x="{self.l-58}" y="{self.t+20}" font-size="28" text-anchor="middle" fill="{COL["ink"]}" {FONT}>{sub(yl)}</text>')
 
     def P(self, p): return self.sx(p[0]), self.sy(p[1])
 

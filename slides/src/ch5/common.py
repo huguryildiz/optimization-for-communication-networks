@@ -38,16 +38,16 @@ def dec(v, k=3):
 def pt(x): return '(' + ', '.join(dec(v) for v in x) + ')'
 
 # ---------------------------------------------------------------- region plots with integer points
-def lattice_plot(c, rows, xr, yr, aria, w=760, h=600, lines=(), extra=(), shade=True, pts=True, inonly=False, step=1, poly=None, poly2=None):
+def lattice_plot(c, rows, xr, yr, aria, w=760, h=600, lines=(), extra=(), shade=True, pts=True, inonly=False, step=1, poly=None, poly2=None, fs=24, ls=25, pad=(78, 30, 34, 72)):
     """rows: [(a, b)] meaning a.x <= b; lines: [((a1, a2, b), label, at, dx, dy, anchor)] drawn as constraint lines;
     extra: [((a1, a2, b), label, at, dx, dy, anchor)] drawn dashed in the cut colour (branching bounds)."""
-    p = Plot(w, h, xr, yr, aria=aria, step=step)
+    p = Plot(w, h, xr, yr, aria=aria, step=step, fs=fs, pad=pad)
     if shade and poly: p.region(poly)
     if poly2: p.region(poly2, fill='rgba(74,122,70,0.30)')
     for (a1, a2, b), lab, at, dx, dy, an in lines:
-        p.line(a1, a2, b, lab, at, dx, dy, an)
+        p.line(a1, a2, b, lab, at, dx, dy, an, size=ls)
     for (a1, a2, b), lab, at, dx, dy, an in extra:
-        p.line(a1, a2, b, lab, at, dx, dy, an, color='#B5651D', dash='10 7', width=2.6)
+        p.line(a1, a2, b, lab, at, dx, dy, an, color='#B5651D', dash='10 7', width=2.6, size=ls)
     if pts:
         for i in range(int(xr[0]), int(xr[1]) + 1):
             for j in range(int(yr[0]), int(yr[1]) + 1):

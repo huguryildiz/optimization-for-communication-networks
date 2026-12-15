@@ -5,7 +5,7 @@
 | Title | EE 512 · Ch. 2 · Introduction to Linear Programming |
 | Slug | `af3853b3-19e3-4e7a-9b68-f43db5eaf9cf` |
 | URL | https://claude.ai/artifact/NdwawsTkb1L5Xxw3dTZe9k |
-| Version | `1797322296-901e` |
+| Version | `1797347610-ab38` |
 | Slides | 86 |
 | Type | Slides (`3e9dc3d6-8a10-4143-ac0b-5af4f2b03a61`), the type of the EE 304 Ch. 1–2 deck |
 | Cover logo | `/_blob/0c40e0c920747faa323c078e9a37ccc5` (add to the converted cover on every republish) |

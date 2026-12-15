@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 6b · Network Flow Programming |
 | Slug | dc209a59-d5d1-4af1-a3bf-707329156a48 |
-| Version | 1797327233-0f8a |
+| Version | 1797350144-bd6e |
 | URL | https://claude.ai/artifact/UBa8ww4RG97y1DwX7uszkw |
 | Slides | 89 |
 | Cover logo asset | /_blob/8b4fe5496b6b24743841908077b8f059 |
@@ -16,7 +16,7 @@ The deck covers notes pages 56–90 of Chapter 6: network flows as linear progra
 The slide parts `part1.body.html` to `part6.body.html` are generated; do not edit them by hand.
 
 - `data.py` holds the site data: the four-node flow example, the transportation, assignment and transshipment networks, the two grid weight sets, and the routes, tree and flow.
-- `kit.py` holds the slide markup helpers, the table helper and the `Graph` SVG class, which fails when a drawing leaves its frame.
+- `kit.py` holds the slide markup helpers, the table helper and the `Graph` SVG class, which fails when a drawing leaves its frame. `Graph.edge` keeps a link label clear of both node circles and of the arrowhead; on a link too short for that, the label sits beside the link.
 - `figs.py` draws the figures. Arcs that carry flow get a thin marker stroke (`kit.FLOWMARK`); `anim_ch6b.py` turns it into moving dots after conversion.
 - `s1.py` writes the cover, the contents and Sections 1–2; `s2.py` Sections 3–4; `s3.py` Sections 5–6 and the chapter summary.
 - `build_ch6b.py` writes the six parts: `cd slides/src/ch6b && python3 build_ch6b.py`.
@@ -29,7 +29,7 @@ Then build the deck as in `slides/README.md`.
 
 ## Republishing
 
-Convert with `conv/build_slides.py` (command in `slides/README.md`, prefix `c6b`), keep a copy of `svg/` for the PDF, run `python3 src/ch6b/anim_ch6b.py OUTDIR/svg` (it adds the flow animation to the drawings), copy `svg/*.svg` to `project/ds/figs/assets/`, put the logo image above back on the converted cover (an absolutely placed `<img>` at left 1632 px, top 72 px, 160 × 160, first child of the cover section), and publish only the changed files in patch mode to the slug above. The converted deck has 375 files (index, stylesheet, 89 slides, 284 drawings). One publish call takes at most 256 files, so send the drawings in two calls: the first holds only drawings, the second the index, the stylesheet, every slide and the remaining drawings.
+Convert with `conv/build_slides.py` (command in `slides/README.md`, prefix `c6b`), keep a copy of `svg/` for the PDF, run `python3 src/ch6b/anim_ch6b.py OUTDIR/svg` (it adds the flow animation to the drawings), copy `svg/*.svg` to `project/ds/figs/assets/`, put the logo image above back on the converted cover (an absolutely placed `<img>` at left 1632 px, top 72 px, 160 × 160, first child of the cover section), and publish only the changed files in patch mode to the slug above. The converted deck has 375 files (index, stylesheet, 89 slides, 284 drawings); the artifact also keeps drawings of earlier versions that no slide uses any more. One publish call takes at most 256 files, so send the drawings in two calls: the first holds only drawings, the second the index, the stylesheet, every slide and the remaining drawings.
 
 ## PDF
 

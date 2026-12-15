@@ -21,27 +21,35 @@ def contents():
 
 # ---------------------------------------------------------------- figures of section 1
 RND_ROWS = [([1, 10], 20), ([1, 0], 2)]
-RND_LINES = [((1, 10, 20), 'x_1 + 10x_2 = 20', (2.55, 1.85), 0, -16, 'start'), ((1, 0, 2), 'x_1 = 2', (2, 2.75), 10, 0, 'start')]
 def fig_round(which, w=760, h=560):
+    """The rounding model; `which` adds the rounded points (1) and the objective line (2). Small sizes use smaller type."""
+    k = 1 if w >= 600 else 0.8                           # type scale: full figure or panel figure
+    big = h >= 400                                       # tall enough for labels between the rows
+    ls = round(25 * k)
+    lines = [((1, 10, 20), 'x_1 + 10x_2 = 20', (0.15, 2.0 - 0.1 * 0.15), 0, 46 if big else 34, 'start'),
+             ((1, 0, 2), 'x_1 = 2', (2, 2.9), -10, 28 if big else 24, 'end')]
     p = lattice_plot([1, 5], RND_ROWS, (0, 3.6), (0, 2.9), 'The rounding model: region, integer points and the relaxation optimum', w, h,
-                     RND_LINES, poly=[(0, 0), (2, 0), (2, 1.8), (0, 2)])
-    p.dot((2, 1.8), 'current', '(2, 1.8)', 16, 6)
+                     lines, poly=[(0, 0), (2, 0), (2, 1.8), (0, 2)], fs=round(24 * k), ls=ls)
+    if which >= 2: p.dot((2, 1.8), 'current', '(2, 1.8)', -20, -16, 'end', size=ls)   # above-left: the objective line runs below
+    else: p.dot((2, 1.8), 'current', '(2, 1.8)', 18, 36 if big else 30, size=ls)
     if which >= 1:
-        p.dot((2, 2), 'hollow', 'up (2, 2)', 14, -16)
-        p.text((2, 1), 'down (2, 1), z = 7', 14, 30, 'start', COL['ink'], 24)
+        p.dot((2, 2), 'hollow', 'up (2, 2)', 16, -14, size=ls)
+        p.text((2, 1), 'down (2, 1), z = 7', 14, 32 if big else 28, 'start', COL['ink'], ls)
     if which >= 2:
         p.line(1, 5, 10, None, color=COL['objective'], dash='10 8', width=2.6)
-        p.text((3.0, 1.4), 'z = 10', 0, 26, 'start', COL['objective'], 24)
-        p.dot((0, 2), 'opt', '(0, 2)', 20, -14)
+        p.text((3.0, 1.4), 'z = 10', -6, 30, 'end', COL['objective'], ls)
+        p.dot((0, 2), 'opt', '(0, 2)', 20, -16, size=ls)
     return p.svg()
 
 RN2_ROWS = [([3, 4], 16), ([1, 0], 3)]
 def fig_rn2(w=620, h=520):
+    k = 1 if w >= 600 else 0.76
+    ls = round(25 * k)
     p = lattice_plot([4, 5], RN2_ROWS, (0, 4.6), (0, 4.6), 'Second rounding model: region 3x1 + 4x2 <= 16, x1 <= 3 with its integer points', w, h,
-                     [((3, 4, 16), '3x_1 + 4x_2 = 16', (0.4, 3.7), 10, -12, 'start'), ((1, 0, 3), 'x_1 = 3', (3, 4.3), 10, 0, 'start')],
-                     poly=[(0, 0), (3, 0), (3, 1.75), (0, 4)])
-    p.dot((3, 1.75), 'current', '(3, 1.75)', 16, 30)
-    p.dot((0, 4), 'opt', '(0, 4)', 18, -6)
+                     [((3, 4, 16), '3x_1 + 4x_2 = 16', (0.12, 2.35), 0, 0, 'start'), ((1, 0, 3), 'x_1 = 3', (3, 2.5), 12, 7, 'start')],
+                     poly=[(0, 0), (3, 0), (3, 1.75), (0, 4)], fs=round(24 * k), ls=ls, pad=(78, 30, 34, 72) if k == 1 else (70, 26, 24, 56))
+    p.dot((3, 1.75), 'current', '(3, 1.75)', -20, 22, 'end', size=ls - 2)
+    p.dot((0, 4), 'opt', '(0, 4)', 18, -10, size=ls)
     return p.svg()
 
 def bin_tree(n=3, w=700, h=460):
@@ -76,7 +84,7 @@ def sec1():
         '</div>' + fig_round(0))), 'Notes p. 3. The dots are the integer points: filled when feasible, hollow when not. The ringed point is the relaxation optimum.', '3'))
     pan = panel('EXAMPLE', m('\\max z=x_1+5x_2') + ', ' + m('x_1+10x_2\\le 20') + ', ' + m('x_1\\le 2') + ', ' + m('x\\ge 0') + ', integer. Relaxation optimum ' + m('(2,\\,1.8)') + ': ' + m('x_2=(20-2)/10=1.8') + ', ' + m('z=2+9=11') + '.',
                 [('a', 'Round ' + m('x_2') + ' up. Is the point feasible?', True), ('b', 'Round ' + m('x_2') + ' down. What is z?', True),
-                 ('c', 'Is the rounded-down point optimal?', True)], fig=fig_round(1, 400, 250))
+                 ('c', 'Is the rounded-down point optimal?', True)], fig=fig_round(1, 540, 250))
     sol = solv('SOLUTION', [
         nstep(1, M('(2,2):\\ 2+10(2)=22>20', 38), 'row 1 fails: rounding up is infeasible', mt=0),
         nstep(2, M('(2,1):\\ 2+10(1)=12\\le 20,\\ \\ 2\\le 2', 38), 'both rows hold: feasible', mt=18),
@@ -93,7 +101,7 @@ def sec1():
         '</div>' + fig_round(2, 660, 480))), 'Notes p. 3. The relaxation value 11 is an upper bound: 10 ≤ 11.', '3'))
     pan = panel('EXTRA EXAMPLE', m('\\max z=4x_1+5x_2') + ', ' + m('3x_1+4x_2\\le 16') + ', ' + m('x_1\\le 3') + ', ' + m('x\\ge 0') + ', integer.',
                 [('a', 'Find the relaxation optimum from the corners.', True), ('b', 'Round it up and down.', True), ('c', 'Find the integer optimum.', True)],
-                fig=fig_rn2(380, 260))
+                fig=fig_rn2(540, 262))
     sol = solv('SOLUTION', [
         nstep(1, M('\\begin{aligned}&(0,0):0,\\ (3,0):12,\\ (0,4):20\\\\&(3,\\,1.75):\\ 12+8.75=20.75\\end{aligned}', 34), 'x₂ = (16 − 9)/4 = 1.75 on x₁ = 3', mt=0),
         nstep(2, M('(3,2):\\ 9+8=17>16;\\quad (3,1):\\ z=17', 34), 'up is infeasible, down is feasible', mt=14),

@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 6a · Graphs and Network Algorithms |
 | Slug | b5e3f83a-7089-4882-81cc-2afc06889694 |
-| Version | 1797333691-62e1 |
+| Version | 1797348311-2fe4 |
 | URL | https://claude.ai/artifact/PTiWYm4axrqjtCtVxEDCR9 |
 | Slides | 99 |
 | Cover logo asset | /_blob/b38b479833d7b67fd67258a0f006362e |
@@ -17,7 +17,7 @@ The slide parts `part1.body.html` to `part5.body.html` are generated; do not edi
 
 - `data.py` holds the site graphs (node positions, edges, arcs, augmenting-path lists).
 - `algo.py` runs Dijkstra, Prim, Kruskal and Ford–Fulkerson step by step and returns every intermediate state.
-- `kit.py` holds the slide markup helpers and the `Graph` SVG class, which fails when a drawing leaves its frame.
+- `kit.py` holds the slide markup helpers and the `Graph` SVG class, which fails when a drawing leaves its frame or a cut line passes within 6 px of an edge label, a node label or a node.
 - `figs.py` draws the figures.
 - `s12.py` writes the cover, the contents and Sections 1–2; `s345.py` writes Sections 3–5 and the chapter summary.
 - `build_ch6a.py` writes the five parts: `cd src/ch6a && python3 build_ch6a.py`.

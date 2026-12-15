@@ -8,11 +8,11 @@ SW, SH = 620, 520        # a figure beside an example panel
 def classify():
     p = mix_plot('The traffic-mix region with points of each kind: a feasible solution, an infeasible solution, feasible and infeasible corners, and two adjacent corners', w=W, h=H)
     p.seg((2, 0), (2, 2), COL['iterate'], 6, op=.85); p.seg((2, 2), (1, 3), COL['iterate'], 6, op=.85)
-    p.dot((0.8, 1.2), 'small', 'feasible solution', 12, 30)
+    p.dot((0.8, 1.2), 'small', 'feasible solution', 0, 36, 'middle')
     p.dot((3.3, 1.6), 'hollow', 'infeasible solution', 0, -20, 'middle')
-    p.dot((2, 2), 'current', 'feasible corner', -22, -12, 'end')
+    p.dot((2, 2), 'current', 'feasible corner', -22, 36, 'end')
     p.dot((2, 3), 'hollow', 'infeasible corner', 14, -16)
-    p.dot((4, 0), 'hollow', 'infeasible corner', -6, -18, 'end')
+    p.dot((4, 0), 'hollow'); p.text((4, 0), 'infeasible', 14, -44, 'start', COL['ink'], 24); p.text((4, 0), 'corner', 14, -18, 'start', COL['ink'], 24)
     p.dot((2, 0), 'plain'); p.dot((1, 3), 'plain')
     return p.svg()
 
@@ -37,9 +37,9 @@ LABPOS = {(0, 0): (14, -16, 'start'), (2, 0): (14, -16, 'start'), (2, 2): (20, 6
 
 def iso():
     p = mix_plot('Dashed lines of equal z = 15x1 + 10x2 for z = 20, 40 and 50; the last one touches the region only at the corner (2,2)', w=W, h=H)
-    for z, at in ((20, (0.15, 1.65)), (40, (0.9, 2.65)), (50, (0.15, 4.75))):
+    for z, at, dx, dy, an in ((20, (0.7, 0.95), -12, 26, 'end'), (40, (0.95, 2.575), -12, 26, 'end'), (50, (0.15, 4.775), 14, -10, 'start')):
         p.line(15, 10, z, None, color=COL['objective'], dash='10 8', width=2.6)
-        p.text(at, f'z = {z}', 8, 0, 'start', COL['objective'], 24)
+        p.text(at, f'z = {z}', dx, dy, an, COL['objective'], 24)
     p.dot((2, 2), 'opt', 'z* = 50', 20, 6)
     p.dot((1, 1.5), 'small', 'z = 30', 12, 26)
     return p.svg()
@@ -54,7 +54,7 @@ def slack():
 
 def zero_lines():
     L = [((1, 0, 2), 's_1 = 0', (2, 4.5), 10, 0, 'start'), ((0, 1, 3), 's_2 = 0', (3.7, 3), 0, -12, 'start'),
-         ((1, 1, 4), 's_3 = 0', (3.3, 0.7), 12, 0, 'start')]
+         ((1, 1, 4), 's_3 = 0', (3.1, 0.9), 16, -8, 'start')]
     p = mix_plot('Each edge of the region is the line where one of the five variables equals 0', w=W, h=H, lines=L)
     p.text((0, 1.6), 'x_1 = 0', 12, 0, 'start', COL['ink'], 25)
     p.text((0.9, 0), 'x_2 = 0', 0, -12, 'start', COL['ink'], 25)
@@ -63,20 +63,20 @@ def zero_lines():
 def cross(w=W, h=H):
     p = mix_plot('Every crossing of two of the five lines: five feasible corners drawn filled, and three infeasible crossings (2,3), (4,0), (0,4) drawn hollow', w=w, h=h)
     for pt in MIX_POLY: p.dot(pt, 'plain')
-    p.dot((2, 3), 'hollow', '(2, 3)', 14, -16); p.dot((4, 0), 'hollow', '(4, 0)', -8, -18, 'end'); p.dot((0, 4), 'hollow', '(0, 4)', 16, 6)
+    p.dot((2, 3), 'hollow', '(2, 3)', 14, -16); p.dot((4, 0), 'hollow', '(4, 0)', 14, -16); p.dot((0, 4), 'hollow', '(0, 4)', 16, 6)
     return p.svg()
 
 def ray(w=W, h=H):
     p = mix_plot('From the origin x1 grows along the axis; s1 reaches 0 at x1 = 2, s3 would reach 0 at x1 = 4', w=w, h=h)
     p.seg((0, 0), (2, 0)); p.arrow((2, 0), (2.7, 0))
     p.dot((0, 0), 'current', 'start', 14, -18); p.dot((2, 0), 'plain', 's_1 = 0', 14, -18)
-    p.dot((4, 0), 'hollow', 's_3 = 0', -8, -18, 'end', color=COL['muted'])
+    p.dot((4, 0), 'hollow', 's_3 = 0', 14, -16, color=COL['muted'])
     return p.svg()
 
 def ray2(w=W, h=H):
     p = mix_plot('From (2,0) x2 grows upward; s3 reaches 0 at x2 = 2, before s2 would at x2 = 3', w=w, h=h)
     p.seg((0, 0), (2, 0), op=.5); p.seg((2, 0), (2, 2)); p.arrow((2, 2), (2, 2.6))
-    p.dot((2, 0), 'plain', 'z = 30', 14, -16); p.dot((2, 2), 'current', 's_3 = 0', 20, 6)
+    p.dot((2, 0), 'plain', 'z = 30', 14, -16); p.dot((2, 2), 'current', 's_3 = 0', -22, 30, 'end')
     p.dot((2, 3), 'hollow', 's_2 = 0', 14, -16, color=COL['muted'])
     return p.svg()
 
@@ -84,24 +84,24 @@ def shadow(w=W, h=H):
     p = Plot(w, h, aria='Link capacity raised from 4 to 5: the optimum moves from (2,2) to (2,3) and z grows from 50 to 60')
     p.region([(0, 0), (2, 0), (2, 3), (0, 3)])
     p.line(1, 0, 2, 'x_1 = 2', (2, 4.5), 10, 0); p.line(0, 1, 3, 'x_2 = 3', (3.55, 3), 0, -12)
-    p.line(1, 1, 5, 'x_1 + x_2 = 5', (3.6, 1.4), 12, 0)
+    p.line(1, 1, 5, 'x_1 + x_2 = 5', (3.3, 1.7), 16, -8)
     p.line(1, 1, 4, None, color=COL['muted'], dash='8 7', width=2)
     p.text((3.3, 0.15), 'old: x_1 + x_2 = 4', 0, 0, 'end', COL['muted'], 23)
-    p.dot((2, 2), 'plain', 'z = 50', 16, 8); p.dot((2, 3), 'opt', 'z* = 60', 18, -14)
+    p.dot((2, 2), 'plain', 'z = 50', -16, 30, 'end'); p.dot((2, 3), 'opt', 'z* = 60', 18, -14)
     return p.svg()
 
 def new_lp(k=2, w=W, h=H):
     """max 3x1 + 2x2, x1 + x2 <= 4, x1 + 3x2 <= 9, x1 <= 3."""
     p = Plot(w, h, aria='Region of max 3x1 + 2x2 with x1 + x2 <= 4, x1 + 3x2 <= 9, x1 <= 3, and the simplex path from the origin to (3,1)')
     p.region([(0, 0), (3, 0), (3, 1), (1.5, 2.5), (0, 3)])
-    p.line(1, 1, 4, 'x_1 + x_2 = 4', (3.55, 0.45), 12, 0)
-    p.line(1, 3, 9, 'x_1 + 3x_2 = 9', (0.3, 2.9), 0, -14)
+    p.line(1, 1, 4, 'x_1 + x_2 = 4', (0.3, 3.7), 16, -8)
+    p.line(1, 3, 9, 'x_1 + 3x_2 = 9', (4.75, 2.15), 0, 0, 'end')
     p.line(1, 0, 3, 'x_1 = 3', (3, 4.5), 10, 0)
     path = [(0, 0), (3, 0), (3, 1)][:k + 1]; zs = [0, 9, 11]
     for a, b in zip(path, path[1:]): p.seg(a, b)
     for i, pt in enumerate(path):
         last = i == len(path) - 1
-        dx, dy, an = (-18, -12, 'end') if pt == (3, 1) else (14, -16, 'start')
+        dx, dy, an = {(3, 1): (16, -4, 'start'), (3, 0): (-14, -10, 'end')}.get(pt, (14, -16, 'start'))
         p.dot(pt, 'opt' if (last and k == 2) else ('current' if last else 'plain'), ('z* = ' if (last and k == 2) else 'z = ') + str(zs[i]), dx, dy, an)
     return p.svg()
 
@@ -131,10 +131,10 @@ def unb(w=W, h=H):
     p = Plot(w, h, xr=(0, 5), yr=(0, 4), aria='Region -x1 + x2 <= 1, x1 - 2x2 <= 2 runs on without end; from (2,0) the ray x1 = 2 + 2t, x2 = t raises z without limit')
     p.region([(0, 0), (2, 0), (5, 1.5), (5, 4), (3, 4), (0, 1)])
     p.line(-1, 1, 1, '−x_1 + x_2 = 1', (2.2, 3.2), -14, 0, 'end')
-    p.line(1, -2, 2, 'x_1 − 2x_2 = 2', (4.95, 1.48), -4, 34, 'end')
+    p.line(1, -2, 2, 'x_1 − 2x_2 = 2', (4.95, 0.5), 0, 0, 'end')
     p.seg((0, 0), (2, 0)); p.arrow((2, 0), (4, 1))
-    p.text((3.4, 0.7), 'z → ∞', 4, -22, 'start', COL['iterate'], 26)
-    p.dot((0, 0), 'plain', 'z = 0', 14, -16); p.dot((2, 0), 'current', 'z = 2', 6, 34, 'middle')
+    p.text((2.9, 1.25), 'z → ∞', 0, 0, 'start', COL['iterate'], 26)
+    p.dot((0, 0), 'plain', 'z = 0', 14, -16); p.dot((2, 0), 'current', 'z = 2', -18, -20, 'end')
     return p.svg()
 
 def unb2(w=W, h=H):
@@ -182,7 +182,7 @@ E3 = [('V7', 'V2'), ('V7', 'V4'), ('V7', 'V6'), ('V2', 'V4'), ('V2', 'V1'), ('V2
 F3 = [('V7', 'V6', 'V5', 'V2'), ('V2', 'V4', 'V3', 'V1'), ('V2', 'V1', 'V5'), ('V3', 'V6', 'V5', 'V1')]
 PATH3 = ['V7', 'V2', 'V2', 'V1', 'V3']
 LAB3 = {'V1': (0, 46, 'middle'), 'V2': (-18, 8, 'end'), 'V3': (20, 10, 'start'), 'V4': (-4, -22, 'middle'),
-        'V5': (-18, 44, 'middle'), 'V6': (-18, 30, 'end'), 'V7': (-18, 10, 'end')}
+        'V5': (-18, 44, 'middle'), 'V6': (-18, 30, 'end'), 'V7': (-24, 10, 'end')}
 
 def poly3(k, w=W, h=600, coords=False):
     s = 3.6

@@ -124,6 +124,15 @@ class Graph:
         else:
             self.lines.append(f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{ex2:.1f}" y2="{ey2:.1f}" stroke="{c}" stroke-width="{width}" stroke-linecap="round"{d} opacity="{op}"/>' + head)
             lx, ly = x1 + (x2 - x1) * at, y1 + (y2 - y1) * at
+            if label is not None:   # keep the label box clear of both node circles and of the arrowhead
+                bw, bh = tw(str(label), lsize) + 12, lsize + 4
+                half = abs(ux) * bw / 2 + abs(uy) * bh / 2                           # box extent along the link
+                lo, hi = self.r + 4 + half, L - self.r - (18 if dir else 0) - 4 - half
+                if lo <= hi:
+                    dd = min(max(at * L, lo), hi); lx, ly = x1 + ux * dd, y1 + uy * dd
+                else:   # link too short: set the box beside the free part of the link, on its right
+                    dd = L / 2; side = abs(nx) * bw / 2 + abs(ny) * bh / 2 + 10
+                    lx, ly = x1 + ux * dd - nx * side, y1 + uy * dd - ny * side
             geom = f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{ex2:.1f}" y2="{ey2:.1f}"'
         if flow:   # thin marker stroke in FLOWMARK; anim_ch6b.py turns it into moving dots in the converted drawings
             self.lines.append(geom + f' stroke="{FLOWMARK}" stroke-width="{max(1.6, width * 0.42):.1f}" stroke-linecap="butt"/>')

@@ -190,28 +190,31 @@ def sub(name):
     """'x_1' -> SVG text with a subscript; plain text otherwise."""
     if '_' in name:
         a, b = name.split('_', 1)
-        return f'<tspan font-style="italic">{esc(a)}</tspan><tspan baseline-shift="sub" font-size="0.72em">{esc(b)}</tspan>'
+        return f'<tspan font-style="italic">{esc(a)}</tspan><tspan dy="0.25em" font-size="0.72em">{esc(b)}</tspan>'
     return esc(name)
 
 def label_markup(s):
     """Text with $x_1$-style variables: each token x_1, s_3, z, V_2 written with a subscript."""
     import re
-    out = ''
+    out, back = '', ''                                   # back: dy that returns the next run to the baseline
     for tok in re.split(r'([A-Za-z]_\{?\w+\}?|\bz\*|\bz\b)', s):
         if not tok: continue
         if re.fullmatch(r'[A-Za-z]_\{?\w+\}?', tok):
             a, b = tok.split('_', 1); b = b.strip('{}')
-            out += f'<tspan font-style="italic">{esc(a)}</tspan><tspan baseline-shift="sub" font-size="0.72em">{esc(b)}</tspan>'
+            out += f'<tspan{back} font-style="italic">{esc(a)}</tspan><tspan dy="0.25em" font-size="0.72em">{esc(b)}</tspan>'
+            back = ' dy="-0.18em"'                       # 0.25 x 0.72 em of the parent size
         elif tok == 'z*':
-            out += '<tspan font-style="italic">z</tspan><tspan baseline-shift="super" font-size="0.72em">*</tspan>'
+            out += f'<tspan{back} font-style="italic">z</tspan><tspan dy="-0.45em" font-size="0.72em">*</tspan>'
+            back = ' dy="0.324em"'                       # 0.45 x 0.72 em of the parent size
         elif tok == 'z':
-            out += '<tspan font-style="italic">z</tspan>'
-        else: out += esc(tok)
+            out += f'<tspan{back} font-style="italic">z</tspan>'; back = ''
+        else:
+            out += f'<tspan{back}>{esc(tok)}</tspan>' if back else esc(tok); back = ''
     return out
 
 class Plot:
     """A 2-D LP figure in plot units, drawn as one SVG."""
-    def __init__(self, w=760, h=640, xr=(0, 4.8), yr=(0, 4.8), pad=(78, 30, 34, 72), step=1, xl='x_1', yl='x_2', aria=''):
+    def __init__(self, w=760, h=640, xr=(0, 4.8), yr=(0, 4.8), pad=(78, 30, 34, 72), step=1, xl='x_1', yl='x_2', aria='', fs=24):
         self.w, self.h, self.xr, self.yr = w, h, xr, yr
         self.l, self.r, self.t, self.b = pad
         self.g, self.top, self.aria = [], [], aria
@@ -220,14 +223,15 @@ class Plot:
         # grid, axes, ticks, axis names
         for k in range(int(math.ceil(xr[0])), int(xr[1]) + 1, step):
             X = self.sx(k); self.g.append(f'<line x1="{X:.1f}" y1="{self.t}" x2="{X:.1f}" y2="{h-self.b}" stroke="{COL["grid"]}" stroke-width="1.2"/>')
-            self.g.append(f'<text x="{X:.1f}" y="{h-self.b+30}" font-size="24" text-anchor="middle" fill="{COL["ink"]}" {FONT}>{k}</text>')
+            self.g.append(f'<text x="{X:.1f}" y="{h-self.b+fs+6}" font-size="{fs}" text-anchor="middle" fill="{COL["ink"]}" {FONT}>{k}</text>')
         for k in range(int(math.ceil(yr[0])), int(yr[1]) + 1, step):
             Y = self.sy(k); self.g.append(f'<line x1="{self.l}" y1="{Y:.1f}" x2="{w-self.r}" y2="{Y:.1f}" stroke="{COL["grid"]}" stroke-width="1.2"/>')
-            if k: self.g.append(f'<text x="{self.l-12}" y="{Y+8:.1f}" font-size="24" text-anchor="end" fill="{COL["ink"]}" {FONT}>{k}</text>')
+            if k: self.g.append(f'<text x="{self.l-22}" y="{Y+fs/3:.1f}" font-size="{fs}" text-anchor="end" fill="{COL["ink"]}" {FONT}>{k}</text>')
         self.g.append(f'<line x1="{self.l}" y1="{h-self.b}" x2="{w-self.r+4}" y2="{h-self.b}" stroke="{COL["ink"]}" stroke-width="2.2"/>')
         self.g.append(f'<line x1="{self.l}" y1="{h-self.b}" x2="{self.l}" y2="{self.t-4}" stroke="{COL["ink"]}" stroke-width="2.2"/>')
-        self.g.append(f'<text x="{w-self.r-6}" y="{h-self.b+62}" font-size="28" text-anchor="end" fill="{COL["ink"]}" {FONT}>{sub(xl)}</text>')
-        self.g.append(f'<text x="{self.l-50}" y="{self.t+20}" font-size="28" text-anchor="middle" fill="{COL["ink"]}" {FONT}>{sub(yl)}</text>')
+        self.g.append(f'<text x="{w-self.r-6}" y="{h-self.b+2.4*fs}" font-size="{fs+4}" text-anchor="end" fill="{COL["ink"]}" {FONT}>{sub(xl)}</text>')
+        hw = 0.3 * (fs + 4) * len(yl.replace('_', ''))            # rough half width of the axis name
+        self.g.append(f'<text x="{max(self.l-60, hw+4):.1f}" y="{self.t+20}" font-size="{fs+4}" text-anchor="middle" fill="{COL["ink"]}" {FONT}>{sub(yl)}</text>')
 
     def P(self, p): return self.sx(p[0]), self.sy(p[1])
 
@@ -235,7 +239,7 @@ class Plot:
         pts = ' '.join(f'{self.sx(x):.1f},{self.sy(y):.1f}' for x, y in poly)
         self.g.append(f'<polygon points="{pts}" fill="{fill or COL["wash"]}" stroke="none"/>')
 
-    def line(self, a, b, c, label=None, at=None, dx=0, dy=0, anchor='start', color=None, dash=None, width=2.4):
+    def line(self, a, b, c, label=None, at=None, dx=0, dy=0, anchor='start', color=None, dash=None, width=2.4, size=25):
         """The line a.x = c clipped to the plot box, with an optional label at plot point `at`."""
         (x0, x1), (y0, y1) = self.xr, self.yr; pts = []
         if b != 0:
@@ -251,7 +255,7 @@ class Plot:
         p, q = pts[0], pts[-1]
         d = f' stroke-dasharray="{dash}"' if dash else ''
         self.g.append(f'<line x1="{self.sx(p[0]):.1f}" y1="{self.sy(p[1]):.1f}" x2="{self.sx(q[0]):.1f}" y2="{self.sy(q[1]):.1f}" stroke="{color or COL["constraint"]}" stroke-width="{width}"{d}/>')
-        if label: self.text(at, label, dx, dy, anchor, color or COL['constraint'], 25)
+        if label: self.text(at, label, dx, dy, anchor, color or COL['constraint'], size)
 
     def seg(self, p, q, color=None, width=5, dash=None, op=1):
         d = f' stroke-dasharray="{dash}"' if dash else ''

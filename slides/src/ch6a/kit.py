@@ -78,7 +78,7 @@ class Graph:
         self.l, self.t = pad[3], pad[0]
         self.w = w or round(box[0] * k + pad[1] + pad[3]); self.h = h or round(box[1] * k + pad[0] + pad[2])
         self.P = {n: (self.l + x * k, self.t + y * k) for n, (x, y) in nodes.items()}
-        self.under, self.lines, self.over, self.boxes = [], [], [], []
+        self.under, self.lines, self.over, self.boxes, self.cuts = [], [], [], [], []
 
     def _bb(self, x0, y0, x1, y1, what):
         self.boxes.append((x0, y0, x1, y1, what))
@@ -155,12 +155,31 @@ class Graph:
         d = 'M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in Q) + (' Z' if closed else '')
         self.under.append(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="3.4" stroke-dasharray="11 8" stroke-linejoin="round"/>')
         for x, y in Q: self._bb(x - 3, y - 3, x + 3, y + 3, 'cut point')
+        nb = len(self.boxes)                                     # boxes drawn before the cut
         if label:
             X, Y = self.l + at[0] * self.k, self.t + at[1] * self.k
             self.text(X, Y, label, size, c, anchor, '700')
+        self.cuts.append((Q + Q[:1] if closed else Q, nb))
+
+    def cut_clash(self, gap=6):
+        """Labels and nodes that a cut line passes within gap px of (half the stroke included)."""
+        import math
+        bad = []
+        for Q, nb in self.cuts:
+            pts = []                                             # sample the polyline every 2 px
+            for (x1, y1), (x2, y2) in zip(Q, Q[1:]):
+                n = max(1, int(math.hypot(x2 - x1, y2 - y1) / 2))
+                pts += [(x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n) for i in range(n + 1)]
+            for x0, y0, x1, y1, what in self.boxes[:nb]:
+                if what.startswith(('end', 'bend', 'cut')): continue   # link ends and bends are not labels
+                d = min(math.hypot(max(x0 - px, 0, px - x1), max(y0 - py, 0, py - y1)) for px, py in pts)
+                if d < gap: bad.append(f'{what} ({d:.1f} px)')
+        return bad
 
     def svg(self, style='', margin=2):
         bad = [b for b in self.boxes if b[0] < margin or b[1] < margin or b[2] > self.w - margin or b[3] > self.h - margin]
+        clash = self.cut_clash()
+        assert not clash, 'cut line too close to: ' + '; '.join(clash)
         assert not bad, f'outside the frame {self.w}x{self.h}: ' + '; '.join(f'{b[4]} ({b[0]:.0f},{b[1]:.0f},{b[2]:.0f},{b[3]:.0f})' for b in bad[:4])
         return (f'<svg width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}" xmlns="http://www.w3.org/2000/svg" '
                 f'role="img" aria-label="{esc(self.aria)}" style="flex:none;{style}">' + ''.join(self.under) + ''.join(self.lines) + ''.join(self.over) + '</svg>')

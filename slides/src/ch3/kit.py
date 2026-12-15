@@ -189,23 +189,26 @@ def sub(name):
     """'x_1' -> SVG text with a subscript; plain text otherwise."""
     if '_' in name:
         a, b = name.split('_', 1)
-        return f'<tspan font-style="italic">{esc(a)}</tspan><tspan baseline-shift="sub" font-size="0.72em">{esc(b)}</tspan>'
+        return f'<tspan font-style="italic">{esc(a)}</tspan><tspan dy="0.25em" font-size="0.72em">{esc(b)}</tspan>'
     return esc(name)
 
 def label_markup(s):
     """Text with $x_1$-style variables: each token x_1, s_3, z, V_2 written with a subscript."""
     import re
-    out = ''
+    out, back = '', ''                                   # back: dy that returns the next run to the baseline
     for tok in re.split(r'([A-Za-z]_\{?\w+\}?|\bz\*|\bz\b)', s):
         if not tok: continue
         if re.fullmatch(r'[A-Za-z]_\{?\w+\}?', tok):
             a, b = tok.split('_', 1); b = b.strip('{}')
-            out += f'<tspan font-style="italic">{esc(a)}</tspan><tspan baseline-shift="sub" font-size="0.72em">{esc(b)}</tspan>'
+            out += f'<tspan{back} font-style="italic">{esc(a)}</tspan><tspan dy="0.25em" font-size="0.72em">{esc(b)}</tspan>'
+            back = ' dy="-0.18em"'                       # 0.25 x 0.72 em of the parent size
         elif tok == 'z*':
-            out += '<tspan font-style="italic">z</tspan><tspan baseline-shift="super" font-size="0.72em">*</tspan>'
+            out += f'<tspan{back} font-style="italic">z</tspan><tspan dy="-0.45em" font-size="0.72em">*</tspan>'
+            back = ' dy="0.324em"'                       # 0.45 x 0.72 em of the parent size
         elif tok == 'z':
-            out += '<tspan font-style="italic">z</tspan>'
-        else: out += esc(tok)
+            out += f'<tspan{back} font-style="italic">z</tspan>'; back = ''
+        else:
+            out += f'<tspan{back}>{esc(tok)}</tspan>' if back else esc(tok); back = ''
     return out
 
 class Plot:
@@ -219,13 +222,13 @@ class Plot:
         # grid, axes, ticks, axis names
         for k in range(int(math.ceil(xr[0])), int(xr[1]) + 1, step):
             X = self.sx(k); self.g.append(f'<line x1="{X:.1f}" y1="{self.t}" x2="{X:.1f}" y2="{h-self.b}" stroke="{COL["grid"]}" stroke-width="1.2"/>')
-            self.g.append(f'<text x="{X:.1f}" y="{h-self.b+30}" font-size="24" text-anchor="middle" fill="{COL["ink"]}" {FONT}>{k}</text>')
+            self.g.append(f'<text x="{X:.1f}" y="{h-self.b+34}" font-size="24" text-anchor="middle" fill="{COL["ink"]}" {FONT}>{k}</text>')
         for k in range(int(math.ceil(yr[0])), int(yr[1]) + 1, step):
             Y = self.sy(k); self.g.append(f'<line x1="{self.l}" y1="{Y:.1f}" x2="{w-self.r}" y2="{Y:.1f}" stroke="{COL["grid"]}" stroke-width="1.2"/>')
             if k: self.g.append(f'<text x="{self.l-12}" y="{Y+8:.1f}" font-size="24" text-anchor="end" fill="{COL["ink"]}" {FONT}>{k}</text>')
         self.g.append(f'<line x1="{self.l}" y1="{h-self.b}" x2="{w-self.r+4}" y2="{h-self.b}" stroke="{COL["ink"]}" stroke-width="2.2"/>')
         self.g.append(f'<line x1="{self.l}" y1="{h-self.b}" x2="{self.l}" y2="{self.t-4}" stroke="{COL["ink"]}" stroke-width="2.2"/>')
-        self.g.append(f'<text x="{w-self.r-6}" y="{h-self.b+62}" font-size="28" text-anchor="end" fill="{COL["ink"]}" {FONT}>{sub(xl)}</text>')
+        self.g.append(f'<text x="{w-self.r-6}" y="{h-self.b+60}" font-size="28" text-anchor="end" fill="{COL["ink"]}" {FONT}>{sub(xl)}</text>')
         self.g.append(f'<text x="{self.l-50}" y="{self.t+20}" font-size="28" text-anchor="middle" fill="{COL["ink"]}" {FONT}>{sub(yl)}</text>')
 
     def P(self, p): return self.sx(p[0]), self.sy(p[1])
@@ -295,7 +298,7 @@ def mix_plot(aria, labels=True, w=760, h=640, xr=(0, 4.8), yr=(0, 4.8), lines=No
     p = Plot(w, h, xr, yr, aria=aria)
     p.region(MIX_POLY)
     L = lines or [((1, 0, 2), 'x_1 = 2', (2, 4.5), 10, 0, 'start'), ((0, 1, 3), 'x_2 = 3', (4.0, 3), 0, -12, 'start'),
-                  ((1, 1, 4), 'x_1 + x_2 = 4', (3.3, 0.7), 12, 0, 'start')]
+                  ((1, 1, 4), 'x_1 + x_2 = 4', (3.1, 0.9), 16, -8, 'start')]
     for (a, b, c), lab, at, dx, dy, an in L:
         p.line(a, b, c, lab if labels else None, at, dx, dy, an)
     return p

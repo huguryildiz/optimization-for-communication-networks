@@ -19,7 +19,7 @@ def sec1():
     out = [opener(1, S1, p='2–5, 15–16')]
     out.append(slide(S1, 'Standard form and its starting corner', stage(two(
         tbox('Standard form', '<p>Maximize, every constraint of type ≤, every right-hand side b ≥ 0, every variable ≥ 0.</p>') +
-        M('\\max\\ c^{\\mathsf T}x,\\quad Ax\\le b,\\quad x\\ge 0,\\quad b\\ge 0', 42, 'f') +
+        '<div class="f" style="margin-top:24px">' + M('\\max\\ c^{\\mathsf T}x,\\quad Ax\\le b,\\quad x\\ge 0,\\quad b\\ge 0', 42) + '</div>' +
         nstep(1, L('Add one slack per row: the slacks form the first basis.'), mt=20) +
         nstep(2, L('With x = 0 each slack equals its b ≥ 0, so the origin is a feasible corner.')),
         card('A general program may have', li('a minimization objective', size=34) + li('an equality row', True, 34) +
@@ -106,7 +106,7 @@ def sec1():
         'justify-content:flex-start'), 'Notes p. 2 names unrestricted variables; this is the standard substitution.', '2'))
     pan = panel('EXTRA EXAMPLE', 'Maximize z = 2x₁ − x₂ subject to x₁ ≤ 3, x₁ + x₂ ≥ 1, x₁ ≥ 0, x₂ unrestricted.',
                 [('a', 'Write the model with nonnegative variables only.', True), ('b', 'Find the optimum.', True), ('c', 'Read x₂⁺ and x₂⁻.', True)],
-                fig=f'<div style="margin-top:18px">{figs.free(w=360, h=225)}</div>')
+                fig=f'<div style="margin-top:18px">{figs.free(w=540, h=230)}</div>')
     sol = solv('SOLUTION', [
         nstep(1, M('\\max\\ 2x_1-x_2^{+}+x_2^{-},\\ \\ x_1\\le3,\\ \\ x_1+x_2^{+}-x_2^{-}\\ge1', 34), 'substitute x₂ = x₂⁺ − x₂⁻; all three variables ≥ 0', f=False, mt=0),
         nstep(2, M('x_2\\ge 1-x_1\\ \\Rightarrow\\ z\\le 2x_1-(1-x_1)=3x_1-1', 34), 'z falls as x₂ grows, so x₂ takes its lowest value', mt=10),

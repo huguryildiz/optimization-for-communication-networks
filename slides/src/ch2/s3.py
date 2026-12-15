@@ -32,14 +32,14 @@ def build():
   </div>''', p='20', aside='Products of decision variables break linearity.'))
 
     # proportionality
-    f = Fig((0, 2.4), (0, 36), xstep=0.5, ystep=6, xlabel='x_1', ylabel='revenue', label='Revenue 15x1 is a line through the origin; with a set-up charge of 10 it is 15x1 − 10 for x1 > 0',
+    f = Fig((0, 2.4), (0, 36), xstep=0.5, ystep=6, xlabel='x_1', ylabel='revenue', pad=(30, 30, 70, 100), ytx=68, label='Revenue 15x1 is a line through the origin; with a set-up charge of 10 it is 15x1 − 10 for x1 > 0',
             fmt=lambda v: f'{v:g}')
     pts = [(i / 50, 15 * i / 50) for i in range(0, 121)]
     f.parts.append('<path d="M' + 'L'.join(f'{f.X(x):.1f} {f.Y(y):.1f}' for x, y in pts) + f'" fill="none" stroke="{NAVY}" stroke-width="4"/>')
     pts = [(i / 50, 15 * i / 50 - 10) for i in range(34, 121)]
     f.parts.append('<path d="M' + 'L'.join(f'{f.X(x):.1f} {f.Y(y):.1f}' for x, y in pts) + f'" fill="none" stroke="{RED}" stroke-width="4" stroke-dasharray="12 8"/>')
     f.note(1.5, 22.5, '15x_1', dx=-14, dy=-8, anchor='end', color=NAVY)
-    f.note(2.0, 20, '15x_1 − 10', dx=10, dy=34, color=RED)
+    f.note(2.0, 20, '15x_1 − 10', dx=0, dy=34, color=RED)
     s.append(slide('Proportionality', E4, two(
         lead('<span class="term">Proportionality:</span> each term changes in proportion to its variable.')
         + M('x_1\\to 2x_1\\ \\Rightarrow\\ 15x_1\\to 2(15x_1)', 44, 'margin-top:16px') + ann('doubling $x_1$ doubles its effect', 'margin-top:4px')
@@ -53,7 +53,7 @@ def build():
     RND = [(-2, 2, '<=', 1), (2, 2, '<=', 7)]
     f = Fig((0, 4), (0, 3), label='Lattice points of the region −2x1 + 2x2 ≤ 1, 2x1 + 2x2 ≤ 7; the LP optimum (1.5, 2) and the integer optimum (2, 1)')
     f.region(RND)
-    f.line(-2, 2, 1, label='−2x_1 + 2x_2 = 1', at=(1.15, 1.65), dx=-14, dy=-4, anchor='end')
+    f.line(-2, 2, 1, label='−2x_1 + 2x_2 = 1', at=(0.75, 1.25), dx=0, dy=-16, anchor='middle', rot=True)
     f.line(2, 2, 7, label='2x_1 + 2x_2 = 7', at=(3.0, 0.5), dx=14, dy=0)
     for i in range(5):
         for j in range(4):
@@ -61,8 +61,8 @@ def build():
             if (i, j) in ((2, 1),):
                 continue
             f.dot(i, j, 'corner' if ok else 'hollow', color=None if ok else MUTED)
-    f.dot(1.5, 2, 'opt', '(1.5, 2)', dx=16, dy=-14)
-    f.dot(2, 1, 'cur', '(2, 1)', dx=16, dy=-14)
+    f.dot(1.5, 2, 'opt', '(1.5, 2)', dx=0, dy=-50, anchor='middle', size=26)
+    f.dot(2, 1, 'cur', '(2, 1)', dx=-16, dy=-14, anchor='end')
     s.append(slide('Real-valued variables', E4, two(
         lead('In an LP every variable is continuous: it may take any real value the constraints allow. A rate of $1.5$ units per day is fine.')
         + lead('For people, vehicles or radios a fraction has no meaning. <b>Integer</b> or <b>binary</b> programming handles such cases (Chapter 5).', 'margin-top:18px', f=True)
@@ -92,8 +92,8 @@ def build():
 
     # sensitivity
     f = mix_fig(label='Objective 14x1 + 10x2 on the traffic-mix region: the optimum stays at (2,2) with z = 48')
-    f.iso((14, 10), 48, label='z = 48', at=(2.6, 1.15), dx=12, dy=8)
-    f.dot(2, 2, 'opt', '(2, 2)', dx=-18, dy=-16, anchor='end')
+    f.iso((14, 10), 48, label='z = 48', at=(1.0, 3.4), dx=0, dy=-10, anchor='middle', rot=True)
+    f.dot(2, 2, 'opt', '(2, 2)', dx=-18, dy=34, anchor='end')
     s.append(slide('Sensitivity analysis', E4, two(
         lead('<span class="term">Sensitivity analysis</span> asks how a small change in the data changes the optimal plan.')
         + lead('Let the video revenue drop from $15$ to $c_1$. The corner $(2,2)$ stays optimal while the iso-profit line is at least as steep as the edge $x_1+x_2=4$:', 'margin-top:18px', f=True)
@@ -209,9 +209,9 @@ def build():
     f = Fig((0, 6), (-2.5, 6), ystep=1, label='Original model with x2 free: region between x1 − 2x2 = 3 and x1 + x2 = 5 with x1 ≥ 0; optimum (0,5) with z = −5')
     CONV = [(1, -2, '<=', 3), (1, 1, '<=', 5), (-1, 0, '<=', 0)]
     f.region(CONV, signs=False)
-    f.line(1, -2, 3, label='x_1 − 2x_2 = 3', at=(5.5, 1.25), dx=-4, dy=36, anchor='end')
-    f.line(1, 1, 5, label='x_1 + x_2 = 5', at=(2.4, 2.6), dx=14, dy=0)
-    f.dot(0, 5, 'opt', '(0, 5)', dx=18, dy=4)
+    f.line(1, -2, 3, label='x_1 − 2x_2 = 3', at=(2.0, -0.5), dx=0, dy=30, anchor='middle', rot=True)
+    f.line(1, 1, 5, label='x_1 + x_2 = 5', at=(2.4, 2.6), dx=14, dy=-8)
+    f.dot(0, 5, 'opt', '(0, 5)', dx=18, dy=-2)
     s.append(example('Converting a model', E5, 'Extra example · part (b)', G,
                      [('a', 'Write the model in standard form.', False), ('b', 'Solve both forms and compare.', True)],
                      'SOLUTION (b)', [
@@ -359,10 +359,10 @@ if prob.status == pulp.LpStatusOptimal:
             fmt=lambda v: f'{v:.1f}')
     f.region([DI[0]], fill=PALE)
     f.region([DI[1]], fill='#F6E3A1')
-    f.line(5, 1, 12, label='5x_2 + x_3 = 12', at=(2.24, 0.8), dx=-12, dy=0, anchor='end')
-    f.line(8, -5.5, 20, label='8x_2 − 5.5x_3 = 20', at=(3.0, 0.7), dx=-14, dy=0, anchor='end')
+    f.line(5, 1, 12, label='5x_2 + x_3 = 12', at=(2.13, 1.35), dx=14, dy=0)
+    f.line(8, -5.5, 20, label='8x_2 − 5.5x_3 = 20', at=(3.19, 1.0), dx=-14, dy=0, anchor='end')
     f.dot(2.4, 0, label='2.4', dx=-10, dy=-14, anchor='end')
-    f.dot(2.5, 0, label='2.5', dx=10, dy=-14)
+    f.dot(2.5, 0, label='2.5', dx=36, dy=-12)
     s.append(example('Solving the meal plan', E7, 'Example · step 3', G,
                      [('a', 'Use the equality to remove $x_1$.', False), ('b', 'Rewrite the protein and vitamin rows.', False), ('c', 'Find the cheapest plan.', True)],
                      'SOLUTION (c)', [

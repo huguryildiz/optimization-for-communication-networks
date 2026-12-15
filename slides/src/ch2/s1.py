@@ -8,13 +8,14 @@ MIX = [(1, 0, '<=', 2), (0, 1, '<=', 3), (1, 1, '<=', 4)]
 MIXC = [(0, 0), (2, 0), (2, 2), (1, 3), (0, 3)]
 
 
-def mix_fig(lines=True, label='Feasible region of the traffic-mix model', **k):
+def mix_fig(lines=True, label='Feasible region of the traffic-mix model', sum_lab=None, **k):
     f = Fig((0, 4.6), (0, 4.6), label=label, **k)
     f.region(MIX)
     if lines:
         f.line(1, 0, 2, label='x_1 = 2', at=(2, 4.6), dx=10, dy=34)
         f.line(0, 1, 3, label='x_2 = 3', at=(3.3, 3), dx=0, dy=-12)
-        f.line(1, 1, 4, label='x_1 + x_2 = 4', at=(3.15, 0.85), dx=14, dy=0)
+        # label of x1 + x2 = 4; a slide may move it off another line
+        f.line(1, 1, 4, label='x_1 + x_2 = 4', **(sum_lab or dict(at=(3.15, 0.85), dx=18, dy=0)))
     return f
 
 
@@ -52,7 +53,7 @@ def build():
     f.seg((2, 0), (2, 5), INK, 3, '10 7')
     f.dot(4, 4, 'corner', 'peak of f', dx=-10, dy=-20, anchor='middle')
     f.dot(2, 3, 'opt', 'best feasible point', dx=10, dy=44, anchor='start')
-    f.note(0.15, 0.45, 'allowed: x ≤ 2', size=28)
+    f.note(1.92, 0.22, 'allowed: x ≤ 2', dx=-6, size=24, anchor='end')
     s.append(slide('What optimization does', E1, two(
         lead('<span class="term">Optimization</span> seeks the best <i>feasible</i> (allowed) solution, if one exists.')
         + lead('“Best” means the largest performance or the smallest cost.', 'margin-top:18px')
@@ -101,7 +102,7 @@ def build():
     # p.6: constraints
     f = Fig((0, 4.6), (0, 4.6), label='The half-plane x1 + x2 ≤ 4 with (1,3) on the boundary line and (4,2) outside')
     f.region([(1, 1, '<=', 4)])
-    f.line(1, 1, 4, label='x_1 + x_2 = 4', at=(3.15, 0.85), dx=14, dy=0)
+    f.line(1, 1, 4, label='x_1 + x_2 = 4', at=(3.15, 0.85), dx=18, dy=0)
     f.dot(1, 3, label='(1, 3)', dx=-14, dy=30, anchor='end')
     f.dot(4, 2, 'hollow', '(4, 2)', dx=-14, anchor='end', color=MUTED)
     s.append(slide('Constraints', E1, two(

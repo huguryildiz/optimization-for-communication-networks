@@ -14,9 +14,9 @@ def build():
     # half-plane
     f = Fig((0, 4.6), (0, 4.6), label='The line x1 + x2 = 4 through (4,0) and (0,4); the side with the origin is shaded')
     f.region([(1, 1, '<=', 4)])
-    f.line(1, 1, 4, label='x_1 + x_2 = 4', at=(3.15, 0.85), dx=14, dy=0)
-    f.dot(4, 0, label='(4, 0)', dx=-12, dy=-16, anchor='end')
-    f.dot(0, 4, label='(0, 4)', dx=14, dy=6)
+    f.line(1, 1, 4, label='x_1 + x_2 = 4', at=(3.15, 0.85), dx=18, dy=0)
+    f.dot(4, 0, label='(4, 0)', dx=12, dy=-16)
+    f.dot(0, 4, label='(0, 4)', dx=18, dy=6)
     f.dot(0, 0, 'cur', 'test point', dx=18, dy=-16)
     s.append(slide('A constraint as a half-plane', E3, two(
         lead('With two variables, each linear inequality keeps one side of a line: a <span class="term">half-plane</span>.')
@@ -30,7 +30,7 @@ def build():
     f = mix_fig(label='Feasible region of the traffic-mix model: a pentagon with corners (0,0), (2,0), (2,2), (1,3), (0,3)')
     for p in MIXC:
         f.dot(*p)
-    f.note(0.35, 1.4, 'feasible region', size=30, color=NAVY, weight=700)
+    f.note(0.12, 1.4, 'feasible region', size=30, color=NAVY, weight=700)
     s.append(slide('The feasible region', E3, two(
         lead('The <span class="term">feasible region</span> is the set of points that satisfy every constraint.')
         + lead('It is the intersection of all the half-planes:', 'margin-top:18px')
@@ -50,8 +50,8 @@ def build():
 
     # iso-profit lines
     f = mix_fig(label='Traffic-mix region with dashed iso-profit lines z = 20, 30, 40 and 50, all parallel')
-    for z, lab in ((20, 'z = 20'), (30, 'z = 30'), (40, 'z = 40'), (50, 'z = 50')):
-        f.iso((15, 10), z, label=lab, at=((z - 10 * 0.35) / 15, 0.35), dx=-8, dy=-6, anchor='end', size=26)
+    for z, lab, y in ((20, 'z = 20', 0.5), (30, 'z = 30', 1.3), (40, 'z = 40', 2.2), (50, 'z = 50', 3.7)):
+        f.iso((15, 10), z, label=lab, at=((z - 10 * y) / 15, y), dx=0, dy=-10, anchor='middle', size=26, rot=True)
     f.arrow((2.6, 3.4), (3.3, 3.87), label='larger z', dx=-40, dy=-16)
     s.append(slide('Iso-profit lines', E3, two(
         lead('Fix a value of $z$ and solve for $x_2$:')
@@ -61,9 +61,10 @@ def build():
         f.svg(f=True)), p='14', aside='Only the intercept changes with z; the slope stays −1.5.'))
 
     # sliding
-    f = mix_fig(label='The iso-profit line z = 50 touches the region only at the corner (2,2); z = 60 misses the region')
-    f.iso((15, 10), 50, label='z = 50', at=(3.1, 0.35), dx=-8, dy=-6, anchor='end', size=26)
-    f.iso((15, 10), 60, label='z = 60', at=(3.77, 0.35), dx=10, dy=-6, color=MUTED, size=26)
+    f = mix_fig(label='The iso-profit line z = 50 touches the region only at the corner (2,2); z = 60 misses the region',
+                sum_lab=dict(at=(3.5, 0.75), dx=12, dy=0, size=26))
+    f.iso((15, 10), 50, label='z = 50', at=(3.1, 0.35), dx=-24, dy=0, anchor='end', size=26)
+    f.iso((15, 10), 60, label='z = 60', at=(2.4, 2.4), dx=12, dy=0, color=MUTED, size=26)
     f.dot(2, 2, 'opt', '(2, 2)', dx=-18, dy=36, anchor='end')
     s.append(slide('Sliding the line to the optimum', E3, two(
         lead('<b>Graphical method.</b>')
@@ -87,7 +88,7 @@ def build():
     # corner-point principle
     f = mix_fig(label='The five corners of the traffic-mix region with their z values; (2,2) with z = 50 is starred')
     lab = {(0, 0): ('(0,0): 0', 14, -14, 'start'), (2, 0): ('(2,0): 30', 14, -14, 'start'), (2, 2): ('(2,2): 50', 16, -4, 'start'),
-           (1, 3): ('(1,3): 45', 0, -22, 'middle'), (0, 3): ('(0,3): 30', 14, 34, 'start')}
+           (1, 3): ('(1,3): 45', 14, -14, 'start'), (0, 3): ('(0,3): 30', 14, 40, 'start')}
     for p in MIXC:
         t, dx, dy, an = lab[p]
         f.dot(*p, kind='opt' if p == (2, 2) else 'corner', label=t, dx=dx, dy=dy, anchor=an)
@@ -110,7 +111,7 @@ def build():
     f = mix_fig(label='The traffic-mix lines cross at eight points: five feasible corners and three infeasible crossings (0,4), (4,0), (2,3)')
     for p in MIXC:
         f.dot(*p)
-    for p, l, dx, dy, an in (((0, 4), '(0, 4)', 14, 6, 'start'), ((4, 0), '(4, 0)', -12, -16, 'end'), ((2, 3), '(2, 3)', 14, -14, 'start')):
+    for p, l, dx, dy, an in (((0, 4), '(0, 4)', 18, 6, 'start'), ((4, 0), '(4, 0)', 12, -16, 'start'), ((2, 3), '(2, 3)', 14, -14, 'start')):
         f.dot(*p, kind='hollow', label=l, dx=dx, dy=dy, anchor=an, color=MUTED)
     s.append(slide('Finding all corners', E3, two(
         lead('The $m=3$ constraints and $n=2$ sign constraints give $m+n=5$ boundary lines: $x_1=0$, $x_2=0$, $x_1=2$, $x_2=3$, $x_1+x_2=4$.')
@@ -131,12 +132,12 @@ def build():
 
     # multiple optima
     f = mix_fig(label='Objective 10x1 + 10x2: the iso-profit line z = 40 lies along the edge from (1,3) to (2,2)')
-    f.iso((10, 10), 20, label='z = 20', at=(0.7, 1.3), dx=10, dy=4)
-    f.iso((10, 10), 30, label='z = 30', at=(1.2, 1.8), dx=10, dy=4)
+    f.iso((10, 10), 20, label='z = 20', at=(0.7, 1.3), dx=0, dy=-10, anchor='middle', rot=True)
+    f.iso((10, 10), 30, label='z = 30', at=(1.0, 2.0), dx=0, dy=-10, anchor='middle', rot=True)
     f.seg((1, 3), (2, 2), RED, 9, top=True)
-    f.dot(1, 3, 'opt', '(1, 3)', dx=0, dy=-24, anchor='middle')
+    f.dot(1, 3, 'opt', '(1, 3)', dx=14, dy=-14)
     f.dot(2, 2, 'opt', '(2, 2)', dx=18, dy=-10)
-    f.note(1.5, 2.5, 'z = 40', dx=30, dy=-26, color=RED, size=30)
+    f.note(2, 2.45, 'z = 40', dx=14, dy=0, color=RED, size=30)
     s.append(slide('Multiple optima', E3, two(
         lead('Change the objective to $z=10x_1+10x_2$. Its iso-profit lines have slope $-10/10=-1$.')
         + lead('The edge $x_1+x_2=4$ also has slope $-1$. The last line to touch the region lies along this edge.', 'margin-top:18px', f=True)
@@ -166,9 +167,9 @@ def build():
     UNB = [(-1, 1, '<=', 1), (1, -2, '<=', 2)]
     f = Fig((0, 5), (0, 4), label='An unbounded region between the lines −x1 + x2 = 1 and x1 − 2x2 = 2; z = x1 + x2 grows without limit')
     f.region(UNB)
-    f.line(-1, 1, 1, label='−x_1 + x_2 = 1', at=(1.6, 2.6), dx=-14, dy=0, anchor='end')
-    f.line(1, -2, 2, label='x_1 − 2x_2 = 2', at=(4.2, 1.1), dx=0, dy=34, anchor='middle')
-    f.iso((1, 1), 3, label='z = 3', at=(2.9, 0.1), dx=10, dy=-6, color=MUTED)
+    f.line(-1, 1, 1, label='−x_1 + x_2 = 1', at=(2.6, 3.6), dx=-14, dy=0, anchor='end')
+    f.line(1, -2, 2, label='x_1 − 2x_2 = 2', at=(3.3, 0.65), dx=0, dy=40)
+    f.iso((1, 1), 3, label='z = 3', at=(0.4, 2.6), dx=12, dy=-8, color=MUTED)
     f.arrow((2.6, 1.9), (3.5, 2.8), label='z → ∞', dx=10, dy=-6)
     f.dot(0, 0, label='(0, 0)', dx=14, dy=-14)
     s.append(slide('Unbounded linear programs', E3, two(
@@ -198,14 +199,14 @@ def build():
     def min_fig(solved, lab):
         f = Fig((0, 7), (0, 5), label=lab)
         f.region(MINX)
-        f.line(1, 1, 4, label='x_1 + x_2 = 4', at=(0.7, 3.3), dx=16, dy=0)
-        f.line(1, 3, 6, label='x_1 + 3x_2 = 6', at=(1.5, 1.5), dx=-12, dy=-8, anchor='end')
+        f.line(1, 1, 4, label='x_1 + x_2 = 4', at=(0.6, 3.4), dx=0, dy=-13, anchor='middle', rot=True)
+        f.line(1, 3, 6, label='x_1 + 3x_2 = 6', at=(4.6, 0.47), dx=0, dy=-16, anchor='middle', rot=True)
         if solved:
-            f.iso((3, 2), 8, label='z = 8', at=(1.3, 2.05), dx=14, dy=0)
+            f.iso((3, 2), 8, label='z = 8', at=(1.0, 2.5), dx=-20, dy=0, anchor='end')
             f.iso((3, 2), 11, label='z = 11', at=(2.4, 1.9), dx=12, dy=-4, color=MUTED)
-        f.dot(0, 4, 'opt' if solved else 'corner', '(0, 4)', dx=16, dy=-8)
+        f.dot(0, 4, 'opt' if solved else 'corner', '(0, 4)', dx=-12, dy=-26, anchor='end')
         f.dot(3, 1, label='(3, 1)', dx=14, dy=-14)
-        f.dot(6, 0, label='(6, 0)', dx=-8, dy=-16, anchor='end')
+        f.dot(6, 0, label='(6, 0)', dx=10, dy=-14)
         return f.svg()
 
     G = 'Minimize $z=3x_1+2x_2$ subject to $x_1+x_2\\ge4$, $\\ x_1+3x_2\\ge6$, $\\ x_1,x_2\\ge0$.'
@@ -245,8 +246,8 @@ def build():
     f.region(SP)
     f.line(1, 1, 10, label='x_1 + x_2 = 10', at=(7.6, 2.4), dx=12, dy=-14)
     f.line(1, 0, 6, label='x_1 = 6', at=(6, 11), dx=10, dy=34)
-    f.line(2, 1, 14, label='2x_1 + x_2 = 14', at=(2.6, 8.8), dx=-12, dy=0, anchor='end')
-    f.iso((3, 2), 24, label='z = 24', at=(2.0, 9.0), dx=12, dy=0)
+    f.line(2, 1, 14, label='2x_1 + x_2 = 14', at=(5.25, 3.5), dx=-20, dy=0, anchor='end')
+    f.iso((3, 2), 24, label='z = 24', at=(1.13, 10.3), dx=0, dy=30, anchor='middle', rot=True)
     for p in SPC:
         f.dot(*p, kind='opt' if p == (4, 6) else 'corner')
     f.note(4, 6, '(4, 6)', dx=18, dy=-10, color=RED)

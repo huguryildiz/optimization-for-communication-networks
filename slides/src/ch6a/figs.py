@@ -132,14 +132,19 @@ def cost_plot(w=720, h=540):
         o.append(f'<line x1="{l}" y1="{sy(k):.1f}" x2="{w-r}" y2="{sy(k):.1f}" stroke="#E1E4EC" stroke-width="1.2"/>'
                  f'<text x="{l-12}" y="{sy(k)+8:.1f}" font-size="24" text-anchor="end" fill="{COL["ink"]}" {FONT}>{k}</text>')
     o.append(f'<line x1="{l}" y1="{h-b}" x2="{w-r}" y2="{h-b}" stroke="{COL["ink"]}" stroke-width="2.2"/><line x1="{l}" y1="{h-b}" x2="{l}" y2="{t}" stroke="{COL["ink"]}" stroke-width="2.2"/>')
-    o.append(f'<text x="{(l+w-r)/2:.1f}" y="{h-18}" font-size="26" text-anchor="middle" fill="{COL["ink"]}" {FONT}><tspan font-style="italic">n</tspan> (number of nodes)</text>')
+    o.append(f'<text x="{(l+w-r)/2:.1f}" y="{h-8}" font-size="26" text-anchor="middle" fill="{COL["ink"]}" {FONT}><tspan font-style="italic">n</tspan> (number of nodes)</text>')
     o.append(f'<text x="28" y="{(t+h-b)/2:.1f}" font-size="26" text-anchor="middle" fill="{COL["ink"]}" transform="rotate(-90 28 {(t+h-b)/2:.1f})" {FONT}>operations (× 1000)</text>')
     p1 = ' '.join(f'{sx(n):.1f},{sy(n*n/1000):.1f}' for n in range(0, 201, 4))
     p2 = ' '.join(f'{sx(n):.1f},{sy((3*n + n*math.log2(max(n,1)))/1000):.1f}' for n in range(1, 201, 4))
     o.append(f'<polyline points="{p1}" fill="none" stroke="{COL["ink"]}" stroke-width="3.4"/>')
     o.append(f'<polyline points="{p2}" fill="none" stroke="{COL["flow"]}" stroke-width="3.4" stroke-dasharray="10 7"/>')
-    o.append(f'<text x="{sx(150)-14:.1f}" y="{sy(22.5)-10:.1f}" font-size="26" text-anchor="end" fill="{COL["ink"]}" stroke="#FFFFFF" stroke-width="7" paint-order="stroke" {FONT}>plain list: <tspan font-style="italic">n</tspan><tspan baseline-shift="super" font-size="0.7em">2</tspan></text>')
-    o.append(f'<text x="{sx(140):.1f}" y="{sy(1.8)-16:.1f}" font-size="26" text-anchor="middle" fill="{COL["flow"]}" stroke="#FFFFFF" stroke-width="7" paint-order="stroke" {FONT}>heap: <tspan font-style="italic">m</tspan> + <tspan font-style="italic">n</tspan> log<tspan baseline-shift="sub" font-size="0.7em">2</tspan> <tspan font-style="italic">n</tspan>, <tspan font-style="italic">m</tspan> = 3<tspan font-style="italic">n</tspan></text>')
+    def lab(x, y, anchor, col, body):
+        # white halo drawn as its own layer, so a raised or lowered glyph never paints over its neighbour
+        a = f'x="{x:.1f}" y="{y:.1f}" font-size="26" text-anchor="{anchor}" {FONT}'
+        return (f'<text {a} fill="#FFFFFF" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round">{body}</text>'
+                f'<text {a} fill="{col}">{body}</text>')
+    o.append(lab(sx(150) - 14, sy(22.5) - 10, 'end', COL['ink'], 'plain list: <tspan font-style="italic">n</tspan><tspan dy="-10" font-size="0.7em">2</tspan>'))
+    o.append(lab(sx(140), sy(1.8) - 24, 'middle', COL['flow'], 'heap: <tspan font-style="italic">m</tspan> + <tspan font-style="italic">n</tspan> log<tspan dy="5" font-size="0.7em">2</tspan><tspan dy="-5"> </tspan><tspan font-style="italic">n</tspan>, <tspan font-style="italic">m</tspan> = 3<tspan font-style="italic">n</tspan>'))
     return ''.join(o) + '</svg>'
 
 # ------------------------------------------------------------------ section 3
@@ -185,7 +190,7 @@ def cut_prop():
         if (u in X) != (v in X): g.edge(u, v, w, color=COL['iterate'] if ename(u, v) == 'DG' else COL['ink'], width=7 if ename(u, v) == 'DG' else 3)
         else: g.edge(u, v, w, color=COL['muted'], width=2)
     for n in R8['nodes']: g.node(n, 'done' if n in X else 'plain')
-    g.curve([(400, 5), (375, 120), (262, 300), (275, 435)], 'split', (290, 432), anchor='end')
+    g.curve([(400, 5), (365, 100), (348, 185), (358, 255), (300, 268), (292, 345), (304, 435)], 'split', (290, 432), anchor='end')
     return g.svg()
 
 # ------------------------------------------------------------------ section 4
@@ -253,8 +258,8 @@ DJ7 = dijkstra(list(R7['nodes']), R7['edges'], 'A')
 PR8 = prim(list(R8['nodes']), R8['edges'], 'E', prefer=['CD', 'BD'])
 PT8 = prim(list(T8['nodes']), T8['edges'], 'A')
 
-CUT16 = ([(300, 8), (240, 150), (110, 260), (70, 432)], 'u = 16', (84, 428))
-CUT18 = ([(370, 8), (395, 150), (395, 300), (345, 432)], 'u = 18', (360, 428))
-CUT22 = ([(560, 8), (520, 150), (400, 290), (330, 432)], 'u = 22', (345, 428))
-CUT14 = ([(330, 8), (400, 140), (500, 230), (560, 330), (600, 432)], 'u = 14', (585, 428))
-CUT9 = ([(535, 8), (535, 432)], 'u = 9', (548, 428))
+CUT16 = ([(290, 8), (235, 150), (160, 197), (150, 262), (150, 340), (142, 432)], 'u = 16', (158, 428))
+CUT18 = ([(365, 8), (368, 125), (368, 315), (378, 432)], 'u = 18', (390, 428))
+CUT22 = ([(520, 8), (510, 118), (470, 200), (470, 250), (428, 330), (418, 432)], 'u = 22', (345, 428))
+CUT14 = ([(395, 8), (398, 112), (440, 118), (470, 185), (545, 205), (560, 270), (588, 305), (590, 432)], 'u = 14', (600, 428))
+CUT9 = ([(548, 8), (548, 432)], 'u = 9', (560, 428))

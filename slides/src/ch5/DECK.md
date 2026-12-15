@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 5 · Integer, Binary and Mixed-Integer Programming |
 | Slug | `1df3a38d-6943-41de-9a98-45685d1dfa72` |
-| Version | `1797327594-7859` |
+| Version | `1797348552-59fe` |
 | URL | https://claude.ai/artifact/4hWyVLHedMbRHxbhLKJEXj |
 | Slides | 89 |
 | Cover logo asset | `/_blob/92b70c2e5faa5c50f441c3716e7f78ee` (left 1632 px, top 72 px, 160 × 160) |

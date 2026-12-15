@@ -104,7 +104,7 @@ def sec2():
     out.append(example(S2, 'Redundant equalities (1/4)', 'Extra example', pan, sol, 'Extra example, added. The two equalities describe the same line.'))
     pan = panel('EXTRA EXAMPLE', 'Maximize z = 2x₁ + x₂ subject to x₁ + x₂ = 2, 2x₁ + 2x₂ = 4, x₁ ≤ 1, x ≥ 0.',
                 [('a', 'Set up the first Phase I tableau.', False), ('b', 'Run Phase I.', True), ('c', 'Start Phase II.', False)],
-                fig=f'<div style="margin-top:16px">{figs.red_path(1, ["W = 6", "W = 3"], w=340, h=255)}</div>')
+                fig=f'<div style="margin-top:16px">{figs.red_path(1, ["W = 6", "W = 3"], w=540, h=280)}</div>')
     sol = solv('SOLUTION (b) · pivot 1', [
         nstep(4, opslead(ro0, '1', 25), f=False, mt=0),
         f'<div style="margin-top:12px">{redtab(r1, "1", e="x_2", l="a_1", ratios=True, size=25, label="Phase I tableau after pivot 1")}</div>',
@@ -113,7 +113,7 @@ def sec2():
     out.append(example(S2, 'Redundant equalities (2/4)', 'Extra example', pan, sol, 'Extra example, added.'))
     pan = panel('EXTRA EXAMPLE', 'Maximize z = 2x₁ + x₂ subject to x₁ + x₂ = 2, 2x₁ + 2x₂ = 4, x₁ ≤ 1, x ≥ 0.',
                 [('a', 'Set up the first Phase I tableau.', False), ('b', 'Run Phase I.', True), ('c', 'Start Phase II.', False)],
-                fig=f'<div style="margin-top:16px">{figs.red_path(2, ["W = 6", "W = 3", "W = 0"], w=340, h=255)}</div>')
+                fig=f'<div style="margin-top:16px">{figs.red_path(2, ["W = 6", "W = 3", "W = 0"], w=540, h=280)}</div>')
     sol = solv('SOLUTION (b) · pivot 2', [
         nstep(7, opslead(ro1, '1', 25), f=False, mt=0),
         f'<div style="margin-top:12px">{redtab(r2, "1", size=25, label="Phase I tableau after pivot 2")}</div>',

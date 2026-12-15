@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 3 · The Simplex Method |
 | Slug | 6bd53267-dc44-4ffb-b82f-d8e15922c1d9 |
-| Version | 1797292748-e661 |
+| Version | 1797346910-2af5 |
 | URL | https://claude.ai/artifact/EKJrsB6PxFLyGm5piKyZhA |
 | Slides | 93 |
 | Cover logo asset | /_blob/c3c7d90b2288d039a39d17272df42948 |
@@ -34,3 +34,7 @@ Convert with `conv/build_slides.py` (command in `slides/README.md`), copy `svg/*
 ## PDF
 
 `slides/pdf/EE512_Ch3_The_Simplex_Method.pdf` is printed from the converted deck, not from `out/c3.html`. Join it with `conv/preview.py DECKDIR OUTDIR`, point the cover logo at `src/tedu-logo.png`, add `@page { size: 1920px 1080px; margin: 0 }`, remove the 40 px gap between sections and break the page after each one, then print with headless Chrome (`--print-to-pdf --no-pdf-header-footer`). The page count must equal the slide count.
+
+## Figure labels
+
+Every figure label sits off the lines, markers and tick labels: point labels on the x axis go above it, line labels sit beside the line, and subscripts use an explicit `dy` shift rather than `baseline-shift`, so they stay attached in every renderer. To check, collect the deck's figure SVGs on one page and compare the rendered boxes (`getBBox`) of each text with the other texts, the non-grid lines and the markers.

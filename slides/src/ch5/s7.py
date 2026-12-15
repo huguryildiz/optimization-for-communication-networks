@@ -3,7 +3,7 @@ from common import *
 
 S7 = 'Dakin’s Method'
 DROWS = [([1, 1], 6), ([9, 5], 45)]
-DLINES = [((1, 1, 6), 'x_1 + x_2 = 6', (0.3, 5.9), 14, 0, 'start'), ((9, 5, 45), '9x_1 + 5x_2 = 45', (1.0, 7.4), 14, 0, 'start')]
+DLINES = [((1, 1, 6), 'x_1 + x_2 = 6', (6.65, 1.05), 0, 0, 'end'), ((9, 5, 45), '9x_1 + 5x_2 = 45', (0.55, 8.0), 14, 0, 'start')]
 BASE = [(0, 0), (5, 0), (3.75, 2.25), (0, 6)]
 
 def fig_dak(poly2=None, cuts=(), opt=None, optlab=None, kind='current', w=660, h=560, dx=14, dy=-14, aria='The link-plan region with its integer points'):
@@ -31,7 +31,7 @@ def sec7():
         M('x_j\\le\\lfloor v\\rfloor\\qquad\\text{or}\\qquad x_j\\ge\\lceil v\\rceil', 42, 'f') +
         nstep(3, L('The strip ' + m('\\lfloor v\\rfloor<x_j<\\lceil v\\rceil') + ' is cut away. It holds no integer value of ' + m('x_j') + ', so no integer plan is lost.', 30), mt=14) +
         nstep(4, L('The current LP optimum lies in the strip, so neither child can return it.', 30)) +
-        '</div>' + fig_dak(cuts=[vlab(3, 0), vlab(4, 0)], opt=(3.75, 2.25), optlab='(3.75, 2.25)', w=660, h=540,
+        '</div>' + fig_dak(cuts=[vlab(3, 0), vlab(4, 0)], opt=(3.75, 2.25), optlab='(3.75, 2.25)', w=660, h=540, dx=30,
                            aria='Branching on x1 = 3.75 removes the strip 3 < x1 < 4, which holds no integer point'), align='center')),
         'Notes p. 43. A child’s LP differs from its parent’s by one bound, so it can start from the parent’s optimal basis.', '43'))
     out.append(slide(S7, 'One node of Dakin’s method', stage(grid('1fr 1fr',
@@ -59,7 +59,7 @@ def sec7():
         nstep(4, L('Node 3 gives (4, 1.8), z = 41 &gt; 39: branch on ' + m('x_2=1.8') + '.', 30), mt=10) +
         '</div>' + dv(3, ring=3), align='start')), 'Notes p. 42. The notes show each node’s region next to its box.', '42'))
     out.append(slide(S7, 'The regions of nodes 2 and 3', stage(grid('1fr 1fr',
-        '<div>' + fig_dak(poly2=[(0, 0), (3, 0), (3, 3), (0, 6)], cuts=[vlab(3, 0)], opt=(3, 3), optlab='node 2: (3, 3), z = 39', kind='opt', w=620, h=520,
+        '<div>' + fig_dak(poly2=[(0, 0), (3, 0), (3, 3), (0, 6)], cuts=[vlab(3, 0)], opt=(3, 3), optlab='node 2: (3, 3), z = 39', kind='opt', w=620, h=520, dx=26,
                           aria='Node 2: the part x1 <= 3 with its optimum (3,3)') + '</div>' +
         '<div>' + fig_dak(poly2=[(4, 0), (5, 0), (4, 1.8)], cuts=[vlab(4, 0)], opt=(4, 1.8), optlab='node 3: (4, 1.8), z = 41', w=620, h=520,
                           aria='Node 3: the small triangle x1 >= 4 with its optimum (4,1.8)') + '</div>', gap=30) +

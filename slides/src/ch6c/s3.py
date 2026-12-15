@@ -154,8 +154,8 @@ def sec3():
                    '&\\textstyle\\sum_j e^{\\text{tx}}_{ij}f_{ij}+e^{\\text{rx}}\\sum_k f_{ki}\\le E_0, & i\\ne s',
                    '&0\\le f_{ij}\\le T\\,B^{(1)}_{ij},\\quad T\\ge0'], 38) +
         L(m('f_{ij}') + ' counts packets over the whole lifetime. The sink collects ' + m('18\\,T') + ' packets. The LP allows a fractional number of rounds.', 30, style='margin-top:16px') +
-        ann('The figure shows an optimal routing found below: lifetime flows, rounded to whole packets.', 'margin-top:12px', True),
-        figs.net(f={figs.key(k_): v for k_, v in R['life']['flows'].items()}, lab=lambda a: str(round(R['life']['flows'][f'{a[0]}-{a[1]}'])), k=1.0, lsize=17,
+        ann('The figure shows an optimal routing found below. Over the lifetime it carries about ' + m('3999') + ' packets on each ring-3 and ring-2 arc and ' + m('11998') + ' on each arc into the sink.', 'margin-top:12px', True),
+        figs.net(f={figs.key(k_): v for k_, v in R['life']['flows'].items()}, lab=lambda a: None, k=1.0,
                  aria='Lifetime flows of an optimal routing: about 3999 packets on each ring-3 and ring-2 arc, 11998 on each sink arc'))), 'Notes pp. 100–101.', '100–101'))
     out.append(slide(S3, 'Lifetime equals battery over min-max', stage(
         nstep(1, L('Assume ' + m('T>0') + ' and the same battery ' + m('E_0>0') + ' at every node except the sink. Divide the model by ' + m('T') + ' and write ' + m('\\tau=1/T') + ':', 32, False) +
@@ -212,7 +212,7 @@ def sec3():
         nstep(2, L('Nodes ' + m('3,4,5') + ' send ' + m('\\approx' + num(th['fixed']['3-1'], 3)) + ' each and spend the whole budget: ' + m(f'{n4(E21)}\\,\\text{{out}}_k+50(\\text{{out}}_k-\\lambda^*)=150') + '.', 30, False), mt=14) +
         nstep(3, L('The figure shows one optimal routing; the inner flows are not unique.', 30, False), mt=14) +
         ann('Bandwidth alone allows ' + m(f'\\lambda=9/18={num(th["bw_only"], 3)}') + ': the sink arcs take 9 packets (the solver confirms it is reachable). The budget alone allows ' + m(f'150/{n4(ZM)}\\approx{num(th["budget_only"], 4)}') + ': the min-max routing scaled by ' + m('\\lambda') + '. Together they allow less.', 'margin-top:14px', True),
-        figs.net(f=fth, peak=[3, 4, 5], k=1.04, lsize=18, fdec=3,
+        figs.net(f=fth, peak=[3, 4, 5], k=1.04, lsize=17, fdec=3,
                  aria='One routing of maximum throughput, flows rounded to three decimals; nodes 3, 4 and 5 ringed at the budget'))),
         f'Notes p. 104. Solver (HiGHS): lambda* = {num(th["lam"], 7)}; flows of one optimal routing, rounded.', '104'))
     out.append(slide(S3, 'What maximum throughput shows', stage(two(

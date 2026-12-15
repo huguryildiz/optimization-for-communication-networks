@@ -118,7 +118,7 @@ def sec5():
     R3 = run(Tab.start([3, 2], [[1, 1], [1, 3], [1, 0]], [4, 9, 3]), [('x_1', None), ('x_2', None)])
     (u0, _, ur0, uo0), (u1, _, ur1, uo1), (u2, *_ ) = R3
     pan = panel('EXTRA EXAMPLE', 'Maximize z = 3x₁ + 2x₂ subject to x₁ + x₂ ≤ 4, x₁ + 3x₂ ≤ 9, x₁ ≤ 3, x₁, x₂ ≥ 0.',
-                [('a', 'Write the first tableau and choose the first pivot.', True), ('b', 'Pivot to the optimum.', False), ('c', 'Check the answer.', False)], long=True, fig=figs.new_lp(0, 520, 290))
+                [('a', 'Write the first tableau and choose the first pivot.', True), ('b', 'Pivot to the optimum.', False), ('c', 'Check the answer.', False)], long=True, fig=figs.new_lp(0, 520, 300))
     sol = solv('SOLUTION (a)', [
         tableau(u0, 'x_1', ur0, True, 26, 'new', 'First tableau of the extra example with x1 entering and s3 leaving'),
         nstep(1, lead('x₁ enters (−3). Ratios 4 ÷ 1 = 4, 9 ÷ 1 = 9, 3 ÷ 1 = 3: s₃ leaves; pivot 1.', style='font-size:30px'), mt=16)])
@@ -132,7 +132,7 @@ def sec5():
         nstep(4, opslead(uo1, 28), mt=10)])
     out.append(example(S5, 'A complete run', 'Extra example · part (b)', pan, sol, 'Extra example, added.'))
     pan = panel('EXTRA EXAMPLE', 'Maximize z = 3x₁ + 2x₂ subject to x₁ + x₂ ≤ 4, x₁ + 3x₂ ≤ 9, x₁ ≤ 3, x₁, x₂ ≥ 0.',
-                [('a', 'Write the first tableau and choose the first pivot.', False), ('b', 'Pivot to the optimum.', False), ('c', 'Check the answer.', True)], long=True, fig=figs.new_lp(2, 520, 290))
+                [('a', 'Write the first tableau and choose the first pivot.', False), ('b', 'Pivot to the optimum.', False), ('c', 'Check the answer.', True)], long=True, fig=figs.new_lp(2, 520, 300))
     sol = solv('SOLUTION (b), (c)', [
         tableau(u2, size=26, model='new', label='Optimal tableau of the extra example'),
         nstep(5, lead('Row 0 has no negative entry: x* = (3, 1), z* = 11, slacks (0, 3, 0).', style='font-size:28px'), mt=14),

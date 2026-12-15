@@ -7,7 +7,7 @@ def fig_eo(w=700, h=520):
     p = Plot(w, h, (0, 7), (0, 5), aria='Either-or: the region of row 1 lies inside the region of row 2; the allowed plans are their union')
     p.region([(0, 0), (6, 0), (0, 4)])
     p.region([(0, 0), (4, 0), (0, 4)], fill='rgba(74,122,70,0.30)')
-    p.line(1, 1, 4, 'row 1: x_1 + x_2 = 4', (0.9, 3.1), 14, 4, 'start')
+    p.line(1, 1, 4, 'row 1: x_1 + x_2 = 4', (0.25, 1.36), 0, 0, 'start')   # under its line, inside the darker region
     p.line(1, 1.5, 6, 'row 2: x_1 + 1.5x_2 = 6', (4.2, 1.2), 14, -6, 'start')
     return p.svg()
 
@@ -16,14 +16,14 @@ def fig_L(w=560, h=420):
     p.region([(0, 0), (1, 0), (1, 4), (0, 4)]); p.region([(0, 0), (4, 0), (4, 1), (0, 1)])
     p.line(1, 0, 1, 'x_1 = 1', (1, 2.6), 8, 0, 'start'); p.line(0, 1, 1, 'x_2 = 1', (1.15, 1), 0, -12, 'start')
     p.line(1, 0, 4, None, color=COL['muted'], dash='6 6'); p.line(0, 1, 4, None, color=COL['muted'], dash='6 6')
-    p.dot((1, 4), 'opt', '(1, 4): z = 14', 16, 8); p.dot((4, 1), 'current', '(4, 1): z = 11', -12, -22, 'end')
+    p.dot((1, 4), 'opt', '(1, 4): z = 14', 16, -14)   # above the dashed box edge; p.dot((4, 1), 'current', '(4, 1): z = 11', -12, -22, 'end')
     return p.svg()
 
 def fig_fc(w=640, h=420):
     p = Plot(w, h, (0, 10.5), (0, 55), aria='Fixed-charge cost: 0 at x = 0, then 20 + 3x for x > 0', step=1, xl='x', yl='cost')
     p.g = [e for e in p.g if 'font-size="24"' not in e or 'text-anchor="end"' not in e]   # drop the crowded y tick labels
     for v in (20, 40):
-        Y = p.sy(v); p.g.append(f'<text x="{p.l - 12}" y="{Y + 8:.1f}" font-size="24" text-anchor="end" fill="{COL["ink"]}" {FONT}>{v}</text>')
+        Y = p.sy(v); p.g.append(f'<text x="{p.l - 22}" y="{Y + 8:.1f}" font-size="24" text-anchor="end" fill="{COL["ink"]}" {FONT}>{v}</text>')
     p.seg((0.0, 20), (10, 50), COL['objective'], 4)
     p.dot((0, 0), 'small'); p.dot((0, 20), 'hollow')
     p.text((10, 50), '20 + 3x', -10, -14, 'end', COL['objective'], 26)

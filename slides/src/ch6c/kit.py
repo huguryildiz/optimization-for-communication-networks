@@ -79,6 +79,8 @@ class Graph:
         self.w = w or round(box[0] * k + pad[1] + pad[3]); self.h = h or round(box[1] * k + pad[0] + pad[2])
         self.P = {n: (self.l + x * k, self.t + y * k) for n, (x, y) in nodes.items()}
         self.under, self.lines, self.over, self.boxes = [], [], [], []
+        self.segs, self.pend, self.nr = [], [], {}    # drawn straight segments; labels placed at the end; node radii
+        self.heads = []                               # arrowhead boxes
 
     def _bb(self, x0, y0, x1, y1, what):
         self.boxes.append((x0, y0, x1, y1, what))
@@ -92,7 +94,7 @@ class Graph:
         wd = tw(s, size); x0 = x - wd / 2 if anchor == 'middle' else (x - wd if anchor == 'end' else x)
         self._bb(x0 - 4, y - size * 0.80, x0 + wd + 4, y + size * 0.25, 'text ' + s)
 
-    def edge(self, u, v, label=None, dir=False, color=None, width=2.4, dash=None, bend=0, at=0.5, lsize=26, lcolor=None, op=1, lbox=True):
+    def edge(self, u, v, label=None, dir=False, color=None, width=2.4, dash=None, bend=0, at=0.5, lsize=26, lcolor=None, op=1, lbox=True, side=1, lat=None):
         """A link from u to v; bend (px) curves it to the left of u->v; label sits on the link with a white box."""
         import math
         (x1, y1), (x2, y2) = self.P[u], self.P[v]
@@ -109,22 +111,80 @@ class Graph:
             bx, by = ex - tx * 18, ey - ty * 18
             head = f'<path d="M{ex:.1f},{ey:.1f}L{bx - ty * 8:.1f},{by + tx * 8:.1f}L{bx + ty * 8:.1f},{by - tx * 8:.1f}Z" fill="{c}" opacity="{op}"/>'
             ex2, ey2 = bx + tx * 2, by + ty * 2
+            self.heads.append((min(ex, bx) - 9, min(ey, by) - 9, max(ex, bx) + 9, max(ey, by) + 9))
         else:
             head, ex2, ey2 = '', ex, ey
         if bend:
             self.lines.append(f'<path d="M{sx:.1f},{sy:.1f}Q{mx:.1f},{my:.1f} {ex2:.1f},{ey2:.1f}" fill="none" stroke="{c}" stroke-width="{width}" stroke-linecap="round"{d} opacity="{op}"/>' + head)
             lx = (1 - at) ** 2 * x1 + 2 * (1 - at) * at * mx + at ** 2 * x2; ly = (1 - at) ** 2 * y1 + 2 * (1 - at) * at * my + at ** 2 * y2
         else:
+            self.segs.append((sx, sy, ex, ey))
             self.lines.append(f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{ex2:.1f}" y2="{ey2:.1f}" stroke="{c}" stroke-width="{width}" stroke-linecap="round"{d} opacity="{op}"/>' + head)
-            lx, ly = x1 + (x2 - x1) * at, y1 + (y2 - y1) * at
+            # the label sits on the visible shaft, between the circle and the arrow base
+            lx, ly = sx + (ex2 - sx) * at, sy + (ey2 - sy) * at
         if label is not None:
             s = str(label); wd = tw(s, lsize) + 12; hh = lsize + 4
-            if lbox:
-                self.over.append(f'<rect x="{lx - wd / 2:.1f}" y="{ly - hh / 2:.1f}" width="{wd:.1f}" height="{hh:.1f}" rx="6" fill="#FFFFFF" stroke="{lcolor or c}" stroke-width="1.2" opacity="0.97"/>')
-            self.over.append(f'<text x="{lx:.1f}" y="{ly + lsize * 0.34:.1f}" font-size="{lsize}" font-weight="600" text-anchor="middle" fill="{lcolor or c}" {FONT}>{s}</text>')
-            self._bb(lx - wd / 2, ly - hh / 2, lx + wd / 2, ly + hh / 2, f'label {u}{v} {s}')
+            if lat: lx, ly = lat                   # a hand-placed label centre (figure px)
+            elif not bend:
+                # straight edges: the label is placed at the end, on its shaft if it fits there and is clear
+                self.pend.append(dict(s=s, wd=wd, hh=hh, a=(sx, sy), b=(ex2, ey2), n=(nx, ny), u=(ux, uy), side=side,
+                                      seg=len(self.segs) - 1, c=lcolor or c, size=lsize, box=lbox, what=f'label {u}{v} {s}'))
+                label = None
+        if label is not None:
+            self._label(lx, ly, s, wd, hh, lcolor or c, lsize, lbox, f'label {u}{v} {s}')
         for px, py in ((sx, sy), (ex, ey)): self._bb(px - 9, py - 9, px + 9, py + 9, f'end {u}{v}')
         if bend: self._bb(min(mx, (x1 + x2) / 2) - 4, min(my, (y1 + y2) / 2) - 4, max(mx, (x1 + x2) / 2) + 4, max(my, (y1 + y2) / 2) + 4, f'bend {u}{v}')
+
+    def _label(self, lx, ly, s, wd, hh, c, size, box, what):
+        """An edge label: a white box with the value, centred at (lx, ly)."""
+        if box:
+            self.over.append(f'<rect x="{lx - wd / 2:.1f}" y="{ly - hh / 2:.1f}" width="{wd:.1f}" height="{hh:.1f}" rx="6" fill="#FFFFFF" stroke="{c}" stroke-width="1.2" opacity="0.97"/>')
+        self.over.append(f'<text x="{lx:.1f}" y="{ly + size * 0.34:.1f}" font-size="{size}" font-weight="600" text-anchor="middle" fill="{c}" {FONT}>{s}</text>')
+        self._bb(lx - wd / 2, ly - hh / 2, lx + wd / 2, ly + hh / 2, what)
+
+    def _place(self):
+        """Put each pending label beside its line at the first spot clear of nodes, lines and other labels."""
+        import math
+        def seg_len(x1, y1, x2, y2, r):               # length of a segment inside a box (Liang-Barsky)
+            t0, t1 = 0.0, 1.0; dx, dy = x2 - x1, y2 - y1
+            for p, q in ((-dx, x1 - r[0]), (dx, r[2] - x1), (-dy, y1 - r[1]), (dy, r[3] - y1)):
+                if p == 0:
+                    if q < 0: return 0
+                else:
+                    t = q / p
+                    if p < 0: t0 = max(t0, t)
+                    else: t1 = min(t1, t)
+                    if t0 > t1: return 0
+            return (t1 - t0) * math.hypot(dx, dy)
+        placed = [b for b in self.boxes if b[4].startswith('label') or b[4].startswith('text')]
+        for L in self.pend:
+            (ax, ay), (bx, by), (nx, ny), (ux, uy) = L['a'], L['b'], L['n'], L['u']; wd, hh = L['wd'], L['hh']
+            shaft = math.hypot(bx - ax, by - ay); along = abs(ux) * wd + abs(uy) * hh
+            base = (abs(nx) * wd + abs(ny) * hh) / 2 + 6
+            cands = []                                   # (penalty, centre): on the shaft first, then beside it
+            for t in (0.5, 0.42, 0.58, 0.34, 0.66):
+                if t * shaft >= along / 2 + 4 and (1 - t) * shaft >= along / 2 + 4:
+                    cands.append((abs(t - 0.5) * 0.01, ax + (bx - ax) * t, ay + (by - ay) * t))
+            for sd in (L['side'], -L['side']):
+                for extra in (0, 6, 12, 18, 26):
+                    for t in (0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8):
+                        cands.append((0.2 + (0.01 if sd != L['side'] else 0) + extra * 0.01 + abs(t - 0.5) * 0.01,
+                                      ax + (bx - ax) * t + nx * (base + extra) * sd, ay + (by - ay) * t + ny * (base + extra) * sd))
+            best = None
+            for pen, cx, cy in cands:
+                r = (cx - wd / 2 - 3, cy - hh / 2 - 3, cx + wd / 2 + 3, cy + hh / 2 + 3)
+                bad = sum(seg_len(*g, r) for i, g in enumerate(self.segs) if i != L['seg'])
+                for n, (px, py) in self.P.items():       # node circles, a ringed node with its ring
+                    qx, qy = max(r[0], min(px, r[2])), max(r[1], min(py, r[3]))
+                    if math.hypot(qx - px, qy - py) < self.nr.get(n, self.r + 3): bad += 100
+                for h in self.heads:                     # arrowheads
+                    if min(r[2], h[2]) > max(r[0], h[0]) + 2 and min(r[3], h[3]) > max(r[1], h[1]) + 2: bad += 50
+                for b in placed:                         # labels already placed
+                    if min(r[2], b[2]) > max(r[0], b[0]) and min(r[3], b[3]) > max(r[1], b[1]): bad += 100
+                if r[0] < 2 or r[1] < 2 or r[2] > self.w - 2 or r[3] > self.h - 2: bad += 1000
+                if best is None or bad + pen < best[0]: best = (bad + pen, cx, cy)
+            self._label(best[1], best[2], L['s'], wd, hh, L['c'], L['size'], L['box'], L['what'])
+            placed.append(self.boxes[-1])
 
     def node(self, n, kind='plain', name=None):
         """kind: plain, dim (not yet reached), cur (ringed: the node of this step), done (filled pale: permanent / in tree), src, sink."""
@@ -137,6 +197,7 @@ class Graph:
         nm = n if name is None else name
         if nm: self.over.append(f'<text x="{x:.1f}" y="{y + 9.5:.1f}" font-size="28" font-weight="700" text-anchor="middle" fill="{tc}" {FONT}>{nm}</text>')
         rr = r + (9 if kind == 'cur' else 0) + 3
+        self.nr[n] = rr
         self._bb(x - rr, y - rr, x + rr, y + rr, 'node ' + str(n))
 
     def tag(self, n, s, dx, dy, boxed=False, color=None, size=25, anchor='middle'):
@@ -160,6 +221,7 @@ class Graph:
             self.text(X, Y, label, size, c, anchor, '700')
 
     def svg(self, style='', margin=2):
+        self._place()
         bad = [b for b in self.boxes if b[0] < margin or b[1] < margin or b[2] > self.w - margin or b[3] > self.h - margin]
         assert not bad, f'outside the frame {self.w}x{self.h}: ' + '; '.join(f'{b[4]} ({b[0]:.0f},{b[1]:.0f},{b[2]:.0f},{b[3]:.0f})' for b in bad[:4])
         return (f'<svg width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}" xmlns="http://www.w3.org/2000/svg" '

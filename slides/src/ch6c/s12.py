@@ -149,7 +149,8 @@ def sec2():
         nstep(2, M('d=' + num(d.D[(2, 8)], 4) + ':\\quad 50+0.01(' + n4(D82) + ')\\approx' + n4(E82), 36), mt=12) +
         nstep(3, M('d=' + num(d.D[(8, 14)], 4) + ':\\quad 50+0.01(' + n4(D148) + ')\\approx' + n4(E148), 36), mt=12) +
         ann('The electronics term dominates: the amplifier adds less than 0.02 nJ per hop here.', 'margin-top:12px', True),
-        figs.net(f={(14, 8): 1, (8, 2): 1, (2, 1): 1}, hi=[(14, 8), (8, 2), (2, 1)], lab=lambda a: n4(ARC[a][3]), k=1.0,
+        figs.net(f={(14, 8): 1, (8, 2): 1, (2, 1): 1}, hi=[(14, 8), (8, 2), (2, 1)], lab=lambda a: n4(ARC[a][3]), k=1.0, lsize=16,
+                 side={(14, 8): -1}, lat={(2, 1): (397.2, 323)},
                  aria='The route 14, 8, 2, 1, each arc labelled with the energy of sending one packet along it'))),
         'Notes p. 93. Values in nJ per packet, to four decimals.', '93'))
     out.append(slide(S2, 'The energy of a node', stage(two(

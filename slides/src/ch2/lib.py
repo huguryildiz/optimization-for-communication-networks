@@ -1,5 +1,5 @@
 """Slide and figure helpers for the Ch. 2 deck. The markup copies the EE 304 deck kinds."""
-import html, re
+import html, math, re
 from fractions import Fraction
 
 CRUMB = 'EE 512 &nbsp;|&nbsp; Ch. 2 &nbsp;|&nbsp; Introduction to Linear Programming'
@@ -114,6 +114,7 @@ def table(head, rows, style='', cls='tbl'):
 
 _N = [0]
 FONT = "font-family:'Source Sans 3',Arial,sans-serif"
+HALO = 'stroke:#fff;stroke-width:7px;stroke-linejoin:round;paint-order:stroke'  # white outline that keeps labels clear of lines
 
 
 def _clip(poly, a1, a2, b):
@@ -165,15 +166,16 @@ def line_box(a1, a2, b, box):
     return uniq[:2] if len(uniq) >= 2 else None
 
 
-def label_svg(s):
+def label_svg(s, size=30):
     """Plain label to SVG text: x_1 -> italic x with subscript 1; <= and >= to symbols."""
+    d, fs = round(0.25 * size), round(0.7 * size)  # subscript drop and size in px
     s = s.replace('<=', '≤').replace('>=', '≥').replace('-', '−')
     out = ''
     i = 0
     while i < len(s):
         ch = s[i]
         if ch in 'xzwc' and (i + 1 < len(s) and s[i + 1] == '_'):
-            out += f'<tspan font-style="italic">{ch}</tspan><tspan baseline-shift="sub" font-size="0.7em">{html.escape(s[i + 2])}</tspan>'
+            out += f'<tspan font-style="italic">{ch}</tspan><tspan dy="{d}" font-size="{fs}">{html.escape(s[i + 2])}</tspan><tspan dy="-{d}">\u200b</tspan>'
             i += 3
             continue
         if ch in 'xzw' and (i + 1 >= len(s) or not s[i + 1].isalpha()) and (i == 0 or not s[i - 1].isalpha()):
@@ -188,13 +190,14 @@ class Fig:
     """One plane figure. Data coordinates map to a w x h pixel frame with margins."""
 
     def __init__(self, xr, yr, w=640, h=560, pad=(30, 30, 70, 80), xstep=1, ystep=1, xlabel='x_1', ylabel='x_2',
-                 label='Linear-programming figure', fmt=None):
+                 label='Linear-programming figure', fmt=None, ytx=48):
         self.xr, self.yr, self.w, self.h = xr, yr, w, h
         self.pt, self.pr, self.pb, self.pl = pad
         self.parts, self.top = [], []
         self.label = label
         self.fmt = fmt or (lambda v: f'{v:g}'.replace('-', '−'))
         self.xstep, self.ystep, self.xlabel, self.ylabel = xstep, ystep, xlabel, ylabel
+        self.ytx = ytx  # distance of the y-axis title from the axis, in px
 
     def X(self, v):
         return self.pl + (v - self.xr[0]) / (self.xr[1] - self.xr[0]) * (self.w - self.pl - self.pr)
@@ -202,10 +205,11 @@ class Fig:
     def Y(self, v):
         return self.pt + (self.yr[1] - v) / (self.yr[1] - self.yr[0]) * (self.h - self.pt - self.pb)
 
-    def text(self, x, y, s, size=30, anchor='start', color=INK, weight=400, raw=False, top=True):
-        t = s if raw else label_svg(s)
-        e = (f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" style="{FONT};font-size:{size}px;'
-             f'font-weight:{weight};fill:{color}">{t}</text>')
+    def text(self, x, y, s, size=30, anchor='start', color=INK, weight=400, raw=False, top=True, tf=''):
+        t = s if raw else label_svg(s, size)
+        tf = f' transform="{tf}"' if tf else ''  # optional transform, used for labels laid along a line
+        e = (f'<text x="{x:.1f}" y="{y:.1f}"{tf} text-anchor="{anchor}" style="{FONT};font-size:{size}px;'
+             f'font-weight:{weight};fill:{color};{HALO}">{t}</text>')
         (self.top if top else self.parts).append(e)
 
     def note(self, xv, yv, s, dx=0, dy=0, **k):
@@ -227,13 +231,19 @@ class Fig:
              f'stroke="{color}" stroke-width="{sw}" stroke-linecap="round"{d}/>')
         (self.top if top else self.parts).append(e)
 
-    def line(self, a1, a2, b, color=INK, sw=3, dash=None, label=None, at=None, dx=10, dy=-10, size=30, anchor='start', lcolor=None):
+    def line(self, a1, a2, b, color=INK, sw=3, dash=None, label=None, at=None, dx=10, dy=-10, size=30, anchor='start', lcolor=None, rot=False):
         s = line_box(a1, a2, b, (self.xr, self.yr))
         if not s:
             return
         self.seg(s[0], s[1], color, sw, dash)
         if label:
             p = at if at else max(s, key=lambda q: q[1])
+            if rot:  # label turned to the line's slope; dx runs along the line, dy across it
+                (u0, v0), (u1, v1) = sorted(((self.X(q[0]), self.Y(q[1])) for q in s))
+                a = math.degrees(math.atan2(v1 - v0, u1 - u0))
+                self.text(dx, dy, label, size=size, anchor=anchor, color=lcolor or color,
+                          tf=f'translate({self.X(p[0]):.1f} {self.Y(p[1]):.1f}) rotate({a:.1f})')
+                return
             self.note(p[0], p[1], label, dx=dx, dy=dy, size=size, anchor=anchor, color=lcolor or color)
 
     def iso(self, c, z, label=None, color=RED, **k):
@@ -295,8 +305,16 @@ class Fig:
         ax_y = self.X(0) if self.xr[0] <= 0 <= self.xr[1] else x0
         ax.append(f'<line x1="{x0:.1f}" y1="{ax_x:.1f}" x2="{x1:.1f}" y2="{ax_x:.1f}" stroke="{INK}" stroke-width="2.5"/>')
         ax.append(f'<line x1="{ax_y:.1f}" y1="{y0:.1f}" x2="{ax_y:.1f}" y2="{y1:.1f}" stroke="{INK}" stroke-width="2.5"/>')
-        ax.append(f'<text x="{(x0 + x1) / 2:.1f}" y="{y0 + 66:.1f}" text-anchor="middle" style="{FONT};font-size:30px;fill:{INK}">{label_svg(self.xlabel)}</text>')
-        ax.append(f'<text x="{x0 - 58:.1f}" y="{(y0 + y1) / 2:.1f}" text-anchor="middle" transform="rotate(-90 {x0 - 58:.1f} {(y0 + y1) / 2:.1f})" style="{FONT};font-size:30px;fill:{INK}">{label_svg(self.ylabel)}</text>')
+        xm = (x0 + x1) / 2  # axis title position, moved off a tick label that sits under it
+        tm = self.xr[0] + (xm - self.pl) / (self.w - self.pl - self.pr) * (self.xr[1] - self.xr[0])
+        if abs(tm / self.xstep - round(tm / self.xstep)) < 0.3:
+            xm += (self.X(self.xstep) - self.X(0)) / 2
+        ax.append(f'<text x="{xm:.1f}" y="{y0 + 54:.1f}" text-anchor="middle" style="{FONT};font-size:30px;fill:{INK}">{label_svg(self.xlabel)}</text>')
+        ym = (y0 + y1) / 2  # y-axis title position, moved off a tick label beside it
+        tv = self.yr[1] - (ym - self.pt) / (self.h - self.pt - self.pb) * (self.yr[1] - self.yr[0])
+        if abs(tv / self.ystep - round(tv / self.ystep)) < 0.3:
+            ym += (self.Y(0) - self.Y(self.ystep)) / 2
+        ax.append(f'<text x="{x0 - self.ytx:.1f}" y="{ym:.1f}" text-anchor="middle" transform="rotate(-90 {x0 - self.ytx:.1f} {ym:.1f})" style="{FONT};font-size:30px;fill:{INK}">{label_svg(self.ylabel)}</text>')
         _N[0] += 1
         cid = f'c2cl{_N[0]}'
         clip = f'<clipPath id="{cid}"><rect x="{x0:.1f}" y="{y1:.1f}" width="{x1 - x0:.1f}" height="{y0 - y1:.1f}"/></clipPath>'

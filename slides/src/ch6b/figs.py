@@ -35,7 +35,7 @@ def f4(mode='luc', f=None, x=None, hi=(), ring=(), xhi=(), aria='The flow networ
             (x1, y1), (x2, y2) = g.P[t], g.P[h]; dx, an = F4SIDE[key]
             g.text((x1 + x2) / 2 + dx, (y1 + y2) / 2 + 9, lab, 26, col, an, '600')
     # outside arcs: dashed stubs, labelled beside the stub
-    XT = {'A': ('iA', 'A', (26, -50), 'start'), 'C': ('C', 'oC', (-6, -70), 'middle'), 'D': ('D', 'oD', (-30, 54), 'end')}
+    XT = {'A': ('iA', 'A', (26, -50), 'start'), 'C': ('C', 'oC', (-6, -70), 'middle'), 'D': ('D', 'oD', (-30, 75), 'end')}
     for nd, io, lo, up, c in F4['ext']:
         u, v, (dx, dy), an = XT[nd]
         col = COL['iterate'] if nd in xhi else (COL['flow'] if mode == 'f' else COL['ink'])
@@ -128,6 +128,7 @@ def ts8(mode='uc', f=None, hi=(), tags='b', aria='A transshipment network of eig
             X, Y = g.P[n]
             v = TS8['b'][n] if tags == 'b' else TS8['pi'][n]
             s = (f'b = {v}' if tags == 'b' else f'π = {v}').replace('-', '−')
+            if n == 'D' and k < 0.8: dy = g.P['A'][1] - 10 - Y   # small drawing: above the A-F link, not on it
             g.text(X + dx, Y + dy, s, 24, COL['ink'], an, '600')
     return g.svg()
 
@@ -156,7 +157,7 @@ def grid(W, mode='w', route=(), tree=(), flow=None, cut=None, cut_arcs=(), dim_l
             faint = bool(route or tree or cut_arcs)
             g.edge(u, v, str(w), color=COL['muted'] if faint else COL['ink'], width=1.8 if faint else 2.2,
                    dash='6 5' if faint else None, lsize=lsize, lcolor=COL['muted'] if faint and dim_labels else None)
-    for n in GRID_POS: g.node(n, 'cur' if n in (1, 25) else 'plain', name=str(n))
+    for n in GRID_POS: g.node(n, ('cur' if k >= 1 else 'done') if n in (1, 25) else 'plain', name=str(n))
     if cut: g.curve(cut)
     return g.svg()
 
@@ -177,8 +178,11 @@ def side(x=None, aria='Two parallel links from s to t', k=1.0):
     g = Graph({'s': (90, 200), 't': (550, 200)}, k, (20, 20, 20, 20), aria=aria, box=(640, 400))
     s1 = 'link 1: cost 1, delay 4' + (f', carries {x[0]}' if x else '')
     s2 = 'link 2: cost 3, delay 1' + (f', carries {x[1]}' if x else '')
-    g.edge('s', 't', s1, dir=True, bend=70 * k, color=COL['flow'], width=4, lsize=26)
-    g.edge('s', 't', s2, dir=True, bend=-70 * k, color=COL['flow'], width=4, lsize=26)
+    g.edge('s', 't', None, dir=True, bend=70 * k, color=COL['flow'], width=4)
+    g.edge('s', 't', None, dir=True, bend=-70 * k, color=COL['flow'], width=4)
+    X = (g.P['s'][0] + g.P['t'][0]) / 2; Y = g.P['s'][1]
+    g.text(X, Y - 70 * k - 14, s1, 26, COL['flow'], 'middle', '600')   # above the upper link
+    g.text(X, Y + 70 * k + 32, s2, 26, COL['flow'], 'middle', '600')   # below the lower link
     for n in 'st': g.node(n)
     return g.svg()
 
