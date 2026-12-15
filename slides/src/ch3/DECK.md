@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 3 · The Simplex Method |
 | Slug | 6bd53267-dc44-4ffb-b82f-d8e15922c1d9 |
-| Version | 1797346910-2af5 |
+| Version | 1797361903-51af |
 | URL | https://claude.ai/artifact/EKJrsB6PxFLyGm5piKyZhA |
 | Slides | 93 |
 | Cover logo asset | /_blob/c3c7d90b2288d039a39d17272df42948 |
@@ -38,3 +38,11 @@ Convert with `conv/build_slides.py` (command in `slides/README.md`), copy `svg/*
 ## Figure labels
 
 Every figure label sits off the lines, markers and tick labels: point labels on the x axis go above it, line labels sit beside the line, and subscripts use an explicit `dy` shift rather than `baseline-shift`, so they stay attached in every renderer. To check, collect the deck's figure SVGs on one page and compare the rendered boxes (`getBBox`) of each text with the other texts, the non-grid lines and the markers.
+
+## Inline math
+
+`build_ch3.py` passes every part through `mathify.py`. It finds the math written in Unicode in the slide text (`x₁ + x₂ ≤ 4`, `z* = 50`, `(2, 2)`, `<i>n</i>`) and wraps it in a KaTeX span. Plain numbers, the speaker notes, the figures and the existing KaTeX blocks are left as they are. In the converted deck the paragraph stays editable, so the converter writes inline math back as Unicode math letters (𝑥₁); a line it cannot write that way becomes a drawing.
+
+## Illustration
+
+Slide 4 carries one raster illustration, `img/simplex.png`. The slide source draws a white placeholder with the label `ILLUS simplex|<alt text>`. After conversion, run `python3 src/ch3/post.py <output folder>` from `slides/`: it replaces the placeholder image with the PNG and copies the PNG into the asset folder. For the PDF, copy the PNG into the preview folder's `project/ds/figs/assets/` as well.

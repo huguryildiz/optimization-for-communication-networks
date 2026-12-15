@@ -117,13 +117,14 @@ def sec5():
     # a fresh LP
     R3 = run(Tab.start([3, 2], [[1, 1], [1, 3], [1, 0]], [4, 9, 3]), [('x_1', None), ('x_2', None)])
     (u0, _, ur0, uo0), (u1, _, ur1, uo1), (u2, *_ ) = R3
-    pan = panel('EXTRA EXAMPLE', 'Maximize z = 3x₁ + 2x₂ subject to x₁ + x₂ ≤ 4, x₁ + 3x₂ ≤ 9, x₁ ≤ 3, x₁, x₂ ≥ 0.',
-                [('a', 'Write the first tableau and choose the first pivot.', True), ('b', 'Pivot to the optimum.', False), ('c', 'Check the answer.', False)], long=True, fig=figs.new_lp(0, 520, 300))
+    pan = panel('EXTRA EXAMPLE', lp('z = 3x_1 + 2x_2', ['x_1 + x_2 \\le 4', 'x_1 + 3x_2 \\le 9', 'x_1 \\le 3', 'x_1,\\ x_2 \\ge 0']),
+                [('a', 'Write the first tableau and choose the first pivot.', True), ('b', 'Pivot to the optimum.', False), ('c', 'Check the answer.', False)], long=True)
     sol = solv('SOLUTION (a)', [
         tableau(u0, 'x_1', ur0, True, 26, 'new', 'First tableau of the extra example with x1 entering and s3 leaving'),
-        nstep(1, lead('x₁ enters (−3). Ratios 4 ÷ 1 = 4, 9 ÷ 1 = 9, 3 ÷ 1 = 3: s₃ leaves; pivot 1.', style='font-size:30px'), mt=16)])
+        nstep(1, lead('x₁ enters (−3). Ratios 4 ÷ 1 = 4, 9 ÷ 1 = 9, 3 ÷ 1 = 3: s₃ leaves; pivot 1.', style='font-size:30px'), mt=16),
+        f'<div style="margin-top:16px;display:flex;justify-content:center">{figs.new_lp(0, 500, 260)}</div>'])
     out.append(example(S5, 'A complete run', 'Extra example · part (a)', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', 'Maximize z = 3x₁ + 2x₂ subject to x₁ + x₂ ≤ 4, x₁ + 3x₂ ≤ 9, x₁ ≤ 3, x₁, x₂ ≥ 0.',
+    pan = panel('EXTRA EXAMPLE', lp('z = 3x_1 + 2x_2', ['x_1 + x_2 \\le 4', 'x_1 + 3x_2 \\le 9', 'x_1 \\le 3', 'x_1,\\ x_2 \\ge 0']),
                 [('a', 'Write the first tableau and choose the first pivot.', False), ('b', 'Pivot to the optimum.', True), ('c', 'Check the answer.', False)], long=True)
     sol = solv('SOLUTION (b)', [
         nstep(2, opslead(uo0, 28), f=False, mt=0),
@@ -131,12 +132,13 @@ def sec5():
         nstep(3, lead('Corner (3, 0), z = 9. x₂ enters (−2). Ratios 1 ÷ 1 = 1, 6 ÷ 3 = 2; row 3 has 0: s₁ leaves.', style='font-size:28px'), mt=12),
         nstep(4, opslead(uo1, 28), mt=10)])
     out.append(example(S5, 'A complete run', 'Extra example · part (b)', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', 'Maximize z = 3x₁ + 2x₂ subject to x₁ + x₂ ≤ 4, x₁ + 3x₂ ≤ 9, x₁ ≤ 3, x₁, x₂ ≥ 0.',
-                [('a', 'Write the first tableau and choose the first pivot.', False), ('b', 'Pivot to the optimum.', False), ('c', 'Check the answer.', True)], long=True, fig=figs.new_lp(2, 520, 300))
+    pan = panel('EXTRA EXAMPLE', lp('z = 3x_1 + 2x_2', ['x_1 + x_2 \\le 4', 'x_1 + 3x_2 \\le 9', 'x_1 \\le 3', 'x_1,\\ x_2 \\ge 0']),
+                [('a', 'Write the first tableau and choose the first pivot.', False), ('b', 'Pivot to the optimum.', False), ('c', 'Check the answer.', True)], long=True)
     sol = solv('SOLUTION (b), (c)', [
-        tableau(u2, size=26, model='new', label='Optimal tableau of the extra example'),
-        nstep(5, lead('Row 0 has no negative entry: x* = (3, 1), z* = 11, slacks (0, 3, 0).', style='font-size:28px'), mt=14),
-        nstep(6, lead('Check: 3 + 1 = 4 ≤ 4, 3 + 3 = 6 ≤ 9, 3 ≤ 3; z = 9 + 2 = 11.', style='font-size:28px'), mt=10)])
+        tableau(u2, size=24, model='new', label='Optimal tableau of the extra example'),
+        nstep(5, lead('Row 0 has no negative entry: x* = (3, 1), z* = 11, slacks (0, 3, 0).', style='font-size:28px'), mt=8),
+        nstep(6, lead('Check: 3 + 1 = 4 ≤ 4, 3 + 3 = 6 ≤ 9, 3 ≤ 3; z = 9 + 2 = 11.', style='font-size:28px'), mt=4),
+        f'<div style="margin-top:6px;display:flex;justify-content:center">{figs.new_lp(2, 500, 290)}</div>'])
     out.append(example(S5, 'A complete run', 'Extra example · part (c)', pan, sol, 'Extra example, added. Checked by a solver: (3,1), z = 11.'))
     out.append(slide(S5, 'Summary', stage('<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">' +
         card('One iteration', lead('Most negative row-0 entry enters; minimum ratio leaves; pivot to proper form.', style='font-size:32px')) +
@@ -235,7 +237,7 @@ def sec7():
     out.append(slide(S7, 'Tie for the entering variable', stage(
         '<div style="display:grid;grid-template-columns:1fr 760px;gap:40px;align-items:center"><div>' +
         tbox('Tie for entering', '<p>Two columns share the most negative row-0 entry. Either may enter: both raise z at the same rate.</p>') +
-        lead('Example: z = 10x₁ + 10x₂ on the traffic-mix region. Row 0 reads −10, −10.', style='font-size:32px;margin-top:22px', f=True) +
+        '<div class="f" style="margin-top:22px">' + lead('Example: the traffic-mix region with equal prices.', style='font-size:32px') + lp('z = 10x_1 + 10x_2', MIXC, 28) + lead('Row 0 reads −10, −10.', style='font-size:32px') + '</div>' +
         lead('x₁ first: (0, 0) → (2, 0) → (2, 2). x₂ first: (0, 0) → (0, 3) → (1, 3).', style='font-size:32px;margin-top:14px', f=True) +
         lead('Both reach z* = 40. The number of pivots can differ; z* cannot.', style='font-size:32px;margin-top:14px', f=True) +
         ann('Solvers break the tie by a fixed order, often the smallest index.', 'margin-top:16px', True) +
@@ -250,7 +252,7 @@ def sec7():
     RD = run(TD, [('x_1', 1), ('x_2', None), ('s_1', None)])
     out.append(slide(S7, 'Tie for leaving: degeneracy', stage(
         '<div style="display:grid;grid-template-columns:1fr 700px;gap:36px;align-items:center"><div>' +
-        lead('Back to z = 15x₁ + 10x₂; replace the capacity row by 3x₁ + x₂ ≤ 6. Three lines now meet at (2, 0).', style='font-size:30px') +
+        lp('z = 15x_1 + 10x_2', ['x_1 \\le 2', 'x_2 \\le 3', '3x_1 + x_2 \\le 6', 'x_1,\\ x_2 \\ge 0'], 28) + lead('The capacity row is now 3x₁ + x₂ ≤ 6. Three lines meet at (2, 0).', style='font-size:30px') +
         f'<div style="margin-top:16px">{tableau(RD[0][0], "x_1", 1, True, 26, "deg", "First tableau of the degenerate model")}</div>' +
         nstep(1, lead('x₁ enters. Ratios 2 ÷ 1 = 2 and 6 ÷ 3 = 2 tie. Either may leave; take s₁.', style='font-size:30px'), mt=14) +
         nstep(2, lead('Both reach 0 together: s₃ stays basic with value 0. A basic variable at 0 makes the solution <b>degenerate</b>.', style='font-size:30px'), mt=10) +
@@ -279,13 +281,13 @@ def sec7():
     u1 = RU[1][0]
     out.append(slide(S7, 'Unbounded programs', stage(
         '<div style="display:grid;grid-template-columns:1fr 700px;gap:36px;align-items:center"><div>' +
-        lead('max z = x₁ + x₂ with −x₁ + x₂ ≤ 1, x₁ − 2x₂ ≤ 2, x ≥ 0. One pivot (x₁ in, ratio 2 ÷ 1 = 2, s₂ out) gives:', style='font-size:30px') +
+        lp('z = x_1 + x_2', ['{-x_1} + x_2 \\le 1', 'x_1 - 2x_2 \\le 2', 'x \\ge 0']) + lead('One pivot (x₁ in, ratio 2 ÷ 1 = 2, s₂ out) gives:', style='font-size:30px') +
         f'<div style="margin-top:14px">{tableau(u1, "x_2", None, True, 28, "unb", "Tableau with x2 entering and no positive entry in its column")}</div>' +
         nstep(1, lead('x₂ enters (−3). Its column (−1, −2) has no positive entry: no row limits it.', style='font-size:30px'), mt=14) +
         nstep(2, M('s_1=3+x_2,\\ \\ x_1=2+2x_2,\\ \\ z=2+3x_2\\to\\infty', 38), 'every basic variable grows; none reaches 0', mt=10) +
         '</div>' + figs.unb(700, 560) + '</div>'), 'Notes p. 35. Checked by a solver: unbounded. In a minimization the objective can fall without limit in the same way; a solver stops with the status unbounded, which usually signals a missing constraint.', '35'))
     TU2 = Tab.start([1, 2], [[1, -1], [1, 0]], [2, 4])
-    pan = panel('EXTRA EXAMPLE', 'Maximize z = x₁ + 2x₂ subject to x₁ − x₂ ≤ 2 and x₁ ≤ 4, x₁, x₂ ≥ 0.',
+    pan = panel('EXTRA EXAMPLE', lp('z = x_1 + 2x_2', ['x_1 - x_2 \\le 2', 'x_1 \\le 4', 'x_1,\\ x_2 \\ge 0']),
                 [('a', 'Run the first step of the tableau.', True), ('b', 'What is missing from the model?', True)])
     sol = solv('SOLUTION', [
         tableau(TU2, 'x_2', None, True, 26, 'unb2', 'First tableau with x2 entering and no positive entry'),

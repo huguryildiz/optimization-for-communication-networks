@@ -28,11 +28,13 @@ def li(t, f=False, size=38):
 def sec1():
     out = [opener(1, 'Background', p='2–3')]
     out.append(slide(S1, 'Origins of the simplex method', stage(
-        li('George Dantzig proposed the simplex method in 1947 for linear programs.') +
-        li('The first large runs, in the late 1940s, were done by hand on desk calculators.', True) +
-        li('Today a computer does the same arithmetic quickly and with high accuracy.', True) +
-        li('The method has not changed in its core. It is still inside modern solvers.', True) +
-        li('It became a base of operations research and of industrial optimization software.', True)),
+        '<div style="display:grid;grid-template-columns:1fr 690px;gap:48px;align-items:center"><div>' +
+        li('George Dantzig proposed the simplex method in 1947 for linear programs.', size=36) +
+        li('The first large runs, in the late 1940s, were done by hand on desk calculators.', True, 36) +
+        li('Today a computer does the same arithmetic quickly and with high accuracy.', True, 36) +
+        li('The method has not changed in its core. It is still inside modern solvers.', True, 36) +
+        li('It became a base of operations research and of industrial optimization software.', True, 36) + '</div>' +
+        illus('simplex', 'A many-faceted solid among a cell tower, a satellite dish, a data center and routers; a red path climbs from corner to corner to a flag on the top corner', 690) + '</div>'),
         'Notes p. 2. Dantzig proposed the method in 1947; the first large hand computations followed in the late 1940s.', '2'))
     out.append(slide(S1, 'Strengths of the simplex method', stage(
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">' +
@@ -138,7 +140,7 @@ def sec2():
         '</div>' + figs.walk([(0, 0), (2, 0), (2, 2)], [0, 30, 50], True, [((1, 3), 'z = 45'), ((0, 3), 'z = 30')]) + '</div>'),
         'Notes p. 8. The corners (1,3) and (0,3) are never visited.', '8'))
     # extra examples
-    pan = panel('EXTRA EXAMPLE', 'The traffic-mix region: x₁ ≤ 2, x₂ ≤ 3, x₁ + x₂ ≤ 4, x ≥ 0.',
+    pan = panel('EXTRA EXAMPLE', given('The traffic-mix region:', lp(None, MIXC)),
                 [('a', 'Classify (1, 1), (3, 1), (2, 3) and (1, 3).', True), ('b', 'Are (0, 0) and (2, 2) adjacent?', False)])
     sol = solv('SOLUTION (a)', [
         nstep(1, lead('(1, 1): 1 ≤ 2, 1 ≤ 3, 2 ≤ 4. A feasible solution, on no boundary line: not a corner.', style='font-size:32px'), f=False, mt=0),
@@ -146,7 +148,7 @@ def sec2():
         nstep(3, lead('(2, 3): on x₁ = 2 and x₂ = 3, so a corner. But 2 + 3 = 5 > 4: an infeasible corner.', style='font-size:32px'), mt=26),
         nstep(4, lead('(1, 3): on x₂ = 3 and x₁ + x₂ = 4, and 1 ≤ 2. A feasible corner.', style='font-size:32px'), mt=26)])
     out.append(example(S2, 'Classifying points', 'Extra example · part (a)', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', 'The traffic-mix region: x₁ ≤ 2, x₂ ≤ 3, x₁ + x₂ ≤ 4, x ≥ 0.',
+    pan = panel('EXTRA EXAMPLE', given('The traffic-mix region:', lp(None, MIXC)),
                 [('a', 'Classify (1, 1), (3, 1), (2, 3) and (1, 3).', False), ('b', 'Are (0, 0) and (2, 2) adjacent?', True)])
     sol = solv('SOLUTION (b)', [
         nstep(5, lead('Active lines at (0, 0): x₁ = 0 and x₂ = 0.', style='font-size:34px'), f=False, mt=0),
@@ -154,7 +156,7 @@ def sec2():
         nstep(7, lead('They share no active line, so no edge joins them. <b>Not adjacent.</b>', style='font-size:34px'), mt=26),
         nstep(8, lead('In this two-variable region adjacent corners share one active line: (2, 2) and (2, 0) share x₁ = 2.', style='font-size:34px'), mt=26)])
     out.append(example(S2, 'Classifying points', 'Extra example · part (b)', pan, sol, 'Extra example, added.'))
-    pan = panel('EXTRA EXAMPLE', 'Keep the traffic-mix region, but let the revenue be z = 10x₁ + 15x₂ (data now earns more).',
+    pan = panel('EXTRA EXAMPLE', given('Keep the traffic-mix region, but let data earn more:', lp('z = 10x_1 + 15x_2', MIXC)),
                 [('a', 'Walk from (0, 0) along edges, always to the best adjacent corner.', True), ('b', 'Show that the last corner is optimal.', True)])
     sol = solv('SOLUTION', [
         figs.walk_other(w=520, h=390),
@@ -213,7 +215,7 @@ def sec3():
         card('Basis', lead('The set of basic variables; their columns must be independent. It fixes the corner and z.', style='font-size:34px'), 'gold', True) +
         card('One move', lead('One nonbasic variable becomes basic and one basic variable becomes nonbasic. A positive step reaches an adjacent corner.', style='font-size:34px'), '', True) +
         '</div>'), 'Notes p. 12 and 15. A basic variable can be 0 (degeneracy, Section 7), so basic does not mean nonzero.', '12, 15'))
-    pan = panel('EXTRA EXAMPLE', 'The traffic mix as equations: x₁ + s₁ = 2, x₂ + s₂ = 3, x₁ + x₂ + s₃ = 4.',
+    pan = panel('EXTRA EXAMPLE', given('The traffic mix as equations:', lp(None, ['x_1 + s_1 = 2', 'x_2 + s_2 = 3', 'x_1 + x_2 + s_3 = 4'])),
                 [('a', 'Find the slacks at the plans (1, 2) and (2, 2).', True), ('b', 'Which constraints are binding at (2, 2)?', True)])
     sol = solv('SOLUTION', [
         nstep(1, M('\\begin{array}{c|ccc} \\text{plan} & s_1=2-x_1 & s_2=3-x_2 & s_3=4-x_1-x_2\\\\ \\hline (1,2) & 1 & 1 & 1\\\\ (2,2) & 0 & 1 & 0 \\end{array}', 36), 'at (1, 2) x₁, x₂ and all slacks are positive: an interior point, no line active', f=False, mt=0),

@@ -115,8 +115,15 @@ def nstep(n, body, note=None, f=True, mt=36):
 def panel(kind, given, qs, long=False, fig=''):
     """kind: 'EXAMPLE' or 'EXTRA EXAMPLE'; qs: list of (label, text, on)."""
     q = ''.join(f'<p class="q{" on" if on else ""}"><b>({lab})</b> {t}</p>' for lab, t, on in qs)
+    gx = f'<p class="gx">{given}</p>'                       # plain statement; a KaTeX block goes in as it is
     return (f'<div class="panel{" long" if long else ""}"><div class="ph">{BOOK}<p class="gt">{kind}</p></div>'
-            f'<p class="gx">{given}</p>{q}{fig}</div>')
+            f'{given if given.startswith("<div") else gx}{q}{fig}</div>')
+
+def lp(obj, cons, size=30, sense='max', style=''):
+    """An LP stated with one constraint per line, as a KaTeX block."""
+    head = [f'\\{sense}\\ & {obj}'] if obj else []          # obj=None: the constraints alone
+    rows = head + [('\\text{s.t.}\\ ' if (i == 0 and obj) else '') + f'& {c}' for i, c in enumerate(cons)]
+    return f'<div class="M" style="font-size:{size}px;margin:0 0 6px;text-align:left;{style}">\\begin{{aligned}}' + '\\\\'.join(rows) + '\\end{aligned}</div>'
 
 def solv(label, steps):
     return f'<div class="solv"><div class="srow">{CHECK}<p>{label}</p></div>{"".join(steps)}</div>'
@@ -132,6 +139,18 @@ def opener(num, title, chapter_line='CHAPTER 3 &nbsp;•&nbsp; The Simplex Metho
             f'<p class="bignum">{num}</p></div>')
     return (f'<section class="slide dark" data-p="{p}">\n <div class="hd"><p class="eb" style="display:none">{title}</p></div>\n'
             f' {body}\n <aside>Opener of section {num}.</aside>\n</section>\n')
+
+def illus(name, alt, w, ratio=1024 / 1536, style=''):
+    """Placeholder drawing for a raster illustration; post.py swaps the converted image for img/<name>.png."""
+    h = round(w * ratio)
+    return (f'<div style="{style}"><svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-label="ILLUS {name}|{esc(alt)}" '
+            f'style="display:block"><rect width="{w}" height="{h}" fill="#fff"/></svg></div>')
+
+def given(text, block):
+    """Panel statement: a line of text followed by a KaTeX block."""
+    return f'<div><p class="gx">{text}</p>{block}</div>'
+
+MIXC = ['x_1 \\le 2', 'x_2 \\le 3', 'x_1 + x_2 \\le 4', 'x_1,\\ x_2 \\ge 0']   # traffic-mix constraints
 
 # ---------------------------------------------------------------- tableau
 TABCSS = '''<style>
