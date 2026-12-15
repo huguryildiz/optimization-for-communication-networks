@@ -4,7 +4,7 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 5 · Integer, Binary and Mixed-Integer Programming |
 | Slug | `1df3a38d-6943-41de-9a98-45685d1dfa72` |
-| Version | `1797359389-6602` |
+| Version | `1797365500-0464` |
 | URL | https://claude.ai/artifact/4hWyVLHedMbRHxbhLKJEXj |
 | Slides | 89 |
 | Cover logo asset | `/_blob/92b70c2e5faa5c50f441c3716e7f78ee` (left 1632 px, top 72 px, 160 × 160) |
@@ -30,11 +30,13 @@ Both print `ALL PASSED` for the published version.
 
 ## Republishing
 
-Convert with `conv/build_slides.py` (command in `slides/README.md`), copy `svg/*.svg` to `project/ds/figs/assets/`, put the logo image above back on the converted cover (top right, 160 px), and publish only the changed files in patch mode to the slug above. Plain HTML tables lose their borders in conversion; `common.tbl` puts a block in the first header cell so that each table converts to a bordered grid.
+Convert with `conv/build_slides.py` (command in `slides/README.md`), copy `svg/*.svg` to `project/ds/figs/assets/`, then run `python3 src/ch5/post.py <output folder>` from `slides/`. It puts the logo image above back on the converted cover (top right, 160 px) and swaps each illustration placeholder for its PNG. Publish only the changed files in patch mode to the slug above. Slides 4, 38 and 44 carry raster illustrations in `img/` (`counts`, `search`, `switches`), drawn by an image model in the flat navy-and-red style of the other chapters. The slide source draws a white placeholder (`kit.illus`) labelled `ILLUS name|alt text`; `post.py` swaps it and copies the PNG into the asset folder. For the PDF, copy the PNGs into the preview folder's asset folder as well. Models are stated with one constraint per line (`kit.lp`).
+
+Plain HTML tables lose their borders in conversion; `common.tbl` puts a block in the first header cell so that each table converts to a bordered grid.
 
 ## Republish note
 
-The converted deck has 363 files (index, stylesheet, 89 slides, 272 drawings). One publish call takes at most 256 files, so send the drawings in two calls: the first holds only drawings, the second the index, the stylesheet, every slide and the remaining drawings. The cover slide carries the logo as an absolutely placed image; add it again after each conversion.
+The converted deck has 375 files (index, stylesheet, 89 slides, 281 drawings, 3 illustrations). One publish call takes at most 256 files, so send the drawings in two calls: the first holds only drawings, the second the index, the stylesheet, every slide and the remaining drawings. The cover slide carries the logo as an absolutely placed image; add it again after each conversion.
 
 ## PDF
 

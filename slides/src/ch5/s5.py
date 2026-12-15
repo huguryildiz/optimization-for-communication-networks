@@ -43,10 +43,11 @@ def sec5():
         li('Many integer models can be rewritten with binary variables only.', True, 32) +
         li('The Balas additive algorithm solves a BIP by branch and bound with additions and comparisons only: no LP is solved.', True, 32) + '</div>' +
         '<div>' + tbox('Binary expansion', '<p>An integer 0 ≤ x ≤ 7 is written with three binaries:</p>' + M('x=y_1+2y_2+4y_3', 40), sm=True) +
-        nstep(1, M('x=5:\\ \\ y=(1,0,1),\\ \\ 1+0+4=5', 36), 'each integer value has exactly one binary code', mt=18) + '</div>', align='start')),
+        nstep(1, M('x=5:\\ \\ y=(1,0,1),\\ \\ 1+0+4=5', 36), 'each integer value has exactly one binary code', mt=18) +
+        illus('switches', 'A network of a data center, routers and cell towers; switched-on links are solid lines, switched-off links are dashed and grey', 440, style='margin:22px auto 0;width:440px') + '</div>', align='start')),
         'Notes p. 23. The algorithm is named after Egon Balas (1965).', '23'))
     out.append(slide(S5, 'The form the Balas algorithm needs', stage(
-        M('\\min\\ z=\\sum_{j=1}^{n}c_jx_j\\quad\\text{subject to}\\quad \\sum_{j=1}^{n}a_{ij}x_j\\ge b_i,\\ \\ i=1,\\dots,m', 40) +
+        lp('z=\\textstyle\\sum_{j=1}^{n}c_jx_j', ['\\textstyle\\sum_{j=1}^{n}a_{ij}x_j\\ge b_i,\\ \\ i=1,\\dots,m', 'x_j\\in\\{0,1\\}'], 36, 'min') +
         L('n variables, m rows; ' + m('c_j') + ' is a cost, ' + m('a_{ij}') + ' a row coefficient, ' + m('b_i') + ' a right-hand side.', 28, 10) +
         grid('1fr 1fr', tbox('1. Minimize', '<p>The objective is a minimization.</p>', sm=True) +
              tbox('2. Rows of type ≥', '<p>Every constraint is written as ≥.</p>', sm=True) +

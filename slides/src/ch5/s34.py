@@ -129,7 +129,8 @@ def sec4():
         tbox('Early infeasibility tests', '<p>A cheap test, as in Section 2, removes a node before its subtree is built.</p>', sm=True) +
         tbox('Variable order', '<p>Branching first on variables in tight constraints often prunes children early.</p>', sm=True) +
         tbox('A good first incumbent', '<p>A <b>heuristic</b>, a fast rule with no proof of optimality, gives an incumbent at the start, so the bound test works from the first node.</p>', True, sm=True),
-        gap=28, align='start') + ann('Integer solvers combine all four.', 'margin-top:26px', True),
+        gap=28, align='start') + grid('1fr 480px', ann('Integer solvers combine all four.', 'margin-top:26px', True) +
+        illus('search', 'A tree of plans spreads down from one node above a landscape of towers, a factory and a port; faded branches are cut off and a red path leads to a flagged leaf', 480), align='start'),
         'justify-content:flex-start'), 'Notes p. 21. A heuristic is a fast rule that finds a good plan without a proof of optimality.', '21'))
     pan = panel('EXTRA EXAMPLE', 'The channel assignment of Section 3. A greedy rule fills channels 1 to 4 in order, each with its cheapest free radio.' + cost_table(size=22),
                 [('a', 'Find the greedy assignment and its cost.', True), ('b', 'Which children of the root are pruned at once if it is the starting incumbent?', True)])

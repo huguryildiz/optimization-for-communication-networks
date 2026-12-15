@@ -117,7 +117,25 @@ def panel(kind, given, qs, long=False, fig=''):
     """kind: 'EXAMPLE' or 'EXTRA EXAMPLE'; qs: list of (label, text, on)."""
     q = ''.join(f'<p class="q{" on" if on else ""}"><b>({lab})</b> {t}</p>' for lab, t, on in qs)
     return (f'<div class="panel{" long" if long else ""}"><div class="ph">{BOOK}<p class="gt">{kind}</p></div>'
-            f'<p class="gx">{given}</p>{q}{fig}</div>')
+            f'{given if given.startswith("<div") else f"<p class=\"gx\">{given}</p>"}{q}{fig}</div>')
+
+def lp(obj, cons, size=34, sense='max', extra='', tail=''):
+    """A model stated with one constraint per line, as a KaTeX block (obj=None: the rows alone)."""
+    head = [f'\\{sense}\\ & {obj}'] if obj else []                          # objective row
+    rows = head + [('\\text{s.t.}\\ ' if (i == 0 and obj) else '') + f'& {c}' for i, c in enumerate(cons)]
+    return M('\\begin{aligned}' + '\\\\[-0.2em]'.join(rows) + '\\end{aligned}' + tail, size, extra)
+
+def given(text, block, after=''):
+    """Panel statement: a line of text, a stacked model, then optional text."""
+    a = f'<p class="gx">{after}</p>' if after else ''
+    t = f'<p class="gx">{text}</p>' if text else ''
+    return f'<div>{t}{block}{a}</div>'
+
+def illus(name, alt, w, ratio=1024 / 1536, style=''):
+    """Placeholder drawing for a raster illustration; post.py swaps the converted image for img/<name>.png."""
+    h = round(w * ratio)
+    return (f'<div style="{style}"><svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" aria-label="ILLUS {name}|{esc(alt)}" '
+            f'style="display:block"><rect width="{w}" height="{h}" fill="#fff"/></svg></div>')
 
 def solv(label, steps):
     return f'<div class="solv"><div class="srow">{CHECK}<p>{label}</p></div>{"".join(steps)}</div>'

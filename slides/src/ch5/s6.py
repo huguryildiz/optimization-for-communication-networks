@@ -46,8 +46,8 @@ def sec6():
     out.append(slide(S6, 'Either-or constraints', stage(grid('1fr 700px',
         '<div>' + L('A radio runs in mode 1 or mode 2. Mode 1 needs row 1, mode 2 needs row 2. At least one of the two must hold; y selects the one that is enforced.', 32) +
         M('\\begin{aligned}x_1+x_2&\\le 4+My\\\\x_1+1.5x_2&\\le 6+M(1-y)\\\\x_1,x_2\\ge0,\\ \\ y&\\in\\{0,1\\}\\end{aligned}', 38, 'f') +
-        nstep(1, M('y=0:\\ \\ x_1+x_2\\le4,\\ \\ x_1+1.5x_2\\le 6+M', 34), 'row 1 is in force; row 2 is switched off', mt=14) +
-        nstep(2, M('y=1:\\ \\ x_1+x_2\\le4+M,\\ \\ x_1+1.5x_2\\le 6', 34), 'row 2 is in force; row 1 is switched off', mt=10) +
+        nstep(1, lp(None, ['y=0:\\ \\ x_1+x_2\\le4', 'x_1+1.5x_2\\le 6+M'], 32), 'row 1 is in force; row 2 is switched off', mt=14) +
+        nstep(2, lp(None, ['y=1:\\ \\ x_1+x_2\\le4+M', 'x_1+1.5x_2\\le 6'], 32), 'row 2 is in force; row 1 is switched off', mt=10) +
         '</div>' + fig_eo(), align='center')), 'Notes p. 35. The allowed plans form the union of the two regions. Here region 1 lies inside region 2.', '35'))
     out.append(slide(S6, 'Choosing M', stage(
         L('A switched-off row must hold for every plan the model allows. Every allowed plan meets row 1 or row 2, so it lies in region 2 and 0 ≤ x₁ ≤ 6, 0 ≤ x₂ ≤ 4.', 32) +
@@ -57,10 +57,10 @@ def sec6():
         nstep(4, L('Tighter values use the row that stays in force. Row 1 off: row 2 holds, so ' + m('\\max(x_1+x_2)=6') + ' and ' + m('M_1=2') + '. Row 2 off: row 1 holds, so ' + m('M_2=0') + '.', 28)) +
         ann('Common error: a huge M such as 10⁶. It is valid, but it can weaken the LP relaxation, slow the solver and cause rounding errors.', 'margin-top:20px', True),
         'justify-content:flex-start'), 'Notes p. 35. Any M from the box gives a correct integer model; a smaller valid M gives a tighter relaxation. Here M₂ = 0 shows that region 1 lies inside region 2.', '35'))
-    pan = panel('EXTRA EXAMPLE', 'Maximize ' + m('z=2x_1+3x_2') + ' with ' + m('0\\le x_1,x_2\\le4') + ' and either ' + m('x_1\\le1') + ' or ' + m('x_2\\le1') + '.',
+    pan = panel('EXTRA EXAMPLE', given('', lp('z=2x_1+3x_2', ['0\\le x_1,\\,x_2\\le4', 'x_1\\le1\\ \\ \\text{or}\\ \\ x_2\\le1'], 30)),
                 [('a', 'Write the model with a binary y and the M the box gives.', True), ('b', 'Solve it case by case.', True)], fig=fig_L(420, 300))
     sol = solv('SOLUTION', [
-        nstep(1, M('x_1\\le1+3y,\\quad x_2\\le1+3(1-y),\\quad y\\in\\{0,1\\}', 32), 'M = 4 − 1 = 3: x₁ and x₂ never exceed 4', mt=0),
+        nstep(1, lp(None, ['x_1\\le1+3y', 'x_2\\le1+3(1-y)', 'y\\in\\{0,1\\}'], 30), 'M = 4 − 1 = 3: x₁ and x₂ never exceed 4', mt=0),
         nstep(2, M('y=0:\\ x_1\\le1,\\ x_2\\le4\\ \\Rightarrow\\ (1,4),\\ z=2+12=14', 34), 'each variable at its upper limit', mt=14),
         nstep(3, M('y=1:\\ x_1\\le4,\\ x_2\\le1\\ \\Rightarrow\\ (4,1),\\ z=8+3=11', 34), mt=14),
         nstep(4, M('z^{*}=14\\ \\text{at }(1,4),\\ y=0', 36), 'the set is not convex: (1, 4) and (4, 1) are in it, their midpoint (2.5, 2.5) is not', mt=14)])
@@ -73,11 +73,11 @@ def sec6():
         nstep(3, L('A switched-off row may still hold. So “at least k” rows hold, which is what is wanted.', 32)) +
         ann('Use: k of N link budgets, redundant paths, or a design that may break some soft rules.', 'margin-top:16px', True),
         'justify-content:flex-start'), 'Notes p. 36. Each M_i is found from bounds on f_i, as for the either-or device.', '36'))
-    pan = panel('EXTRA EXAMPLE', 'Maximize ' + m('x_1+x_2') + ' with ' + m('0\\le x_1,x_2\\le5') + '. At least 2 of these 3 rows must hold: ' + m('x_1\\le3') + ', ' + m('x_2\\le2') + ', ' + m('x_1+x_2\\le4') + '.',
+    pan = panel('EXTRA EXAMPLE', given('Maximize ' + m('x_1+x_2') + ' with ' + m('0\\le x_1,x_2\\le5') + '. At least 2 of these 3 rows must hold:', lp(None, ['x_1\\le3', 'x_2\\le2', 'x_1+x_2\\le4'], 30)),
                 [('a', 'Write the k-out-of-N model with M values from the box.', True), ('b', 'Solve it case by case.', True)])
     sol = solv('SOLUTION', [
         nstep(1, M('M_1=5-3=2,\\ M_2=5-2=3,\\ M_3=10-4=6', 32), 'largest left side over the box minus b_i; valid, not the tightest', mt=0),
-        nstep(2, M('x_1\\le3+2y_1,\\ x_2\\le2+3y_2,\\ x_1+x_2\\le4+6y_3,\\ \\textstyle\\sum y_i=1,\\ y_i\\in\\{0,1\\}', 28), 'N − k = 3 − 2 = 1', mt=14),
+        nstep(2, lp(None, ['x_1\\le3+2y_1', 'x_2\\le2+3y_2', 'x_1+x_2\\le4+6y_3', '\\textstyle\\sum y_i=1,\\ \\ y_i\\in\\{0,1\\}'], 28), 'N − k = 3 − 2 = 1', mt=14),
         nstep(3, M('y_1=1:\\ 4;\\quad y_2=1:\\ 4;\\quad y_3=1:\\ 3+2=5', 34), 'row 3 binds in the first two cases', mt=14),
         nstep(4, M('z^{*}=5\\ \\text{at }(3,2),\\ \\text{row 3 off}', 36), mt=14)])
     out.append(example(S6, 'Two of three rows', 'Extra example', pan, sol, 'Extra example, added. At (3, 2) rows 1 and 2 hold with equality; row 3 gives 5 > 4. With the two rows still in force, smaller values suffice: M₁ = 1, M₂ = 2, M₃ = 1.'))
@@ -123,21 +123,19 @@ def sec6():
         'Check: listing the four cases gives 47 as the least cost.'))
     out.append(slide(S6, 'Logical AND', stage(grid('1fr 1fr',
         '<div>' + L('Binary ' + m('d_1,d_2') + '. We want ' + m('d=1') + ' exactly when both are 1: ' + m('d=d_1d_2') + '. The product is not linear. Three rows and ' + m('d\\ge0') + ' replace it.', 32) +
-        M('d\\le d_1,\\quad d\\le d_2,\\quad d\\ge d_1+d_2-1,\\quad d\\ge0', 38, 'f') +
+        lp(None, ['d\\le d_1', 'd\\le d_2', 'd\\ge d_1+d_2-1', 'd\\ge0'], 34, extra='f') +
         nstep(1, L('If some ' + m('d_i=0') + ': ' + m('d\\le0') + ', so d = 0.', 30), mt=16) +
         nstep(2, L('If both are 1: ' + m('d\\ge1') + ', so d = 1.', 30)) +
-        nstep(3, M('\\begin{aligned}&n\\ \\text{inputs: }d\\le d_i\\ \\forall i,\\ \\ d\\ge0\\\\&d\\ge\\textstyle\\sum_{i=1}^{n}d_i-(n-1)\\end{aligned}', 34), 'the sum reaches n only when every input is 1') +
-        nstep(4, M('d=\\min(d_1,\\dots,d_n)', 34)) +
-        '</div>' + '<div>' + truth([m('d_1'), m('d_2'), 'rows allow', m('d')], [[0, 0, m('d\\le0'), 0], [0, 1, m('d\\le0'), 0], [1, 0, m('d\\le0'), 0], [1, 1, m('d\\ge1'), 1]], 32) + '</div>', align='center')),
+        '</div>' + '<div>' + truth([m('d_1'), m('d_2'), 'rows allow', m('d')], [[0, 0, m('d\\le0'), 0], [0, 1, m('d\\le0'), 0], [1, 0, m('d\\le0'), 0], [1, 1, m('d\\ge1'), 1]], 32) + nstep(3, lp(None, ['n\\ \\text{inputs: }d\\le d_i\\ \\forall i', 'd\\ge\\textstyle\\sum_{i=1}^{n}d_i-(n-1)', 'd\\ge0'], 30), 'the sum reaches n only when every input is 1') +
+        nstep(4, M('d=\\min(d_1,\\dots,d_n)', 34)) + '</div>', align='center')),
         'Notes p. 39. d = min(d₁, d₂) for binary inputs. Used when two conditions must hold at the same time.', '39'))
     out.append(slide(S6, 'Logical OR', stage(grid('1fr 1fr',
         '<div>' + L('We want ' + m('d=1') + ' when at least one input is 1: ' + m('d=\\max(d_1,d_2)') + '.', 32) +
-        M('d\\ge d_1,\\quad d\\ge d_2,\\quad d\\le d_1+d_2,\\quad d\\le1', 40, 'f') +
+        lp(None, ['d\\ge d_1', 'd\\ge d_2', 'd\\le d_1+d_2', 'd\\le1'], 34, extra='f') +
         nstep(1, L('If both are 0: ' + m('d\\le0') + ', so d = 0.', 30), mt=16) +
         nstep(2, L('If some ' + m('d_i=1') + ': ' + m('d\\ge1') + ', so d = 1.', 30)) +
-        nstep(3, M('n\\ \\text{inputs: }d\\ge d_i\\ \\forall i,\\ \\ d\\le\\textstyle\\sum_{i=1}^{n}d_i,\\ \\ d\\le1', 34), 'so d = max(d₁, …, dₙ)') +
         ann('This is the inclusive OR: both inputs may be 1. To allow at most one active input, add d₁ + d₂ ≤ 1; to require exactly one, use d₁ + d₂ = 1.', 'margin-top:14px', True) +
-        '</div>' + '<div>' + truth([m('d_1'), m('d_2'), 'rows allow', m('d')], [[0, 0, m('d\\le0'), 0], [0, 1, m('d\\ge1'), 1], [1, 0, m('d\\ge1'), 1], [1, 1, m('d\\ge1'), 1]], 32) + '</div>', align='center')),
+        '</div>' + '<div>' + truth([m('d_1'), m('d_2'), 'rows allow', m('d')], [[0, 0, m('d\\le0'), 0], [0, 1, m('d\\ge1'), 1], [1, 0, m('d\\ge1'), 1], [1, 1, m('d\\ge1'), 1]], 32) + nstep(3, lp(None, ['n\\ \\text{inputs: }d\\ge d_i\\ \\forall i', 'd\\le\\textstyle\\sum_{i=1}^{n}d_i', 'd\\le1'], 30), 'so d = max(d₁, …, dₙ)') + '</div>', align='center')),
         'Notes p. 40. Used for alternative or redundant ways of switching something on.', '40'))
     rows = []
     for a in (0, 1):
@@ -147,17 +145,17 @@ def sec6():
     pan = panel('EXTRA EXAMPLE', 'A relay is on (d = 1) when link 1 uses it and at least one of links 2 and 3 does: ' + m('d=d_1\\ \\text{AND}\\ (d_2\\ \\text{OR}\\ d_3)') + '.',
                 [('a', 'Write linear rows with one helper binary e.', True), ('b', 'Check them on all 8 input cases.', True)])
     sol = solv('SOLUTION', [
-        nstep(1, M('e\\ge d_2,\\ e\\ge d_3,\\ e\\le d_2+d_3,\\ e\\le1', 32), 'e = d₂ OR d₃', mt=0),
-        nstep(2, M('d\\le d_1,\\ d\\le e,\\ d\\ge d_1+e-1,\\ d\\ge0', 32), 'd = d₁ AND e', mt=12),
+        grid('1fr 1fr', nstep(1, lp(None, ['e\\ge d_2', 'e\\ge d_3', 'e\\le d_2+d_3', 'e\\le1'], 28), 'e = d₂ OR d₃', mt=0) +
+        nstep(2, lp(None, ['d\\le d_1', 'd\\le e', 'd\\ge d_1+e-1', 'd\\ge0'], 28), 'd = d₁ AND e', mt=0), gap=24, align='start'),
         nstep(3, truth([m('d_1'), m('d_2'), m('d_3'), m('e'), m('d')], rows, 20), mt=8),
         nstep(4, L('d = 1 only in rows 6, 7 and 8, where d₁ = 1 and e = 1.', 28), mt=6)])
     out.append(example(S6, 'Combining AND and OR', 'Extra example', pan, sol, 'Extra example, added. Build a nested rule from the inside out, one helper binary per inner operation.'))
     out.append(slide(S6, 'Summary', stage(grid('1fr 1fr 1fr',
-        card('Either-or', M('f_1\\le b_1+My,\\ f_2\\le b_2+M(1-y)', 30)) +
-        card('k of N', M('f_i\\le b_i+M_iy_i,\\ \\textstyle\\sum y_i=N-k', 30), 'red') +
-        card('N values', M('f=\\textstyle\\sum v_iy_i,\\ \\sum y_i=1', 32), 'gold') +
-        card('Fixed charge', M('\\min Ky+cx,\\ 0\\le x\\le My', 32)) +
-        card('AND', M('d\\le d_i,\\ d\\ge\\textstyle\\sum d_i-(n-1),\\ d\\ge0', 28), 'red') +
-        card('OR', M('d\\ge d_i,\\ d\\le\\textstyle\\sum d_i,\\ d\\le1', 30), 'gold'), gap=26) +
+        card('Either-or', lp(None, ['f_1\\le b_1+My', 'f_2\\le b_2+M(1-y)'], 30)) +
+        card('k of N', lp(None, ['f_i\\le b_i+M_iy_i', '\\textstyle\\sum y_i=N-k'], 30), 'red') +
+        card('N values', lp(None, ['f=\\textstyle\\sum v_iy_i', '\\textstyle\\sum y_i=1'], 30), 'gold') +
+        card('Fixed charge', lp('Ky+cx', ['0\\le x\\le My'], 30, 'min')) +
+        card('AND', lp(None, ['d\\le d_i', 'd\\ge\\textstyle\\sum d_i-(n-1)', 'd\\ge0'], 28), 'red') +
+        card('OR', lp(None, ['d\\ge d_i', 'd\\le\\textstyle\\sum d_i', 'd\\le1'], 28), 'gold'), gap=26) +
         ann('All switches are binary. Either-or, k of N and fixed charge use a large constant M: choose the smallest valid one the other bounds justify. N values, AND and OR need no M.', 'margin-top:24px'), 'justify-content:flex-start'), 'Summary of Section 6.', '34–40', 'dark'))
     return out

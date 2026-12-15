@@ -45,7 +45,7 @@ def sec7():
         ann('Common error: branching on a variable that is already integral. Branch only on a fractional one.', 'margin-top:18px', True) + '</div>', align='start')),
         'Notes p. 43.', '43'))
     out.append(slide(S7, 'The link plan and its relaxation', stage(grid('1fr 660px',
-        '<div>' + L(m('x_1') + ' wideband and ' + m('x_2') + ' narrowband links share 6 channels and a power budget of 45.', 28) + M('\\max\\ z=8x_1+5x_2,\\ \\ x_1+x_2\\le 6,\\ \\ 9x_1+5x_2\\le 45,\\ \\ x\\ge0\\ \\text{integer}', 32) +
+        '<div>' + L(m('x_1') + ' wideband and ' + m('x_2') + ' narrowband links share 6 channels and a power budget of 45.', 28) + lp('z=8x_1+5x_2', ['x_1+x_2\\le 6', '9x_1+5x_2\\le 45', 'x_1,\\,x_2\\ge0,\\ \\text{integer}'], 30) +
         nstep(1, M('(0,0):\\ 0,\\ \\ (5,0):\\ 40,\\ \\ (0,6):\\ 30', 32), 'z at the corners on the axes', mt=14) +
         nstep(2, M('\\begin{aligned}(9x_1+5x_2)-5(x_1+x_2)&=45-30\\\\4x_1=15\\ \\Rightarrow\\ x_1&=3.75,\\ \\ x_2=2.25\\end{aligned}', 32), 'the two lines cross: subtract 5 times row 1 from row 2', mt=10) +
         nstep(3, M('z=8(3.75)+5(2.25)=41.25', 34), 'the best corner: node 1', mt=10) +

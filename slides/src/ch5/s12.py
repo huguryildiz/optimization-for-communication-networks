@@ -72,7 +72,7 @@ def sec1():
         li('Others are yes-or-no choices: build a link or not, switch a relay on or not.', True) +
         li('A plan that installs 2.6 base stations cannot be carried out.', True) +
         li('An <b>integer program</b> (IP) is a linear program (LP) in which some or all variables must be integers.', True) + '</div>' +
-        '<div>' + tbox('Integer variable', '<p>' + m('x_j\\in\\{0,1,2,\\dots\\}') + '. A count.</p>', sm=True) +
+        '<div>' + illus('counts', 'A row of building sites: two whole cell towers linked to a data center, two empty sites, and a half-height tower crossed out in red', 420, style='margin:0 auto 18px;width:420px') + tbox('Integer variable', '<p>' + m('x_j\\in\\{0,1,2,\\dots\\}') + '. A count.</p>', sm=True) +
         tbox('Binary variable', '<p>' + m('y_j\\in\\{0,1\\}') + '. A yes-or-no choice: 1 means yes.</p>', f=True, style='margin-top:20px', sm=True) +
         tbox('Integrality requirement', '<p>The simplex method returns a corner. A corner may give a fractional value to a variable that must be an integer.</p>', True, True, 'margin-top:20px', sm=True) + '</div>',
         align='start')), 'Notes p. 2. Branch and bound, the method of this chapter, is the base of modern integer solvers.', '2'))
@@ -82,7 +82,8 @@ def sec1():
         nstep(1, L('Every feasible integer plan is also feasible for the relaxation: the relaxed set is the larger one.', 32), mt=18) +
         nstep(2, M('z^{*}_{\\text{IP}}\\le z^{*}_{\\text{LP}}\\ \\ (\\max)', 40), 'the best over a larger set is at least as good', mt=14) +
         '</div>' + fig_round(0))), 'Notes p. 3. The dots are the integer points: filled when feasible, hollow when not. The ringed point is the relaxation optimum.', '3'))
-    pan = panel('EXAMPLE', m('\\max z=x_1+5x_2') + ', ' + m('x_1+10x_2\\le 20') + ', ' + m('x_1\\le 2') + ', ' + m('x\\ge 0') + ', integer. Relaxation optimum ' + m('(2,\\,1.8)') + ': ' + m('x_2=(20-2)/10=1.8') + ', ' + m('z=2+9=11') + '.',
+    pan = panel('EXAMPLE', '<div>' + grid('auto 1fr', lp('z=x_1+5x_2', ['x_1+10x_2\\le 20', 'x_1\\le 2', 'x_1,\\,x_2\\ge 0,\\ \\text{integer}'], 24) +
+                '<p class="gx">Relaxation optimum ' + m('(2,\\,1.8)') + ': ' + m('x_2=(20-2)/10=1.8') + ', ' + m('z=2+9=11') + '.</p>', gap=22) + '</div>',
                 [('a', 'Round ' + m('x_2') + ' up. Is the point feasible?', True), ('b', 'Round ' + m('x_2') + ' down. What is z?', True),
                  ('c', 'Is the rounded-down point optimal?', True)], fig=fig_round(1, 540, 250))
     sol = solv('SOLUTION', [
@@ -99,9 +100,9 @@ def sec1():
         nstep(4, M('x_2\\ge 3:\\ x_1+30>20', 38), 'no feasible point') +
         ann('The integer optimum is (0, 2) with z* = 10. Rounding down gives only 7.', 'margin-top:10px', True) +
         '</div>' + fig_round(2, 660, 480))), 'Notes p. 3. The relaxation value 11 is an upper bound: 10 ≤ 11.', '3'))
-    pan = panel('EXTRA EXAMPLE', m('\\max z=4x_1+5x_2') + ', ' + m('3x_1+4x_2\\le 16') + ', ' + m('x_1\\le 3') + ', ' + m('x\\ge 0') + ', integer.',
+    pan = panel('EXTRA EXAMPLE', given('', lp('z=4x_1+5x_2', ['3x_1+4x_2\\le 16', 'x_1\\le 3', 'x_1,\\,x_2\\ge 0,\\ \\text{integer}'], 26)),
                 [('a', 'Find the relaxation optimum from the corners.', True), ('b', 'Round it up and down.', True), ('c', 'Find the integer optimum.', True)],
-                fig=fig_rn2(540, 262))
+                fig=fig_rn2(540, 240))
     sol = solv('SOLUTION', [
         nstep(1, M('\\begin{aligned}&(0,0):0,\\ (3,0):12,\\ (0,4):20\\\\&(3,\\,1.75):\\ 12+8.75=20.75\\end{aligned}', 34), 'x₂ = (16 − 9)/4 = 1.75 on x₁ = 3', mt=0),
         nstep(2, M('(3,2):\\ 9+8=17>16;\\quad (3,1):\\ z=17', 34), 'up is infeasible, down is feasible', mt=14),
