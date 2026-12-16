@@ -115,20 +115,25 @@ def sec1():
     return out
 
 # ---------------------------------------------------------------- figures of section 2
-def enum_tree(ring=None, w=1300, h=500):
-    nodes = [dict(id=0, p=None, lines=['all'], st='')]
+def enum_tree(ring=None, w=1300, h=500, tags=False):
+    """Complete enumeration tree; tags=True names the root, a bud, a parent, its child and a leaf on the tree."""
+    T = (lambda t, side='right': (t, side)) if tags else (lambda *a: None)
+    nodes = [dict(id=0, p=None, lines=['all'], st='', tag=T('root'))]
     k = 1; lvl1 = []
     for v in (1, 2, 3):
-        nodes.append(dict(id=k, p=0, lines=[f'x_1 = {v}'], st='ring' if ring == v else '')); lvl1.append(k); k += 1
+        tg = T('bud', 'left') if v == 1 else (T('parent') if v == 3 else None)
+        nodes.append(dict(id=k, p=0, lines=[f'x_1 = {v}'], st='ring' if (ring == v or (tags and v == 3)) else '', tag=tg)); lvl1.append(k); k += 1
     lvl2 = []
     for par in lvl1:
         for v in (0, 1):
-            nodes.append(dict(id=k, p=par, lines=[f'x_2 = {v}'])); lvl2.append(k); k += 1
+            last = tags and par == lvl1[-1] and v == 1
+            nodes.append(dict(id=k, p=par, lines=[f'x_2 = {v}'], st='ring' if last else '', tag=T('child') if last else None)); lvl2.append(k); k += 1
     for par in lvl2:
         for v in (0, 1):
-            nodes.append(dict(id=k, p=par, lines=[f'{v}'])); k += 1
-    return tree(nodes, w, h, bw=86, bh=48, fs=23, aria='Complete enumeration tree of x1 in 1,2,3 and x2, x3 in 0,1',
-                levels=['', '', '', 'x_3'], pad=(56, 16, 16, 16))
+            nodes.append(dict(id=k, p=par, lines=[f'{v}'], tag=T('leaf') if (par == lvl2[-1] and v == 1) else None)); k += 1
+    return tree(nodes, w, h, bw=86, bh=48, fs=23, aria='Complete enumeration tree of x1 in 1,2,3 and x2, x3 in 0,1' +
+                ('; the root, a bud node, a parent, its child and a leaf are named on the tree' if tags else ''),
+                levels=['', '', '', 'x_3'], pad=(56, 120 if tags else 16, 16, 16))
 
 def small_tree(spec, w=700, h=440, bw=150, bh=72, fs=26, aria='Search tree'):
     return tree([dict(id=i, p=p, lines=l, st=s, reason=r, edge=e) for i, p, l, s, r, e in spec], w, h, bw=bw, bh=bh, fs=fs, aria=aria)
@@ -151,9 +156,9 @@ def sec2():
                     (3, 1, ['plan', 'z = 15'], 'inc', None, None), (4, 1, ['b = 13'], '', None, None)], aria='A small search tree of a minimization: one node pruned, one incumbent'))),
         'Notes p. 5. The tree grows only where a better plan may still be found.', '5'))
     out.append(slide(S2, 'Tree terms', stage(
-        enum_tree(ring=2) +
+        enum_tree(tags=True, w=1440) +
         grid('1fr 1fr 1fr', tbox('Root and leaf', '<p>The root holds every plan. In this enumeration tree a leaf fixes every variable: one complete plan.</p>', sm=True) +
-             tbox('Parent and child', '<p>A child adds one restriction to its parent; here it fixes one more variable. The ringed node x₁ = 2 is a child of the root.</p>', sm=True) +
+             tbox('Parent and child', '<p>A child adds one restriction to its parent; here it fixes one more variable. On the tree, x₁ = 3 is the parent and x₂ = 1 below it is its child.</p>', sm=True) +
              tbox('Bud node', '<p>A node that is not yet expanded and not yet ruled out. The search keeps a list of bud nodes.</p>', True, sm=True),
              gap=24, align='start', style='margin-top:14px'), 'justify-content:flex-start'),
         'Notes pp. 6–7. The tree enumerates x₁ ∈ {1, 2, 3} and x₂, x₃ ∈ {0, 1}; the leaf label is the value of x₃.', '6–7'))

@@ -31,6 +31,23 @@ def pivot_pair(sec, title, st, T, e, r, ops, nxt, model, notes, aside, p='', siz
     return slide(sec, title, stage(body, 'justify-content:flex-start'), aside, p, st=st)
 
 # ------------------------------------------------------------------ section 5
+def standing(k, t, aside, pg):
+    """Notes pp. 25 and 28: the corner after pivot k beside the basic and nonbasic variables with their values."""
+    order = ['s_1', 'x_2', 'x_1', 's_2', 's_3'] if k == 1 else ['s_1', 's_3', 'x_1', 's_2', 'x_2']
+    rows = ''.join(f'<tr><td>{m(v)}</td><td>{"basic" if v in t.basis else "nonbasic"}</td><td>{fs(t.value(v))}</td></tr>' for v in order)
+    tbl = ('<table class="tbl" style="font-size:32px;line-height:1.6;background:#FFFFFF"><tr><th>Variable</th><th>Basic or nonbasic</th><th>Value (RHS)</th></tr>' + rows + '</table>')
+    if k == 1:
+        txt = 'Two lines meet at (2, 0): s₁ = 0 and x₂ = 0. These are the two nonbasic variables.'
+        end = 'z = 30. Row 0 still has a negative entry: go on.'
+    else:
+        txt = 'Two lines meet at (2, 2): s₁ = 0 and s₃ = 0. These are the two nonbasic variables.'
+        end = 'z* = 50. The corners (1, 3) and (0, 3) were never visited.'
+    title = 'Where the tableau stands: the corner (2, 0)' if k == 1 else 'Where the tableau stands: the corner (2, 2)'
+    return slide(S5, title, stage(
+        '<div style="display:grid;grid-template-columns:760px 1fr;gap:44px;align-items:center">' + figs.state(k) + '<div>' +
+        tbl + nstep(1, lead(txt, style='font-size:32px'), f=False, mt=26) + nstep(2, lead(end, style='font-size:32px'), mt=14) +
+        '</div></div>'), aside, pg)
+
 def sec5():
     out = [opener(5, 'The Simplex Tableau', p='20–28')]
     R = run(Tab.start([15, 10], C2, B2), [('x_1', None), ('x_2', None)])
@@ -60,6 +77,7 @@ def sec5():
         f'<div class="f" style="margin-top:20px">{tableau(t1, size=30, model="mix", label="Tableau after the first pivot")}</div>' +
         nstep(2, lead('Read: x₁ = 2, s₂ = 3, s₃ = 2, x₂ = s₁ = 0. The corner (2, 0) with z = 30.', style='font-size:34px'), mt=18),
         'justify-content:flex-start'), 'Notes pp. 22–24. Row 0 still has −10 under x2, so the tableau is not optimal.', '22–24'))
+    out.append(standing(1, t1, 'Notes p. 25. Each nonbasic variable equal to 0 is one boundary line; the corner is where the two lines cross.', '25'))
     out.append(slide(S5, 'Second iteration: choose the pivot', stage(
         tableau(t1, 'x_2', r1, True, 30, 'mix', 'Second tableau with x2 entering and s3 leaving') +
         nstep(1, lead('Entering: −10 under x₂ is the only negative entry of row 0.', style='font-size:34px'), f=False, mt=22) +
@@ -76,7 +94,8 @@ def sec5():
         nstep(1, lead('Row 0 has no negative entry: stop.', style='font-size:36px'), f=False, mt=24) +
         nstep(2, M('(x_1,x_2,s_1,s_2,s_3)=(2,2,0,1,0),\\qquad z^{*}=50', 46), 'basic variables from the RHS column, nonbasic ones are 0', mt=16) +
         nstep(3, lead('Check: 2 ≤ 2, 2 ≤ 3, 2 + 2 = 4 ≤ 4; z = 15(2) + 10(2) = 50.', style='font-size:34px'), mt=16),
-        'justify-content:flex-start'), 'Notes pp. 27–28. Same optimum as the drawing in Chapter 2.', '27–28'))
+        'justify-content:flex-start'), 'Notes p. 27. Same optimum as the drawing in Chapter 2.', '27'))
+    out.append(standing(2, t2, 'Notes p. 28. The notes label the line s3 = 0 as x1 + x3 = 4; the constraint is x1 + x2 = 4.', '28'))
     out.append(slide(S5, 'Optimality test for a feasible tableau', stage(
         nstep(1, M('z+5s_1+10s_3=50', 46), 'row 0 of the optimal tableau, written as an equation', f=False, mt=0) +
         nstep(2, M('z=50-5s_1-10s_3', 46), 'move the nonbasic terms to the right') +

@@ -82,14 +82,14 @@ def sec1():
         L('On the graph, ' + m('A,B,C,E,D,A') + ' uses ' + m('\\{A,B\\},\\{B,C\\},\\{C,E\\},\\{E,D\\},\\{D,A\\}') + ', each once. It is a cycle.', 32, style='margin-top:18px') +
         tbox('Connected graph', '<p>A chain joins every pair of nodes.</p>', f=True, style='margin-top:20px', sm=True) +
         ann('In a graph with edges, a cycle gives a second route between its nodes. A network that must survive one link failure needs cycles.', 'margin-top:18px', True),
-        figs.walk(K5G, 'ABCEDA', False, 'The cycle A, B, C, E, D, A on the graph, drawn thick'), 740)), 'Notes pp. 6–7.', '6–7'))
+        figs.walk(K5G, 'ABCEDA', False, 'The cycle A, B, C, E, D, A on the graph, drawn thick in red', red=True), 740)), 'Notes pp. 6–7.', '6–7'))
     out.append(slide(S1, 'A closed chain that is not a cycle', stage(two(
         L('Take the sequence ' + m('A,B,C,D,E,C,B,A') + '.', 34, False) +
         nstep(1, L('It starts and ends at ' + m('A') + ', and each step uses an edge of the graph.', 32, False), mt=18) +
         nstep(2, L('It uses ' + m('\\{B,C\\}') + ' on the way out and again on the way back.', 32, False)) +
         nstep(3, L('It also uses ' + m('\\{A,B\\}') + ' twice.', 32, False)) +
         nstep(4, L('A cycle uses no link twice, so this closed chain is not a cycle.', 32, False)),
-        figs.walk(K5G, 'ABCDECBA', False, 'The walk A, B, C, D, E, C, B, A; the two edges used twice are dashed'), 740)), 'Notes p. 7.', '7'))
+        figs.walk(K5G, 'ABCDECBA', False, 'The walk A, B, C, D, E, C, B, A in red; the two edges used twice are dashed', red=True), 740)), 'Notes p. 7.', '7'))
     out.append(slide(S1, 'Trees', stage(two(
         tbox('Tree', '<p>A connected graph with no cycle. Exactly one simple chain joins any two of its nodes.</p>', sm=True) +
         L('Why a tree on ' + m('n') + ' nodes has ' + m('n-1') + ' edges:', 32, style='margin-top:22px') +

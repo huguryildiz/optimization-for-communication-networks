@@ -29,16 +29,17 @@ def kinds():
     g.text(g.l + 485 * 1.15, 40, 'digraph: arcs', 28, COL['ink'], 'middle', '700')
     return g.svg()
 
-def walk(G, seq, dirs, aria):
-    """Highlight the links a node sequence uses; a link used twice, or an arc crossed backwards, is dashed."""
+def walk(G, seq, dirs, aria, red=False):
+    """Highlight the links a node sequence uses; a link used twice, or an arc crossed backwards, is dashed. red=True draws the sequence in red."""
+    one, two = ('#C8102E', '#C8102E') if red else (COL['flow'], COL['iterate'])
     g = Graph(G['nodes'], 1.1, (30, 30, 30, 30), aria=aria)
     L = G.get('arcs') or G['edges']
     for u, v, _ in L:
         n = sum(1 for a, b in zip(seq, seq[1:]) if {a, b} == {u, v})
         back = dirs and any((a, b) == (v, u) for a, b in zip(seq, seq[1:]))
         if not n: g.edge(u, v, dir=dirs, color=COL['muted'], width=2.2)
-        elif n > 1 or back: g.edge(u, v, dir=dirs, color=COL['iterate'], width=5, dash='10 7')
-        else: g.edge(u, v, dir=dirs, color=COL['flow'], width=5)
+        elif n > 1 or back: g.edge(u, v, dir=dirs, color=two, width=6 if red else 5, dash='10 7')
+        else: g.edge(u, v, dir=dirs, color=one, width=6 if red else 5)
     for n in G['nodes']: g.node(n, 'cur' if n == seq[0] else 'plain')
     return g.svg()
 

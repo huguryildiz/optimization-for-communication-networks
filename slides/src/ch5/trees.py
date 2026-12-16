@@ -9,6 +9,7 @@ PRUNE = '#8A8FA8'          # grey for pruned boxes
 RING = COL['iterate']      # node in work
 STAR = COL['objective']    # incumbent
 EDGE = '#5B6078'
+TAG = '#C8102E'           # red names on the tree-terms slide
 
 def star(x, y, r=13):
     pts = ' '.join(f'{x + (r if i % 2 == 0 else r * .45) * math.cos(-math.pi / 2 + i * math.pi / 5):.1f},'
@@ -92,6 +93,11 @@ def tree(nodes, w=900, h=560, bw=120, bh=64, fs=22, pad=(30, 30, 30, 50), aria='
                        f'<path d="M{cx - 5:.1f},{cy - 5:.1f}L{cx + 5:.1f},{cy + 5:.1f}M{cx + 5:.1f},{cy - 5:.1f}L{cx - 5:.1f},{cy + 5:.1f}" stroke="{INK}" stroke-width="2.2"/>')
         if st == 'inc':
             top.append(star(x + bw / 2 - 2, y - bh / 2 + 2))
+        if n.get('tag'):
+            # a red name beside the box, joined to it by a short line: right or left side
+            t, side = n['tag']; sg = 1 if side == 'right' else -1; ex = x + sg * (bw / 2 + 4)
+            top.append(f'<line x1="{ex:.1f}" y1="{y:.1f}" x2="{ex + sg * 24:.1f}" y2="{y:.1f}" stroke="{TAG}" stroke-width="2.5"/>'
+                       f'<text x="{ex + sg * 30:.1f}" y="{y + fs * 0.35:.1f}" font-size="{fs + 1}" font-weight="700" text-anchor="{"start" if sg > 0 else "end"}" fill="{TAG}" {FONT}>{label_markup(t)}</text>')
         if n.get('reason'):
             top.append(f'<text x="{x:.1f}" y="{y + bh / 2 + fs * 0.95:.1f}" font-size="{fs - 3}" text-anchor="middle" fill="{INK}" '
                        f'stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" paint-order="stroke" {FONT}>{label_markup(n["reason"])}</text>')

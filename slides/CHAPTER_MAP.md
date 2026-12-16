@@ -12,7 +12,7 @@ Chapter 6 is 109 pages and would pass 130 slides by a wide margin, so it is spli
 | --- | --- | --- | --- | --- |
 | `ch1` | Introduction to Optimization | CH1 1–25 | M1 (M0 has no chapter in the notes) | 37 (follows the notes) |
 | `ch2` | Introduction to Linear Programming | CH2 1–33 | M2 | 52 (follows the notes) |
-| `ch3` | The Simplex Method | CH3 1–36 | M3 | 70 (follows the notes) |
+| `ch3` | The Simplex Method | CH3 1–36 | M3 | 72 (follows the notes) |
 | `ch4` | Solving General Linear Programs | CH4 1–23 | M4 | 50 (follows the notes) |
 | `ch4p` | Ch. 4 practice (slides cut from `ch4`) | — | — | 57 |
 | `ch5` | Integer, Binary and Mixed-Integer Programming | CH5 1–43 | M5 | 71 (follows the notes) |

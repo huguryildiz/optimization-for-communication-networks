@@ -4,9 +4,9 @@
 | --- | --- |
 | Artifact title | EE 512 · Ch. 3 · The Simplex Method |
 | Slug | 6bd53267-dc44-4ffb-b82f-d8e15922c1d9 |
-| Version | 1797373475-b20d |
+| Version | 1797378696-80a9 |
 | URL | https://claude.ai/artifact/EKJrsB6PxFLyGm5piKyZhA |
-| Slides | 70 |
+| Slides | 72 |
 | Cover logo asset | /_blob/c3c7d90b2288d039a39d17272df42948 |
 
 ## Scope

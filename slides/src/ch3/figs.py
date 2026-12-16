@@ -185,3 +185,30 @@ def poly3(k, w=W, h=600, coords=False):
         L.append(f'<text x="{X+dx:.1f}" y="{Y+dy:.1f}" font-size="26" text-anchor="{an}" fill="{COL["iterate"] if v == cur and k < 4 else COL["ink"]}" stroke="#FFFFFF" stroke-width="6" paint-order="stroke" {FONT}>{label_markup("V_" + v[1])}</text>')
     return (f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" role="img" '
             f'aria-label="The feasible polyhedron of the three-variable program with corners V1 to V7; the search is at {cur}" style="flex:none">' + ''.join(g) + ''.join(L) + '</svg>')
+
+
+def state(k, w=W, h=H):
+    """Where the tableau stands after pivot k (1 or 2): the corner, the path so far and the two lines of its nonbasic variables."""
+    RED = '#C8102E'
+    if k == 1:
+        aria = 'After the first pivot the tableau sits at the corner (2,0), where the lines s1 = 0 and x2 = 0 meet; z = 30'
+        zero = [((1, 0, 2), 's_1 = 0  (x_1 = 2)', (2, 1.4), 12, 0, 'start'), ((0, 1, 0), 'x_2 = 0', (3.0, 0), 0, -14, 'start')]
+        path, zs = [(0, 0), (2, 0)], [0, 30]
+    else:
+        aria = 'After the second pivot the tableau sits at the optimal corner (2,2), where the lines s1 = 0 and s3 = 0 meet; z = 50'
+        zero = [((1, 0, 2), 's_1 = 0  (x_1 = 2)', (2, 0.5), 12, 0, 'start'), ((1, 1, 4), 's_3 = 0  (x_1 + x_2 = 4)', (3.0, 1.0), 16, -8, 'start')]
+        path, zs = [(0, 0), (2, 0), (2, 2)], [0, 30, 50]
+    p = mix_plot(aria, labels=False, w=w, h=h)
+    for (a, b, c), lab, at, dx, dy, an in zero:
+        p.line(a, b, c, None, color=RED, width=6)
+        p.text(at, lab, dx, dy, an, RED, 26)
+    for a, b in zip(path, path[1:]): p.seg(a, b)
+    for i, (pt, z) in enumerate(zip(path, zs)):
+        last = i == len(path) - 1
+        kind = ('opt' if k == 2 else 'current') if last else 'plain'
+        dx, dy, an = LABPOS.get(pt, (14, -14, 'start'))
+        p.dot(pt, kind, ('z* = ' if (last and k == 2) else 'z = ') + str(z), dx, dy, an)
+    for pt, z in (((1, 3), 45), ((0, 3), 30)):
+        dx, dy, an = LABPOS[pt]
+        p.dot(pt, 'hollow', f'not visited, z = {z}', dx, dy, an, color=COL['muted'])
+    return p.svg()
