@@ -2,6 +2,9 @@
 
 These are the sources of the EE 512 lecture slides. Each chapter of the lecture notes has one deck. The decks are published as Claude Slides artifacts. A one-slide index deck links to all of them.
 
+> [!NOTE]
+> All slides were checked by eye by Hüseyin Uğur Yıldız (16 December 2026).
+
 The published artifact is the copy students open. This folder is the master copy: change a slide here, rebuild, and publish a new version of the same artifact so that its link stays the same.
 
 ## Layout
